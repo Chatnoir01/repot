@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {summarizeTree} from "../editor-build/syntax-observer.mjs";
+const tree=nodes=>({cursor(){let i=0;return {get name(){return nodes[i].name;},get type(){return {isError:!!nodes[i].error};},get from(){return nodes[i].from;},get to(){return nodes[i].to;},next(){return ++i<nodes.length;}};}});
+test("syntax observer maps actual error offsets, including end of line",()=>{const r=summarizeTree(tree([{name:"Script",from:0,to:10},{name:"IfStatement",from:0,to:10},{name:"⚠",error:true,from:6,to:6}]),"if x:\npass");assert.equal(r.errorCount,1);assert.deepEqual(r.errors[0],{line:2,column:1,from:6,to:6,fragment:""});assert.deepEqual(r.outline,[{kind:"IfStatement",line:1,column:1}]);});
+test("observer does not infer semantic validity",()=>{const r=summarizeTree(tree([{name:"Script",from:0,to:3}]),"x()");assert.equal(r.errorCount,0);assert.equal(r.valid,undefined);});
+test("bounded traversal",()=>{const r=summarizeTree(tree(Array.from({length:20001},()=>({name:"Script",from:0,to:0}))),"");assert.equal(r.limited,true);assert.equal(r.visited,20000);});
