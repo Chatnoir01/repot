@@ -1,6 +1,11 @@
+import {applicationFor} from "../learning-engine/application-graph.mjs";
+import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
+import {recordObservation as recordAdaptiveObservation,showAdaptiveAdvice} from "./adaptive.mjs";
+import {observeExplanation,hideExplanation} from "./alternative-explanation.mjs";
+function recordObservation(id,event){try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
 const $=id=>document.getElementById(id);
 const write=(id,value)=>{$(id).textContent=String(value);};
 const element=(tag,className,text)=>{
@@ -183,6 +188,7 @@ function showSteps(){
  });
 }
 function renderLesson(){
+ hideExplanation();
  const lesson=current(),module=modules.find(m=>m.id===lesson.module);
  write("lesson-chapter",module.title.toUpperCase());
  write("lesson-number","MISSION "+String(index+1).padStart(2,"0"));
@@ -193,6 +199,16 @@ function renderLesson(){
  write("lesson-duration",index<5?"8 MIN":index<13?"12 MIN":"16 MIN");
  write("lesson-tag",module.subtitle.toUpperCase());
  write("concept-text",lesson.concept);
+ const example=applicationFor(lesson.id);
+ let applications=$("application-example");
+ if(!applications){applications=element("section","");applications.id="application-example";$("concept-text").after(applications);}
+ applications.replaceChildren();applications.hidden=!example;
+ if(example){
+  applications.append(element("h3","","Application concrète : "+example.title),element("p","",example.description));
+  const details=element("details",""),summary=element("summary","","Voir un exemple C autonome"),pre=element("pre","");
+  pre.append(element("code","",example.source));details.append(summary,pre);applications.append(details);
+ }
+
  write("analogy-text",lesson.analogy);
  write("mission-text",lesson.mission);
  write("lesson-recap",lesson.recap);
@@ -208,7 +224,7 @@ function renderLesson(){
  $("test-explanation").hidden=true;$("test-explanation").textContent="";
  $("resume-button").disabled=index>=lessons.length-1;
  $("previous-lesson").disabled=index===0;
- progress();drawNavigation();save();
+ progress();drawNavigation();save();showAdaptiveAdvice(lesson.id);
 }
 function selectLesson(number,scroll){
  if(number<0||number>=lessons.length)return;
@@ -260,7 +276,7 @@ function showCompletion(){
  const lesson=current();
  write("complete-title",index===lessons.length-1?"Parcours terminé !":"Mission réussie !");
  write("complete-description",index===lessons.length-1
-  ?"Tu as validé la mission finale. Tu sais maintenant construire un programme avec variables, conditions, boucles et fonctions."
+  ?"Tu as validé les tests de la mission finale. Des exercices nouveaux permettront de vérifier ta maîtrise."
   :"Ton code a réellement passé les tests de « "+lesson.title+" ». Tu peux avancer vers une nouvelle notion.");
  $("continue-lesson").disabled=index>=lessons.length-1;
  const dialog=$("completion-dialog");
@@ -269,6 +285,7 @@ function showCompletion(){
 function startRun(mode="run"){
  if(isRunning)return;
  const lesson=current(),source=code();
+ const assisted=hintClicks>0;
  if(!source.trim()){write("result-console","Écris d'abord ton programme C.");return;}
  if(source.length>12000){write("result-console","Limite de 12 000 caractères atteinte.");return;}
  storeCode();
@@ -315,8 +332,11 @@ function startRun(mode="run"){
   const outputRow=error||rows[0];
   write("result-console",error?(error.stderr||"Une erreur a interrompu l'exécution."):(rows[0]?.stdout||"(aucune sortie)"));
   write("runtime-status",error?(error.phase==="compile"?"ERREUR DE COMPILATION":"ERREUR D'EXÉCUTION"):"EXÉCUTÉ");
+  if(mode!=="test"&&error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
   if(mode==="test"){
    const validated=showTestResults(rows,allCases);
+   if(error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
+   else if(!error&&rows.length===allCases.length&&rows.every(r=>r?.ok&&r.exitCode===0))recordObservation(lesson.id,{kind:"test",passed:validated,assisted});
    const message=validated?"Bravo ! Tous les cas demandés ont été vérifiés.":explainFailure(error?.stderr,!!error&&error.phase==="compile");
    if(!validated){
     if(error){showDiagnostic(explainCompilationFailure(error.stderr));}
@@ -325,7 +345,9 @@ function startRun(mode="run"){
       const row=rows[i];return !row?.ok||row.exitCode!==0||String(row.stdout||"").replace(/\r\n?/g,"\n").trim()!==String(tc.expected).replace(/\r\n?/g,"\n").trim();
      });
      if(failedIndex>=0){const tc=allCases[failedIndex],row=rows[failedIndex];
-      showDiagnostic(explainTestFailure(lesson,{name:tc.name,expected:tc.expected,actual:row?.stdout||""}));
+      const diagnostic=explainTestFailure(lesson,{name:tc.name,expected:tc.expected,actual:row?.stdout||""});
+      if(row?.ok&&row.exitCode===0)diagnostic.explanation=explainBehavior(compareBehavior(String(tc.expected),String(row.stdout||"")));
+      showDiagnostic(diagnostic);
      }
     }
    }
@@ -452,6 +474,7 @@ $("trace-previous").addEventListener("click",()=>{traceIndex=Math.max(0,traceInd
 $("trace-next").addEventListener("click",()=>{traceIndex=Math.min(current().trace.length-1,traceIndex+1);showTrace();});
 $("check-prediction").addEventListener("click",()=>{
  const feedback=answerPrediction(current(),selectedPrediction);
+ recordObservation(current().id,{kind:"prediction",passed:feedback.correct});
  const node=$("prediction-feedback");node.hidden=false;
  node.classList.toggle("incorrect",!feedback.correct);
  node.textContent=(feedback.correct?"✓ Bien vu ! ":"Pas tout à fait. ")+feedback.explanation;
