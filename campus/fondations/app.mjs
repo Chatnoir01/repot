@@ -188,6 +188,7 @@ function showSteps(){
  });
 }
 function renderLesson(){
+ for(const id of ["guided-details","observed-details","prediction-details"]){const d=$(id);if(d)d.open=false;}
  hideExplanation();
  const lesson=current(),module=modules.find(m=>m.id===lesson.module);
  write("lesson-chapter",module.title.toUpperCase());
@@ -204,7 +205,7 @@ function renderLesson(){
  if(!applications){applications=element("section","");applications.id="application-example";$("concept-text").after(applications);}
  applications.replaceChildren();applications.hidden=!example;
  if(example){
-  applications.append(element("h3","","Application concrète : "+example.title),element("p","",example.description));
+  applications.append(element("h3","","Dans la vraie vie : "+example.title),element("p","",example.description));
   const details=element("details",""),summary=element("summary","","Voir un exemple C autonome"),pre=element("pre","");
   pre.append(element("code","",example.source));details.append(summary,pre);applications.append(details);
  }
@@ -479,6 +480,7 @@ $("check-prediction").addEventListener("click",()=>{
  node.classList.toggle("incorrect",!feedback.correct);
  node.textContent=(feedback.correct?"✓ Bien vu ! ":"Pas tout à fait. ")+feedback.explanation;
 });
+$("observe-code").addEventListener("click",()=>{const d=$("observed-details");if(d)d.open=true;});
 $("observe-code").addEventListener("click",runRealTrace);
 $("actual-trace-previous").addEventListener("click",()=>{actualTraceIndex=Math.max(0,actualTraceIndex-1);showMeasuredTrace();});
 $("actual-trace-next").addEventListener("click",()=>{actualTraceIndex=Math.min(actualTrace.length-1,actualTraceIndex+1);showMeasuredTrace();});
@@ -543,3 +545,6 @@ document.addEventListener("keydown",event=>{
 });
 window.addEventListener("pagehide",()=>{if(isRunning)cancelRun();});
 renderLesson();
+
+// Library remains accessible without JS; compact on small screens.
+if(matchMedia("(max-width: 760px)").matches){const library=$("lesson-library");if(library)library.open=false;}
