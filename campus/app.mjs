@@ -34,6 +34,8 @@ function workspace(){
  return state.workspaces[project.id];
 }
 if(!state.active||!findProject(state.active))state.active=projects[0].id;
+const requestedTrack=new URLSearchParams(location.search).get("track");
+if(["c","js","web"].includes(requestedTrack)&&currentProject().track!==requestedTrack){const first=projects.find(p=>p.track===requestedTrack);if(first)state.active=first.id;}
 function persist(){
  const ok=saveState(localStorage,state);
  put("save-status",ok?"SAUVEGARDÉ LOCALEMENT":"STOCKAGE INDISPONIBLE");

@@ -1,0 +1,5 @@
+# CodeMirror integration
+CodeMirror 6, Python and SQL language modes, one bundled dependency graph. Build: npm install --prefix editor-build && npm run --prefix editor-build build. The generated editor.bundle.mjs and its legal notices must be deployed together; GitHub Pages branch hosting does not build npm automatically. CI creates and tests a bundle artifact, but publishing this artifact to Pages is not configured in this PR. Existing textarea stays usable when bundle loading fails. The application preserves source in the textarea and localStorage and swaps language state on selection/reset. No Tab capture by default. Direct versions pinned; transitive dependencies need a reviewed lockfile before production. No third-party CDN script runs in the main page.
+
+## Syntax observation
+Uses the Lezer parser already included in CodeMirror language support. Observes recovery nodes and named syntax structures, reports line/column and bounded traversal. Not a compiler, semantic checker or Tree-sitter integration. Explicit analysis, invalidated on source edits and language changes. The UI intentionally labels parser results as observations, not proof of correctness.
