@@ -5,6 +5,7 @@ on:
       - 'campus/labs/**'
       - 'editor-build/**'
       - 'scripts/editor-smoke.mjs'
+      - 'scripts/package-public-site.mjs'
       - 'scripts/labs-smoke.mjs'
       - '.github/workflows/browser-labs.yml'
 permissions:
@@ -26,6 +27,13 @@ jobs:
       - run: npm ls --prefix editor-build @codemirror/state
       - run: npm run --prefix editor-build build
       - run: node scripts/editor-smoke.mjs
+      - run: node scripts/package-public-site.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devlab-tested-static-site
+          path: .release/
+          include-hidden-files: true
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: codemirror-browser-bundle
