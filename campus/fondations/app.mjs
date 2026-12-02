@@ -3,7 +3,9 @@ import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.m
 import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
-import {recordObservation,showAdaptiveAdvice} from "./adaptive.mjs";
+import {recordObservation as recordAdaptiveObservation,showAdaptiveAdvice} from "./adaptive.mjs";
+import {observeExplanation,hideExplanation} from "./alternative-explanation.mjs";
+function recordObservation(id,event){try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
 const $=id=>document.getElementById(id);
 const write=(id,value)=>{$(id).textContent=String(value);};
 const element=(tag,className,text)=>{
@@ -186,6 +188,7 @@ function showSteps(){
  });
 }
 function renderLesson(){
+ hideExplanation();
  const lesson=current(),module=modules.find(m=>m.id===lesson.module);
  write("lesson-chapter",module.title.toUpperCase());
  write("lesson-number","MISSION "+String(index+1).padStart(2,"0"));
