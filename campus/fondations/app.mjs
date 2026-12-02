@@ -1,3 +1,4 @@
+import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
@@ -329,7 +330,9 @@ function startRun(mode="run"){
       const row=rows[i];return !row?.ok||row.exitCode!==0||String(row.stdout||"").replace(/\r\n?/g,"\n").trim()!==String(tc.expected).replace(/\r\n?/g,"\n").trim();
      });
      if(failedIndex>=0){const tc=allCases[failedIndex],row=rows[failedIndex];
-      showDiagnostic(explainTestFailure(lesson,{name:tc.name,expected:tc.expected,actual:row?.stdout||""}));
+      const diagnostic=explainTestFailure(lesson,{name:tc.name,expected:tc.expected,actual:row?.stdout||""});
+      if(row?.ok&&row.exitCode===0)diagnostic.explanation=explainBehavior(compareBehavior(String(tc.expected),String(row.stdout||"")));
+      showDiagnostic(diagnostic);
      }
     }
    }
