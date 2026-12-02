@@ -39,9 +39,18 @@ jobs:
         run: node scripts/verify-v4-c-compiler.mjs
       - name: Verify all 18 Fondations C lessons by actual compilation
         run: node scripts/verify-fondations-c.mjs
+      - name: Build and verify the advanced editor
+        run: |
+          npm install --prefix editor-build --ignore-scripts --no-audit --no-fund
+          npm run --prefix editor-build build
+      - run: node scripts/package-public-site.mjs
+      - name: Verify the release artifact
+        run: |
+          cd .release
+          node ../scripts/verify-packaged-runtime.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: .release
       - id: deployment
         uses: actions/deploy-pages@v4
