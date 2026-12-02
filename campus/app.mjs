@@ -3,12 +3,19 @@ import {STORAGE_KEY,defaultWorkspace,readState,saveState,addFile,cleanFiles,proj
 import {runJavaScript,runCWorker,previewWeb,normalized} from "./runner.mjs";
 import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 
+import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage} from "./learning-engine/orchestrator.mjs";
 const $=id=>document.getElementById(id);
 const put=(id,value)=>{$(id).textContent=String(value)};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
 const state=readState(localStorage,projectMap);
 let libraryFilter="all", sidebarFilter="all",working=false,request=0,abortRun=null,hintLevel=0;
 let learningStep=0,selectedAnswer=null,quizChecked=false;
+const sharedStorage=browserStorage();let codeRevision=0,helpIndex=0,coachUsed=false;
+function hideCoach(){ $("studio-coach").hidden=true;helpIndex=0; }
+function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=({new:"À découvrir",retry:"Dernier test à retravailler",passed:"Dernier test réussi",practised:"Pratique déclarée"})[s.status]+(s.attempts?" · "+s.attempts+" test(s) évalué(s)":"");}
+function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);helpIndex=0;renderCoachHelp();}
+function renderCoachHelp(){const m=alternativeHelp(currentProject(),helpIndex++);if(!m)return;put("studio-method",m.title);put("studio-explanation",m.prompt);coachUsed=true;}
+
 const tracksById=Object.fromEntries(tracks.map(t=>[t.id,t]));
 const genericGuide={
  mission:"Construit un programme personnel. Ici, tu explores librement, sans validation automatique.",
@@ -220,6 +227,7 @@ function closeMilestone(){
  const dialog=$("milestone-dialog");if(dialog.open)dialog.close();
 }
 function renderProject(){
+ hideCoach();coachUsed=false;refreshSharedHistory();
  const p=currentProject(),w=workspace(),t=tracksById[p.track];
  const homeTitle=$("home-project-title");if(homeTitle){homeTitle.textContent=p.title;$("home-project-description").textContent=p.description||"Continue ton projet personnel.";$("home-resume-label").textContent=w.updated>0?"Reprendre mon projet":"Projet à découvrir";}
  put("breadcrumb-track",t.name.toUpperCase());
@@ -302,7 +310,8 @@ async function execute(mode="run"){
  if(!Object.hasOwn(w.files,p.entry)){
   showNotice("Le fichier d'entrée "+p.entry+" manque.",true);return;
  }
- const code=w.files[p.entry],id=++request;
+ const code=w.files[p.entry],id=++request,revision=codeRevision,assisted=hintLevel>0||coachUsed;
+ hideCoach();
  if(!code?.trim()){showNotice("Le fichier à exécuter est vide.",true);return;}
  if(code.length>12000){showNotice("Le fichier à exécuter dépasse 12 000 caractères.",true);return;}
  abortRun=new AbortController();
@@ -346,9 +355,13 @@ async function execute(mode="run"){
   }
   if(mode==="test"){
    if(checks.length){
-    const good=showTests(checks);
-    if(good){markVerified();showNotice("✓ Tous les tests réels ont réussi. Projet validé.");}
-    else showNotice("Certains tests échouent. Observe les résultats et corrige le code.",true);
+    showTests(checks);
+    const report=checkSuite(p.track,result,checks,p.checks?.length||0);
+    if(revision!==codeRevision){showNotice("Code modifié pendant le test : résultat antérieur, aucune validation.",true);return;}
+    if(report.status==="passed"||report.status==="failed"){const saved=observe(sharedStorage,p.id,{kind:"test",passed:report.status==="passed",assisted});refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");}
+    if(report.status==="passed"){markVerified();showNotice("✓ Tous les tests réels ont réussi. Projet validé.");}
+    else if(report.status==="failed"){showCoach(p,report);showNotice("Certains tests échouent. Observe les résultats et corrige le code.",true);}
+    else showNotice("Test incomplet ou erreur d’exécution : aucune validation.",true);
    }else{
     $("check-results").replaceChildren(el("li","","Ce projet n'a pas de tests automatiques, ou l'exécution a échoué."));
     put("checks-count","0 / 0");
@@ -400,7 +413,7 @@ function importProject(file){
  }).catch(error=>showNotice("Import impossible : "+error.message,true));
 }
 function initEditor(){
- $("code-editor").addEventListener("input",()=>{saveEditor();refreshLines();if(currentProject().track==="web")put("runtime-status","MODIFICATIONS EN ATTENTE");});
+ $("code-editor").addEventListener("input",()=>{codeRevision++;hideCoach();saveEditor();refreshLines();if(currentProject().track==="web")put("runtime-status","MODIFICATIONS EN ATTENTE");});
  $("code-editor").addEventListener("scroll",()=>{$("line-numbers").scrollTop=$("code-editor").scrollTop;});
  $("code-editor").addEventListener("keydown",event=>{
   if(event.key==="Tab"){
@@ -435,6 +448,7 @@ $("lesson-answer").addEventListener("click",()=>{
  if(selectedAnswer===null||!getGuidedLesson(project.id))return;
  const evaluation=checkUnderstanding(project.id,selectedAnswer);
  quizChecked=true;
+ observe(sharedStorage,project.id,{kind:"prediction",passed:evaluation.correct});
  const feedbackBox=$("answer-feedback");
  feedbackBox.hidden=false;feedbackBox.classList.toggle("wrong",!evaluation.correct);
  feedbackBox.textContent=(evaluation.correct?"✓ Bien compris ! ":"Pas encore — retiens ceci : ")+evaluation.explanation;
@@ -456,11 +470,13 @@ document.querySelectorAll("[data-library-filter]").forEach(b=>b.addEventListener
 $("track-filter").addEventListener("change",()=>{
  sidebarFilter=$("track-filter").value;renderNavigation();
 });
+$("studio-next-help").addEventListener("click",renderCoachHelp);
 $("btn-run").addEventListener("click",()=>execute("run"));
 $("btn-test").addEventListener("click",()=>execute("test"));
 $("btn-stop").addEventListener("click",()=>{stopExecution();showNotice("Exécution interrompue par l'utilisateur.");});
 $("btn-practised").addEventListener("click",()=>{
  if(currentProject().track!=="web")return;
+ observe(sharedStorage,currentProject().id,{kind:"manual"});refreshSharedHistory();
  markVerified(true);
  put("checks-count","PRATIQUÉ");
  $("check-results").replaceChildren(el("li","pass","✓ Projet marqué comme pratiqué, sans vérification automatique du rendu."));
@@ -472,7 +488,7 @@ $("btn-reset").addEventListener("click",()=>{
  const initial=p.files?.[w.activeFile];
  if(typeof initial!=="string"){showNotice("Aucun modèle initial pour ce fichier.",true);return;}
  if(!window.confirm("Revenir au code de départ pour ce fichier ? Tes modifications seront remplacées."))return;
- w.files[w.activeFile]=initial;persist();updateEditor();showNotice("Code de départ restauré.");
+ w.files[w.activeFile]=initial;codeRevision++;hideCoach();persist();updateEditor();showNotice("Code de départ restauré.");
 });
 $("btn-add-file").addEventListener("click",()=>{
  if(working)return;

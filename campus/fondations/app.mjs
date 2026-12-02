@@ -1,3 +1,4 @@
+import {observe as observeShared,browserStorage} from "../learning-engine/orchestrator.mjs";
 import {applicationFor} from "../learning-engine/application-graph.mjs";
 import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
@@ -5,7 +6,7 @@ import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-t
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
 import {recordObservation as recordAdaptiveObservation,showAdaptiveAdvice} from "./adaptive.mjs";
 import {observeExplanation,hideExplanation} from "./alternative-explanation.mjs";
-function recordObservation(id,event){try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
+function recordObservation(id,event){observeShared(browserStorage(),id,event);try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
 const $=id=>document.getElementById(id);
 const write=(id,value)=>{$(id).textContent=String(value);};
 const element=(tag,className,text)=>{
