@@ -26,11 +26,14 @@ try{
  assert.equal(await page.locator("#lesson-nav .nav-lesson").count(),18);
  assert.match(await page.title(),/Fondations C/);
  console.log("PASS 18 missions are accessible in the real browser");
+ assert.equal(await page.locator("#guided-details").evaluate(n=>n.open),false);
+ await page.locator("#guided-details > summary").click();
  await expectText(page,"trace-counter","1 / 2");
  await page.locator("#trace-next").click();
  await expectText(page,"trace-counter","2 / 2");
  assert.match(await page.locator("#trace-caption").textContent(),/printf/);
  console.log("PASS illustrative trace changes with deliberate user interaction");
+ await page.locator("#prediction-details > summary").click();
  await page.locator("#prediction-options button").nth(1).click();
  await page.locator("#check-prediction").click();
  assert.match(await page.locator("#prediction-feedback").textContent(),/Pas tout à fait/);
@@ -69,7 +72,10 @@ try{
  mobile.on("pageerror",e=>errors.push("Mobile: "+e.message));
  const mr=await mobile.goto(uri,{waitUntil:"load"});
  assert.equal(mr.status(),200);
+ await mobile.locator("#lesson-library > summary").click();
  await mobile.locator("#lesson-nav .nav-lesson").first().waitFor();
+ await mobile.locator("#lesson-library > summary").click();
+ await mobile.locator("#guided-details > summary").click();
  await mobile.locator("#trace-next").click();
  await expectText(mobile,"trace-counter","2 / 2");
  const width=await mobile.evaluate(()=>({window:innerWidth,document:document.documentElement.scrollWidth}));
