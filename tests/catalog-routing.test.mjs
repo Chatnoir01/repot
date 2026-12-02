@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {destinationFor,filterReferences,upstreamURL} from "../campus/universal/catalog-routing.mjs";
+const r={language:"js",title:"Hello World",slug:"hello-world",status:"discovered",source:{repository:"https://github.com/exercism/javascript",commit:"a".repeat(40),path:"exercises/practice/hello-world"}};
+test("direct navigation preserves explicit availability",()=>{assert.equal(destinationFor("js").href,"../index.html?track=js#studio");assert.equal(destinationFor("python").experimental,true);assert.equal(destinationFor("rust"),null);});
+test("reference search is restricted to discovered entries",()=>{assert.deepEqual(filterReferences([r,{...r,status:"quarantine"}],{language:"js",query:"HELLO"}),[r]);assert.deepEqual(filterReferences([r],{language:"python"}),[]);});
+test("only pinned upstream URLs allowed",()=>{assert.ok(upstreamURL(r).endsWith("/hello-world"));assert.equal(upstreamURL({...r,source:{...r.source,commit:"main"}}),null);assert.equal(upstreamURL({...r,source:{...r.source,repository:"https://github.com.evil/exercism/javascript"}}),null);});
