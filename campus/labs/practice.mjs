@@ -1,4 +1,55 @@
 const records=[
+{
+  "id": "python-leap",
+  "language": "python",
+  "title": "Année bissextile",
+  "concept": "Conditions et modulo",
+  "mission": "Renvoie un booléen : une année divisible par 4 est bissextile, sauf les multiples de 100 qui ne sont pas divisibles par 400. Les neuf cas testés, dans l’ordre : 2015, 1970, 1996, 1960, 2100, 1900, 2000, 2400, 1800.",
+  "starter": "def leap_year(year):\n    pass\n",
+  "hints": [
+    "Le modulo % donne le reste d'une division. Compare le reste à zéro.",
+    "Traite d’abord les multiples de 400, puis ceux de 100, et enfin ceux de 4."
+  ],
+  "check": {
+    "kind": "python-output",
+    "suffix": "\nfor year in [2015, 1970, 1996, 1960, 2100, 1900, 2000, 2400, 1800]:\n    print(repr(leap_year(year)))\n",
+    "expected": "False\nFalse\nTrue\nTrue\nFalse\nFalse\nTrue\nTrue\nFalse\n"
+  },
+  "source": {
+    "repository": "https://github.com/exercism/python",
+    "commit": "479f11b44b02337b0413e805b948491c2179615a",
+    "path": "exercises/practice/leap",
+    "license": "MIT",
+    "notice": "exercise-notices/exercism-MIT.txt",
+    "adaptation": "Consignes françaises originales ; cas du unittest amont, vérification des représentations Python dans le navigateur."
+  }
+},
+{
+  "id": "python-two-fer",
+  "language": "python",
+  "title": "Un message personnalisé",
+  "concept": "Paramètre par défaut et chaînes",
+  "mission": "Renvoie exactement « One for you, one for me. » sans argument, ou remplace you par le prénom fourni. Les cas sont : aucun argument, Alice, Bob.",
+  "starter": "def two_fer(name=\"you\"):\n    pass\n",
+  "hints": [
+    "Un paramètre par défaut est utilisé quand l’appel ne fournit pas d’argument.",
+    "Construis la chaîne avec name, sans oublier la virgule, les espaces et le point."
+  ],
+  "check": {
+    "kind": "python-output",
+    "suffix": "\nprint(repr(two_fer()))\nprint(repr(two_fer('Alice')))\nprint(repr(two_fer('Bob')))\n",
+    "expected": "'One for you, one for me.'\n'One for Alice, one for me.'\n'One for Bob, one for me.'\n"
+  },
+  "source": {
+    "repository": "https://github.com/exercism/python",
+    "commit": "479f11b44b02337b0413e805b948491c2179615a",
+    "path": "exercises/practice/two-fer",
+    "license": "MIT",
+    "notice": "exercise-notices/exercism-MIT.txt",
+    "adaptation": "Paramètre par défaut ajouté au squelette pour une première exécution sans erreur d’argument ; consignes françaises et trois cas du unittest amont."
+  }
+},
+
   {
     "id": "python-hello",
     "language": "python",
