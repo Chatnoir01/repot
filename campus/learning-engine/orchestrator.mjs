@@ -14,21 +14,56 @@ export function activity(id){return Object.hasOwn(definitions,id)?{id,concept:de
 export function activities(){return Object.keys(definitions).map(activity);}
 export function normalizeObservation(id,event){
  const a=activity(id);if(!a||!event)return null;
+ if(event.kind==="legacy-completed")return a.mode==="test"?{activity:id,concept:a.concept,kind:"legacy-completed"}:null;
  if(event.kind==="manual")return a.mode==="manual"?{activity:id,concept:a.concept,kind:"manual"}:null;
  if(!["test","prediction"].includes(event.kind)||typeof event.passed!=="boolean"||(a.mode==="manual"&&event.kind==="test"))return null;
  return {activity:id,concept:a.concept,kind:event.kind,passed:event.passed,assisted:typeof event.assisted==="boolean"?event.assisted:null};
 }
-export function readHistory(storage){try{const raw=JSON.parse(storage.getItem(KEY)||"[]");return Array.isArray(raw)?raw.slice(-500).map(e=>normalizeObservation(e?.activity,e)).filter(Boolean):[];}catch{return [];}}
-export function observe(storage,id,event){const entry=normalizeObservation(id,event);if(!entry)return false;const history=readHistory(storage);history.push(entry);try{storage.setItem(KEY,JSON.stringify(history.slice(-500)));return true;}catch{return false;}}
-export function activityState(history,id){
- const rows=history.filter(e=>e.activity===id),last=rows.filter(e=>e.kind==="test"||e.kind==="manual").at(-1);
- return {attempts:rows.filter(e=>e.kind==="test").length,status:!last?"new":last.kind==="manual"?"practised":last.passed?"passed":"retry",mastery:false};
+function parseStored(storage,key){try{return JSON.parse(storage.getItem(key)||"null");}catch{return null;}}
+function cleanEvents(raw){return Array.isArray(raw)?raw.slice(-500).map(e=>normalizeObservation(e?.activity,e)).filter(Boolean):[];}
+function snapshot(storage){
+ const raw=parseStored(storage,KEY);
+ if(raw?.version===2&&Array.isArray(raw.events))return cleanEvents(raw.events);
+ const existing=cleanEvents(raw),legacy=[];
+ // Import only activities without a newer evaluated result. Old data remains intact.
+ const hasResult=id=>existing.some(e=>e.activity===id&&["test","manual","legacy-completed"].includes(e.kind));
+ const labs=parseStored(storage,"devlab-practice-observations-v1");
+ if(Array.isArray(labs))for(const e of labs.slice(-200)){
+  if(!e||!["python-","sql-"].some(p=>typeof e.exercise==="string"&&e.exercise.startsWith(p))||hasResult(e.exercise)||typeof e.passed!=="boolean"||typeof e.assisted!=="boolean")continue;
+  const entry=normalizeObservation(e.exercise,{kind:"test",passed:e.passed,assisted:e.assisted});if(entry)legacy.push(entry);
+ }
+ const oldFoundation=parseStored(storage,"devlab-fondations-c-v1"),oldStudio=parseStored(storage,"devlab-campus-v1");
+ for(const [ids,pattern] of [[oldFoundation?.done,/^f\d\d$/],[oldStudio?.completed,/^(c|js|web)-/]]){
+  if(!Array.isArray(ids))continue;
+  for(const id of new Set(ids.slice(0,100))){
+   if(typeof id!=="string"||!pattern.test(id)||hasResult(id))continue;
+   const a=activity(id);if(!a)continue;
+   const entry=normalizeObservation(id,{kind:a.mode==="manual"?"manual":"legacy-completed"});if(entry)legacy.push(entry);
+  }
+ }
+ return [...legacy,...existing].slice(-500);
 }
-export function overview(history){const counts={passed:0,retry:0,practised:0,new:0};for(const a of activities())counts[activityState(history,a.id).status]++;return counts;}
+function writeHistory(storage,events){try{storage.setItem(KEY,JSON.stringify({version:2,events:events.slice(-500)}));return true;}catch{return false;}}
+export function readHistory(storage){
+ const raw=parseStored(storage,KEY),events=snapshot(storage);
+ if(raw?.version!==2)writeHistory(storage,events);
+ return events;
+}
+export function observe(storage,id,event){
+ if(event?.kind==="legacy-completed")return false;
+ const entry=normalizeObservation(id,event);if(!entry)return false;
+ const history=snapshot(storage);history.push(entry);return writeHistory(storage,history);
+}
+export function stateLabel(status){return ({new:"À découvrir",retry:"À retravailler",passed:"Dernier test réussi",practised:"Pratique déclarée",previous:"Terminé auparavant · à revérifier"})[status]||"À découvrir";}
+export function activityState(history,id){
+ const rows=history.filter(e=>e.activity===id),last=rows.filter(e=>e.kind==="test"||e.kind==="manual"||e.kind==="legacy-completed").at(-1);
+ return {attempts:rows.filter(e=>e.kind==="test").length,status:!last?"new":last.kind==="manual"?"practised":last.kind==="legacy-completed"?"previous":last.passed?"passed":"retry",mastery:false};
+}
+export function overview(history){const counts={passed:0,retry:0,practised:0,previous:0,new:0};for(const a of activities())counts[activityState(history,a.id).status]++;return counts;}
 export function guidance(id,history,event){
  const a=activity(id);if(!a)return null;
  const diagnostic=diagnose(event);
- const related=history.filter(e=>e.activity===id&&e.kind!=="manual");
+ const related=history.filter(e=>e.activity===id&&["test","prediction"].includes(e.kind));
  const clean=normalizeObservation(id,event);
  const events=clean?[...related,clean]:related;
  const advice=recommend(a.concept,events,graph);
