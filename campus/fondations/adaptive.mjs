@@ -16,7 +16,8 @@ export function recordObservation(id,event){
  const concept=concepts[id];if(!concept)return;
  const entry={concept,kind:event.kind,passed:event.passed,assisted:event.assisted};
  if(event.kind==="compile-error")entry.stderr=String(event.stderr||"").slice(0,500);
+ showAdaptiveAdvice(id,entry);
  history.push(entry);history=history.slice(-300);
  try{localStorage.setItem(KEY,JSON.stringify(history));persisted=true;}catch{persisted=false;}
- showAdaptiveAdvice(id,entry);
+
 }
