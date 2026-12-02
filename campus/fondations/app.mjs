@@ -1,6 +1,7 @@
 import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
+import {recordObservation,showAdaptiveAdvice} from "./adaptive.mjs";
 const $=id=>document.getElementById(id);
 const write=(id,value)=>{$(id).textContent=String(value);};
 const element=(tag,className,text)=>{
@@ -208,7 +209,7 @@ function renderLesson(){
  $("test-explanation").hidden=true;$("test-explanation").textContent="";
  $("resume-button").disabled=index>=lessons.length-1;
  $("previous-lesson").disabled=index===0;
- progress();drawNavigation();save();
+ progress();drawNavigation();save();showAdaptiveAdvice(lesson.id);
 }
 function selectLesson(number,scroll){
  if(number<0||number>=lessons.length)return;
@@ -260,7 +261,7 @@ function showCompletion(){
  const lesson=current();
  write("complete-title",index===lessons.length-1?"Parcours terminé !":"Mission réussie !");
  write("complete-description",index===lessons.length-1
-  ?"Tu as validé la mission finale. Tu sais maintenant construire un programme avec variables, conditions, boucles et fonctions."
+  ?"Tu as validé les tests de la mission finale. Des exercices nouveaux permettront de vérifier ta maîtrise."
   :"Ton code a réellement passé les tests de « "+lesson.title+" ». Tu peux avancer vers une nouvelle notion.");
  $("continue-lesson").disabled=index>=lessons.length-1;
  const dialog=$("completion-dialog");
@@ -269,6 +270,7 @@ function showCompletion(){
 function startRun(mode="run"){
  if(isRunning)return;
  const lesson=current(),source=code();
+ const assisted=hintClicks>0;
  if(!source.trim()){write("result-console","Écris d'abord ton programme C.");return;}
  if(source.length>12000){write("result-console","Limite de 12 000 caractères atteinte.");return;}
  storeCode();
@@ -315,8 +317,10 @@ function startRun(mode="run"){
   const outputRow=error||rows[0];
   write("result-console",error?(error.stderr||"Une erreur a interrompu l'exécution."):(rows[0]?.stdout||"(aucune sortie)"));
   write("runtime-status",error?(error.phase==="compile"?"ERREUR DE COMPILATION":"ERREUR D'EXÉCUTION"):"EXÉCUTÉ");
+  if(mode!=="test"&&error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
   if(mode==="test"){
    const validated=showTestResults(rows,allCases);
+   recordObservation(lesson.id,error?.phase==="compile"?{kind:"compile-error",stderr:error.stderr}:{kind:"test",passed:validated,assisted});
    const message=validated?"Bravo ! Tous les cas demandés ont été vérifiés.":explainFailure(error?.stderr,!!error&&error.phase==="compile");
    if(!validated){
     if(error){showDiagnostic(explainCompilationFailure(error.stderr));}
@@ -452,6 +456,7 @@ $("trace-previous").addEventListener("click",()=>{traceIndex=Math.max(0,traceInd
 $("trace-next").addEventListener("click",()=>{traceIndex=Math.min(current().trace.length-1,traceIndex+1);showTrace();});
 $("check-prediction").addEventListener("click",()=>{
  const feedback=answerPrediction(current(),selectedPrediction);
+ recordObservation(current().id,{kind:"prediction",passed:feedback.correct});
  const node=$("prediction-feedback");node.hidden=false;
  node.classList.toggle("incorrect",!feedback.correct);
  node.textContent=(feedback.correct?"✓ Bien vu ! ":"Pas tout à fait. ")+feedback.explanation;
