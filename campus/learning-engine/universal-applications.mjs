@@ -1,23 +1,8 @@
+import {practiceList} from "../labs/practice.mjs";
 import {applicationFor} from "./application-graph.mjs";
 import {activity,activities} from "./orchestrator.mjs";
 const foundationTopics={"f01":"diagnostics","f02":"diagnostics","f03":"stock","f04":"diagnostics","f05":"calcul","f06":"calcul","f07":"calcul","f08":"stock","f09":"calcul","f10":"stock","f11":"stock","f12":"decision","f13":"decision","f14":"stock","f15":"decision","f16":"calcul","f17":"calcul","f18":"calcul"};
-const additional=[{
-  "id": "python-leap",
-  "language": "python",
-  "topic": "decision",
-  "title": "Calendrier de réservation",
-  "description": "Déterminer combien de jours comporte février pour une année donnée.",
-  "source": "def jours_fevrier(annee):\n    bissextile = annee % 400 == 0 or (annee % 4 == 0 and annee % 100 != 0)\n    return 29 if bissextile else 28\n\nprint(jours_fevrier(2000))\nprint(jours_fevrier(1900))\n",
-  "expected": "29\n28\n"
-},{
-  "id": "python-two-fer",
-  "language": "python",
-  "topic": "diagnostics",
-  "title": "Message de bienvenue",
-  "description": "Personnaliser un message, y compris lorsque le prénom est inconnu.",
-  "source": "def bienvenue(nom='visiteur'):\n    return f'Bonjour {nom} !'\n\nprint(bienvenue())\nprint(bienvenue('Alice'))\n",
-  "expected": "Bonjour visiteur !\nBonjour Alice !\n"
-},
+const additional=[...[
   {
     "id": "c-hello",
     "language": "c",
@@ -121,66 +106,8 @@ const additional=[{
     "title": "Tableau de bord d’inventaire",
     "description": "Afficher une mesure d’inventaire fictive avec son libellé.",
     "source": "<section aria-labelledby=\"stock-title\">\n  <h2 id=\"stock-title\">Inventaire (exemple)</h2>\n  <p>Articles disponibles : <strong>15</strong></p>\n</section>"
-  },
-  {
-    "id": "python-hello",
-    "language": "python",
-    "topic": "diagnostics",
-    "title": "Message réutilisable",
-    "description": "Produire un message à réutiliser dans un journal ou une interface.",
-    "source": "def etat_service():\n    return 'Service pret'\n\nprint(etat_service())\n",
-    "expected": "Service pret\n"
-  },
-  {
-    "id": "python-stock",
-    "language": "python",
-    "topic": "stock",
-    "title": "Alerte de réapprovisionnement",
-    "description": "Filtrer les petites quantités dans une liste de stock.",
-    "source": "for quantite in [12, 3, 0]:\n    if quantite < 5:\n        print(quantite)\n",
-    "expected": "3\n0\n"
-  },
-  {
-    "id": "python-total",
-    "language": "python",
-    "topic": "calcul",
-    "title": "Montant d’une ligne de facture",
-    "description": "Calculer une ligne en centimes sans utiliser de nombres décimaux.",
-    "source": "def montant(prix_centimes, quantite):\n    return prix_centimes * quantite\n\nprint(montant(250, 3))\n",
-    "expected": "750\n"
-  },
-  {
-    "id": "sql-stock",
-    "language": "sql",
-    "topic": "stock",
-    "title": "Liste des articles à commander",
-    "description": "Extraire des lignes de la table stock du laboratoire.",
-    "source": "SELECT nom, quantite FROM stock WHERE quantite < 5 ORDER BY quantite;\n",
-    "expected": [
-      [
-        "Ecran",
-        0
-      ],
-      [
-        "Souris",
-        3
-      ]
-    ]
-  },
-  {
-    "id": "sql-total",
-    "language": "sql",
-    "topic": "stock",
-    "title": "Indicateur d’inventaire",
-    "description": "Calculer un total pour alimenter un tableau de bord.",
-    "source": "SELECT SUM(quantite) AS total FROM stock;\n",
-    "expected": [
-      [
-        15
-      ]
-    ]
   }
-];
+],...practiceList().map(e=>({id:e.id,language:e.language,...e.learning.application}))];
 const langNames={c:"C",js:"JavaScript",web:"HTML/CSS",python:"Python",sql:"SQL"};
 export const topicNames=Object.freeze({diagnostics:"Diagnostics et maintenance",calcul:"Calculs et facturation",stock:"Stocks et données",decision:"Décisions et automatisation",interface:"Interfaces web"});
 const known=new Map(additional.map(e=>[e.id,e]));

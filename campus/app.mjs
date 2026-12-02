@@ -5,9 +5,11 @@ import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 
 import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage,stateLabel} from "./learning-engine/orchestrator.mjs";
 import {mountApplication} from "./learning-engine/universal-applications.mjs";
+import {practiceList} from "./labs/practice.mjs";
 const $=id=>document.getElementById(id);
 const put=(id,value)=>{$(id).textContent=String(value)};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
+for(const language of ["python","sql"]){const label=document.querySelector("."+language+"-feature .feature-type");if(label)label.textContent=practiceList(language).length+" exercices · Atelier libre";}
 const state=readState(localStorage,projectMap);
 let libraryFilter="all", sidebarFilter="all",working=false,request=0,abortRun=null,hintLevel=0;
 let learningStep=0,selectedAnswer=null,quizChecked=false;
