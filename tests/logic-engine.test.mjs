@@ -6,3 +6,8 @@ test('extra iteration',()=>{const r=compareBehavior('0\n1','0\n1\n2');assert.equ
 test('missing output',()=>assert.equal(compareBehavior('0\n1','0').kind,'missing-output'));
 test('wrong value',()=>assert.equal(compareBehavior('3','4').kind,'different-output'));
 test('no unsupported diagnosis',()=>assert.match(explainBehavior(compareBehavior('3','4')),/reste à confirmer/));
+
+test('empty actual',()=>assert.equal(compareBehavior('x','').kind,'missing-output'));
+test('empty expected',()=>assert.equal(compareBehavior('','x').kind,'extra-output'));
+test('strict whitespace',()=>assert.equal(compareBehavior('x',' x',{strict:true}).kind,'different-output'));
+test('default normalization',()=>assert.equal(compareBehavior('x',' x').status,'match'));

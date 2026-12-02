@@ -1,10 +1,10 @@
 // Behavioral evidence only: no inferred source-level cause.
-export function compareBehavior(expected,actual){
+export function compareBehavior(expected,actual,{strict=false}={}){
  if(typeof expected!=="string"||typeof actual!=="string")throw new TypeError("Expected text");
- const normalize=s=>s.replace(/\r\n?/g,"\n").trim();
+ const normalize=s=>strict?s:s.replace(/\r\n?/g,"\n").trim();
  const a=normalize(actual),e=normalize(expected);
  if(a===e)return {status:"match",cause:null};
- const x=e.split("\n"),y=a.split("\n");
+ const x=e===""?[]:e.split("\n"),y=a===""?[]:a.split("\n");
  let i=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;
  return {status:"mismatch",cause:null,line:i+1,expected:x[i]??null,actual:y[i]??null,kind:i===x.length?"extra-output":i===y.length?"missing-output":"different-output"};
 }
