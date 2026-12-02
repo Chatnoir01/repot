@@ -33,7 +33,8 @@ for(const [path,pkg] of Object.entries(lock.packages||{})){
  assert.ok(files.length,"Missing license notice for "+path);
  for(const name of files){const dest="campus/labs/vendor-notices/"+path.replaceAll("/","__")+"/"+name;copy(dest,join(base,name));notices.push({package:path,version:pkg.version,notice:dest});}
 }
-writeFileSync(join(out,"campus/labs/vendor-notices/index.json"),JSON.stringify(notices,null,2));
+const noticeIndex="campus/labs/vendor-notices/index.json";
+const noticeBytes=Buffer.from(JSON.stringify(notices,null,2));writeFileSync(join(out,noticeIndex),noticeBytes);manifest.push({path:noticeIndex,bytes:noticeBytes.length,sha256:createHash("sha256").update(noticeBytes).digest("hex")});
 for(const required of ["index.html","campus/index.html","campus/labs/index.html","campus/universal/index.html",bundle,"campus/labs/lucide-LICENSE.txt"])assert.ok(manifest.some(x=>x.path===required),"Missing public file: "+required);
 assert.ok(!manifest.some(x=>x.path.startsWith("campus/universal/quarantine/")));
 writeFileSync(join(out,"release-manifest.json"),JSON.stringify({version:1,files:manifest.sort((a,b)=>a.path.localeCompare(b.path))},null,2));

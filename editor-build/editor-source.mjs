@@ -3,6 +3,7 @@ import {EditorState} from "@codemirror/state";
 import {python} from "@codemirror/lang-python";
 import {sql,SQLite} from "@codemirror/lang-sql";
 import {summarizeTree} from "./syntax-observer.mjs";
+export {EditorView};
 const max=16000;
 export function analyzeSource(doc,lang){if(typeof doc!=="string"||doc.length>max||!["python","sql"].includes(lang))throw Error("Invalid source");const support=lang==="sql"?sql({dialect:SQLite}):python();return summarizeTree(support.language.parser.parse(doc),doc);}
 
