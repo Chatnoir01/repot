@@ -1,6 +1,7 @@
 import {searchLanguages,language} from "./languages.mjs";
 import {destinationFor,filterReferences,upstreamURL} from "./catalog-routing.mjs";
 import {practiceList} from "../labs/practice.mjs";
+import {readObservations,practiceStatus} from "../labs/practice-tutor.mjs";
 const $=id=>document.getElementById(id);
 function el(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;}
 let showAll=false;
@@ -11,4 +12,5 @@ function renderReferences(reset=false){if(reset)offset=0;const matches=filterRef
 $("load-exercises").addEventListener("click",async()=>{const btn=$("load-exercises");btn.disabled=true;$("exercise-count").textContent="Chargement…";try{const res=await fetch("./exercism-snapshot.json");if(!res.ok)throw Error("HTTP "+res.status);const data=await res.json();if(data.version!==1||!Array.isArray(data.records)||data.records.length>20000)throw Error("Catalogue invalide");records=data.records.filter(r=>r&&typeof r.title==="string"&&typeof r.slug==="string"&&upstreamURL(r)&&language(r.language));for(const id of [...new Set(records.map(r=>r.language))].sort()){const opt=el("option",language(id).name);opt.value=id;$("exercise-language").append(opt);}$("exercise-filters").hidden=false;btn.hidden=true;renderReferences(true);}catch(e){$("exercise-count").textContent="Catalogue indisponible. Réessaie.";}finally{btn.disabled=false;}});
 $("exercise-query").addEventListener("input",()=>renderReferences(true));$("exercise-language").addEventListener("change",()=>renderReferences(true));$("more").addEventListener("click",()=>renderReferences());
 
-for(const r of practiceList()){const li=el("li"),a=el("a","Ouvrir l’exercice");a.href="../labs/index.html?exercise="+r.id;li.dataset.language=r.language;const mark=el("span",r.language==="python"?"Py":"SQL");mark.className="practice-mark";mark.setAttribute("aria-hidden","true");const meta=el("span",(language(r.language)?.name||r.language)+" · "+r.concept);meta.className="practice-meta";li.append(mark,el("strong",r.title),meta,a);$("local-exercises").append(li);}
+const observations=readObservations((()=>{try{return window.localStorage;}catch{return null;}})());
+for(const r of practiceList()){const li=el("li"),a=el("a","Ouvrir l’exercice");a.href="../labs/index.html?exercise="+r.id;li.dataset.language=r.language;const mark=el("span",r.language==="python"?"Py":"SQL");mark.className="practice-mark";mark.setAttribute("aria-hidden","true");const meta=el("span",(language(r.language)?.name||r.language)+" · "+r.concept);meta.className="practice-meta";const status=practiceStatus(observations,r.id),stamp=el("span",status.label);stamp.className="practice-observation";stamp.dataset.state=status.state;li.append(mark,el("strong",r.title),meta,stamp,a);$("local-exercises").append(li);}

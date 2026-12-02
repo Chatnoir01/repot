@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {basketModel,stockModel} from "../campus/labs/concept-demo.mjs";
+test("basket changes with each parameter, including zero",()=>{assert.equal(basketModel(4,3).total,12);assert.equal(basketModel(9,0).total,0);assert.equal(basketModel(100,20).total,2000);assert.throws(()=>basketModel(-1,3));});
+test("strict threshold never includes equality",()=>{assert.deepEqual(stockModel(5).filter(x=>x.kept).map(x=>x.quantity),[0,3]);assert.deepEqual(stockModel(6).filter(x=>x.kept).map(x=>x.quantity),[0,3,5]);assert.equal(stockModel(0).filter(x=>x.kept).length,0);assert.throws(()=>stockModel(16));});
