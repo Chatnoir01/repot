@@ -5,6 +5,7 @@ on:
       - 'campus/**'
       - 'scripts/essential-smoke.mjs'
       - 'tests/essential-directory.test.mjs'
+      - 'tests/course-map.test.mjs'
       - 'tests/practice-schema.test.mjs'
       - 'scripts/design-smoke.mjs'
       - 'scripts/shared-learning-smoke.mjs'
@@ -34,7 +35,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-audit --no-fund playwright@1.56.1
       - run: node --test tests/practice-schema.test.mjs tests/practice.test.mjs tests/practice-tutor.test.mjs tests/orchestrator.test.mjs tests/universal-applications.test.mjs
-      - run: node --test tests/essential-directory.test.mjs
+      - run: node --test tests/essential-directory.test.mjs tests/course-map.test.mjs
       - run: node scripts/labs-smoke.mjs
       - run: npm install --prefix editor-build --ignore-scripts --no-audit --no-fund
       - run: npm ls --prefix editor-build @codemirror/state
