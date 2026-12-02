@@ -1,0 +1,3 @@
+# Parcours essentiel
+
+Point d’entrée allégé sur les activités existantes, sans duplication de moteur. Les anciens chemins restent disponibles. Six références couvrent cinq langages. Aucun PDF intégré ni téléchargé localement à ce stade. Pour récupérer les fichiers hors du dépôt : `node scripts/download-course-sources.mjs` (Node 22+). Dossier frère devlab-course-cache, contrôle de signature PDF, limite 40 Mio, empreinte SHA-256 et manifeste. Avant adaptation : vérifier les droits de la section, citer auteur/source/version/pages, tester les exemples. Les sources NC restent de consultation pour une éventuelle offre commerciale ; respecter le partage à l’identique des adaptations BY-SA.
