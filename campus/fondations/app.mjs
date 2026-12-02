@@ -1,3 +1,4 @@
+import {applicationFor} from "../learning-engine/application-graph.mjs";
 import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
@@ -195,6 +196,16 @@ function renderLesson(){
  write("lesson-duration",index<5?"8 MIN":index<13?"12 MIN":"16 MIN");
  write("lesson-tag",module.subtitle.toUpperCase());
  write("concept-text",lesson.concept);
+ const example=applicationFor(lesson.id);
+ let applications=$("application-example");
+ if(!applications){applications=element("section","");applications.id="application-example";$("concept-text").after(applications);}
+ applications.replaceChildren();applications.hidden=!example;
+ if(example){
+  applications.append(element("h3","","Application concrète : "+example.title),element("p","",example.description));
+  const details=element("details",""),summary=element("summary","","Voir un exemple C autonome"),pre=element("pre","");
+  pre.append(element("code","",example.source));details.append(summary,pre);applications.append(details);
+ }
+
  write("analogy-text",lesson.analogy);
  write("mission-text",lesson.mission);
  write("lesson-recap",lesson.recap);
