@@ -7,7 +7,7 @@ export const KEY="devlab-learning-observations-v1";
 const definitions={
  "f01":"output","f02":"output","f03":"variable","f04":"source-reading","f05":"arithmetic","f06":"arithmetic","f07":"arithmetic","f08":"assignment","f09":"arithmetic","f10":"condition","f11":"condition","f12":"condition","f13":"condition","f14":"loop-boundary","f15":"loop-boundary","f16":"function-call","f17":"arithmetic","f18":"stock-project",
  "c-hello":"output","c-functions":"function-call","c-budget":"condition","c-arrays":"array-traversal","js-first":"function-call","js-access":"condition","js-cart":"array-traversal","js-scores":"condition","web-hero":"web-structure","web-cards":"web-layout","web-profile":"web-structure","web-dashboard":"web-layout",
- "python-hello":"function-call","python-stock":"condition","python-total":"function-call","sql-stock":"query-filter","sql-total":"query-aggregate"
+ "python-leap":"condition","python-two-fer":"function-call","python-hello":"function-call","python-stock":"condition","python-total":"function-call","sql-stock":"query-filter","sql-total":"query-aggregate"
 };
 const graph=createGraph({output:[],variable:[],"source-reading":[],arithmetic:["variable"],assignment:["variable"],condition:["variable"],"loop-boundary":["condition","assignment"],"function-call":["variable"],"array-traversal":["loop-boundary"],"stock-project":["condition","arithmetic"],"web-structure":[],"web-layout":["web-structure"],"query-filter":["condition"],"query-aggregate":["arithmetic"]});
 export function activity(id){return Object.hasOwn(definitions,id)?{id,concept:definitions[id],mode:id.startsWith("web-")?"manual":"test"}:null;}

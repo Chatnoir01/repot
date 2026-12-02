@@ -7,6 +7,7 @@ on:
       - 'scripts/shared-learning-smoke.mjs'
       - 'scripts/application-graph-smoke.mjs'
       - 'scripts/verify-application-examples.mjs'
+      - 'scripts/verify-reviewed-python.mjs'
       - 'editor-build/**'
       - 'scripts/editor-smoke.mjs'
       - 'scripts/practice-smoke.mjs'
@@ -38,6 +39,7 @@ jobs:
       - run: node scripts/design-smoke.mjs
       - run: node scripts/shared-learning-smoke.mjs
       - run: node scripts/verify-application-examples.mjs
+      - run: node scripts/verify-reviewed-python.mjs
       - run: node scripts/application-graph-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:

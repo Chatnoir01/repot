@@ -1,7 +1,23 @@
 import {applicationFor} from "./application-graph.mjs";
 import {activity,activities} from "./orchestrator.mjs";
 const foundationTopics={"f01":"diagnostics","f02":"diagnostics","f03":"stock","f04":"diagnostics","f05":"calcul","f06":"calcul","f07":"calcul","f08":"stock","f09":"calcul","f10":"stock","f11":"stock","f12":"decision","f13":"decision","f14":"stock","f15":"decision","f16":"calcul","f17":"calcul","f18":"calcul"};
-const additional=[
+const additional=[{
+  "id": "python-leap",
+  "language": "python",
+  "topic": "decision",
+  "title": "Calendrier de réservation",
+  "description": "Déterminer combien de jours comporte février pour une année donnée.",
+  "source": "def jours_fevrier(annee):\n    bissextile = annee % 400 == 0 or (annee % 4 == 0 and annee % 100 != 0)\n    return 29 if bissextile else 28\n\nprint(jours_fevrier(2000))\nprint(jours_fevrier(1900))\n",
+  "expected": "29\n28\n"
+},{
+  "id": "python-two-fer",
+  "language": "python",
+  "topic": "diagnostics",
+  "title": "Message de bienvenue",
+  "description": "Personnaliser un message, y compris lorsque le prénom est inconnu.",
+  "source": "def bienvenue(nom='visiteur'):\n    return f'Bonjour {nom} !'\n\nprint(bienvenue())\nprint(bienvenue('Alice'))\n",
+  "expected": "Bonjour visiteur !\nBonjour Alice !\n"
+},
   {
     "id": "c-hello",
     "language": "c",
