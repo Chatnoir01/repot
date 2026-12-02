@@ -1,0 +1,2 @@
+# Experience V4
+Three coordinated pages: Campus, Library, Python/SQL Workshop. New local visual system, accessible navigation, exercise-first information architecture, five executable language destinations by default, full registry on demand/search, real expected output before running, differentiated feedback and contextual hint controls. Existing IDs and runtime APIs retained. No analytics, no claimed retention improvement. Browser smoke captures real screenshots at desktop, tablet and mobile sizes; visual review still required before describing them as final.
