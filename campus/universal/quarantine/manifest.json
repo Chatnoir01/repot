@@ -60,6 +60,72 @@
         "instructions-review",
         "native-runner-validation"
       ]
+    },
+    {
+      "id": "rust-practice-hello-world",
+      "language": "rust",
+      "track": "rust",
+      "status": "quarantine",
+      "repository": "https://github.com/exercism/rust",
+      "commit": "3ecbfa8c936c1dc4e2621acf5582617244482b8b",
+      "license": "MIT",
+      "licenseBlob": "90e73be03b5e239275cce1821bbd742e63a502a3",
+      "noticePath": "campus/universal/quarantine/EXERCISM-LICENSE.txt",
+      "files": [
+        {
+          "role": "starter",
+          "sourcePath": "exercises/practice/hello-world/src/lib.rs",
+          "localPath": "campus/universal/quarantine/rust/hello-world/src/lib.rs",
+          "blob": "05f6f4a94e4bcd7a53ce4266a787267214176042"
+        },
+        {
+          "role": "starter",
+          "sourcePath": "exercises/practice/hello-world/Cargo.toml",
+          "localPath": "campus/universal/quarantine/rust/hello-world/Cargo.toml",
+          "blob": "e780cd474099c3a8730b27f18f65778531a8d717"
+        },
+        {
+          "role": "test",
+          "sourcePath": "exercises/practice/hello-world/tests/hello_world.rs",
+          "localPath": "campus/universal/quarantine/rust/hello-world/tests/hello_world.rs",
+          "blob": "7c7bfbaa4ae8d642f0ce13d56d3759d9e6e06020"
+        }
+      ],
+      "blockers": [
+        "file-level-license-review",
+        "instructions-review",
+        "native-runner-validation"
+      ]
+    },
+    {
+      "id": "go-practice-hello-world",
+      "language": "go",
+      "track": "go",
+      "status": "quarantine",
+      "repository": "https://github.com/exercism/go",
+      "commit": "2f585bfb2d747b57b1031585de881d36902fd635",
+      "license": "MIT",
+      "licenseBlob": "90e73be03b5e239275cce1821bbd742e63a502a3",
+      "noticePath": "campus/universal/quarantine/EXERCISM-LICENSE.txt",
+      "files": [
+        {
+          "role": "starter",
+          "sourcePath": "exercises/practice/hello-world/hello_world.go",
+          "localPath": "campus/universal/quarantine/go/hello-world/hello_world.go",
+          "blob": "1ab86f8d79dd7af6d166d3e488da4e11b988b090"
+        },
+        {
+          "role": "test",
+          "sourcePath": "exercises/practice/hello-world/hello_world_test.go",
+          "localPath": "campus/universal/quarantine/go/hello-world/hello_world_test.go",
+          "blob": "21da7c4b6f093919d64bf829ceeea9400cb0c6fc"
+        }
+      ],
+      "blockers": [
+        "file-level-license-review",
+        "instructions-review",
+        "native-runner-validation"
+      ]
     }
   ]
 }
