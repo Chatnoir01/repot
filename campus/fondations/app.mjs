@@ -1,5 +1,5 @@
 import {observe as observeShared,browserStorage} from "../learning-engine/orchestrator.mjs";
-import {applicationFor} from "../learning-engine/application-graph.mjs";
+import {mountApplication} from "../learning-engine/universal-applications.mjs";
 import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
@@ -30,7 +30,7 @@ function loadProgress(){
  return defaults;
 }
 const state=loadProgress();
-let index=0,traceIndex=0,selectedPrediction=null,activeWorker=null,timeout=null,runNumber=0,isRunning=false,hintClicks=0;
+let index=Math.max(0,lessons.findIndex(l=>l.id===new URLSearchParams(location.search).get("lesson"))),traceIndex=0,selectedPrediction=null,activeWorker=null,timeout=null,runNumber=0,isRunning=false,hintClicks=0;
 let actualTrace=[],actualTraceIndex=0,observingAbort=null,diagnosticLine=null;
 const current=()=>lessons[index];
 function save(){
@@ -201,15 +201,9 @@ function renderLesson(){
  write("lesson-duration",index<5?"8 MIN":index<13?"12 MIN":"16 MIN");
  write("lesson-tag",module.subtitle.toUpperCase());
  write("concept-text",lesson.concept);
- const example=applicationFor(lesson.id);
  let applications=$("application-example");
  if(!applications){applications=element("section","");applications.id="application-example";$("concept-text").after(applications);}
- applications.replaceChildren();applications.hidden=!example;
- if(example){
-  applications.append(element("h3","","Dans la vraie vie : "+example.title),element("p","",example.description));
-  const details=element("details",""),summary=element("summary","","Voir un exemple C autonome"),pre=element("pre","");
-  pre.append(element("code","",example.source));details.append(summary,pre);applications.append(details);
- }
+ mountApplication(applications,lesson.id,"subpage");
 
  write("analogy-text",lesson.analogy);
  write("mission-text",lesson.mission);

@@ -96,7 +96,7 @@ const examples = [
     "concept": "for",
     "title": "Gestionnaire de stock",
     "description": "Parcourir des quantités et signaler les ruptures proches.",
-    "source": "#include <stdio.h>\nint main(void) {\n    int stock[] = {12, 0, 3, 25, 1};\n    for (int i = 0; i < 5; i++) {\n        if (stock[i] < 5) printf(\"Alerte produit %d\\n\", i + 1);\n    }\n    return 0;\n}\n"
+    "source": "#include <stdio.h>\nint main(void) {\n    int stock[] = {12, 0, 3, 25, 1};\n    int i;\n    for (i = 0; i < 5; i++) {\n        if (stock[i] < 5) printf(\"Alerte produit %d\\n\", i + 1);\n    }\n    return 0;\n}\n"
   },
   {
     "id": "f15",

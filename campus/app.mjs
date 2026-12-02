@@ -4,6 +4,7 @@ import {runJavaScript,runCWorker,previewWeb,normalized} from "./runner.mjs";
 import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 
 import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage,stateLabel} from "./learning-engine/orchestrator.mjs";
+import {mountApplication} from "./learning-engine/universal-applications.mjs";
 const $=id=>document.getElementById(id);
 const put=(id,value)=>{$(id).textContent=String(value)};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
@@ -41,8 +42,9 @@ function workspace(){
  return state.workspaces[project.id];
 }
 if(!state.active||!findProject(state.active))state.active=projects[0].id;
-const requestedTrack=new URLSearchParams(location.search).get("track");
-if(["c","js","web"].includes(requestedTrack)&&currentProject().track!==requestedTrack){const first=projects.find(p=>p.track===requestedTrack);if(first)state.active=first.id;}
+const params=new URLSearchParams(location.search),requestedTrack=params.get("track"),requestedProject=params.get("project");
+if(Object.hasOwn(projectMap,requestedProject))state.active=requestedProject;
+else if(["c","js","web"].includes(requestedTrack)&&currentProject().track!==requestedTrack){const first=projects.find(p=>p.track===requestedTrack);if(first)state.active=first.id;}
 function persist(){
  const ok=saveState(localStorage,state);
  put("save-status",ok?"SAUVEGARDÉ LOCALEMENT":"STOCKAGE INDISPONIBLE");
@@ -133,7 +135,7 @@ function progress(){
  $("progress-ring").setAttribute("aria-valuenow",String(count));
 }
 function renderGuide(){
- const p=currentProject();
+ const p=currentProject();mountApplication($("application-example"),p.id);
  put("guide-concept",p.guide.concept);
  put("guide-pitfall",p.guide.pitfall);
  put("guide-review",p.guide.review);
