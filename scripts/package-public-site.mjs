@@ -20,6 +20,12 @@ for(const path of tracked){
  if(path.startsWith("campus/universal/quarantine/"))continue;
  const dir=path.split("/")[0];if(rootFiles.has(path)||(publicDirs.has(dir)&&extensions.test(path)))copy(path);
 }
+const compilerPins={"academy-v4/compiler.wasm":"5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49","academy-v4/assembler.wasm":"6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef"};
+for(const [path,expected] of Object.entries(compilerPins)){
+ assert.ok(existsSync(join(root,path)),"Missing verified C runtime: "+path);
+ assert.equal(createHash("sha256").update(readFileSync(join(root,path))).digest("hex"),expected,"C runtime digest mismatch: "+path);
+ if(!manifest.some(x=>x.path===path))copy(path);
+}
 const bundle="campus/labs/editor.bundle.mjs";
 assert.ok(existsSync(join(root,bundle)),"Build the editor before packaging");if(!manifest.some(x=>x.path===bundle))copy(bundle);
 if(existsSync(join(root,bundle+".LEGAL.txt")))copy(bundle+".LEGAL.txt");
