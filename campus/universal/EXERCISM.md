@@ -1,0 +1,2 @@
+# Exercism discovery snapshot
+Metadata only. No instructions, starter files, solutions or test bodies are included. Source titles, slugs, UUIDs and links identify upstream records. All records remain discovered, not approved for redistribution or execution. Each language needs its own pinned license review, source-file manifest, adapter, and runner verification. Regeneration must read pinned config.json and fail closed on invalid data. Unknown statuses are conservatively excluded. The initial four tracks were read at the commits listed in snapshot.json.
