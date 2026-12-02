@@ -1,0 +1,22 @@
+name: Browser Python and SQL labs
+on:
+  pull_request:
+    paths:
+      - 'campus/labs/**'
+      - 'scripts/labs-smoke.mjs'
+      - '.github/workflows/browser-labs.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1
+      - run: node scripts/labs-smoke.mjs
