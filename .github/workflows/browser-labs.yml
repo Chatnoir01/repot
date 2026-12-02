@@ -2,7 +2,8 @@ name: Browser Python and SQL labs
 on:
   pull_request:
     paths:
-      - 'campus/labs/**'
+      - 'campus/**'
+      - 'scripts/design-smoke.mjs'
       - 'editor-build/**'
       - 'scripts/editor-smoke.mjs'
       - 'scripts/practice-smoke.mjs'
@@ -31,6 +32,12 @@ jobs:
       - run: npm run --prefix editor-build build
       - run: node scripts/editor-smoke.mjs
       - run: node scripts/practice-smoke.mjs
+      - run: node scripts/design-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devlab-design-screenshots
+          path: design-screenshots/
+          if-no-files-found: error
       - name: Fetch and verify the C runtime
         run: |
           curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/compiler.wasm -o academy-v4/compiler.wasm

@@ -4,16 +4,17 @@
  <meta charset="utf-8">
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="theme-color" content="#0b1117">
- <meta name="description" content="DEV/LAB Campus : apprends à programmer en C, JavaScript et HTML/CSS à travers des projets, un éditeur, des tests réels et un espace de travail sauvegardé localement.">
+ <meta name="description" content="DEV/LAB Campus : apprends à programmer en C, JavaScript, Python, SQL et HTML/CSS à travers des projets, un éditeur, des tests réels et un espace de travail sauvegardé localement.">
  <meta name="referrer" content="no-referrer">
  <meta property="og:title" content="DEV/LAB Campus — Apprendre en construisant">
- <meta property="og:description" content="Trois environnements de pratique, des projets concrets et du vrai code à exécuter.">
+ <meta property="og:description" content="Cinq environnements de pratique, des projets concrets et du vrai code à exécuter.">
  <title>DEV/LAB Campus — Une véritable école du code à construire</title>
  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
  <link rel="stylesheet" href="styles.css">
  <link rel="stylesheet" href="fondations-entry.css">
  <link rel="stylesheet" href="guided.css">
  <link rel="stylesheet" href="campus-v3.css">
+ <link rel="stylesheet" href="experience-v4.css">
  <script type="module" src="app.mjs"></script>
 </head>
 <body>
@@ -21,13 +22,13 @@
 <header class="site-header">
  <div class="header-content">
   <a href="../index.html" class="brand" aria-label="Retour au site DEV/LAB"><span class="brand-icon" aria-hidden="true">⌘</span><span>DEV<span class="acid">/</span>LAB</span><span class="brand-word">CAMPUS</span></a>
-  <nav aria-label="Navigation du campus" class="site-navigation"><a href="#paths">Parcours</a><a href="#studio">Mon studio</a><a href="#project-library">Projets</a></nav>
+  <nav aria-label="Navigation du campus" class="site-navigation"><a href="#paths">Langages</a><a href="universal/index.html">Bibliothèque</a><a href="#studio">Mon studio</a><a href="#project-library">Projets</a></nav>
   <div class="header-actions"><span class="online-chip"><span class="small-dot"></span> </span><a href="../academy-v4/index.html" class="older-link">Ancienne Academy <span aria-hidden="true">↗</span></a></div>
  </div>
 </header>
 <main>
 <section class="lab-home" aria-labelledby="hero-title">
- <div class="lab-welcome"><div><p class="lab-kicker">Ton espace de création</p><h1 id="hero-title">Qu’est-ce qu’on construit aujourd’hui ?</h1><p>Une idée, quelques lignes de code, un résultat. Commence où tu veux.</p></div><a class="lab-link" href="fondations/index.html">Découvrir les bases <span aria-hidden="true">→</span></a></div>
+ <div class="lab-welcome"><div><p class="lab-kicker">Ton espace de création</p><h1 id="hero-title">Apprends en construisant.</h1><p>Comprends une notion, écris ton propre code et transforme tes idées en projets. À ton rythme.</p></div><a class="lab-link" href="fondations/index.html">Découvrir les bases <span aria-hidden="true">→</span></a></div>
  <div class="lab-resume"><div class="lab-resume-copy"><span id="home-resume-label" class="lab-kicker">Ton premier projet</span><h2 id="home-project-title">Ton premier programme</h2><p id="home-project-description">Un espace pour essayer, comprendre et créer.</p><a class="lab-primary" href="#studio" id="home-resume">Ouvrir mon studio <span aria-hidden="true">→</span></a><p class="lab-local">Sauvegarde sur ton appareil · Sans compte</p></div><div class="lab-art"><svg viewBox="0 0 360 250" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect x="14" y="26" width="332" height="198" rx="22" fill="#dbe6cc"/><rect x="28" y="40" width="304" height="170" rx="14" fill="#fbfcf7"/><path d="M28 66H332" stroke="#d7dfd0"/><circle cx="43" cy="53" r="3" fill="#9eaa98"/><circle cx="54" cy="53" r="3" fill="#9eaa98"/><circle cx="65" cy="53" r="3" fill="#9eaa98"/><rect x="43" y="81" width="136" height="114" rx="9" fill="#263b32"/><path d="M57 99H88M57 112H149M65 125H116M65 138H158M57 151H101M57 177H128" stroke="#c6e7ab" stroke-width="4" stroke-linecap="round"/><rect x="192" y="81" width="124" height="114" rx="9" fill="#edf1e8"/><path d="M204 181H304" stroke="#a9b5a2"/><rect x="208" y="130" width="17" height="51" rx="4" fill="#92b99b"/><rect x="231" y="108" width="17" height="73" rx="4" fill="#62966e"/><rect x="254" y="151" width="17" height="30" rx="4" fill="#d39a67"/><rect x="277" y="117" width="17" height="64" rx="4" fill="#92b99b"/><path d="M29 225H331" stroke="#a7b49c" stroke-width="2" stroke-linecap="round"/></svg><span>Illustration du laboratoire</span></div></div>
  <div class="lab-explore"><h2>Explore à ton rythme</h2><div class="lab-destinations">
  <a href="fondations/index.html"><span class="lab-symbol lab-green" aria-hidden="true">C</span><span><strong>Comprendre</strong><small>Les bases de la programmation</small></span><span aria-hidden="true">→</span></a>
@@ -37,15 +38,17 @@
  </section>
 <section class="paths-section" id="paths">
  <div class="content-wrap">
-  <div class="section-lead"><div><span class="eyebrow"></span><h2>Choisis ton langage.</h2></div><p>Trois environnements de pratique disponibles.</p></div>
+  <div class="section-lead"><div><span class="eyebrow"></span><h2>Choisis ton langage.</h2></div><p>Cinq environnements pour apprendre, explorer et créer.</p></div>
   <div class="paths" id="track-cards" aria-label="Parcours disponibles">
    <button type="button" class="path" data-track-select="c"><span class="path-code">01 / COMPILÉ</span><strong class="path-icon">C<span class="accent-glyph">✳</span></strong><h3>Langage C</h3><p>Variables, pointeurs, mémoire et algorithmes. Un vrai compilateur C89/C90 dans le navigateur.</p><span class="path-bottom">4 PROJETS <span aria-hidden="true">↗</span></span></button>
    <button type="button" class="path" data-track-select="js"><span class="path-code">02 / EXÉCUTÉ</span><strong class="path-icon">JS<span class="accent-glyph">/</span></strong><h3>JavaScript</h3><p>Fonctions, tableaux et logique. Exécute du JavaScript isolé et confronte-le à des tests.</p><span class="path-bottom">4 PROJETS <span aria-hidden="true">↗</span></span></button>
    <button type="button" class="path" data-track-select="web"><span class="path-code">03 / VISUEL</span><strong class="path-icon">&lt;/&gt;</strong><h3>HTML & CSS</h3><p>Crée de vraies pages, expérimente avec les styles et prévisualise le résultat.</p><span class="path-bottom">4 PROJETS <span aria-hidden="true">↗</span></span></button>
   </div>
-  <p class="universal-entry"><a href="labs/index.html">Essayer le laboratoire Python et SQL →</a></p>
-<p class="universal-entry"><a href="universal/index.html">Explorer tous les langages →</a></p>
-<div class="future-note"><span class="future-indicator" aria-hidden="true">⌁</span><p><strong>PYTHON — EN PRÉPARATION.</strong> Pas de faux interpréteur : nous l'intégrerons quand son exécution aura été réellement validée.</p></div>
+  <div class="extra-languages">
+    <a class="language-feature python-feature" href="labs/index.html?lang=python"><span class="feature-mark" aria-hidden="true">Py</span><div><span class="feature-type">3 exercices · Atelier libre</span><h3>Python</h3><p>Apprends les fonctions, les boucles et la logique.</p></div><span aria-hidden="true">↗</span></a>
+    <a class="language-feature sql-feature" href="labs/index.html?lang=sql"><span class="feature-mark" aria-hidden="true">SQL</span><div><span class="feature-type">2 exercices · Atelier libre</span><h3>SQL</h3><p>Interroge et explore une vraie base de données.</p></div><span aria-hidden="true">↗</span></a>
+  </div>
+  <div class="library-invite"><div><h3>Une bibliothèque qui grandit avec toi.</h3><p>Des activités DEV/LAB et 1 562 références externes, organisées par langage.</p></div><a href="universal/index.html">Explorer la bibliothèque <span aria-hidden="true">→</span></a></div>
  </div>
 </section>
 <section class="studio-section" id="studio" aria-labelledby="studio-title">
