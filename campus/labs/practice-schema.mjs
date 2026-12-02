@@ -16,6 +16,8 @@ export function validatePracticeRecord(r){
  if(r.source!==undefined&&(r.language!=="python"||!provenance(r.source)))errors.push("provenance");
  const l=r.learning,a=l?.application,e=l?.explanations;
  if(!l||typeof l.concept!=="string"||! /^[a-z][a-z0-9-]{0,63}$/.test(l.concept)||!e||!["trace","boundary","application"].every(k=>nonempty(e[k],2000))||!a||!topics.has(a.topic)||!nonempty(a.title,200)||!nonempty(a.description,2000)||!nonempty(a.source,16000)||!expected(r.language,a.expected))errors.push("learning");
+ const lesson=l?.lesson;
+ if(!lesson||!nonempty(lesson.summary,1200)||!Array.isArray(lesson.steps)||lesson.steps.length<2||lesson.steps.length>6||lesson.steps.some(s=>!nonempty(s,1200))||!nonempty(lesson.code,8000)||!expected(r.language,lesson.expected)||!nonempty(lesson.pitfall,1200))errors.push("lesson");
  return errors;
 }
 export function buildPracticeCatalog(records){
