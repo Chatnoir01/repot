@@ -335,7 +335,8 @@ function startRun(mode="run"){
   if(mode!=="test"&&error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
   if(mode==="test"){
    const validated=showTestResults(rows,allCases);
-   recordObservation(lesson.id,error?.phase==="compile"?{kind:"compile-error",stderr:error.stderr}:{kind:"test",passed:validated,assisted});
+   if(error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
+   else if(!error&&rows.length===allCases.length&&rows.every(r=>r?.ok&&r.exitCode===0))recordObservation(lesson.id,{kind:"test",passed:validated,assisted});
    const message=validated?"Bravo ! Tous les cas demandés ont été vérifiés.":explainFailure(error?.stderr,!!error&&error.phase==="compile");
    if(!validated){
     if(error){showDiagnostic(explainCompilationFailure(error.stderr));}
