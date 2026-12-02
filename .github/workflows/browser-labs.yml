@@ -4,6 +4,7 @@ on:
     paths:
       - 'campus/**'
       - 'scripts/design-smoke.mjs'
+      - 'scripts/shared-learning-smoke.mjs'
       - 'editor-build/**'
       - 'scripts/editor-smoke.mjs'
       - 'scripts/practice-smoke.mjs'
@@ -33,6 +34,7 @@ jobs:
       - run: node scripts/editor-smoke.mjs
       - run: node scripts/practice-smoke.mjs
       - run: node scripts/design-smoke.mjs
+      - run: node scripts/shared-learning-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: devlab-design-screenshots
