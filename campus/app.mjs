@@ -219,6 +219,7 @@ function closeMilestone(){
 }
 function renderProject(){
  const p=currentProject(),w=workspace(),t=tracksById[p.track];
+ const homeTitle=$("home-project-title");if(homeTitle){homeTitle.textContent=p.title;$("home-project-description").textContent=p.description||"Continue ton projet personnel.";$("home-resume-label").textContent=w.updated>0?"Reprendre mon projet":"Projet à découvrir";}
  put("breadcrumb-track",t.name.toUpperCase());
  put("breadcrumb-project",p.title);
  put("engine-label",t.method.toUpperCase());
