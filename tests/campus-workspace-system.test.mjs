@@ -19,8 +19,13 @@ test("workspace palette meets WCAG AA text contrast for run controls",()=>{
  const luminance=hex=>{const c=hex.match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
  const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
  const css=readFileSync("campus/workspace-system.css","utf8");
- for(const [bg,fg] of [["214c37","ffffff"],["173d2b","ffffff"],["d9f4b4","203923"],["e9ffd1","203923"]]){
-  assert.ok(contrast(bg,fg)>=4.5);
-  assert.ok(css.includes("#"+bg));
+ for(const theme of ['[data-campus-workspace]','[data-campus-workspace="dark"]']){
+  const block=css.split(theme+"{")[1]?.split("}")[0];
+  assert.ok(block,"missing theme "+theme);
+  const vars=Object.fromEntries([...block.matchAll(/--cw-([a-z-]+):\s*([^;]+);/g)].map(m=>[m[1],m[2].trim()]));
+  const color=v=>v==="#fff"?"ffffff":v.slice(1);
+  for(const [bg,fg] of [["run","run-text"],["run-hover","run-text"],["secondary","secondary-text"],["stop","stop-text"]]){
+   assert.ok(contrast(color(vars[bg]),color(vars[fg]))>=4.5,theme+" "+bg);
+  }
  }
 });
