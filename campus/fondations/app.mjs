@@ -3,6 +3,7 @@ import {mountApplication} from "../learning-engine/universal-applications.mjs";
 import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons as baseLessons,modules as baseModules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {trainingLessons,trainingModule} from "./training.mjs";
+import {stockProject,projectStage,projectProgress} from "./stock-project.mjs";
 const lessons=[...baseLessons,...trainingLessons],modules=[...baseModules,trainingModule];
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
@@ -77,6 +78,7 @@ function progress(){
  write("lesson-progress",n+" / "+baseLessons.length);
  $("lesson-progress-fill").style.width=(100*n/baseLessons.length)+"%";
  write("challenge-progress",trainingLessons.filter(l=>state.done.includes(l.id)).length+" / "+trainingLessons.length+" défis facultatifs réussis");
+ renderStockProject();
  return n;
 }
 function drawNavigation(){
@@ -191,6 +193,13 @@ function showSteps(){
   content.append(element("strong","",step.title),element("p","",step.instruction));
   node.append(article);
  });
+}
+function renderStockProject(){
+ const root=$("stock-project-path"),stage=projectStage(current().id);root.replaceChildren();root.hidden=!stage;if(!stage)return;
+ const p=projectProgress(state.done);root.append(element("strong","",stockProject.title),element("p","",p.passed+" / "+p.total+" étapes déjà validées · étape "+stage.index));
+ const list=element("ol","");
+ for(const id of stockProject.stages){const l=lessons.find(x=>x.id===id),li=element("li",""),link=element("a","",l.title.replace("Gestionnaire de stock — ",""));link.href="?lesson="+id+"#lesson-main";if(id===current().id)link.setAttribute("aria-current","step");li.append(link,element("span","",state.done.includes(id)?" · Validée":" · À faire"));list.append(li);}
+ root.append(list,element("small","","Étapes indépendantes, libres dans leur ordre. Le journal réutilise des fonctions de référence, pas tes solutions sauvegardées."));
 }
 function renderRelatedTraining(lesson){
  const root=$("related-training");root.replaceChildren();

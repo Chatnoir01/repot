@@ -71,7 +71,7 @@ for(const l of trainingLessons){
  if(!failed)throw Error(l.id+" starter unexpectedly passed all cases");
  console.log("PASS "+l.id+" pinned WASM: "+failed+" starter mismatches and "+fixed.length+" solution cases");
 }
-for(const l of trainingLessons.filter(x=>["f31","f32","f33","f35"].includes(x.id))){const out=await compileRun(l.application.source);if(out.code!==0||out.stdout!==l.application.expected.trim())throw Error(l.id+" application WASM: "+JSON.stringify(out));console.log("PASS "+l.id+" application in pinned WASM");}
+for(const l of trainingLessons.filter(x=>["f31","f32","f33","f35","f36","f37","f38"].includes(x.id))){const out=await compileRun(l.application.source);if(out.code!==0||out.stdout!==l.application.expected.trim())throw Error(l.id+" application WASM: "+JSON.stringify(out));console.log("PASS "+l.id+" application in pinned WASM");}
 console.log("PASS optional challenges: "+trainingLessons.length+" red starters and "+challengeCases+" green cases in actual WASM compiler");
 const badSource="#include <stdio.h>\nint main(void) { printf(\"oops\" return 0; }\n";
 try{await compileRun(badSource);throw new Error("Malformed code unexpectedly compiled.");}
