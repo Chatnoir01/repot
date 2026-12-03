@@ -323,7 +323,7 @@ function startRun(mode="run"){
   }
   if(result.kind!=="done")return;
   cancelRun();
-  if(revision!==codeRevision){write("runtime-status","CODE MODIFIÉ");write("result-console","Le code a changé pendant le test. Relance la vérification.");return;}
+  if(revision!==codeRevision){write("runtime-status","CODE MODIFIÉ");write("result-console","Le code a changé pendant le test. Relance la vérification.");$("test-cases").replaceChildren(element("li","","Résultat antérieur ignoré : relance le test."));return;}
   const rows=Array.isArray(result.results)?result.results:[];
   const error=rows.find(r=>!r.ok);
   const outputRow=error||rows[0];

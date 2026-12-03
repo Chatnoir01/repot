@@ -1,0 +1,3 @@
+# Défis facultatifs
+
+Six exercices C89 originaux, chacun avec trois cas de test. Le parcours de 18 leçons garde son propre compteur. Les défis disposent de leurs propres identifiants, code sauvegardé, historique partagé, exemples d’application et références de cours héritées de la notion associée. Le coach spécialisé reconnaît les quatre défis de logique et de boucles via les concepts existants ; les deux défis de calcul utilisent les explications génériques et le registre commun. Les tests observent les sorties, pas la structure exacte du programme : ils ne prouvent pas qu’une boucle demandée est effectivement utilisée, ni une maîtrise indépendante. Aucun texte de manuel n’est reproduit. Les exemples natifs et le parcours navigateur sont vérifiés en CI.
