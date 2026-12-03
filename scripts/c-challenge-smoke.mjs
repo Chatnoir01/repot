@@ -59,5 +59,17 @@ try{
  await p.locator('#related-training a[href*="lesson=f32"]').click();
  await p.waitForFunction(()=>document.querySelector("#lesson-title").textContent==="Modifier une quantité à distance");
  assert.equal(await p.locator("#code-editor").inputValue(),trainingLessons.find(l=>l.id==="f32").solution);
+ await p.goto(base+"fondations/?lesson=f35");
+ assert.match(await p.locator("#stock-project-path").textContent(),/1 \/ 4 étapes déjà validées/);
+ for(const id of ["f36","f37","f38"]){
+  const exercise=trainingLessons.find(l=>l.id===id);
+  await p.locator('#stock-project-path a[href*="lesson='+id+'"]').click();
+  await p.waitForFunction(title=>document.querySelector("#lesson-title").textContent===title,exercise.title);
+  await verify(id==="f38"?"2 / 5":"4 / 5");
+  await p.locator("#code-editor").fill(exercise.solution);await verify("5 / 5");await p.locator("#stay-lesson").click();
+ }
+ assert.match(await p.locator("#stock-project-path").textContent(),/4 \/ 4 étapes déjà validées/);
+ assert.equal(await p.locator("#lesson-progress").textContent(),"0 / 18");
+ await p.reload();assert.match(await p.locator("#stock-project-path").textContent(),/4 \/ 4 étapes déjà validées/);
  assert.deepEqual(errors,[]);console.log("PASS C challenge compiler red/green, stale rejection, direct parent links and independent persistence");
 }finally{await browser?.close();server.kill();}

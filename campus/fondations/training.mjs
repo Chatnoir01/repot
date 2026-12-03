@@ -1469,5 +1469,322 @@ export const trainingLessons=[
         "instruction": "Les cinq tests observent le statut et les deux cases du stock."
       }
     ]
+  },
+  {
+    "id": "f36",
+    "parent": "f35",
+    "title": "Gestionnaire de stock — réception",
+    "goal": "Ajouter des unités sans dépasser une capacité.",
+    "concept": "Une réception augmente la quantité d'un produit. Avant l'affectation, vérifie l'indice, la quantité positive et la capacité restante. Ici la capacité maximale de chaque case est 100.",
+    "mission": "Complète recevoir(int *stock, int n, int id, int q). Les stocks initiaux sont dans [0,100], n dans [0,100], q dans [-100,100]. Refuse toute demande invalide ou supérieure à la capacité restante, sans modifier le tableau. Retourne 1 si acceptée, sinon 0.",
+    "starter": "int recevoir(int *stock, int n, int id, int q) {\n    if (id < 0 || id >= n) {\n        return 0;\n    }\n    if (q <= 0 || q > 100) {\n        return 0;\n    }\n    stock[id] = stock[id] + q;\n    return 1;\n}\n",
+    "solution": "int recevoir(int *stock, int n, int id, int q) {\n    if (id < 0 || id >= n) {\n        return 0;\n    }\n    if (q <= 0 || q > 100) {\n        return 0;\n    }\n    if (q > 100 - stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] + q;\n    return 1;\n}\n",
+    "analogy": "Un casier de 100 places ne peut accepter plus d'objets que ses places libres.",
+    "tip": "Compare q à 100 - stock[id] après avoir validé id.",
+    "mistake": "Ne confonds pas capacité maximale et capacité encore disponible.",
+    "recap": "Valider avant toute mutation protège les invariants du stock.",
+    "trace": [
+      {
+        "caption": "Stock 98, réception de 3.",
+        "vars": {
+          "stock": 98,
+          "q": 3,
+          "libre": 2
+        },
+        "focus": "if"
+      },
+      {
+        "caption": "Réception refusée ; le stock ne change pas.",
+        "vars": {
+          "stock": 98,
+          "retour": 0
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Stock 98, capacité 100, demande 3 : quel résultat ?",
+      "options": [
+        "101",
+        "100",
+        "Refus, stock 98"
+      ],
+      "correct": 2,
+      "explanation": "Il ne reste que deux places."
+    },
+    "tests": [
+      {
+        "label": "Réception normale",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = recevoir(stock,2,0,3);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n8\n9"
+      },
+      {
+        "label": "Capacité exacte",
+        "setup": "    int stock[2] = {98,9};\n    int retour;\n    retour = recevoir(stock,2,0,2);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n100\n9"
+      },
+      {
+        "label": "Dépassement",
+        "setup": "    int stock[2] = {98,9};\n    int retour;\n    retour = recevoir(stock,2,0,3);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n98\n9"
+      },
+      {
+        "label": "Indice négatif",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = recevoir(stock,2,-1,1);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      },
+      {
+        "label": "Quantité nulle",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = recevoir(stock,2,1,0);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Réception contrôlée",
+      "description": "Ajouter seulement si la capacité est suffisante.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int stock = 95;\n    int q = 6;\n    if (q <= 100 - stock) { stock = stock + q; }\n    printf(\"%d\\n\", stock);\n    return 0;\n}",
+      "expected": "95\n"
+    },
+    "learningConcept": "stock-project",
+    "readings": [
+      "c-arrays",
+      "c-tests",
+      "c-functions"
+    ],
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprendre",
+        "instruction": "Une réception augmente la quantité d'un produit. Avant l'affectation, vérifie l'indice, la quantité positive et la capacité restante. Ici la capacité maximale de chaque case est 100."
+      },
+      {
+        "title": "Compléter",
+        "instruction": "Compare q à 100 - stock[id] après avoir validé id."
+      },
+      {
+        "title": "Vérifier",
+        "instruction": "Exécute les cinq scénarios ; observe le statut et les états du stock."
+      }
+    ]
+  },
+  {
+    "id": "f37",
+    "parent": "f36",
+    "title": "Gestionnaire de stock — transfert",
+    "goal": "Mettre à jour deux cases sans modification partielle.",
+    "concept": "Un transfert retire des unités à une case et les ajoute à une autre. Vérifie les deux indices, la disponibilité et la capacité de destination avant d'écrire. Un transfert accepté conserve le total des unités.",
+    "mission": "Complète transferer(int *stock, int n, int de, int vers, int q). Les quantités initiales sont dans [0,100], n dans [0,100], q dans [-100,100]. Refuse indices invalides ou identiques, quantité non positive, stock insuffisant ou destination au-delà de 100. Retourne 1 si accepté et 0 sinon ; un refus ne modifie aucune case.",
+    "starter": "int transferer(int *stock, int n, int de, int vers, int q) {\n    if (de < 0 || de >= n || vers < 0 || vers >= n || de == vers) {\n        return 0;\n    }\n    if (q <= 0 || q > stock[de]) {\n        return 0;\n    }\n    stock[de] = stock[de] - q;\n    stock[vers] = stock[vers] + q;\n    return 1;\n}\n",
+    "solution": "int transferer(int *stock, int n, int de, int vers, int q) {\n    if (de < 0 || de >= n || vers < 0 || vers >= n || de == vers) {\n        return 0;\n    }\n    if (q <= 0 || q > stock[de]) {\n        return 0;\n    }\n    if (q > 100 - stock[vers]) {\n        return 0;\n    }\n    stock[de] = stock[de] - q;\n    stock[vers] = stock[vers] + q;\n    return 1;\n}\n",
+    "analogy": "Déplacer des cartons entre deux rayons exige à la fois assez de cartons au départ et assez de place à l'arrivée.",
+    "tip": "Vérifie la capacité de destination avant les deux affectations.",
+    "mistake": "Ne retire pas les unités avant de savoir que la destination peut les recevoir.",
+    "recap": "Une opération sur plusieurs cases doit être validée entièrement avant de modifier l'état.",
+    "trace": [
+      {
+        "caption": "Rayons 5 et 98, transfert de 3.",
+        "vars": {
+          "de": 5,
+          "vers": 98,
+          "q": 3
+        },
+        "focus": "if"
+      },
+      {
+        "caption": "Il ne reste que deux places : aucune modification.",
+        "vars": {
+          "de": 5,
+          "vers": 98,
+          "retour": 0
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Transfert de 3 entre stocks 5 et 98, capacité 100 : que reste-t-il ?",
+      "options": [
+        "2 et 101",
+        "5 et 98",
+        "2 et 98"
+      ],
+      "correct": 1,
+      "explanation": "Le transfert entier est refusé."
+    },
+    "tests": [
+      {
+        "label": "Transfert normal",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = transferer(stock,2,0,1,3);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n2\n12"
+      },
+      {
+        "label": "Capacité exacte",
+        "setup": "    int stock[2] = {5,98};\n    int retour;\n    retour = transferer(stock,2,0,1,2);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n3\n100"
+      },
+      {
+        "label": "Destination pleine",
+        "setup": "    int stock[2] = {5,98};\n    int retour;\n    retour = transferer(stock,2,0,1,3);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n98"
+      },
+      {
+        "label": "Stock insuffisant",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = transferer(stock,2,0,1,6);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      },
+      {
+        "label": "Même case",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = transferer(stock,2,0,0,1);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Déplacer des unités",
+      "description": "Conserver la somme lors d'un transfert valide.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int a = 5;\n    int b = 9;\n    a = a - 3;\n    b = b + 3;\n    printf(\"%d\\n\", a + b);\n    return 0;\n}",
+      "expected": "14\n"
+    },
+    "learningConcept": "stock-project",
+    "readings": [
+      "c-arrays",
+      "c-tests",
+      "c-functions"
+    ],
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprendre",
+        "instruction": "Un transfert retire des unités à une case et les ajoute à une autre. Vérifie les deux indices, la disponibilité et la capacité de destination avant d'écrire. Un transfert accepté conserve le total des unités."
+      },
+      {
+        "title": "Compléter",
+        "instruction": "Vérifie la capacité de destination avant les deux affectations."
+      },
+      {
+        "title": "Vérifier",
+        "instruction": "Exécute les cinq scénarios ; observe le statut et les états du stock."
+      }
+    ]
+  },
+  {
+    "id": "f38",
+    "parent": "f37",
+    "title": "Gestionnaire de stock — journal de mouvements",
+    "goal": "Composer des fonctions et vérifier une suite d'opérations sur le même inventaire.",
+    "concept": "Un dispatcher choisit la bonne fonction selon le type de mouvement. Plusieurs appels successifs utilisent le même tableau : chaque opération doit partir de l'état réellement laissé par la précédente.",
+    "mission": "Les fonctions de retrait et de réception de référence sont déjà fournies dans ce défi (ce ne sont pas tes solutions sauvegardées). Complète mouvement : type 1 appelle recevoir, type 2 appelle retirer ; tout autre type retourne 0 sans modifier le tableau. Les contrats des deux fonctions restent valables. Les tests observent chaque statut et chaque état intermédiaire, puis le total et la première case.",
+    "starter": "int retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    if (q > stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n\nint recevoir(int *stock, int n, int id, int q) {\n    if (id < 0 || id >= n) {\n        return 0;\n    }\n    if (q <= 0 || q > 100) {\n        return 0;\n    }\n    if (q > 100 - stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] + q;\n    return 1;\n}\n\nint mouvement(int *stock, int n, int type, int id, int q) {\n    if (type == 1) {\n        return recevoir(stock,n,id,q);\n    }\n    return 0;\n}\n",
+    "solution": "int retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    if (q > stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n\nint recevoir(int *stock, int n, int id, int q) {\n    if (id < 0 || id >= n) {\n        return 0;\n    }\n    if (q <= 0 || q > 100) {\n        return 0;\n    }\n    if (q > 100 - stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] + q;\n    return 1;\n}\n\nint mouvement(int *stock, int n, int type, int id, int q) {\n    if (type == 1) {\n        return recevoir(stock,n,id,q);\n    }\n    if (type == 2) {\n        return retirer(stock,n,id,q);\n    }\n    return 0;\n}\n",
+    "analogy": "Un guichet oriente chaque demande vers la réception ou la vente, sans remettre le stock à zéro entre deux clients.",
+    "tip": "Ajoute une branche type == 2 qui retourne retirer(stock,n,id,q).",
+    "mistake": "Ne recrée pas le tableau dans mouvement et ne transforme pas un type inconnu en vente.",
+    "recap": "Composer des fonctions et tester les états successifs permet de vérifier un logiciel au-delà d'un appel isolé.",
+    "trace": [
+      {
+        "caption": "Départ : 5 et 9.",
+        "vars": {
+          "stock0": 5,
+          "stock1": 9
+        },
+        "focus": "mouvement"
+      },
+      {
+        "caption": "Réception de 3 sur le premier.",
+        "vars": {
+          "stock0": 8,
+          "stock1": 9
+        },
+        "focus": "recevoir"
+      },
+      {
+        "caption": "Vente de 2 sur le premier.",
+        "vars": {
+          "stock0": 6,
+          "stock1": 9
+        },
+        "focus": "retirer"
+      }
+    ],
+    "prediction": {
+      "question": "Stock 5, réception 3, vente 2 : quel stock final ?",
+      "options": [
+        "8",
+        "6",
+        "3"
+      ],
+      "correct": 1,
+      "explanation": "5 + 3 - 2 = 6."
+    },
+    "tests": [
+      {
+        "label": "Réception puis vente",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = mouvement(stock,2,1,0,3);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = mouvement(stock,2,2,0,2);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    printf(\"%d\\n\", stock[0] + stock[1]);\n",
+        "expression": "stock[0]",
+        "expected": "1\n8\n9\n1\n6\n9\n15\n6"
+      },
+      {
+        "label": "Refus intermédiaire",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = mouvement(stock,2,2,0,6);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = mouvement(stock,2,1,1,2);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = mouvement(stock,2,2,1,1);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    printf(\"%d\\n\", stock[0] + stock[1]);\n",
+        "expression": "stock[0]",
+        "expected": "0\n5\n9\n1\n5\n11\n1\n5\n10\n15\n5"
+      },
+      {
+        "label": "Type inconnu",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = mouvement(stock,2,7,0,2);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = mouvement(stock,2,1,1,1);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    printf(\"%d\\n\", stock[0] + stock[1]);\n",
+        "expression": "stock[0]",
+        "expected": "0\n5\n9\n1\n5\n10\n15\n5"
+      },
+      {
+        "label": "Capacité et dernière vente",
+        "setup": "    int stock[2] = {98,9};\n    int r;\n    r = mouvement(stock,2,1,0,3);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = mouvement(stock,2,2,1,9);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    printf(\"%d\\n\", stock[0] + stock[1]);\n",
+        "expression": "stock[0]",
+        "expected": "0\n98\n9\n1\n98\n0\n98\n98"
+      },
+      {
+        "label": "Indice invalide",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = mouvement(stock,2,1,-1,1);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = mouvement(stock,2,2,2,1);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    printf(\"%d\\n\", stock[0] + stock[1]);\n",
+        "expression": "stock[0]",
+        "expected": "0\n5\n9\n0\n5\n9\n14\n5"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Journal de deux mouvements",
+      "description": "Appeler deux fonctions de référence sur le même inventaire.",
+      "source": "#include <stdio.h>\nint retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    if (q > stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n\nint recevoir(int *stock, int n, int id, int q) {\n    if (id < 0 || id >= n) {\n        return 0;\n    }\n    if (q <= 0 || q > 100) {\n        return 0;\n    }\n    if (q > 100 - stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] + q;\n    return 1;\n}\n\nint mouvement(int *stock, int n, int type, int id, int q) {\n    if (type == 1) {\n        return recevoir(stock,n,id,q);\n    }\n    if (type == 2) {\n        return retirer(stock,n,id,q);\n    }\n    return 0;\n}\nint main(void) {\n    int stock[2] = {5,9};\n    mouvement(stock,2,1,0,3);\n    mouvement(stock,2,2,0,2);\n    printf(\"%d\\n\", stock[0]);\n    return 0;\n}",
+      "expected": "6\n"
+    },
+    "learningConcept": "stock-project",
+    "readings": [
+      "c-arrays",
+      "c-tests",
+      "c-functions"
+    ],
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprendre",
+        "instruction": "Un dispatcher choisit la bonne fonction selon le type de mouvement. Plusieurs appels successifs utilisent le même tableau : chaque opération doit partir de l'état réellement laissé par la précédente."
+      },
+      {
+        "title": "Compléter",
+        "instruction": "Ajoute une branche type == 2 qui retourne retirer(stock,n,id,q)."
+      },
+      {
+        "title": "Vérifier",
+        "instruction": "Exécute les cinq scénarios ; observe le statut et les états du stock."
+      }
+    ]
   }
 ];
