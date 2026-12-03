@@ -511,10 +511,10 @@ export const trainingLessons=[
     ],
     "title": "Total d'un tableau de stock",
     "goal": "Parcourir un tableau et additionner ses valeurs.",
-    "concept": "Un tableau regroupe plusieurs valeurs du même type. Ses indices commencent à zéro. Un paramètre de taille indique combien de cases la fonction peut lire.",
-    "mission": "Complète total_stock(int valeurs[], int n). Retourne la somme des n premières cases. Pour n = 0, retourne 0. Les tableaux contiennent au plus 100 entiers entre -100 et 100.",
-    "starter": "int total_stock(int valeurs[], int n) {\n    int i;\n    int total = 0;\n    for (i = 0; i < n; i++) {\n        total = valeurs[i];\n    }\n    return total;\n}\n",
-    "solution": "int total_stock(int valeurs[], int n) {\n    int i;\n    int total = 0;\n    for (i = 0; i < n; i++) {\n        total = total + valeurs[i];\n    }\n    return total;\n}\n",
+    "concept": "Un tableau regroupe plusieurs valeurs du même type. Ses indices commencent à zéro. Un paramètre de taille indique combien de cases la fonction peut lire. Dans le paramètre de cette fonction, le pointeur valeurs désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur.",
+    "mission": "Complète total_stock(int *valeurs, int n). Retourne la somme des n premières cases. Pour n = 0, retourne 0. Les tableaux contiennent au plus 100 entiers entre -100 et 100.",
+    "starter": "int total_stock(int *valeurs, int n) {\n    int i;\n    int total = 0;\n    for (i = 0; i < n; i++) {\n        total = valeurs[i];\n    }\n    return total;\n}\n",
+    "solution": "int total_stock(int *valeurs, int n) {\n    int i;\n    int total = 0;\n    for (i = 0; i < n; i++) {\n        total = total + valeurs[i];\n    }\n    return total;\n}\n",
     "analogy": "Chaque case est un tiroir numéroté ; tu ajoutes son contenu au total déjà calculé.",
     "tip": "Ajoute la valeur actuelle à total au lieu d'écraser total.",
     "mistake": "i <= n lit une case hors du tableau. La dernière case valide est n - 1.",
@@ -558,19 +558,19 @@ export const trainingLessons=[
     "tests": [
       {
         "label": "Trois produits",
-        "setup": "    int valeurs[3];\n    valeurs[0] = 4;\n    valeurs[1] = 2;\n    valeurs[2] = 7;\n",
+        "setup": "    int valeurs[3] = {4, 2, 7};\n",
         "expression": "total_stock(valeurs,3)",
         "expected": "13"
       },
       {
         "label": "Stock vide",
-        "setup": "    int valeurs[1];\n",
+        "setup": "    int valeurs[1] = {0};\n",
         "expression": "total_stock(valeurs,0)",
         "expected": "0"
       },
       {
         "label": "Corrections de stock",
-        "setup": "    int valeurs[3];\n    valeurs[0] = -2;\n    valeurs[1] = 5;\n    valeurs[2] = -1;\n",
+        "setup": "    int valeurs[3] = {-2, 5, -1};\n",
         "expression": "total_stock(valeurs,3)",
         "expected": "2"
       }
@@ -586,7 +586,7 @@ export const trainingLessons=[
     "steps": [
       {
         "title": "Comprends",
-        "instruction": "Un tableau regroupe plusieurs valeurs du même type. Ses indices commencent à zéro. Un paramètre de taille indique combien de cases la fonction peut lire."
+        "instruction": "Un tableau regroupe plusieurs valeurs du même type. Ses indices commencent à zéro. Un paramètre de taille indique combien de cases la fonction peut lire. Dans le paramètre de cette fonction, le pointeur valeurs désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur."
       },
       {
         "title": "Essaie",
@@ -608,10 +608,10 @@ export const trainingLessons=[
     ],
     "title": "Trouver la plus grande mesure",
     "goal": "Comparer les valeurs d'un tableau sans supposer qu'elles sont positives.",
-    "concept": "Pour rechercher le maximum d'un tableau non vide, commence avec sa première valeur. Compare les suivantes à ce maximum provisoire.",
-    "mission": "Complète maximum(int valeurs[], int n). n est compris entre 1 et 100 ; chaque valeur est comprise entre -100 et 100. Retourne la plus grande valeur.",
-    "starter": "int maximum(int valeurs[], int n) {\n    int i;\n    int meilleur = 0;\n    for (i = 0; i < n; i++) {\n        if (valeurs[i] > meilleur) {\n            meilleur = valeurs[i];\n        }\n    }\n    return meilleur;\n}\n",
-    "solution": "int maximum(int valeurs[], int n) {\n    int i;\n    int meilleur = valeurs[0];\n    for (i = 1; i < n; i++) {\n        if (valeurs[i] > meilleur) {\n            meilleur = valeurs[i];\n        }\n    }\n    return meilleur;\n}\n",
+    "concept": "Pour rechercher le maximum d'un tableau non vide, commence avec sa première valeur. Compare les suivantes à ce maximum provisoire. Dans le paramètre de cette fonction, le pointeur valeurs désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur.",
+    "mission": "Complète maximum(int *valeurs, int n). n est compris entre 1 et 100 ; chaque valeur est comprise entre -100 et 100. Retourne la plus grande valeur.",
+    "starter": "int maximum(int *valeurs, int n) {\n    int i;\n    int meilleur = 0;\n    for (i = 0; i < n; i++) {\n        if (valeurs[i] > meilleur) {\n            meilleur = valeurs[i];\n        }\n    }\n    return meilleur;\n}\n",
+    "solution": "int maximum(int *valeurs, int n) {\n    int i;\n    int meilleur = valeurs[0];\n    for (i = 1; i < n; i++) {\n        if (valeurs[i] > meilleur) {\n            meilleur = valeurs[i];\n        }\n    }\n    return meilleur;\n}\n",
     "analogy": "Pour trouver la mesure la plus élevée, garde la première mesure en mémoire et remplace-la uniquement si tu en rencontres une plus grande.",
     "tip": "Initialise meilleur avec valeurs[0], pas avec zéro.",
     "mistake": "Partir de zéro donne un résultat absent du tableau si toutes les valeurs sont négatives.",
@@ -655,19 +655,19 @@ export const trainingLessons=[
     "tests": [
       {
         "label": "Mesures positives",
-        "setup": "    int valeurs[3];\n    valeurs[0] = 2;\n    valeurs[1] = 8;\n    valeurs[2] = 4;\n",
+        "setup": "    int valeurs[3] = {2, 8, 4};\n",
         "expression": "maximum(valeurs,3)",
         "expected": "8"
       },
       {
         "label": "Mesures négatives",
-        "setup": "    int valeurs[3];\n    valeurs[0] = -8;\n    valeurs[1] = -3;\n    valeurs[2] = -6;\n",
+        "setup": "    int valeurs[3] = {-8, -3, -6};\n",
         "expression": "maximum(valeurs,3)",
         "expected": "-3"
       },
       {
         "label": "Une seule mesure",
-        "setup": "    int valeurs[1];\n    valeurs[0] = -7;\n",
+        "setup": "    int valeurs[1] = {-7};\n",
         "expression": "maximum(valeurs,1)",
         "expected": "-7"
       }
@@ -683,7 +683,7 @@ export const trainingLessons=[
     "steps": [
       {
         "title": "Comprends",
-        "instruction": "Pour rechercher le maximum d'un tableau non vide, commence avec sa première valeur. Compare les suivantes à ce maximum provisoire."
+        "instruction": "Pour rechercher le maximum d'un tableau non vide, commence avec sa première valeur. Compare les suivantes à ce maximum provisoire. Dans le paramètre de cette fonction, le pointeur valeurs désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur."
       },
       {
         "title": "Essaie",
@@ -706,10 +706,10 @@ export const trainingLessons=[
     ],
     "title": "Compter les produits à commander",
     "goal": "Associer parcours, comparaison et compteur.",
-    "concept": "Le compteur augmente seulement si la condition est vraie pour la case en cours. Le seuil est un paramètre, et non une valeur fixée dans le programme.",
-    "mission": "Complète a_commander(int stock[], int n, int seuil). Compte les valeurs strictement inférieures à seuil. n est compris entre 0 et 100.",
-    "starter": "int a_commander(int stock[], int n, int seuil) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < n; i++) {\n        if (stock[i] <= seuil) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
-    "solution": "int a_commander(int stock[], int n, int seuil) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < n; i++) {\n        if (stock[i] < seuil) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
+    "concept": "Le compteur augmente seulement si la condition est vraie pour la case en cours. Le seuil est un paramètre, et non une valeur fixée dans le programme. Dans le paramètre de cette fonction, le pointeur stock désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur.",
+    "mission": "Complète a_commander(int *stock, int n, int seuil). Compte les valeurs strictement inférieures à seuil. n est compris entre 0 et 100.",
+    "starter": "int a_commander(int *stock, int n, int seuil) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < n; i++) {\n        if (stock[i] <= seuil) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
+    "solution": "int a_commander(int *stock, int n, int seuil) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < n; i++) {\n        if (stock[i] < seuil) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
     "analogy": "Coche une ligne de la liste de courses uniquement quand le stock est inférieur au seuil.",
     "tip": "L'égalité au seuil ne doit pas compter.",
     "mistake": "<= et < ne donnent pas le même résultat à la frontière.",
@@ -754,19 +754,19 @@ export const trainingLessons=[
     "tests": [
       {
         "label": "Seuil exact",
-        "setup": "    int valeurs[3];\n    valeurs[0] = 2;\n    valeurs[1] = 5;\n    valeurs[2] = 1;\n",
+        "setup": "    int valeurs[3] = {2, 5, 1};\n",
         "expression": "a_commander(valeurs,3,5)",
         "expected": "2"
       },
       {
         "label": "Aucun produit",
-        "setup": "    int valeurs[3];\n    valeurs[0] = 4;\n    valeurs[1] = 6;\n    valeurs[2] = 9;\n",
+        "setup": "    int valeurs[3] = {4, 6, 9};\n",
         "expression": "a_commander(valeurs,3,4)",
         "expected": "0"
       },
       {
         "label": "Liste vide",
-        "setup": "    int valeurs[1];\n",
+        "setup": "    int valeurs[1] = {0};\n",
         "expression": "a_commander(valeurs,0,7)",
         "expected": "0"
       }
@@ -782,7 +782,7 @@ export const trainingLessons=[
     "steps": [
       {
         "title": "Comprends",
-        "instruction": "Le compteur augmente seulement si la condition est vraie pour la case en cours. Le seuil est un paramètre, et non une valeur fixée dans le programme."
+        "instruction": "Le compteur augmente seulement si la condition est vraie pour la case en cours. Le seuil est un paramètre, et non une valeur fixée dans le programme. Dans le paramètre de cette fonction, le pointeur stock désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur."
       },
       {
         "title": "Essaie",
@@ -805,10 +805,10 @@ export const trainingLessons=[
     ],
     "title": "Mesurer une chaîne de caractères",
     "goal": "Lire les octets d'une chaîne jusqu'au caractère nul sans dépasser sa capacité.",
-    "concept": "En C, une chaîne valide se termine par un octet nul (valeur 0). La capacité indique le nombre de cases accessibles. La longueur ne compte pas le terminateur ; en UTF-8 elle mesure ici les octets, pas forcément les lettres visibles.",
-    "mission": "Complète longueur(char texte[], int capacite). Compte les octets avant le premier 0, sans lire au-delà de capacite. Si aucun 0 n'apparaît dans les cases accessibles, retourne capacite. Les tests utilisent du texte ASCII et un tampon non terminé.",
-    "starter": "int longueur(char texte[], int capacite) {\n    return capacite;\n}\n",
-    "solution": "int longueur(char texte[], int capacite) {\n    int i;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return i;\n        }\n    }\n    return capacite;\n}\n",
+    "concept": "En C, une chaîne valide se termine par un octet nul (valeur 0). La capacité indique le nombre de cases accessibles. La longueur ne compte pas le terminateur ; en UTF-8 elle mesure ici les octets, pas forcément les lettres visibles. Dans le paramètre de cette fonction, le pointeur texte désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur.",
+    "mission": "Complète longueur(char *texte, int capacite). Compte les octets avant le premier 0, sans lire au-delà de capacite. Si aucun 0 n'apparaît dans les cases accessibles, retourne capacite. Les tests utilisent du texte ASCII et un tampon non terminé.",
+    "starter": "int longueur(char *texte, int capacite) {\n    return capacite;\n}\n",
+    "solution": "int longueur(char *texte, int capacite) {\n    int i;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return i;\n        }\n    }\n    return capacite;\n}\n",
     "analogy": "Lis des cases une à une jusqu'au panneau STOP, sans sortir du rayon autorisé.",
     "tip": "Si texte[i] vaut 0, retourne l'indice i.",
     "mistake": "Compter le terminateur ajoute un octet ; lire sans limite peut dépasser la mémoire allouée.",
@@ -851,19 +851,19 @@ export const trainingLessons=[
     "tests": [
       {
         "label": "Texte ASCII",
-        "setup": "    char texte[4];\n    texte[0] = 'L';\n    texte[1] = 'A';\n    texte[2] = 'B';\n    texte[3] = 0;\n",
+        "setup": "    char texte[4] = {'L', 'A', 'B', 0};\n",
         "expression": "longueur(texte,4)",
         "expected": "3"
       },
       {
         "label": "Chaîne vide",
-        "setup": "    char texte[1];\n    texte[0] = 0;\n",
+        "setup": "    char texte[1] = {0};\n",
         "expression": "longueur(texte,1)",
         "expected": "0"
       },
       {
         "label": "Tampon sans zéro",
-        "setup": "    char texte[2];\n    texte[0] = 'A';\n    texte[1] = 'B';\n",
+        "setup": "    char texte[2] = {'A', 'B'};\n",
         "expression": "longueur(texte,2)",
         "expected": "2"
       }
@@ -879,7 +879,7 @@ export const trainingLessons=[
     "steps": [
       {
         "title": "Comprends",
-        "instruction": "En C, une chaîne valide se termine par un octet nul (valeur 0). La capacité indique le nombre de cases accessibles. La longueur ne compte pas le terminateur ; en UTF-8 elle mesure ici les octets, pas forcément les lettres visibles."
+        "instruction": "En C, une chaîne valide se termine par un octet nul (valeur 0). La capacité indique le nombre de cases accessibles. La longueur ne compte pas le terminateur ; en UTF-8 elle mesure ici les octets, pas forcément les lettres visibles. Dans le paramètre de cette fonction, le pointeur texte désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur."
       },
       {
         "title": "Essaie",
@@ -902,10 +902,10 @@ export const trainingLessons=[
     ],
     "title": "Rechercher un caractère",
     "goal": "Compter les occurrences dans une chaîne bornée.",
-    "concept": "Un caractère s'écrit entre apostrophes, par exemple 'a'. On compare chaque octet au caractère cherché, mais le terminateur nul marque la fin du texte.",
-    "mission": "Complète occurrences(char texte[], int capacite, int cible). Compte les occurrences de cible avant le premier zéro ou la limite capacite. cible est un caractère ASCII non nul.",
-    "starter": "int occurrences(char texte[], int capacite, int cible) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return compte;\n        }\n        compte++;\n    }\n    return compte;\n}\n",
-    "solution": "int occurrences(char texte[], int capacite, int cible) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return compte;\n        }\n        if (texte[i] == cible) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
+    "concept": "Un caractère s'écrit entre apostrophes, par exemple 'a'. On compare chaque octet au caractère cherché, mais le terminateur nul marque la fin du texte. Dans le paramètre de cette fonction, le pointeur texte désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur.",
+    "mission": "Complète occurrences(char *texte, int capacite, int cible). Compte les occurrences de cible avant le premier zéro ou la limite capacite. cible est un caractère ASCII non nul.",
+    "starter": "int occurrences(char *texte, int capacite, int cible) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return compte;\n        }\n        compte++;\n    }\n    return compte;\n}\n",
+    "solution": "int occurrences(char *texte, int capacite, int cible) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return compte;\n        }\n        if (texte[i] == cible) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
     "analogy": "Compte uniquement les lettres A d'un mot, et arrête-toi quand tu vois le panneau de fin.",
     "tip": "Ajoute une condition avant compte++.",
     "mistake": "Incrémenter à chaque passage revient à mesurer la longueur, pas les occurrences.",
@@ -949,19 +949,19 @@ export const trainingLessons=[
     "tests": [
       {
         "label": "Deux occurrences",
-        "setup": "    char texte[4];\n    texte[0] = 'A';\n    texte[1] = 'B';\n    texte[2] = 'A';\n    texte[3] = 0;\n",
+        "setup": "    char texte[4] = {'A', 'B', 'A', 0};\n",
         "expression": "occurrences(texte,4,'A')",
         "expected": "2"
       },
       {
         "label": "Aucune occurrence",
-        "setup": "    char texte[4];\n    texte[0] = 'D';\n    texte[1] = 'E';\n    texte[2] = 'V';\n    texte[3] = 0;\n",
+        "setup": "    char texte[4] = {'D', 'E', 'V', 0};\n",
         "expression": "occurrences(texte,4,'X')",
         "expected": "0"
       },
       {
         "label": "Après le terminateur",
-        "setup": "    char texte[4];\n    texte[0] = 'A';\n    texte[1] = 0;\n    texte[2] = 'A';\n    texte[3] = 0;\n",
+        "setup": "    char texte[4] = {'A', 0, 'A', 0};\n",
         "expression": "occurrences(texte,4,'A')",
         "expected": "1"
       }
@@ -977,7 +977,7 @@ export const trainingLessons=[
     "steps": [
       {
         "title": "Comprends",
-        "instruction": "Un caractère s'écrit entre apostrophes, par exemple 'a'. On compare chaque octet au caractère cherché, mais le terminateur nul marque la fin du texte."
+        "instruction": "Un caractère s'écrit entre apostrophes, par exemple 'a'. On compare chaque octet au caractère cherché, mais le terminateur nul marque la fin du texte. Dans le paramètre de cette fonction, le pointeur texte désigne le premier élément du tableau ; l'indice [i] permet de lire les éléments suivants. La notation de paramètre avec * est celle utilisée par notre compilateur."
       },
       {
         "title": "Essaie",

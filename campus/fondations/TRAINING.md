@@ -6,3 +6,6 @@ Les six défis font aussi l’objet de vérifications rouge/vert avec le compila
 
 
 Six défis supplémentaires f25–f30 : tableaux, maxima, filtres, chaînes bornées et composition de fonctions. Les scénarios éditoriaux peuvent déclarer et initialiser un tableau dans le main de test via setup ; aucune donnée saisie par l'utilisateur n'est interpolée dans ce champ. Les chaînes sont testées avec des capacités explicites, y compris un tampon non terminé. Le registre distingue les concepts de parcours de tableaux et de chaînes. Les tests vérifient les résultats, pas la structure de l'algorithme ni une preuve de sûreté mémoire.
+
+
+La première CI des exercices f25–f30 a reproduit une erreur de compilation c2wasm sur f25, malgré GCC vert. Les paramètres de tableaux utilisent désormais la notation explicite de pointeur déjà employée dans Academy V4 (int * / char *), avec des tableaux initialisés dans les tests. Deux sondes minimales isolent la compatibilité des pointeurs int et char ; les six défis restent soumis à la totalité des tests natifs, WASM et navigateur. Cette correction est une hypothèse de compatibilité à confirmer en CI, et non une modification du compilateur.

@@ -45,6 +45,15 @@ for(const l of lessons){
  }
  console.log("PASS "+l.id+" ("+cases.length+" cases)");
 }
+const pointerProbes=[
+ {label:"int pointer and initialized array",source:'int lire(int *v) { return v[1]; }\n#include <stdio.h>\nint main(void) { int v[2] = {2,7}; printf("%d\\n", lire(v)); return 0; }',expected:"7"},
+ {label:"char pointer and nul terminator",source:'int lire(char *v) { if (v[1] == 0) return 1; return 0; }\n#include <stdio.h>\nint main(void) { char v[2] = {\'A\',0}; printf("%d\\n", lire(v)); return 0; }',expected:"1"}
+];
+for(const probe of pointerProbes){
+ let out;try{out=await compileRun(probe.source);}catch(e){throw Error("Compiler compatibility probe "+probe.label+": "+e.message);}
+ if(out.code!==0||out.stdout!==probe.expected)throw Error("Compiler compatibility probe "+probe.label+": "+JSON.stringify(out));
+ console.log("PASS compatibility probe "+probe.label);
+}
 let challengeCases=0;
 for(const l of trainingLessons){
  const initial=makeCases(l,l.starter),fixed=makeCases(l,l.solution);let failed=0;
