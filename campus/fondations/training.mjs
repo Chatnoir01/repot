@@ -1150,8 +1150,8 @@ export const trainingLessons=[
     "application": {
       "topic": "diagnostics",
       "title": "Lire un relevé",
-      "description": "Utiliser l'adresse d'un relevé global pour lire sa valeur.",
-      "source": "#include <stdio.h>\nint mesure = 18;\nint lire_mesure(int *p) {\n    return *p;\n}\nint main(void) {\n    printf(\"%d\\n\", lire_mesure(&mesure));\n    return 0;\n}",
+      "description": "Lire la première case d'un tableau par son adresse.",
+      "source": "#include <stdio.h>\nint lire_mesure(int *p) {\n    return *p;\n}\nint main(void) {\n    int mesure[1] = {18};\n    printf(\"%d\\n\", lire_mesure(mesure));\n    return 0;\n}\n",
       "expected": "18\n"
     },
     "module": "practice",
@@ -1246,8 +1246,8 @@ export const trainingLessons=[
     "application": {
       "topic": "stock",
       "title": "Réception de marchandise",
-      "description": "Modifier une quantité avec une fonction de réception.",
-      "source": "#include <stdio.h>\nint quantite = 10;\nvoid recevoir(int *p, int n) {\n    *p = *p + n;\n}\nint main(void) {\n    recevoir(&quantite,4);\n    printf(\"%d\\n\", quantite);\n    return 0;\n}",
+      "description": "Modifier la quantité d'un produit par son adresse.",
+      "source": "#include <stdio.h>\nvoid recevoir(int *p, int n) {\n    *p = *p + n;\n}\nint main(void) {\n    int quantite[1] = {10};\n    recevoir(quantite,4);\n    printf(\"%d\\n\", quantite[0]);\n    return 0;\n}\n",
       "expected": "14\n"
     },
     "module": "practice",
@@ -1366,103 +1366,107 @@ export const trainingLessons=[
     ]
   },
   {
-    "id": "f34",
+    "id": "f35",
     "parent": "f32",
-    "learningConcept": "struct-fields",
+    "learningConcept": "stock-project",
     "readings": [
-      "c-structs",
-      "c-pointers",
-      "c-functions"
+      "c-arrays",
+      "c-tests",
+      "c-pointers"
     ],
-    "title": "Calculer la valeur d'un produit",
-    "goal": "Regrouper des données avec struct et lire leurs champs.",
-    "concept": "Une structure regroupe des champs nommés, par exemple prix et quantite. Avec un objet produit, on accède à produit.prix ; avec un pointeur p vers cet objet, p->prix accède au même champ. Le pointeur doit désigner une structure valide.",
-    "mission": "Complète valeur(struct Produit *p) pour retourner prix multiplié par quantite. Les deux champs sont compris entre 0 et 100. Le type struct Produit est déjà défini.",
-    "starter": "struct Produit {\n    int prix;\n    int quantite;\n};\n\nint valeur(struct Produit *p) {\n    return p->prix;\n}\n",
-    "solution": "struct Produit {\n    int prix;\n    int quantite;\n};\n\nint valeur(struct Produit *p) {\n    return p->prix * p->quantite;\n}\n",
-    "analogy": "Une fiche produit rassemble plusieurs informations sur le même article : son prix et sa quantité.",
-    "tip": "Lis les deux champs avec -> et multiplie-les.",
-    "mistake": "Ne confonds pas le prix unitaire avec la valeur du stock de ce produit.",
-    "recap": "Une structure associe des données ; un pointeur permet de les lire ou de les modifier sans copier toute la structure.",
+    "title": "Gestionnaire de stock — retrait sécurisé",
+    "goal": "Mettre à jour un inventaire uniquement lorsque la demande est valide.",
+    "concept": "Un tableau contient les quantités disponibles. L'identifiant représente ici un indice. Vérifie les limites, la quantité demandée et le stock disponible avant toute modification. Le résultat 1 indique une vente acceptée, 0 une vente refusée.",
+    "mission": "Complète retirer(int *stock, int n, int id, int q). Refuse un indice hors de [0,n[, une demande nulle ou négative et une quantité supérieure au stock disponible. Si la vente est acceptée, retire q de la seule case id et retourne 1 ; sinon retourne 0 sans modifier aucune case. n est compris entre 0 et 100 ; les quantités initiales sont comprises entre 0 et 100, et le tableau dispose de n cases accessibles. q est compris entre -100 et 100.",
+    "starter": "int retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n",
+    "solution": "int retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    if (q > stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n",
+    "analogy": "Une caisse vérifie l'article et le nombre disponible avant de retirer des unités du rayon.",
+    "tip": "Ajoute le contrôle du stock disponible après les vérifications de l'indice et de la quantité.",
+    "mistake": "Ne lis pas stock[id] avant de vérifier id. Ne diminue jamais le stock quand la vente est refusée.",
+    "recap": "Valider avant de modifier évite les états incohérents. Les tests observent les deux cases du tableau et le statut retourné.",
     "trace": [
       {
-        "caption": "La fiche contient prix = 5, quantite = 3.",
+        "caption": "Deux produits : 5 et 9 unités. Demande de 6 pour le premier.",
         "vars": {
-          "prix": 5,
-          "quantite": 3
+          "id": 0,
+          "q": 6,
+          "stock0": 5,
+          "stock1": 9
         },
-        "focus": "struct"
+        "focus": "if"
       },
       {
-        "caption": "La fonction accède aux deux champs.",
+        "caption": "6 dépasse 5 : la demande est refusée.",
         "vars": {
-          "p": "adresse de la fiche",
-          "prix": 5,
-          "quantite": 3
-        },
-        "focus": "->"
-      },
-      {
-        "caption": "La valeur du stock est 15.",
-        "vars": {
-          "retour": 15
+          "retour": 0,
+          "stock0": 5,
+          "stock1": 9
         },
         "focus": "return"
       }
     ],
     "prediction": {
-      "question": "Un produit coûte 5 et il en reste 3. Quelle valeur renvoyer ?",
+      "question": "Si le premier stock contient 5 et que la demande vaut 6, que doit-il rester après le refus ?",
       "options": [
-        "5",
-        "3",
-        "15"
+        "-1",
+        "0",
+        "5"
       ],
       "correct": 2,
-      "explanation": "La valeur est prix × quantite."
+      "explanation": "Une vente refusée ne modifie aucune case."
     },
     "tests": [
       {
-        "label": "Produit en stock",
-        "setup": "    article.prix = 5;\n    article.quantite = 3;\n",
-        "expression": "valeur(&article)",
-        "expected": "15",
-        "globals": "struct Produit article;\n"
+        "label": "Vente normale",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,0,3);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n2\n9"
       },
       {
-        "label": "Rupture",
-        "setup": "    article.prix = 8;\n    article.quantite = 0;\n",
-        "expression": "valeur(&article)",
-        "expected": "0",
-        "globals": "struct Produit article;\n"
+        "label": "Vente du dernier article",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,1,9);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n5\n0"
       },
       {
-        "label": "Un seul article",
-        "setup": "    article.prix = 6;\n    article.quantite = 1;\n",
-        "expression": "valeur(&article)",
-        "expected": "6",
-        "globals": "struct Produit article;\n"
+        "label": "Stock insuffisant",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,0,6);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      },
+      {
+        "label": "Identifiant hors limites",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,2,1);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      },
+      {
+        "label": "Quantité négative",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,0,-2);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
       }
     ],
     "application": {
       "topic": "stock",
-      "title": "Fiche d'inventaire",
-      "description": "Regrouper prix et quantité dans une même fiche.",
-      "source": "#include <stdio.h>\nstruct Produit {\n    int prix;\n    int quantite;\n};\nstruct Produit article;\nint main(void) {\n    article.prix = 4;\n    article.quantite = 6;\n    printf(\"%d\\n\", article.prix * article.quantite);\n    return 0;\n}",
-      "expected": "24\n"
+      "title": "Refuser une vente impossible",
+      "description": "Contrôler le stock disponible avant de le décrémenter.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int disponible = 4;\n    int demande = 6;\n    if (demande > 0 && demande <= disponible) {\n        disponible = disponible - demande;\n    }\n    printf(\"%d\\n\", disponible);\n    return 0;\n}\n",
+      "expected": "4\n"
     },
     "module": "practice",
     "steps": [
       {
-        "title": "Comprends",
-        "instruction": "Une structure regroupe des champs nommés, par exemple prix et quantite. Avec un objet produit, on accède à produit.prix ; avec un pointeur p vers cet objet, p->prix accède au même champ. Le pointeur doit désigner une structure valide."
+        "title": "Contrôler l'identifiant",
+        "instruction": "Ne lis pas le tableau avant d'avoir vérifié les limites."
       },
       {
-        "title": "Essaie",
-        "instruction": "Lis les deux champs avec -> et multiplie-les."
+        "title": "Contrôler la demande",
+        "instruction": "Vérifie que la quantité est positive et disponible."
       },
       {
-        "title": "Vérifie",
-        "instruction": "Exécute le code puis vérifie les trois scénarios."
+        "title": "Modifier seulement après validation",
+        "instruction": "Les cinq tests observent le statut et les deux cases du stock."
       }
     ]
   }

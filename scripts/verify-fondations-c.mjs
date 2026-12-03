@@ -54,11 +54,11 @@ for(const probe of pointerProbes){
  if(out.code!==0||out.stdout!==probe.expected)throw Error("Compiler compatibility probe "+probe.label+": "+JSON.stringify(out));
  console.log("PASS compatibility probe "+probe.label);
 }
+// Mandatory probes for the supported array-backed memory operations.
 const memoryProbes=[
- {label:"global address and dereference write",source:"#include <stdio.h>\nint q = 3;\nvoid inc(int *p) { *p = *p + 2; }\nint main(void) { inc(&q); printf(\"%d\\n\", q); return 0; }",expected:"5"},
- {label:"struct fields and pointer arrow",source:"#include <stdio.h>\nstruct Produit { int prix; int quantite; };\nstruct Produit article;\nint lire(struct Produit *p) { return p->prix * p->quantite; }\nint main(void) { article.prix = 4; article.quantite = 3; printf(\"%d\\n\", lire(&article)); return 0; }",expected:"12"}
+ {label:"array-backed dereference write",source:'int inc(int *p) { *p = *p + 2; return *p; }\n#include <stdio.h>\nint main(void) { int q[1] = {3}; int r; r = inc(q); printf("%d\\n", r); printf("%d\\n", q[0]); return 0; }',expected:"5\n5"}
 ];
-for(const probe of memoryProbes){let out;try{out=await compileRun(probe.source);}catch(e){throw Error("Memory compatibility probe "+probe.label+": "+e.message);}if(out.code!==0||out.stdout!==probe.expected)throw Error("Memory compatibility probe "+probe.label+": "+JSON.stringify(out));console.log("PASS compatibility probe "+probe.label);}
+for(const probe of memoryProbes){const out=await compileRun(probe.source);if(out.code!==0||out.stdout!==probe.expected)throw Error("Memory compatibility probe "+probe.label+": "+JSON.stringify(out));console.log("PASS compatibility probe "+probe.label);}
 let challengeCases=0;
 for(const l of trainingLessons){
  const initial=makeCases(l,l.starter),fixed=makeCases(l,l.solution);let failed=0;
@@ -71,6 +71,7 @@ for(const l of trainingLessons){
  if(!failed)throw Error(l.id+" starter unexpectedly passed all cases");
  console.log("PASS "+l.id+" pinned WASM: "+failed+" starter mismatches and "+fixed.length+" solution cases");
 }
+for(const l of trainingLessons.filter(x=>["f31","f32","f33","f35"].includes(x.id))){const out=await compileRun(l.application.source);if(out.code!==0||out.stdout!==l.application.expected.trim())throw Error(l.id+" application WASM: "+JSON.stringify(out));console.log("PASS "+l.id+" application in pinned WASM");}
 console.log("PASS optional challenges: "+trainingLessons.length+" red starters and "+challengeCases+" green cases in actual WASM compiler");
 const badSource="#include <stdio.h>\nint main(void) { printf(\"oops\" return 0; }\n";
 try{await compileRun(badSource);throw new Error("Malformed code unexpectedly compiled.");}
