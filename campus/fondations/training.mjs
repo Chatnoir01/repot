@@ -1063,7 +1063,7 @@ export const trainingLessons=[
       "topic": "calcul",
       "title": "Calculer un devis",
       "description": "Réutiliser une fonction de coût dans un devis.",
-      "source": "#include <stdio.h>\nint main(void) {\n    int heures = 3;\n    int tarif = 20;\n    int materiel = 15;\n    printf(\"%d\\n\", heures * tarif + materiel);\n    return 0;\n}\n",
+      "source": "#include <stdio.h>\nint cout_travail(int heures, int tarif) {\n    return heures * tarif;\n}\nint main(void) {\n    int materiel = 15;\n    printf(\"%d\\n\", cout_travail(3,20) + materiel);\n    return 0;\n}\n",
       "expected": "75\n"
     },
     "module": "practice",

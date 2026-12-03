@@ -1,0 +1,8 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {trainingLessons} from "../campus/fondations/training.mjs";
+import {lessons,makeCases} from "../campus/fondations/curriculum.mjs";
+import {activity} from "../campus/learning-engine/orchestrator.mjs";
+import {readingFor} from "../campus/essentiel/course-map.mjs";
+test("array and string fixtures are inserted in the test main, never in the saved learner source",()=>{const l=trainingLessons.find(x=>x.id==="f25"),source=l.starter;const cases=makeCases(l,source);assert.equal(cases.length,3);assert.ok(cases[0].source.startsWith(source));assert.match(cases[0].source,/int valeurs\[3\];/);assert.match(cases[0].source,/total_stock\(valeurs,3\)/);assert.equal(l.starter,source);assert.equal(cases[1].expected,"0");assert.equal(lessons.length,18);});
+test("new activities have their correct concept and explicit readings",()=>{for(const l of trainingLessons.filter(x=>x.learningConcept)){assert.equal(activity(l.id).concept,l.learningConcept);assert.ok(readingFor(l.id).length>0);}assert.equal(activity("f28").concept,"string-traversal");assert.ok(readingFor("f28").some(r=>r.id==="c-strings"));assert.equal(activity("f25").concept,"array-traversal");});
+test("bounded string tests include empty text and a nonterminated buffer",()=>{const l=trainingLessons.find(x=>x.id==="f28");assert.equal(l.tests[1].expected,"0");assert.equal(l.tests[2].expected,"2");assert.ok(!l.tests[2].setup.includes(" = 0;"));const other=trainingLessons.find(x=>x.id==="f29");assert.match(other.tests[2].setup,/texte\[1\] = 0;/);assert.equal(other.tests[2].expected,"1");});
