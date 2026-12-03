@@ -30,5 +30,15 @@ try{
  await p.locator('#related-training a[href*="lesson=f23"]').click();
  await p.waitForFunction(()=>document.querySelector("#lesson-title").textContent==="Additionner de 1 à n");
  assert.equal(await p.locator("#code-editor").inputValue(),lesson.solution);
+ const data=trainingLessons.find(l=>l.id==="f25"),str=trainingLessons.find(l=>l.id==="f28");
+ for(const exercise of [data,str]){
+  await p.goto(base+"fondations/?lesson="+exercise.id);
+  await p.waitForFunction(title=>document.querySelector("#lesson-title").textContent===title,exercise.title);
+  assert.match(await p.locator("#concept-text").textContent(),/tableau|chaîne/i);
+  await verify(exercise.id==="f25"?"1 / 3":"1 / 3");
+  await p.locator("#code-editor").fill(exercise.solution);await verify("3 / 3");await p.locator("#stay-lesson").click();
+ }
+ assert.equal(await p.locator("#lesson-progress").textContent(),"0 / 18");
+ assert.equal(await p.locator("#challenge-progress").textContent(),"3 / "+trainingLessons.length+" défis facultatifs réussis");
  assert.deepEqual(errors,[]);console.log("PASS C challenge compiler red/green, stale rejection, direct parent links and independent persistence");
 }finally{await browser?.close();server.kill();}

@@ -499,5 +499,587 @@ export const trainingLessons=[
         "expected": "0"
       }
     ]
+  },
+  {
+    "id": "f25",
+    "parent": "f14",
+    "learningConcept": "array-traversal",
+    "readings": [
+      "c-arrays",
+      "c-loops",
+      "c-functions"
+    ],
+    "title": "Total d'un tableau de stock",
+    "goal": "Parcourir un tableau et additionner ses valeurs.",
+    "concept": "Un tableau regroupe plusieurs valeurs du même type. Ses indices commencent à zéro. Un paramètre de taille indique combien de cases la fonction peut lire.",
+    "mission": "Complète total_stock(int valeurs[], int n). Retourne la somme des n premières cases. Pour n = 0, retourne 0. Les tableaux contiennent au plus 100 entiers entre -100 et 100.",
+    "starter": "int total_stock(int valeurs[], int n) {\n    int i;\n    int total = 0;\n    for (i = 0; i < n; i++) {\n        total = valeurs[i];\n    }\n    return total;\n}\n",
+    "solution": "int total_stock(int valeurs[], int n) {\n    int i;\n    int total = 0;\n    for (i = 0; i < n; i++) {\n        total = total + valeurs[i];\n    }\n    return total;\n}\n",
+    "analogy": "Chaque case est un tiroir numéroté ; tu ajoutes son contenu au total déjà calculé.",
+    "tip": "Ajoute la valeur actuelle à total au lieu d'écraser total.",
+    "mistake": "i <= n lit une case hors du tableau. La dernière case valide est n - 1.",
+    "recap": "On transmet le tableau et son nombre d'éléments séparément.",
+    "trace": [
+      {
+        "caption": "Départ : tableau [4, 2, 7].",
+        "vars": {
+          "i": 0,
+          "total": 0
+        },
+        "focus": "for"
+      },
+      {
+        "caption": "Après la première valeur.",
+        "vars": {
+          "i": 0,
+          "total": 4
+        },
+        "focus": "total"
+      },
+      {
+        "caption": "Après les trois valeurs.",
+        "vars": {
+          "i": 2,
+          "total": 13
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Pour trois cases, quels indices peut-on lire ?",
+      "options": [
+        "1, 2, 3",
+        "0, 1, 2",
+        "0, 1, 2, 3"
+      ],
+      "correct": 1,
+      "explanation": "Le premier indice est zéro et le dernier vaut n - 1."
+    },
+    "tests": [
+      {
+        "label": "Trois produits",
+        "setup": "    int valeurs[3];\n    valeurs[0] = 4;\n    valeurs[1] = 2;\n    valeurs[2] = 7;\n",
+        "expression": "total_stock(valeurs,3)",
+        "expected": "13"
+      },
+      {
+        "label": "Stock vide",
+        "setup": "    int valeurs[1];\n",
+        "expression": "total_stock(valeurs,0)",
+        "expected": "0"
+      },
+      {
+        "label": "Corrections de stock",
+        "setup": "    int valeurs[3];\n    valeurs[0] = -2;\n    valeurs[1] = 5;\n    valeurs[2] = -1;\n",
+        "expression": "total_stock(valeurs,3)",
+        "expected": "2"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Inventaire de deux rayons",
+      "description": "Additionner les quantités stockées dans deux cases.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int stock[2];\n    stock[0] = 8;\n    stock[1] = 6;\n    printf(\"%d\\n\", stock[0] + stock[1]);\n    return 0;\n}\n",
+      "expected": "14\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Un tableau regroupe plusieurs valeurs du même type. Ses indices commencent à zéro. Un paramètre de taille indique combien de cases la fonction peut lire."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Ajoute la valeur actuelle à total au lieu d'écraser total."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le programme et observe les trois cas de test."
+      }
+    ]
+  },
+  {
+    "id": "f26",
+    "parent": "f14",
+    "learningConcept": "array-traversal",
+    "readings": [
+      "c-arrays",
+      "c-tests"
+    ],
+    "title": "Trouver la plus grande mesure",
+    "goal": "Comparer les valeurs d'un tableau sans supposer qu'elles sont positives.",
+    "concept": "Pour rechercher le maximum d'un tableau non vide, commence avec sa première valeur. Compare les suivantes à ce maximum provisoire.",
+    "mission": "Complète maximum(int valeurs[], int n). n est compris entre 1 et 100 ; chaque valeur est comprise entre -100 et 100. Retourne la plus grande valeur.",
+    "starter": "int maximum(int valeurs[], int n) {\n    int i;\n    int meilleur = 0;\n    for (i = 0; i < n; i++) {\n        if (valeurs[i] > meilleur) {\n            meilleur = valeurs[i];\n        }\n    }\n    return meilleur;\n}\n",
+    "solution": "int maximum(int valeurs[], int n) {\n    int i;\n    int meilleur = valeurs[0];\n    for (i = 1; i < n; i++) {\n        if (valeurs[i] > meilleur) {\n            meilleur = valeurs[i];\n        }\n    }\n    return meilleur;\n}\n",
+    "analogy": "Pour trouver la mesure la plus élevée, garde la première mesure en mémoire et remplace-la uniquement si tu en rencontres une plus grande.",
+    "tip": "Initialise meilleur avec valeurs[0], pas avec zéro.",
+    "mistake": "Partir de zéro donne un résultat absent du tableau si toutes les valeurs sont négatives.",
+    "recap": "Le choix de la valeur initiale dépend du domaine des données.",
+    "trace": [
+      {
+        "caption": "Le maximum provisoire est la première mesure.",
+        "vars": {
+          "i": 0,
+          "meilleur": -8
+        },
+        "focus": "meilleur"
+      },
+      {
+        "caption": "La deuxième mesure est plus grande.",
+        "vars": {
+          "i": 1,
+          "meilleur": -3
+        },
+        "focus": "if"
+      },
+      {
+        "caption": "La dernière mesure ne change rien.",
+        "vars": {
+          "i": 2,
+          "meilleur": -3
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Quel est le maximum de [-8, -3, -6] ?",
+      "options": [
+        "0",
+        "-8",
+        "-3"
+      ],
+      "correct": 2,
+      "explanation": "-3 est supérieur aux deux autres valeurs."
+    },
+    "tests": [
+      {
+        "label": "Mesures positives",
+        "setup": "    int valeurs[3];\n    valeurs[0] = 2;\n    valeurs[1] = 8;\n    valeurs[2] = 4;\n",
+        "expression": "maximum(valeurs,3)",
+        "expected": "8"
+      },
+      {
+        "label": "Mesures négatives",
+        "setup": "    int valeurs[3];\n    valeurs[0] = -8;\n    valeurs[1] = -3;\n    valeurs[2] = -6;\n",
+        "expression": "maximum(valeurs,3)",
+        "expected": "-3"
+      },
+      {
+        "label": "Une seule mesure",
+        "setup": "    int valeurs[1];\n    valeurs[0] = -7;\n",
+        "expression": "maximum(valeurs,1)",
+        "expected": "-7"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Mesure maximale quotidienne",
+      "description": "Comparer deux températures même négatives.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int matin = -5;\n    int soir = -2;\n    if (soir > matin) {\n        matin = soir;\n    }\n    printf(\"%d\\n\", matin);\n    return 0;\n}\n",
+      "expected": "-2\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Pour rechercher le maximum d'un tableau non vide, commence avec sa première valeur. Compare les suivantes à ce maximum provisoire."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Initialise meilleur avec valeurs[0], pas avec zéro."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le programme et observe les trois cas de test."
+      }
+    ]
+  },
+  {
+    "id": "f27",
+    "parent": "f10",
+    "learningConcept": "array-traversal",
+    "readings": [
+      "c-arrays",
+      "c-tests",
+      "c-loops"
+    ],
+    "title": "Compter les produits à commander",
+    "goal": "Associer parcours, comparaison et compteur.",
+    "concept": "Le compteur augmente seulement si la condition est vraie pour la case en cours. Le seuil est un paramètre, et non une valeur fixée dans le programme.",
+    "mission": "Complète a_commander(int stock[], int n, int seuil). Compte les valeurs strictement inférieures à seuil. n est compris entre 0 et 100.",
+    "starter": "int a_commander(int stock[], int n, int seuil) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < n; i++) {\n        if (stock[i] <= seuil) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
+    "solution": "int a_commander(int stock[], int n, int seuil) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < n; i++) {\n        if (stock[i] < seuil) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
+    "analogy": "Coche une ligne de la liste de courses uniquement quand le stock est inférieur au seuil.",
+    "tip": "L'égalité au seuil ne doit pas compter.",
+    "mistake": "<= et < ne donnent pas le même résultat à la frontière.",
+    "recap": "La boucle parcourt toutes les cases, la condition sélectionne certaines cases.",
+    "trace": [
+      {
+        "caption": "Stock [2, 5, 1], seuil 5.",
+        "vars": {
+          "i": 0,
+          "compte": 0,
+          "seuil": 5
+        },
+        "focus": "for"
+      },
+      {
+        "caption": "2 est inférieur à 5.",
+        "vars": {
+          "i": 0,
+          "compte": 1
+        },
+        "focus": "if"
+      },
+      {
+        "caption": "5 n'est pas inférieur à 5 ; puis 1 est compté.",
+        "vars": {
+          "i": 2,
+          "compte": 2
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Combien de valeurs dans [2, 5, 1] sont strictement inférieures à 5 ?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "correct": 1,
+      "explanation": "2 et 1 sont retenues, mais pas 5."
+    },
+    "tests": [
+      {
+        "label": "Seuil exact",
+        "setup": "    int valeurs[3];\n    valeurs[0] = 2;\n    valeurs[1] = 5;\n    valeurs[2] = 1;\n",
+        "expression": "a_commander(valeurs,3,5)",
+        "expected": "2"
+      },
+      {
+        "label": "Aucun produit",
+        "setup": "    int valeurs[3];\n    valeurs[0] = 4;\n    valeurs[1] = 6;\n    valeurs[2] = 9;\n",
+        "expression": "a_commander(valeurs,3,4)",
+        "expected": "0"
+      },
+      {
+        "label": "Liste vide",
+        "setup": "    int valeurs[1];\n",
+        "expression": "a_commander(valeurs,0,7)",
+        "expected": "0"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Alertes de maintenance",
+      "description": "Compter les mesures qui dépassent un seuil.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int mesures[2];\n    int i;\n    int compte = 0;\n    mesures[0] = 12;\n    mesures[1] = 5;\n    for (i = 0; i < 2; i++) {\n        if (mesures[i] > 10) {\n            compte++;\n        }\n    }\n    printf(\"%d\\n\", compte);\n    return 0;\n}\n",
+      "expected": "1\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Le compteur augmente seulement si la condition est vraie pour la case en cours. Le seuil est un paramètre, et non une valeur fixée dans le programme."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "L'égalité au seuil ne doit pas compter."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le programme et observe les trois cas de test."
+      }
+    ]
+  },
+  {
+    "id": "f28",
+    "parent": "f15",
+    "learningConcept": "string-traversal",
+    "readings": [
+      "c-strings",
+      "c-arrays",
+      "c-loops"
+    ],
+    "title": "Mesurer une chaîne de caractères",
+    "goal": "Lire les octets d'une chaîne jusqu'au caractère nul sans dépasser sa capacité.",
+    "concept": "En C, une chaîne valide se termine par un octet nul (valeur 0). La capacité indique le nombre de cases accessibles. La longueur ne compte pas le terminateur ; en UTF-8 elle mesure ici les octets, pas forcément les lettres visibles.",
+    "mission": "Complète longueur(char texte[], int capacite). Compte les octets avant le premier 0, sans lire au-delà de capacite. Si aucun 0 n'apparaît dans les cases accessibles, retourne capacite. Les tests utilisent du texte ASCII et un tampon non terminé.",
+    "starter": "int longueur(char texte[], int capacite) {\n    return capacite;\n}\n",
+    "solution": "int longueur(char texte[], int capacite) {\n    int i;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return i;\n        }\n    }\n    return capacite;\n}\n",
+    "analogy": "Lis des cases une à une jusqu'au panneau STOP, sans sortir du rayon autorisé.",
+    "tip": "Si texte[i] vaut 0, retourne l'indice i.",
+    "mistake": "Compter le terminateur ajoute un octet ; lire sans limite peut dépasser la mémoire allouée.",
+    "recap": "La taille du tampon et la longueur du texte sont différentes.",
+    "trace": [
+      {
+        "caption": "Tampon [A, B, 0].",
+        "vars": {
+          "i": 0,
+          "capacite": 3
+        },
+        "focus": "for"
+      },
+      {
+        "caption": "B n'est pas le terminateur.",
+        "vars": {
+          "i": 1
+        },
+        "focus": "if"
+      },
+      {
+        "caption": "Le zéro est à l'indice 2.",
+        "vars": {
+          "i": 2,
+          "longueur": 2
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Combien d'octets de texte contient [A, B, 0] ?",
+      "options": [
+        "2",
+        "3",
+        "0"
+      ],
+      "correct": 0,
+      "explanation": "Le terminateur nul n'appartient pas au contenu."
+    },
+    "tests": [
+      {
+        "label": "Texte ASCII",
+        "setup": "    char texte[4];\n    texte[0] = 'L';\n    texte[1] = 'A';\n    texte[2] = 'B';\n    texte[3] = 0;\n",
+        "expression": "longueur(texte,4)",
+        "expected": "3"
+      },
+      {
+        "label": "Chaîne vide",
+        "setup": "    char texte[1];\n    texte[0] = 0;\n",
+        "expression": "longueur(texte,1)",
+        "expected": "0"
+      },
+      {
+        "label": "Tampon sans zéro",
+        "setup": "    char texte[2];\n    texte[0] = 'A';\n    texte[1] = 'B';\n",
+        "expression": "longueur(texte,2)",
+        "expected": "2"
+      }
+    ],
+    "application": {
+      "topic": "diagnostics",
+      "title": "Vérifier la longueur d'un identifiant",
+      "description": "Compter les octets d'un petit identifiant en respectant sa capacité.",
+      "source": "#include <stdio.h>\nint main(void) {\n    char identifiant[3];\n    int i;\n    identifiant[0] = 'A';\n    identifiant[1] = '7';\n    identifiant[2] = 0;\n    for (i = 0; i < 3; i++) {\n        if (identifiant[i] == 0) {\n            printf(\"%d\\n\", i);\n            return 0;\n        }\n    }\n    return 0;\n}\n",
+      "expected": "2\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "En C, une chaîne valide se termine par un octet nul (valeur 0). La capacité indique le nombre de cases accessibles. La longueur ne compte pas le terminateur ; en UTF-8 elle mesure ici les octets, pas forcément les lettres visibles."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Si texte[i] vaut 0, retourne l'indice i."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le programme et observe les trois cas de test."
+      }
+    ]
+  },
+  {
+    "id": "f29",
+    "parent": "f15",
+    "learningConcept": "string-traversal",
+    "readings": [
+      "c-strings",
+      "c-arrays",
+      "c-tests"
+    ],
+    "title": "Rechercher un caractère",
+    "goal": "Compter les occurrences dans une chaîne bornée.",
+    "concept": "Un caractère s'écrit entre apostrophes, par exemple 'a'. On compare chaque octet au caractère cherché, mais le terminateur nul marque la fin du texte.",
+    "mission": "Complète occurrences(char texte[], int capacite, int cible). Compte les occurrences de cible avant le premier zéro ou la limite capacite. cible est un caractère ASCII non nul.",
+    "starter": "int occurrences(char texte[], int capacite, int cible) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return compte;\n        }\n        compte++;\n    }\n    return compte;\n}\n",
+    "solution": "int occurrences(char texte[], int capacite, int cible) {\n    int i;\n    int compte = 0;\n    for (i = 0; i < capacite; i++) {\n        if (texte[i] == 0) {\n            return compte;\n        }\n        if (texte[i] == cible) {\n            compte++;\n        }\n    }\n    return compte;\n}\n",
+    "analogy": "Compte uniquement les lettres A d'un mot, et arrête-toi quand tu vois le panneau de fin.",
+    "tip": "Ajoute une condition avant compte++.",
+    "mistake": "Incrémenter à chaque passage revient à mesurer la longueur, pas les occurrences.",
+    "recap": "La condition de fin est distincte de la condition de sélection.",
+    "trace": [
+      {
+        "caption": "Texte ABA ; cible A.",
+        "vars": {
+          "i": 0,
+          "compte": 0
+        },
+        "focus": "for"
+      },
+      {
+        "caption": "La première lettre correspond.",
+        "vars": {
+          "i": 0,
+          "compte": 1
+        },
+        "focus": "if"
+      },
+      {
+        "caption": "La troisième lettre correspond aussi.",
+        "vars": {
+          "i": 2,
+          "compte": 2
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Combien de fois 'a' apparaît-il dans 'banane' ?",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "correct": 1,
+      "explanation": "Le mot contient deux octets 'a'."
+    },
+    "tests": [
+      {
+        "label": "Deux occurrences",
+        "setup": "    char texte[4];\n    texte[0] = 'A';\n    texte[1] = 'B';\n    texte[2] = 'A';\n    texte[3] = 0;\n",
+        "expression": "occurrences(texte,4,'A')",
+        "expected": "2"
+      },
+      {
+        "label": "Aucune occurrence",
+        "setup": "    char texte[4];\n    texte[0] = 'D';\n    texte[1] = 'E';\n    texte[2] = 'V';\n    texte[3] = 0;\n",
+        "expression": "occurrences(texte,4,'X')",
+        "expected": "0"
+      },
+      {
+        "label": "Après le terminateur",
+        "setup": "    char texte[4];\n    texte[0] = 'A';\n    texte[1] = 0;\n    texte[2] = 'A';\n    texte[3] = 0;\n",
+        "expression": "occurrences(texte,4,'A')",
+        "expected": "1"
+      }
+    ],
+    "application": {
+      "topic": "diagnostics",
+      "title": "Analyser un petit code",
+      "description": "Repérer un caractère séparateur dans un identifiant.",
+      "source": "#include <stdio.h>\nint main(void) {\n    char code[4];\n    int i;\n    int compte = 0;\n    code[0] = 'A';\n    code[1] = '-';\n    code[2] = '7';\n    code[3] = 0;\n    for (i = 0; i < 4; i++) {\n        if (code[i] == 0) {\n            break;\n        }\n        if (code[i] == '-') {\n            compte++;\n        }\n    }\n    printf(\"%d\\n\", compte);\n    return 0;\n}\n",
+      "expected": "1\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Un caractère s'écrit entre apostrophes, par exemple 'a'. On compare chaque octet au caractère cherché, mais le terminateur nul marque la fin du texte."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Ajoute une condition avant compte++."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le programme et observe les trois cas de test."
+      }
+    ]
+  },
+  {
+    "id": "f30",
+    "parent": "f16",
+    "learningConcept": "function-call",
+    "readings": [
+      "c-functions",
+      "c-ops"
+    ],
+    "title": "Composer deux fonctions",
+    "goal": "Réutiliser le résultat d'une fonction dans une autre.",
+    "concept": "Une fonction peut appeler une autre fonction. Sa valeur retournée peut être utilisée comme une variable ou dans une expression.",
+    "mission": "La fonction montant(prix, quantite) est déjà fournie. Complète facture(prix, quantite, livraison) pour ajouter les frais de livraison au montant. Tous les nombres sont compris entre 0 et 100. Réutilise montant.",
+    "starter": "int montant(int prix, int quantite) {\n    return prix * quantite;\n}\n\nint facture(int prix, int quantite, int livraison) {\n    return montant(prix, quantite);\n}\n",
+    "solution": "int montant(int prix, int quantite) {\n    return prix * quantite;\n}\n\nint facture(int prix, int quantite, int livraison) {\n    return montant(prix, quantite) + livraison;\n}\n",
+    "analogy": "Une caisse calcule le prix des articles, puis une deuxième étape ajoute le transport.",
+    "tip": "Ajoute livraison au résultat de montant(prix, quantite).",
+    "mistake": "Ne confonds pas le prix unitaire avec le total de la commande.",
+    "recap": "Décomposer un calcul en fonctions rend le programme plus réutilisable.",
+    "trace": [
+      {
+        "caption": "Les paramètres sont transmis à montant.",
+        "vars": {
+          "prix": 4,
+          "quantite": 3,
+          "livraison": 2
+        },
+        "focus": "montant"
+      },
+      {
+        "caption": "montant renvoie 12.",
+        "vars": {
+          "montant": 12
+        },
+        "focus": "return"
+      },
+      {
+        "caption": "facture ajoute les frais.",
+        "vars": {
+          "facture": 14
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Si montant renvoie 12 et la livraison vaut 2, quel est le total ?",
+      "options": [
+        "12",
+        "10",
+        "14"
+      ],
+      "correct": 2,
+      "explanation": "12 + 2 = 14."
+    },
+    "tests": [
+      {
+        "label": "Commande normale",
+        "expression": "facture(4,3,2)",
+        "expected": "14"
+      },
+      {
+        "label": "Sans livraison",
+        "expression": "facture(7,2,0)",
+        "expected": "14"
+      },
+      {
+        "label": "Quantité nulle",
+        "expression": "facture(9,0,3)",
+        "expected": "3"
+      }
+    ],
+    "application": {
+      "topic": "calcul",
+      "title": "Calculer un devis",
+      "description": "Réutiliser une fonction de coût dans un devis.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int heures = 3;\n    int tarif = 20;\n    int materiel = 15;\n    printf(\"%d\\n\", heures * tarif + materiel);\n    return 0;\n}\n",
+      "expected": "75\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Une fonction peut appeler une autre fonction. Sa valeur retournée peut être utilisée comme une variable ou dans une expression."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Ajoute livraison au résultat de montant(prix, quantite)."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le programme et observe les trois cas de test."
+      }
+    ]
   }
 ];
