@@ -16,6 +16,7 @@
  <link rel="stylesheet" href="campus-v3.css">
  <link rel="stylesheet" href="experience-v4.css">
  <link rel="stylesheet" href="learning-engine/application.css">
+ <link rel="stylesheet" href="studio-essential.css">
  <script type="module" src="app.mjs"></script>
 </head>
 <body>
@@ -23,7 +24,7 @@
 <header class="site-header">
  <div class="header-content">
   <a href="../index.html" class="brand" aria-label="Retour au site DEV/LAB"><span class="brand-icon" aria-hidden="true">⌘</span><span>DEV<span class="acid">/</span>LAB</span><span class="brand-word">CAMPUS</span></a>
-  <nav aria-label="Navigation du campus" class="site-navigation"><a href="essentiel/index.html">Apprendre</a><a href="universal/index.html">Bibliothèque</a><a href="#studio">Mon studio</a><a href="#project-library">Projets</a></nav>
+  <nav aria-label="Navigation du campus" class="site-navigation"><a href="essentiel/index.html">Apprendre</a><a href="universal/index.html">Bibliothèque</a><a href="#studio">Studio</a><a href="#project-library">Projets</a></nav>
   <div class="header-actions"><span class="online-chip"><span class="small-dot"></span> </span><a href="essentiel/index.html" class="older-link">Apprendre <span aria-hidden="true">→</span></a></div>
  </div>
 </header>
@@ -56,14 +57,14 @@
  <div class="content-wrap">
   <div class="studio-section-head"><div><span class="eyebrow"></span><h2 id="studio-title">Mon studio</h2><p>Écris, exécute et vérifie ton programme.</p></div><div class="progress-summary"><span class="progress-ring" role="progressbar" id="progress-ring" aria-label="Progression des projets" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><strong id="progress-percent">0%</strong></span><div><small>PROGRESSION</small><strong id="progress-label">0 / 12 projets</strong><span>Enregistrée localement</span></div></div></div>
   <div class="studio-shell">
-   <aside class="studio-sidebar" aria-label="Explorateur de projets et fichiers">
+   <aside class="studio-sidebar" aria-label="Explorateur de projets et fichiers"><details id="studio-explorer" open><summary>Projets et fichiers</summary>
     <div class="sidebar-heading"><span>EXPLORATEUR</span><span class="indicator-dot" aria-hidden="true"></span></div>
     <div class="side-tools"><label class="sr-only" for="track-filter">Filtrer les projets par langage</label><select id="track-filter"><option value="all">Tous les parcours</option><option value="c">Langage C</option><option value="js">JavaScript</option><option value="web">HTML / CSS</option></select></div>
     <nav id="project-navigation" aria-label="Mes missions"></nav>
     <div class="file-heading"><span>FICHIERS DU PROJET</span><button type="button" id="btn-add-file" title="Créer un fichier" aria-label="Ajouter un fichier">+</button></div>
     <div id="file-explorer" role="group" aria-label="Fichiers du projet actif"></div>
     <div class="side-actions"><button type="button" id="btn-new">+ Nouveau projet</button><button type="button" id="btn-import">Importer un projet</button><input type="file" id="import-file" accept="application/json,.json" hidden></div>
-   </aside>
+   </details></aside>
    <div class="studio-main">
     <div class="workspace-topbar"><div class="workspace-breadcrumb"><span id="breadcrumb-track">C</span><span>/</span><span id="breadcrumb-project">premier programme</span></div><div class="workspace-right"><span class="live-dot"></span><span id="engine-label">COMPILATEUR RÉEL</span></div></div>
     <div class="mission">
@@ -71,8 +72,9 @@
      <h3 id="mission-title">Ton premier programme.</h3>
      <p id="mission-description">Apprends à écrire, compiler et tester du vrai code.</p>
      <div class="mission-brief"><span>TA MISSION</span><p id="mission-objective"></p></div>
+     <div class="studio-brief"><h4>Comprendre</h4><p id="guide-concept" class="coach-intro"></p><div class="studio-quick-actions"><a href="#editor-title">Passer à l’exercice ↓</a><button type="button" class="button hint-button" id="btn-hint">Un indice</button></div><p id="hint-output" class="hint-output" hidden></p></div>
     </div>
-    <section class="learning-panel" id="guided-lesson" aria-labelledby="guided-lesson-title">
+    <details class="studio-extra" id="studio-guided"><summary>Explication pas à pas et question facultative</summary><section class="learning-panel" id="guided-lesson" aria-labelledby="guided-lesson-title">
      <div class="learning-head">
       <div><span class="learning-eyebrow">UN COURS, UNE MISSION, DU VRAI CODE</span><h4 id="guided-lesson-title">Avance à ton rythme.</h4></div>
       <span class="learning-counter" id="learning-step-counter">ÉTAPE 1 / 3</span>
@@ -104,22 +106,23 @@
        </div>
       </div>
      </div>
-    </section>
+    </section></details>
     <section class="ide" aria-labelledby="editor-title">
      <div class="ide-header"><div class="editor-tab-list" id="editor-tabs" aria-label="Fichiers ouverts"></div><span class="saved" id="save-status">SAUVEGARDE LOCALE</span></div>
-     <div class="editor-toolbar"><h4 id="editor-title">ÉDITEUR / <span id="active-file-name">main.c</span></h4><div><button type="button" id="btn-reset" class="tool-button">Réinitialiser</button><button type="button" id="btn-download" class="tool-button">↓ Fichier</button></div></div>
+     <div class="editor-toolbar"><h4 id="editor-title" tabindex="-1">ÉDITEUR / <span id="active-file-name">main.c</span></h4><div><button type="button" id="btn-reset" class="tool-button">Réinitialiser</button><button type="button" id="btn-download" class="tool-button">↓ Fichier</button></div></div>
      <div class="editor-surface"><pre id="line-numbers" aria-hidden="true">1</pre><label for="code-editor" class="sr-only">Code source du fichier actif</label><textarea id="code-editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="16" aria-describedby="editor-help"></textarea></div>
      <div class="editor-runbar"><p id="editor-help">Ctrl + Entrée pour exécuter. Utilise Tab pour indenter.</p><div class="run-buttons"><button type="button" id="btn-stop" class="button stop-button" disabled>■ Stop</button><button type="button" id="btn-run" class="button run-button">▶ Exécuter</button><button type="button" id="btn-test" class="button test-button">✓ Tester</button></div></div>
     </section>
     <div class="bottom-panels">
      <section class="terminal-panel" aria-labelledby="console-heading"><div class="panel-head"><h4 id="console-heading">TERMINAL</h4><span id="runtime-status">PRÊT</span></div><div class="stdin-row" id="stdin-row"><label for="stdin-field">ENTRÉE (STDIN) <span>facultatif</span></label><textarea id="stdin-field" rows="2" placeholder="Texte envoyé au programme C…"></textarea></div><pre id="result-console" aria-live="polite">Ton programme est prêt. Exécute-le pour voir un vrai résultat.</pre></section>
-     <section class="checks-panel" aria-labelledby="checks-title"><div class="panel-head"><h4 id="checks-title">CHECKPOINTS</h4><span id="checks-count">—</span></div><ol id="check-results" aria-live="polite"><li>Les tests du projet s'affichent ici.</li></ol><p id="studio-history" hidden></p><section id="studio-coach" class="studio-coach" hidden aria-label="Comprendre les résultats"><h4>Comprendre l’écart</h4><p id="studio-evidence"></p><strong id="studio-method"></strong><p id="studio-explanation" aria-live="polite"></p><button id="studio-next-help" type="button">Expliquer autrement</button></section><p id="check-disclaimer">Seul un test réellement réussi valide un exercice C ou JavaScript.</p></section>
+     <section class="checks-panel" aria-labelledby="checks-title"><div class="panel-head"><h4 id="checks-title">VÉRIFICATION</h4><span id="checks-count">—</span></div><ol id="check-results" aria-live="polite"><li>Les tests du projet s'affichent ici.</li></ol><p id="studio-history" hidden></p><section id="studio-coach" class="studio-coach" hidden aria-label="Comprendre les résultats"><h4>Comprendre l’écart</h4><p id="studio-evidence"></p><strong id="studio-method"></strong><p id="studio-explanation" aria-live="polite"></p><button id="studio-next-help" type="button">Expliquer autrement</button></section><p id="check-disclaimer">Seul un test réellement réussi valide un exercice C ou JavaScript.</p></section>
     </div>
     <section class="preview-panel" id="preview-panel" aria-labelledby="preview-title" hidden><div class="panel-head"><h4 id="preview-title">APERÇU HTML / CSS</h4><span>SANDBOX / SCRIPTS BLOQUÉS</span></div><iframe id="preview-frame" title="Aperçu isolé du projet HTML et CSS" sandbox="" referrerpolicy="no-referrer"></iframe><div class="preview-actions"><button type="button" id="btn-practised" class="button practice-button">Marquer comme pratiqué ✓</button><span>Cette action ne certifie pas la qualité du code.</span></div></section>
     <iframe id="runner-frame" title="Environnement isolé d'exécution JavaScript" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
+   <details class="studio-extra studio-reference" id="studio-reference"><summary>Exemple concret, méthode et cours de référence</summary><div class="coach-inner"><h3 id="guide-title">Approfondir la notion</h3><section id="application-example" hidden></section><div class="coach-section"><h4>LA MÉTHODE</h4><ol id="guide-steps"></ol></div><div class="coach-card"><small>À ÉVITER</small><p id="guide-pitfall"></p></div><div class="coach-card success"><small>À SAVOIR APRÈS L'EXERCICE</small><p id="guide-review"></p></div><p class="privacy-note">Aucun compte ni tracking. Ton code reste sur cet appareil, sauf export volontaire.</p></div></details>
     <div class="workspace-foot"><span id="workspace-notice">Ton travail reste dans ce navigateur.</span><div><button type="button" id="btn-export">Exporter le projet (.json) <span aria-hidden="true">↗</span></button></div></div>
    </div>
-   <aside class="coach" aria-labelledby="guide-title"><div class="coach-inner"><span class="eyebrow">GUIDE PÉDAGOGIQUE</span><h3 id="guide-title">COMPRENDRE<br><span class="acid">AVANT DE COPIER.</span></h3><p id="guide-concept" class="coach-intro"></p><section id="application-example" hidden></section><div class="coach-section"><h4>LA MÉTHODE</h4><ol id="guide-steps"></ol></div><div class="coach-section"><h4>UN INDICE ?</h4><button type="button" class="button hint-button" id="btn-hint">Révéler un indice <span aria-hidden="true">↗</span></button><p id="hint-output" class="hint-output" hidden></p></div><div class="coach-card"><small>À ÉVITER</small><p id="guide-pitfall"></p></div><div class="coach-card success"><small>À SAVOIR APRÈS L'EXERCICE</small><p id="guide-review"></p></div><p class="privacy-note">Aucun compte ni tracking. Ton code reste sur cet appareil, sauf export volontaire.</p></div></aside>
+
   </div>
  </div>
 </section>
