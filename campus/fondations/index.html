@@ -14,6 +14,7 @@
  <link rel="stylesheet" href="../learning-engine/application.css">
  <script type="module" src="app.mjs"></script>
 <link rel="stylesheet" href="../product-shell.css">
+<link rel="stylesheet" href="../workspace-system.css">
 </head>
 <body>
 <a href="#lesson-main" class="skip-link">Passer directement à la leçon</a>
@@ -89,11 +90,11 @@
    </details>
     </div>
    <div class="coding-column">
-    <section class="workshop" aria-labelledby="code-title">
+    <section class="workshop" data-campus-workspace="light" aria-labelledby="code-title">
      <div class="workshop-top"><span class="workshop-tag">Ton atelier</span><span class="workshop-ready"><i></i> C · en direct</span></div>
      <div class="workshop-intro"><h3 id="code-title" tabindex="-1">À toi de coder</h3><p id="mission-text"></p></div>
      <details class="task-steps"><summary>Besoin d’un guide ?</summary><div class="action-steps" id="lesson-steps" aria-label="Étapes proposées"></div></details>
-     <div class="code-window">
+     <div class="code-window" data-workspace-panel="editor">
       <div class="editor-top"><div class="editor-tab"><span class="c-icon">C</span><strong id="code-file">main.c</strong><span class="tab-dot">●</span></div><div class="editor-top-tools"><span>FICHIER SOURCE</span><button type="button" id="download-code" title="Exporter le code en fichier .c">↓ Exporter</button></div></div>
       <div class="editor-inner"><div id="editor-line-numbers" aria-hidden="true">1</div><label for="code-editor" class="sr-only">Éditeur de code C</label><textarea id="code-editor" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code source du programme C"></textarea></div>
       <div class="editor-footer"><span>CTRL + ENTRÉE POUR EXÉCUTER</span><span id="editor-position" aria-live="off">L1:C1</span><button type="button" id="goto-line" class="goto-line" title="Aller à une ligne">Aller à la ligne</button><span id="save-indicator">SAUVEGARDÉ LOCALEMENT</span></div>
@@ -103,12 +104,12 @@
       <button type="button" id="show-hint" class="soft-button">✧ Un indice</button>
       <button type="button" id="observe-code" class="observe-button">◉ Observer mon code</button>
       <div class="editor-buttons-spacer"></div>
-      <button type="button" id="stop-code" class="stop-button" disabled>■ Stop</button>
-      <button type="button" id="compile-run" class="run-button">▶ Exécuter</button>
-      <button type="button" id="validate-code" class="validate-button">✓ Tester ma solution</button>
+      <button type="button" id="stop-code" data-workspace-action="stop" class="stop-button" disabled>■ Stop</button>
+      <button type="button" id="compile-run" data-workspace-action="run" class="run-button">▶ Exécuter</button>
+      <button type="button" id="validate-code" data-workspace-action="check" class="validate-button">✓ Tester ma solution</button>
      </div>
      <p id="hint-content" class="hint-content" hidden></p>
-     <div class="terminal">
+     <div class="terminal" data-workspace-panel="output">
       <div class="terminal-heading"><strong>⌁ TERMINAL</strong><span id="runtime-status">PRÊT</span></div>
       <pre id="result-console" aria-live="polite">Ton programme attend ses premières instructions…</pre>
       <div id="diagnostic-panel" class="diagnostic-panel" hidden role="status" aria-live="polite">
@@ -118,7 +119,7 @@
        <button id="diagnostic-jump" type="button" hidden>Voir la ligne dans l'éditeur →</button>
       </div>
      </div>
-     <div class="test-area">
+     <div class="test-area" data-workspace-panel="verification">
       <div class="test-heading"><div><strong>VÉRIFICATION DU CODE</strong><small>Les résultats proviennent du vrai compilateur C</small></div><span id="test-counter">—</span></div>
       <ol id="test-cases" aria-live="polite"><li>Exécute puis teste ton programme pour vérifier la mission.</li></ol>
       <div id="test-explanation" class="test-explanation" hidden></div>
