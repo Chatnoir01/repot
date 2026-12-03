@@ -189,7 +189,7 @@ function showSteps(){
  });
 }
 function renderLesson(){
- for(const id of ["guided-details","observed-details","prediction-details"]){const d=$(id);if(d)d.open=false;}
+ for(const id of ["analogy-details","application-details","guided-details","observed-details","prediction-details"]){const d=$(id);if(d)d.open=false;}
  hideExplanation();
  const lesson=current(),module=modules.find(m=>m.id===lesson.module);
  write("lesson-chapter",module.title.toUpperCase());
@@ -201,9 +201,7 @@ function renderLesson(){
  write("lesson-duration",index<5?"8 MIN":index<13?"12 MIN":"16 MIN");
  write("lesson-tag",module.subtitle.toUpperCase());
  write("concept-text",lesson.concept);
- let applications=$("application-example");
- if(!applications){applications=element("section","");applications.id="application-example";$("concept-text").after(applications);}
- mountApplication(applications,lesson.id,"subpage");
+ mountApplication($("application-example"),lesson.id,"subpage");
 
  write("analogy-text",lesson.analogy);
  write("mission-text",lesson.mission);
