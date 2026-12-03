@@ -1786,5 +1786,116 @@ export const trainingLessons=[
         "instruction": "Exécute les cinq scénarios ; observe le statut et les états du stock."
       }
     ]
+  },
+  {
+    "id": "f39",
+    "parent": "f38",
+    "learningConcept": "stock-project",
+    "readings": [
+      "c-functions",
+      "c-arrays",
+      "c-tests"
+    ],
+    "title": "Gestionnaire de stock — assembler mon code",
+    "goal": "Assembler trois fonctions personnelles puis vérifier leur fonctionnement commun.",
+    "concept": "Un logiciel assemble des composants. Ici tes fonctions retirer, recevoir et transferer restent dans leurs missions respectives. Le compilateur les assemble avec ta nouvelle fonction operation. Une réussite passée ne suffit pas si le code a changé.",
+    "mission": "Valide ou revalide les versions actuelles des trois fonctions dans les étapes retrait, réception et transfert. Complète ensuite operation : type 1 réception, type 2 retrait, type 3 transfert de de vers vers. Autres types : refus sans modification. Les contrats des composants restent identiques. Aucun code de référence ne remplace tes composants dans cette mission.",
+    "starter": "int operation(int *stock, int n, int type, int de, int vers, int q) {\n    if (type == 1) {\n        return recevoir(stock,n,de,q);\n    }\n    if (type == 2) {\n        return retirer(stock,n,de,q);\n    }\n    return 0;\n}\n",
+    "solution": "int operation(int *stock, int n, int type, int de, int vers, int q) {\n    if (type == 1) {\n        return recevoir(stock,n,de,q);\n    }\n    if (type == 2) {\n        return retirer(stock,n,de,q);\n    }\n    if (type == 3) {\n        return transferer(stock,n,de,vers,q);\n    }\n    return 0;\n}\n",
+    "referencePrefix": "int retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    if (q > stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n\n\nint recevoir(int *stock, int n, int id, int q) {\n    if (id < 0 || id >= n) {\n        return 0;\n    }\n    if (q <= 0 || q > 100) {\n        return 0;\n    }\n    if (q > 100 - stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] + q;\n    return 1;\n}\n\n\nint transferer(int *stock, int n, int de, int vers, int q) {\n    if (de < 0 || de >= n || vers < 0 || vers >= n || de == vers) {\n        return 0;\n    }\n    if (q <= 0 || q > stock[de]) {\n        return 0;\n    }\n    if (q > 100 - stock[vers]) {\n        return 0;\n    }\n    stock[de] = stock[de] - q;\n    stock[vers] = stock[vers] + q;\n    return 1;\n}\n\n\n",
+    "analogy": "Trois pièces fabriquées séparément sont assemblées dans une machine ; le test final vérifie qu'elles fonctionnent ensemble.",
+    "tip": "Ajoute la branche type == 3 et retourne transferer(stock,n,de,vers,q).",
+    "mistake": "Ne redéfinis pas les trois fonctions dans ton éditeur : elles seront ajoutées au moment de la compilation.",
+    "recap": "Une validation d'intégration vérifie le code assemblé, pas simplement les résultats de chaque fonction isolée.",
+    "trace": [
+      {
+        "caption": "Départ : 5 et 9.",
+        "vars": {
+          "stock0": 5,
+          "stock1": 9
+        },
+        "focus": "operation"
+      },
+      {
+        "caption": "Réception de 3 sur le premier.",
+        "vars": {
+          "stock0": 8,
+          "stock1": 9
+        },
+        "focus": "recevoir"
+      },
+      {
+        "caption": "Transfert de 2 du premier vers le second.",
+        "vars": {
+          "stock0": 6,
+          "stock1": 11
+        },
+        "focus": "transferer"
+      }
+    ],
+    "prediction": {
+      "question": "Pourquoi tester de nouveau les composants ensemble ?",
+      "options": [
+        "Pour remplacer leurs codes",
+        "Pour vérifier leur interaction",
+        "Pour ignorer leurs erreurs"
+      ],
+      "correct": 1,
+      "explanation": "Les tests d'intégration vérifient les interactions réelles."
+    },
+    "tests": [
+      {
+        "label": "Trois opérations",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = operation(stock,2,1,0,0,3);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = operation(stock,2,2,1,0,2);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = operation(stock,2,3,0,1,4);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n",
+        "expression": "stock[0] + stock[1]",
+        "expected": "1\n8\n9\n1\n8\n7\n1\n4\n11\n15"
+      },
+      {
+        "label": "Refus puis transfert",
+        "setup": "    int stock[2] = {5,98};\n    int r;\n    r = operation(stock,2,3,0,1,3);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = operation(stock,2,3,0,1,2);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n",
+        "expression": "stock[0] + stock[1]",
+        "expected": "0\n5\n98\n1\n3\n100\n103"
+      },
+      {
+        "label": "Quantité insuffisante et type inconnu",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = operation(stock,2,3,0,1,6);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = operation(stock,2,9,0,1,1);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n",
+        "expression": "stock[0] + stock[1]",
+        "expected": "0\n5\n9\n0\n5\n9\n14"
+      },
+      {
+        "label": "Même rayon puis retrait",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = operation(stock,2,3,0,0,1);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    r = operation(stock,2,2,0,0,5);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n",
+        "expression": "stock[0] + stock[1]",
+        "expected": "0\n5\n9\n1\n0\n9\n9"
+      },
+      {
+        "label": "Transfert inverse",
+        "setup": "    int stock[2] = {5,9};\n    int r;\n    r = operation(stock,2,3,1,0,2);\n    printf(\"%d\\n\", r);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n",
+        "expression": "stock[0] + stock[1]",
+        "expected": "1\n7\n7\n14"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Assembler des fonctions de référence",
+      "description": "Exemple de lecture indépendant de tes composants personnels.",
+      "source": "#include <stdio.h>\nint retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    if (q > stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n\n\nint recevoir(int *stock, int n, int id, int q) {\n    if (id < 0 || id >= n) {\n        return 0;\n    }\n    if (q <= 0 || q > 100) {\n        return 0;\n    }\n    if (q > 100 - stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] + q;\n    return 1;\n}\n\n\nint transferer(int *stock, int n, int de, int vers, int q) {\n    if (de < 0 || de >= n || vers < 0 || vers >= n || de == vers) {\n        return 0;\n    }\n    if (q <= 0 || q > stock[de]) {\n        return 0;\n    }\n    if (q > 100 - stock[vers]) {\n        return 0;\n    }\n    stock[de] = stock[de] - q;\n    stock[vers] = stock[vers] + q;\n    return 1;\n}\n\n\nint operation(int *stock, int n, int type, int de, int vers, int q) {\n    if (type == 1) {\n        return recevoir(stock,n,de,q);\n    }\n    if (type == 2) {\n        return retirer(stock,n,de,q);\n    }\n    if (type == 3) {\n        return transferer(stock,n,de,vers,q);\n    }\n    return 0;\n}\nint main(void) {\n    int stock[2] = {5,9};\n    operation(stock,2,3,0,1,2);\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    return 0;\n}\n",
+      "expected": "3\n11\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Préparer les composants",
+        "instruction": "Valide le code actuel des étapes 1 à 3."
+      },
+      {
+        "title": "Assembler",
+        "instruction": "Complète la branche du transfert, sans copier les composants dans l'éditeur."
+      },
+      {
+        "title": "Tester l'ensemble",
+        "instruction": "Exécute les cinq scénarios sur tes propres fonctions."
+      }
+    ]
   }
 ];

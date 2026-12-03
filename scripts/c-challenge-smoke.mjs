@@ -60,7 +60,7 @@ try{
  await p.waitForFunction(()=>document.querySelector("#lesson-title").textContent==="Modifier une quantité à distance");
  assert.equal(await p.locator("#code-editor").inputValue(),trainingLessons.find(l=>l.id==="f32").solution);
  await p.goto(base+"fondations/?lesson=f35");
- assert.match(await p.locator("#stock-project-path").textContent(),/1 \/ 4 étapes déjà validées/);
+ assert.match(await p.locator("#stock-project-path").textContent(),/1 \/ 5 étapes déjà validées/);
  for(const id of ["f36","f37","f38"]){
   const exercise=trainingLessons.find(l=>l.id===id);
   await p.locator('#stock-project-path a[href*="lesson='+id+'"]').click();
@@ -68,8 +68,29 @@ try{
   await verify(id==="f38"?"2 / 5":"4 / 5");
   await p.locator("#code-editor").fill(exercise.solution);await verify("5 / 5");await p.locator("#stay-lesson").click();
  }
- assert.match(await p.locator("#stock-project-path").textContent(),/4 \/ 4 étapes déjà validées/);
+ assert.match(await p.locator("#stock-project-path").textContent(),/4 \/ 5 étapes déjà validées/);
  assert.equal(await p.locator("#lesson-progress").textContent(),"0 / 18");
- await p.reload();assert.match(await p.locator("#stock-project-path").textContent(),/4 \/ 4 étapes déjà validées/);
+ await p.reload();assert.match(await p.locator("#stock-project-path").textContent(),/4 \/ 5 étapes déjà validées/);
+ await p.locator('#stock-project-path a[href*="lesson=f39"]').click();
+ const assembled=trainingLessons.find(l=>l.id==="f39");
+ await p.waitForFunction(title=>document.querySelector("#lesson-title").textContent===title,assembled.title);
+ assert.match(await p.locator("#assembly-status").textContent(),/Trois composants disponibles/);
+ assert.equal(await p.locator("#code-editor").inputValue(),assembled.starter);
+ await verify("2 / 5");
+ await p.locator("#code-editor").fill(assembled.solution);await verify("5 / 5");await p.locator("#stay-lesson").click();
+ assert.match(await p.locator("#stock-project-path").textContent(),/5 \/ 5 étapes déjà validées/);
+ await p.locator('#assembly-components a[href*="lesson=f35"]').click();
+ const own=trainingLessons.find(l=>l.id==="f35").solution+"\n/* Mon composant personnel */\n";
+ await p.locator("#code-editor").fill(own);
+ await p.locator('#stock-project-path a[href*="lesson=f39"]').click();
+ assert.match(await p.locator("#assembly-components").textContent(),/Modifié depuis le test/);
+ await p.locator("#validate-code").click();assert.equal(await p.locator("#runtime-status").textContent(),"COMPOSANTS MANQUANTS");
+ assert.equal(await p.locator("#code-editor").inputValue(),assembled.solution);
+ await p.locator('#assembly-components a[href*="lesson=f35"]').click();await verify("5 / 5");
+ await p.locator('#stock-project-path a[href*="lesson=f39"]').click();
+ assert.match(await p.locator("#assembly-source").textContent(),/Mon composant personnel/);
+ assert.equal(await p.locator("#code-editor").inputValue(),assembled.solution);
+ await verify("5 / 5");await p.reload();
+ assert.match(await p.locator("#assembly-source").textContent(),/Mon composant personnel/);
  assert.deepEqual(errors,[]);console.log("PASS C challenge compiler red/green, stale rejection, direct parent links and independent persistence");
 }finally{await browser?.close();server.kill();}
