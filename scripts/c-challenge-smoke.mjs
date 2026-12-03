@@ -1,0 +1,34 @@
+import {chromium} from "playwright";
+import {spawn} from "node:child_process";
+import assert from "node:assert/strict";
+import {trainingLessons} from "../campus/fondations/training.mjs";
+const base="http://127.0.0.1:8791/campus/",server=spawn("python3",["-m","http.server","8791","--bind","127.0.0.1"],{stdio:"ignore"});
+let browser;
+try{
+ for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
+ browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
+ const p=await browser.newPage({viewport:{width:390,height:844}}),errors=[];p.on("pageerror",e=>errors.push(e.message));
+ const lesson=trainingLessons.find(l=>l.id==="f23");
+ const verify=async expected=>{await p.locator("#validate-code").click();await p.waitForFunction(()=>!document.querySelector("#validate-code").disabled,{},{timeout:45000});const observed=await p.locator("#test-counter").textContent(),details=await p.locator("#result-console").textContent();assert.equal(observed,expected,"Runtime: "+await p.locator("#runtime-status").textContent()+" / "+details+" / "+await p.locator("#test-cases").textContent());};
+ await p.goto(base+"essentiel/");await p.locator('#language-filters button[data-language="c"]').click();await p.locator('[data-activity="f23"] > a').click();
+ await p.waitForFunction(()=>document.querySelector("#lesson-title").textContent==="Additionner de 1 à n");
+ assert.equal(await p.locator("#lesson-progress").textContent(),"0 / 18");
+ assert.equal(await p.locator("#challenge-progress").textContent(),"0 / "+trainingLessons.length+" défis facultatifs réussis");
+ await verify("1 / 3");assert.equal(await p.locator("#completion-dialog").evaluate(e=>e.open),false);
+ await p.locator("#code-editor").fill(lesson.solution);
+ await p.evaluate(starter=>{document.querySelector("#validate-code").click();const input=document.querySelector("#code-editor");input.value=starter;input.dispatchEvent(new Event("input",{bubbles:true}));},lesson.starter);
+ await p.waitForFunction(()=>!document.querySelector("#validate-code").disabled,{},{timeout:45000});
+ assert.equal(await p.locator("#runtime-status").textContent(),"CODE MODIFIÉ");
+ assert.equal(await p.locator("#completion-dialog").evaluate(e=>e.open),false);
+ assert.equal(await p.locator("#challenge-progress").textContent(),"0 / "+trainingLessons.length+" défis facultatifs réussis");
+ await p.locator("#code-editor").fill(lesson.solution);await verify("3 / 3");await p.locator("#stay-lesson").click();
+ assert.equal(await p.locator("#lesson-progress").textContent(),"0 / 18");
+ assert.equal(await p.locator("#challenge-progress").textContent(),"1 / "+trainingLessons.length+" défis facultatifs réussis");
+ await p.locator('#related-training a[href*="lesson=f14"]').click();
+ await p.waitForFunction(()=>document.querySelector("#lesson-number").textContent==="MISSION 14");
+ assert.notEqual(await p.locator("#code-editor").inputValue(),lesson.solution);
+ await p.locator('#related-training a[href*="lesson=f23"]').click();
+ await p.waitForFunction(()=>document.querySelector("#lesson-title").textContent==="Additionner de 1 à n");
+ assert.equal(await p.locator("#code-editor").inputValue(),lesson.solution);
+ assert.deepEqual(errors,[]);console.log("PASS C challenge compiler red/green, stale rejection, direct parent links and independent persistence");
+}finally{await browser?.close();server.kill();}

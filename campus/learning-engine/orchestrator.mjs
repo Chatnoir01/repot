@@ -4,8 +4,10 @@ import {assess} from "./learning-dna.mjs";
 import {explanationFor} from "./explanation-engine.mjs";
 import {createGraph,recommend} from "./concept-graph.mjs";
 import {practiceList} from "../labs/practice.mjs";
+import {trainingLessons} from "../fondations/training.mjs";
 export const KEY="devlab-learning-observations-v1";
 const definitions={...{"f01":"output","f02":"output","f03":"variable","f04":"source-reading","f05":"arithmetic","f06":"arithmetic","f07":"arithmetic","f08":"assignment","f09":"arithmetic","f10":"condition","f11":"condition","f12":"condition","f13":"condition","f14":"loop-boundary","f15":"loop-boundary","f16":"function-call","f17":"arithmetic","f18":"stock-project","c-hello":"output","c-functions":"function-call","c-budget":"condition","c-arrays":"array-traversal","js-first":"function-call","js-access":"condition","js-cart":"array-traversal","js-scores":"condition","web-hero":"web-structure","web-cards":"web-layout","web-profile":"web-structure","web-dashboard":"web-layout"},...Object.fromEntries(practiceList().map(e=>[e.id,e.learning.concept]))};
+for(const l of trainingLessons){if(Object.hasOwn(definitions,l.id)||!Object.hasOwn(definitions,l.parent))throw Error("Invalid C challenge "+l.id);definitions[l.id]=definitions[l.parent];}
 const graph=createGraph({output:[],variable:[],"source-reading":[],arithmetic:["variable"],assignment:["variable"],condition:["variable"],"loop-boundary":["condition","assignment"],"function-call":["variable"],"array-traversal":["loop-boundary"],"stock-project":["condition","arithmetic"],"web-structure":[],"web-layout":["web-structure"],"query-filter":["condition"],"query-aggregate":["arithmetic"]});
 for(const concept of Object.values(definitions))graph.prerequisites(concept);
 export function activity(id){return Object.hasOwn(definitions,id)?{id,concept:definitions[id],mode:id.startsWith("web-")?"manual":"test"}:null;}

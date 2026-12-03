@@ -1,7 +1,9 @@
 import {observe as observeShared,browserStorage} from "../learning-engine/orchestrator.mjs";
 import {mountApplication} from "../learning-engine/universal-applications.mjs";
 import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
-import {lessons,modules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
+import {lessons as baseLessons,modules as baseModules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
+import {trainingLessons,trainingModule} from "./training.mjs";
+const lessons=[...baseLessons,...trainingLessons],modules=[...baseModules,trainingModule];
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
 import {recordObservation as recordAdaptiveObservation,showAdaptiveAdvice} from "./adaptive.mjs";
@@ -31,6 +33,7 @@ function loadProgress(){
 }
 const state=loadProgress();
 let index=Math.max(0,lessons.findIndex(l=>l.id===new URLSearchParams(location.search).get("lesson"))),traceIndex=0,selectedPrediction=null,activeWorker=null,timeout=null,runNumber=0,isRunning=false,hintClicks=0;
+let codeRevision=0;
 let actualTrace=[],actualTraceIndex=0,observingAbort=null,diagnosticLine=null;
 const current=()=>lessons[index];
 function save(){
@@ -70,9 +73,10 @@ function gotoEditorLine(line){
 }
 
 function progress(){
- const n=state.done.filter(x=>validIds.has(x)).length;
- write("lesson-progress",n+" / "+lessons.length);
- $("lesson-progress-fill").style.width=(100*n/lessons.length)+"%";
+ const n=baseLessons.filter(l=>state.done.includes(l.id)).length;
+ write("lesson-progress",n+" / "+baseLessons.length);
+ $("lesson-progress-fill").style.width=(100*n/baseLessons.length)+"%";
+ write("challenge-progress",trainingLessons.filter(l=>state.done.includes(l.id)).length+" / "+trainingLessons.length+" défis facultatifs réussis");
  return n;
 }
 function drawNavigation(){
@@ -188,19 +192,27 @@ function showSteps(){
   node.append(article);
  });
 }
+function renderRelatedTraining(lesson){
+ const root=$("related-training");root.replaceChildren();
+ const related=lesson.parent?baseLessons.filter(l=>l.id===lesson.parent):trainingLessons.filter(l=>l.parent===lesson.id);
+ root.hidden=!related.length;if(!related.length)return;
+ root.append(element("strong","",lesson.parent?"Revoir la notion":"Un autre exercice sur cette notion"));
+ for(const l of related){const link=element("a","",l.title+" →");link.href="?lesson="+l.id+"#lesson-main";root.append(link);}
+}
 function renderLesson(){
  for(const id of ["analogy-details","application-details","guided-details","observed-details","prediction-details"]){const d=$(id);if(d)d.open=false;}
  hideExplanation();
  const lesson=current(),module=modules.find(m=>m.id===lesson.module);
  write("lesson-chapter",module.title.toUpperCase());
  write("lesson-number","MISSION "+String(index+1).padStart(2,"0"));
- write("lesson-chip","MISSION "+String(index+1).padStart(2,"0")+" / "+lessons.length);
- write("mission-level",index<4?"PREMIERS PAS":index<9?"VARIABLES":index<15?"LOGIQUE":"PROJET");
+ write("lesson-chip",lesson.module==="practice"?"DÉFI "+(index-baseLessons.length+1)+" / "+trainingLessons.length:"MISSION "+String(index+1).padStart(2,"0")+" / "+baseLessons.length);
+ write("mission-level",lesson.module==="practice"?"FACULTATIF":index<4?"PREMIERS PAS":index<9?"VARIABLES":index<15?"LOGIQUE":"PROJET");
  write("lesson-title",lesson.title);
  write("lesson-goal",lesson.goal);
  write("lesson-duration",index<5?"8 MIN":index<13?"12 MIN":"16 MIN");
  write("lesson-tag",module.subtitle.toUpperCase());
  write("concept-text",lesson.concept);
+ renderRelatedTraining(lesson);
  mountApplication($("application-example"),lesson.id,"subpage");
 
  write("analogy-text",lesson.analogy);
@@ -268,17 +280,15 @@ function explainFailure(stderr,isCompile){
 }
 function showCompletion(){
  const lesson=current();
- write("complete-title",index===lessons.length-1?"Parcours terminé !":"Mission réussie !");
- write("complete-description",index===lessons.length-1
-  ?"Tu as validé les tests de la mission finale. Des exercices nouveaux permettront de vérifier ta maîtrise."
-  :"Ton code a réellement passé les tests de « "+lesson.title+" ». Tu peux avancer vers une nouvelle notion.");
+ write("complete-title",lesson.module==="practice"?"Défi réussi !":"Mission réussie !");
+ write("complete-description","Ton code a réellement passé les tests de « "+lesson.title+" ». Tu peux choisir un autre exercice.");
  $("continue-lesson").disabled=index>=lessons.length-1;
  const dialog=$("completion-dialog");
  if(typeof dialog.showModal==="function"&&!dialog.open)dialog.showModal();
 }
 function startRun(mode="run"){
  if(isRunning)return;
- const lesson=current(),source=code();
+ const lesson=current(),source=code(),revision=codeRevision;
  const assisted=hintClicks>0;
  if(!source.trim()){write("result-console","Écris d'abord ton programme C.");return;}
  if(source.length>12000){write("result-console","Limite de 12 000 caractères atteinte.");return;}
@@ -321,6 +331,7 @@ function startRun(mode="run"){
   }
   if(result.kind!=="done")return;
   cancelRun();
+  if(revision!==codeRevision){write("runtime-status","CODE MODIFIÉ");write("result-console","Le code a changé pendant le test. Relance la vérification.");$("test-cases").replaceChildren(element("li","","Résultat antérieur ignoré : relance le test."));return;}
   const rows=Array.isArray(result.results)?result.results:[];
   const error=rows.find(r=>!r.ok);
   const outputRow=error||rows[0];
@@ -504,7 +515,7 @@ $("resume-button").addEventListener("click",()=>selectLesson(index+1,true));
 $("close-completion").addEventListener("click",closeCompletion);
 $("stay-lesson").addEventListener("click",closeCompletion);
 $("continue-lesson").addEventListener("click",()=>{closeCompletion();selectLesson(index+1,true);});
-$("code-editor").addEventListener("input",()=>{refreshLineNumbers();storeCode();resetMeasuredTrace();});
+$("code-editor").addEventListener("input",()=>{codeRevision++;refreshLineNumbers();storeCode();resetMeasuredTrace();});
 $("code-editor").addEventListener("click",updateCursorPosition);
 $("code-editor").addEventListener("keyup",updateCursorPosition);
 $("code-editor").addEventListener("scroll",()=>{$("editor-line-numbers").scrollTop=$("code-editor").scrollTop;});

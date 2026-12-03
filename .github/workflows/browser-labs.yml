@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'campus/**'
+      - 'scripts/verify-c-challenges.mjs'
+      - 'scripts/c-challenge-smoke.mjs'
       - 'scripts/verify-mini-lessons.mjs'
       - 'tests/mini-lessons.test.mjs'
       - 'scripts/essential-smoke.mjs'
@@ -49,6 +51,7 @@ jobs:
       - run: node scripts/design-smoke.mjs
       - run: node scripts/shared-learning-smoke.mjs
       - run: node scripts/verify-application-examples.mjs
+      - run: node scripts/verify-c-challenges.mjs
       - run: node scripts/verify-reviewed-python.mjs
       - run: node scripts/application-graph-smoke.mjs
       - run: node scripts/essential-smoke.mjs
@@ -66,6 +69,7 @@ jobs:
         run: |
           cp academy-v4/compiler.wasm academy/compiler.wasm
           cp academy-v4/assembler.wasm academy/assembler.wasm
+      - run: node scripts/c-challenge-smoke.mjs
       - run: node scripts/package-public-site.mjs
       - name: Verify C runtime in the packaged site
         run: |
