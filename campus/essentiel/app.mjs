@@ -1,3 +1,4 @@
+import {summarizeLearning} from "./dashboard.mjs";
 import {directory,languages,searchDirectory} from "./directory.mjs";
 import {readingFor} from "./course-map.mjs";
 import {courseSources} from "./course-sources.mjs";
@@ -7,6 +8,24 @@ const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)
 const rows=directory(),storage=browserStorage();let history=readHistory(storage),selected="",opened=new Set();
 const filters=$("language-filters");
 for(const l of [{id:"",title:"Tous"},...languages]){const b=el("button",l.title);b.type="button";b.dataset.language=l.id;b.addEventListener("click",()=>{selected=l.id;render();});filters.append(b);}
+const languageCards=$("learning-language-cards");
+function renderDashboard(){
+ const summary=summarizeLearning(rows,id=>activityState(history,id).status);
+ $("learning-progress-summary").textContent=summary.attempted+" / "+summary.total+" activités avec un résultat enregistré";
+ $("learning-progress-bar").max=Math.max(1,summary.total);
+ $("learning-progress-bar").value=summary.attempted;
+ for(const key of ["passed","retry","new"])$("learning-"+key).textContent=String(summary[key]);
+ languageCards.replaceChildren();
+ for(const language of languages){
+  const stats=summary.byLanguage[language.id];if(!stats)continue;
+  const card=el("button",undefined,"learning-language-card");
+  card.type="button";card.dataset.language=language.id;
+  const mark=el("span",language.mark,"learning-language-mark");mark.setAttribute("aria-hidden","true");
+  card.append(mark,el("strong",language.title),el("span",language.intro,"learning-language-intro"),el("small",stats.total+" activités · "+stats.passed+" tests réussis"));
+  card.addEventListener("click",()=>{selected=language.id; $("activity-query").value="";render();$("activity-heading").focus({preventScroll:true});$("activities").scrollIntoView({block:"start"});});
+  languageCards.append(card);
+ }
+}
 function render(){
  const query=$("activity-query").value,items=searchDirectory(rows,selected,query),root=$("activity-list");
  for(const b of filters.children)b.setAttribute("aria-pressed",String(b.dataset.language===selected));
@@ -18,4 +37,4 @@ function render(){
  for(const group of new Set(subset.map(r=>r.group))){const box=el("div",undefined,"group");box.append(el("h3",group));for(const r of subset.filter(x=>x.group===group)){const row=el("div",undefined,"activity-row"),copy=el("div",undefined,"activity-copy"),link=el("a","Ouvrir →");row.dataset.activity=r.id;copy.append(el("strong",r.title),el("p",r.description),el("small",r.type+" · "+stateLabel(activityState(history,r.id).status)));const reading=readingFor(r.id)[0];if(reading){const ref=el("a","Cours : "+reading.title,"reading-link");ref.href=reading.url;ref.target="_blank";ref.rel="noopener noreferrer";copy.append(ref);}link.href=r.href;link.setAttribute("aria-label","Ouvrir : "+r.title);row.append(copy,link);box.append(row);}panel.append(box);}root.append(panel);}
  const courseRoot=$("course-list");courseRoot.replaceChildren();for(const s of courseSources(selected)){const card=el("article",undefined,"course");card.append(el("span",s.locale==="fr"?"Français":"Anglais","dl-tag"),el("h3",s.title),el("p",s.author),el("p",s.topics));const site=el("a","Site du cours"),pdf=el("a","PDF de référence ↗");site.href=s.page;pdf.href=s.pdf;for(const link of [site,pdf]){link.target="_blank";link.rel="noopener noreferrer";}card.append(site,pdf);const d=el("details");d.append(el("summary","Licence et réutilisation"),el("p",s.license),el("p",s.policy),el("p",s.status==="pdf-viewed"?"PDF consulté à la source ; non stocké ici.":"Lien annoncé par l’éditeur ; téléchargement non vérifié."));card.append(d);courseRoot.append(card);}
 }
-$("activity-query").addEventListener("input",render);window.addEventListener("pageshow",()=>{history=readHistory(storage);render();});render();
+$("activity-query").addEventListener("input",render);window.addEventListener("pageshow",()=>{history=readHistory(storage);renderDashboard();render();});renderDashboard();render();
