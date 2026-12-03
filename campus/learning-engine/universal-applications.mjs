@@ -1,4 +1,5 @@
 import {practiceList} from "../labs/practice.mjs";
+import {mountReading} from "../essentiel/course-map.mjs";
 import {applicationFor} from "./application-graph.mjs";
 import {activity,activities} from "./orchestrator.mjs";
 const foundationTopics={"f01":"diagnostics","f02":"diagnostics","f03":"stock","f04":"diagnostics","f05":"calcul","f06":"calcul","f07":"calcul","f08":"stock","f09":"calcul","f10":"stock","f11":"stock","f12":"decision","f13":"decision","f14":"stock","f15":"decision","f16":"calcul","f17":"calcul","f18":"calcul"};
@@ -142,4 +143,5 @@ export function mountApplication(root,id,from="campus"){
  root.append(node("h3","Dans la vraie vie : "+a.title),node("p",a.description));
  const details=node("details"),summary=node("summary","Voir un exemple "+langNames[a.language]),pre=node("pre");pre.append(node("code",a.source));details.append(summary,node("p","Exemple de référence distinct de ton programme. Il n’est pas exécuté ici."),pre);root.append(details);
  const related=relatedApplications(id);if(related.length){root.append(node("h4","Continuer avec une notion liée"));const list=node("ul");for(const e of related){const li=node("li"),link=node("a",langNames[e.language]+" · "+e.title);link.href=activityHref(e.id,from);li.append(link);list.append(li);}root.append(list);}
+ mountReading(root,id);
 }
