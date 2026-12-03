@@ -1081,5 +1081,393 @@ export const trainingLessons=[
         "instruction": "Exécute le programme et observe les trois cas de test."
       }
     ]
+  },
+  {
+    "id": "f31",
+    "parent": "f25",
+    "learningConcept": "pointer-read",
+    "readings": [
+      "c-pointers",
+      "c-arrays"
+    ],
+    "title": "Lire une valeur par son adresse",
+    "goal": "Distinguer une adresse de la donnée pointée.",
+    "concept": "Un pointeur int *p contient une adresse vers un entier accessible. L'expression *p lit cet entier. Un tableau transmis à une fonction fournit l'adresse de sa première case. Ici p doit toujours désigner un entier valide.",
+    "mission": "Complète lire(int *p) : retourne la valeur pointée, pas l'adresse. Les tests utilisent un tableau d'une case.",
+    "starter": "int lire(int *p) {\n    return 0;\n}\n",
+    "solution": "int lire(int *p) {\n    return *p;\n}\n",
+    "analogy": "Une adresse de casier indique où se trouve un objet ; *p permet de lire ce qui est dans le casier.",
+    "tip": "Place l'opérateur * devant p dans l'expression retournée.",
+    "mistake": "Retourner p désigne une adresse, pas l'entier stocké à cette adresse.",
+    "recap": "Le type int * décrit le pointeur ; *p dans une expression accède à l'entier.",
+    "trace": [
+      {
+        "caption": "p désigne la première case.",
+        "vars": {
+          "p": "adresse de case[0]",
+          "case0": 9
+        },
+        "focus": "p"
+      },
+      {
+        "caption": "Le déréférencement lit la valeur.",
+        "vars": {
+          "retour": 9
+        },
+        "focus": "*p"
+      }
+    ],
+    "prediction": {
+      "question": "Si p pointe vers un entier contenant 9, que vaut *p ?",
+      "options": [
+        "L'adresse",
+        "9",
+        "0"
+      ],
+      "correct": 1,
+      "explanation": "*p accède à la valeur de l'entier pointé."
+    },
+    "tests": [
+      {
+        "label": "Entier positif",
+        "setup": "    int v[1] = {9};\n",
+        "expression": "lire(v)",
+        "expected": "9"
+      },
+      {
+        "label": "Entier négatif",
+        "setup": "    int v[1] = {-4};\n",
+        "expression": "lire(v)",
+        "expected": "-4"
+      },
+      {
+        "label": "Zéro",
+        "setup": "    int v[1] = {0};\n",
+        "expression": "lire(v)",
+        "expected": "0"
+      }
+    ],
+    "application": {
+      "topic": "diagnostics",
+      "title": "Lire un relevé",
+      "description": "Lire la première case d'un tableau par son adresse.",
+      "source": "#include <stdio.h>\nint lire_mesure(int *p) {\n    return *p;\n}\nint main(void) {\n    int mesure[1] = {18};\n    printf(\"%d\\n\", lire_mesure(mesure));\n    return 0;\n}\n",
+      "expected": "18\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Un pointeur int *p contient une adresse vers un entier accessible. L'expression *p lit cet entier. Un tableau transmis à une fonction fournit l'adresse de sa première case. Ici p doit toujours désigner un entier valide."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Place l'opérateur * devant p dans l'expression retournée."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le code puis vérifie les trois scénarios."
+      }
+    ]
+  },
+  {
+    "id": "f32",
+    "parent": "f31",
+    "learningConcept": "pointer-write",
+    "readings": [
+      "c-pointers",
+      "c-functions"
+    ],
+    "title": "Modifier une quantité à distance",
+    "goal": "Mettre à jour la valeur pointée et distinguer retour et effet.",
+    "concept": "Affecter *p modifie la donnée à l'adresse contenue dans p. Calculer puis retourner une nouvelle valeur sans affecter *p laisse la donnée d'origine inchangée.",
+    "mission": "Complète ajouter(int *p, int n) : ajoute n à l'entier pointé et retourne sa nouvelle valeur. Les entrées sont comprises entre -100 et 100 ; p est valide. Les tests vérifient séparément le retour et la case modifiée.",
+    "starter": "int ajouter(int *p, int n) {\n    return *p + n;\n}\n",
+    "solution": "int ajouter(int *p, int n) {\n    *p = *p + n;\n    return *p;\n}\n",
+    "analogy": "Écrire un nouveau nombre sur la fiche du stock change le stock ; annoncer seulement ce nombre ne change pas la fiche.",
+    "tip": "Affecte la somme à *p avant le return.",
+    "mistake": "return *p + n ne modifie pas la donnée d'origine.",
+    "recap": "Le résultat retourné et la modification en mémoire sont deux effets différents.",
+    "trace": [
+      {
+        "caption": "p désigne une quantité de 4.",
+        "vars": {
+          "quantite": 4,
+          "n": 3
+        },
+        "focus": "p"
+      },
+      {
+        "caption": "L'affectation modifie la case.",
+        "vars": {
+          "quantite": 7
+        },
+        "focus": "*p"
+      },
+      {
+        "caption": "La fonction retourne aussi 7.",
+        "vars": {
+          "retour": 7,
+          "quantite": 7
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Si la quantité vaut 4, que reste-t-il dans la case après return *p + 3 sans affectation ?",
+      "options": [
+        "4",
+        "7",
+        "3"
+      ],
+      "correct": 0,
+      "explanation": "Le retour ne modifie pas automatiquement la variable pointée."
+    },
+    "tests": [
+      {
+        "label": "Ajouter",
+        "setup": "    int q[1] = {4};\n    int retour;\n    retour = ajouter(q,3);\n    printf(\"%d\\n\", retour);\n",
+        "expression": "q[0]",
+        "expected": "7\n7"
+      },
+      {
+        "label": "Correction négative",
+        "setup": "    int q[1] = {-4};\n    int retour;\n    retour = ajouter(q,2);\n    printf(\"%d\\n\", retour);\n",
+        "expression": "q[0]",
+        "expected": "-2\n-2"
+      },
+      {
+        "label": "Aucun changement",
+        "setup": "    int q[1] = {0};\n    int retour;\n    retour = ajouter(q,0);\n    printf(\"%d\\n\", retour);\n",
+        "expression": "q[0]",
+        "expected": "0\n0"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Réception de marchandise",
+      "description": "Modifier la quantité d'un produit par son adresse.",
+      "source": "#include <stdio.h>\nvoid recevoir(int *p, int n) {\n    *p = *p + n;\n}\nint main(void) {\n    int quantite[1] = {10};\n    recevoir(quantite,4);\n    printf(\"%d\\n\", quantite[0]);\n    return 0;\n}\n",
+      "expected": "14\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Affecter *p modifie la donnée à l'adresse contenue dans p. Calculer puis retourner une nouvelle valeur sans affecter *p laisse la donnée d'origine inchangée."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Affecte la somme à *p avant le return."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le code puis vérifie les trois scénarios."
+      }
+    ]
+  },
+  {
+    "id": "f33",
+    "parent": "f32",
+    "learningConcept": "pointer-write",
+    "readings": [
+      "c-pointers",
+      "c-ops"
+    ],
+    "title": "Échanger deux valeurs",
+    "goal": "Préserver une valeur avant de modifier deux emplacements.",
+    "concept": "Pour échanger deux entiers via des pointeurs, il faut préserver la première valeur dans une variable temporaire. Si on l'écrase avant de la sauvegarder, elle est perdue.",
+    "mission": "Complète echanger(int *a, int *b). Échange les valeurs pointées. Les pointeurs sont valides et peuvent désigner le même entier. Les tests lisent les deux cases après l'appel.",
+    "starter": "void echanger(int *a, int *b) {\n    *a = *b;\n    *b = *a;\n}\n",
+    "solution": "void echanger(int *a, int *b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n",
+    "analogy": "Pour échanger le contenu de deux boîtes, une troisième boîte conserve temporairement le premier contenu.",
+    "tip": "Sauvegarde *a avant de l'écraser.",
+    "mistake": "Les deux affectations sans temporaire donnent deux copies de la deuxième valeur.",
+    "recap": "Un échange correct conserve les deux valeurs initiales, même lorsque les pointeurs coïncident.",
+    "trace": [
+      {
+        "caption": "Deux cases contiennent 3 et 8.",
+        "vars": {
+          "a": 3,
+          "b": 8
+        },
+        "focus": "*a"
+      },
+      {
+        "caption": "temp conserve 3, puis a reçoit 8.",
+        "vars": {
+          "a": 8,
+          "b": 8,
+          "temp": 3
+        },
+        "focus": "temp"
+      },
+      {
+        "caption": "b reçoit la valeur conservée.",
+        "vars": {
+          "a": 8,
+          "b": 3,
+          "temp": 3
+        },
+        "focus": "*b"
+      }
+    ],
+    "prediction": {
+      "question": "Après *a = *b, avec a = 3 et b = 8, que vaut la donnée pointée par a ?",
+      "options": [
+        "3",
+        "8",
+        "11"
+      ],
+      "correct": 1,
+      "explanation": "L'affectation copie la valeur 8 dans la première case."
+    },
+    "tests": [
+      {
+        "label": "Deux valeurs",
+        "setup": "    int a[1] = {3};\n    int b[1] = {8};\n    echanger(a,b);\n    printf(\"%d\\n\", a[0]);\n",
+        "expression": "b[0]",
+        "expected": "8\n3"
+      },
+      {
+        "label": "Valeurs négatives",
+        "setup": "    int a[1] = {-2};\n    int b[1] = {5};\n    echanger(a,b);\n    printf(\"%d\\n\", a[0]);\n",
+        "expression": "b[0]",
+        "expected": "5\n-2"
+      },
+      {
+        "label": "Même adresse",
+        "setup": "    int a[1] = {6};\n    echanger(a,a);\n",
+        "expression": "a[0]",
+        "expected": "6"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Réordonner deux quantités",
+      "description": "Échanger les valeurs de deux cases d'un inventaire.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int stock[2] = {2,9};\n    int temp = stock[0];\n    stock[0] = stock[1];\n    stock[1] = temp;\n    printf(\"%d\\n\", stock[0]);\n    printf(\"%d\\n\", stock[1]);\n    return 0;\n}",
+      "expected": "9\n2\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Comprends",
+        "instruction": "Pour échanger deux entiers via des pointeurs, il faut préserver la première valeur dans une variable temporaire. Si on l'écrase avant de la sauvegarder, elle est perdue."
+      },
+      {
+        "title": "Essaie",
+        "instruction": "Sauvegarde *a avant de l'écraser."
+      },
+      {
+        "title": "Vérifie",
+        "instruction": "Exécute le code puis vérifie les trois scénarios."
+      }
+    ]
+  },
+  {
+    "id": "f35",
+    "parent": "f32",
+    "learningConcept": "stock-project",
+    "readings": [
+      "c-arrays",
+      "c-tests",
+      "c-pointers"
+    ],
+    "title": "Gestionnaire de stock — retrait sécurisé",
+    "goal": "Mettre à jour un inventaire uniquement lorsque la demande est valide.",
+    "concept": "Un tableau contient les quantités disponibles. L'identifiant représente ici un indice. Vérifie les limites, la quantité demandée et le stock disponible avant toute modification. Le résultat 1 indique une vente acceptée, 0 une vente refusée.",
+    "mission": "Complète retirer(int *stock, int n, int id, int q). Refuse un indice hors de [0,n[, une demande nulle ou négative et une quantité supérieure au stock disponible. Si la vente est acceptée, retire q de la seule case id et retourne 1 ; sinon retourne 0 sans modifier aucune case. n est compris entre 0 et 100 ; les quantités initiales sont comprises entre 0 et 100, et le tableau dispose de n cases accessibles. q est compris entre -100 et 100.",
+    "starter": "int retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n",
+    "solution": "int retirer(int *stock, int n, int id, int q) {\n    if (id < 0) {\n        return 0;\n    }\n    if (id >= n) {\n        return 0;\n    }\n    if (q <= 0) {\n        return 0;\n    }\n    if (q > stock[id]) {\n        return 0;\n    }\n    stock[id] = stock[id] - q;\n    return 1;\n}\n",
+    "analogy": "Une caisse vérifie l'article et le nombre disponible avant de retirer des unités du rayon.",
+    "tip": "Ajoute le contrôle du stock disponible après les vérifications de l'indice et de la quantité.",
+    "mistake": "Ne lis pas stock[id] avant de vérifier id. Ne diminue jamais le stock quand la vente est refusée.",
+    "recap": "Valider avant de modifier évite les états incohérents. Les tests observent les deux cases du tableau et le statut retourné.",
+    "trace": [
+      {
+        "caption": "Deux produits : 5 et 9 unités. Demande de 6 pour le premier.",
+        "vars": {
+          "id": 0,
+          "q": 6,
+          "stock0": 5,
+          "stock1": 9
+        },
+        "focus": "if"
+      },
+      {
+        "caption": "6 dépasse 5 : la demande est refusée.",
+        "vars": {
+          "retour": 0,
+          "stock0": 5,
+          "stock1": 9
+        },
+        "focus": "return"
+      }
+    ],
+    "prediction": {
+      "question": "Si le premier stock contient 5 et que la demande vaut 6, que doit-il rester après le refus ?",
+      "options": [
+        "-1",
+        "0",
+        "5"
+      ],
+      "correct": 2,
+      "explanation": "Une vente refusée ne modifie aucune case."
+    },
+    "tests": [
+      {
+        "label": "Vente normale",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,0,3);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n2\n9"
+      },
+      {
+        "label": "Vente du dernier article",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,1,9);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "1\n5\n0"
+      },
+      {
+        "label": "Stock insuffisant",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,0,6);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      },
+      {
+        "label": "Identifiant hors limites",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,2,1);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      },
+      {
+        "label": "Quantité négative",
+        "setup": "    int stock[2] = {5,9};\n    int retour;\n    retour = retirer(stock,2,0,-2);\n    printf(\"%d\\n\", retour);\n    printf(\"%d\\n\", stock[0]);\n",
+        "expression": "stock[1]",
+        "expected": "0\n5\n9"
+      }
+    ],
+    "application": {
+      "topic": "stock",
+      "title": "Refuser une vente impossible",
+      "description": "Contrôler le stock disponible avant de le décrémenter.",
+      "source": "#include <stdio.h>\nint main(void) {\n    int disponible = 4;\n    int demande = 6;\n    if (demande > 0 && demande <= disponible) {\n        disponible = disponible - demande;\n    }\n    printf(\"%d\\n\", disponible);\n    return 0;\n}\n",
+      "expected": "4\n"
+    },
+    "module": "practice",
+    "steps": [
+      {
+        "title": "Contrôler l'identifiant",
+        "instruction": "Ne lis pas le tableau avant d'avoir vérifié les limites."
+      },
+      {
+        "title": "Contrôler la demande",
+        "instruction": "Vérifie que la quantité est positive et disponible."
+      },
+      {
+        "title": "Modifier seulement après validation",
+        "instruction": "Les cinq tests observent le statut et les deux cases du stock."
+      }
+    ]
   }
 ];

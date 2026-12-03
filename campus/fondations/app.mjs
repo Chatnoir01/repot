@@ -194,10 +194,12 @@ function showSteps(){
 }
 function renderRelatedTraining(lesson){
  const root=$("related-training");root.replaceChildren();
- const related=lesson.parent?baseLessons.filter(l=>l.id===lesson.parent):trainingLessons.filter(l=>l.parent===lesson.id);
- root.hidden=!related.length;if(!related.length)return;
- root.append(element("strong","",lesson.parent?"Revoir la notion":"Un autre exercice sur cette notion"));
- for(const l of related){const link=element("a","",l.title+" →");link.href="?lesson="+l.id+"#lesson-main";root.append(link);}
+ const parent=lesson.parent?lessons.find(l=>l.id===lesson.parent):null;
+ const children=trainingLessons.filter(l=>l.parent===lesson.id);
+ root.hidden=!parent&&!children.length;if(root.hidden)return;
+ const add=(l,label)=>{const link=element("a","",label+l.title+" →");link.href="?lesson="+l.id+"#lesson-main";root.append(link);};
+ if(parent){root.append(element("strong","","Revoir la notion"));add(parent,"");}
+ if(children.length){root.append(element("strong","","Continuer à pratiquer"));for(const child of children)add(child,"");}
 }
 function renderLesson(){
  for(const id of ["analogy-details","application-details","guided-details","observed-details","prediction-details"]){const d=$(id);if(d)d.open=false;}
