@@ -1,4 +1,5 @@
 // Editorial chapter index: references, not copied textbook content.
+import {trainingLessons} from "../fondations/training.mjs";
 import {courseSources} from "./course-sources.mjs";
 const chapters=[
   {
@@ -293,6 +294,7 @@ const assignments={
     "sql-dml"
   ]
 };
+for(const l of trainingLessons)assignments[l.id]=[...assignments[l.parent]];
 const sources=new Map(courseSources().map(s=>[s.id,s])),byId=new Map(chapters.map(c=>[c.id,c]));
 export function courseChapters(){return chapters.map(c=>({...c}));}
 export function readingFor(id){

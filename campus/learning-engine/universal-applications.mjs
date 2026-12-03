@@ -1,5 +1,6 @@
 import {practiceList} from "../labs/practice.mjs";
 import {mountReading} from "../essentiel/course-map.mjs";
+import {trainingLessons} from "../fondations/training.mjs";
 import {applicationFor} from "./application-graph.mjs";
 import {activity,activities} from "./orchestrator.mjs";
 const foundationTopics={"f01":"diagnostics","f02":"diagnostics","f03":"stock","f04":"diagnostics","f05":"calcul","f06":"calcul","f07":"calcul","f08":"stock","f09":"calcul","f10":"stock","f11":"stock","f12":"decision","f13":"decision","f14":"stock","f15":"decision","f16":"calcul","f17":"calcul","f18":"calcul"};
@@ -111,7 +112,7 @@ const additional=[...[
 ],...practiceList().map(e=>({id:e.id,language:e.language,...e.learning.application}))];
 const langNames={c:"C",js:"JavaScript",web:"HTML/CSS",python:"Python",sql:"SQL"};
 export const topicNames=Object.freeze({diagnostics:"Diagnostics et maintenance",calcul:"Calculs et facturation",stock:"Stocks et données",decision:"Décisions et automatisation",interface:"Interfaces web"});
-const known=new Map(additional.map(e=>[e.id,e]));
+const known=new Map([...additional,...trainingLessons.map(l=>({id:l.id,language:"c",...l.application}))].map(e=>[e.id,e]));
 export function application(id){
  if(!activity(id))return null;
  const example=known.get(id)||(()=>{const e=applicationFor(id);return e?{...e,language:"c",topic:foundationTopics[id]}:null;})();
