@@ -163,6 +163,7 @@ const chapters=[
     "focus": "Disposition, grilles et interfaces adaptatives."
   }
 ];
+chapters.push({id:"c-strings",source:"wikilivres-c",language:"c",title:"Chaînes de caractères",url:"https://fr.wikibooks.org/wiki/Programmation_C/Cha%C3%AEnes_de_caract%C3%A8res",focus:"Tableaux de char, terminateur nul et précautions sur les tailles ; exemples DEV/LAB bornés."});
 const assignments={
   "f01": [
     "c-base",
@@ -294,7 +295,7 @@ const assignments={
     "sql-dml"
   ]
 };
-for(const l of trainingLessons)assignments[l.id]=[...assignments[l.parent]];
+for(const l of trainingLessons)assignments[l.id]=[...(l.readings||assignments[l.parent])];
 const sources=new Map(courseSources().map(s=>[s.id,s])),byId=new Map(chapters.map(c=>[c.id,c]));
 export function courseChapters(){return chapters.map(c=>({...c}));}
 export function readingFor(id){
