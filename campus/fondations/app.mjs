@@ -192,6 +192,13 @@ function showSteps(){
   node.append(article);
  });
 }
+function renderRelatedTraining(lesson){
+ const root=$("related-training");root.replaceChildren();
+ const related=lesson.parent?baseLessons.filter(l=>l.id===lesson.parent):trainingLessons.filter(l=>l.parent===lesson.id);
+ root.hidden=!related.length;if(!related.length)return;
+ root.append(element("strong","",lesson.parent?"Revoir la notion":"Un autre exercice sur cette notion"));
+ for(const l of related){const link=element("a","",l.title+" →");link.href="?lesson="+l.id+"#lesson-main";root.append(link);}
+}
 function renderLesson(){
  for(const id of ["analogy-details","application-details","guided-details","observed-details","prediction-details"]){const d=$(id);if(d)d.open=false;}
  hideExplanation();
@@ -205,6 +212,7 @@ function renderLesson(){
  write("lesson-duration",index<5?"8 MIN":index<13?"12 MIN":"16 MIN");
  write("lesson-tag",module.subtitle.toUpperCase());
  write("concept-text",lesson.concept);
+ renderRelatedTraining(lesson);
  mountApplication($("application-example"),lesson.id,"subpage");
 
  write("analogy-text",lesson.analogy);

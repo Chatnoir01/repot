@@ -1,5 +1,5 @@
 // Original independent C89 practice challenges; no required ordering.
-export const trainingModule={id:"practice",title:"Entraînement facultatif",subtitle:"Défis supplémentaires",icon:"+"};
+export const trainingModule={"id":"practice","title":"Entraînement facultatif","subtitle":"Défis supplémentaires","icon":"+"};
 export const trainingLessons=[
   {
     "id": "f19",
@@ -45,7 +45,7 @@ export const trainingLessons=[
       "topic": "calcul",
       "title": "Compter des places",
       "description": "Additionner les places de deux salles.",
-      "source": "#include <stdio.h>\nint main(void) {\n    int salle_a = 20, salle_b = 15;\n    printf(\"%d\\n\", salle_a + salle_b);\n    return 0;\n}\n",
+      "source": "#include <stdio.h>\nint main(void) {\n    int salle_a = 20;\n    int salle_b = 15;\n    printf(\"%d\\n\", salle_a + salle_b);\n    return 0;\n}\n",
       "expected": "35\n"
     },
     "module": "practice",
@@ -170,7 +170,7 @@ export const trainingLessons=[
     "concept": "Une condition >= est vraie si la première valeur est supérieure ou égale à la seconde. Une comparaison en C produit 1 ou 0.",
     "mission": "Complète alerte(t) : retourne 1 à partir de 30 degrés inclus, sinon 0.",
     "starter": "int alerte(int t) {\n    return 0;\n}\n",
-    "solution": "int alerte(int t) {\n    return t >= 30;\n}\n",
+    "solution": "int alerte(int t) {\n    if (t >= 30) {\n        return 1;\n    }\n    return 0;\n}\n",
     "analogy": "Un panneau indique que l’alerte commence dès 30, pas seulement après 30.",
     "tip": "Compare t à 30 en incluant l’égalité.",
     "mistake": "Le symbole > exclut exactement 30.",
@@ -249,8 +249,8 @@ export const trainingLessons=[
     "goal": "Combiner deux conditions indépendantes.",
     "concept": "L’opérateur && exige que les deux conditions soient vraies. Si l’une est fausse, le résultat vaut 0.",
     "mission": "Complète reservation(places,inscrit) : retourne 1 uniquement si places > 0 et inscrit vaut 1, sinon 0.",
-    "starter": "int reservation(int places, int inscrit) {\n    return places > 0;\n}\n",
-    "solution": "int reservation(int places, int inscrit) {\n    return places > 0 && inscrit == 1;\n}\n",
+    "starter": "int reservation(int places, int inscrit) {\n    if (places > 0) {\n        return 1;\n    }\n    return 0;\n}\n",
+    "solution": "int reservation(int places, int inscrit) {\n    if (places > 0 && inscrit == 1) {\n        return 1;\n    }\n    return 0;\n}\n",
     "analogy": "Un billet valide et une place disponible sont nécessaires ensemble.",
     "tip": "Relie les deux comparaisons par &&.",
     "mistake": "Avec ||, une seule condition suffirait.",
@@ -286,7 +286,7 @@ export const trainingLessons=[
       "topic": "decision",
       "title": "Autoriser une livraison",
       "description": "Combiner disponibilité et paiement fictifs.",
-      "source": "#include <stdio.h>\nint main(void) {\n    int disponible = 1, paye = 0;\n    printf(\"%d\\n\", disponible && paye);\n    return 0;\n}\n",
+      "source": "#include <stdio.h>\nint main(void) {\n    int disponible = 1;\n    int paye = 0;\n    printf(\"%d\\n\", disponible && paye);\n    return 0;\n}\n",
       "expected": "0\n"
     },
     "module": "practice",
@@ -329,8 +329,8 @@ export const trainingLessons=[
     "goal": "Accumuler des valeurs avec une boucle for.",
     "concept": "Un accumulateur commence à zéro. À chaque tour, on ajoute la valeur du compteur. La condition détermine si la dernière valeur est incluse.",
     "mission": "Complète somme(n) pour retourner 1 + 2 + … + n, avec 0 <= n <= 100. Utilise une boucle for.",
-    "starter": "int somme(int n) {\n    int i, total = 0;\n    for (i = 1; i < n; i++) {\n        total += i;\n    }\n    return total;\n}\n",
-    "solution": "int somme(int n) {\n    int i, total = 0;\n    for (i = 1; i <= n; i++) {\n        total += i;\n    }\n    return total;\n}\n",
+    "starter": "int somme(int n) {\n    int i;\n    int total = 0;\n    for (i = 1; i < n; i++) {\n        total = total + i;\n    }\n    return total;\n}\n",
+    "solution": "int somme(int n) {\n    int i;\n    int total = 0;\n    for (i = 1; i <= n; i++) {\n        total = total + i;\n    }\n    return total;\n}\n",
     "analogy": "On dépose successivement 1, 2, 3 puis 4 objets dans une même boîte.",
     "tip": "La valeur n doit aussi passer dans la boucle.",
     "mistake": "i < n omet le dernier nombre.",
@@ -375,7 +375,7 @@ export const trainingLessons=[
       "topic": "calcul",
       "title": "Total des relevés",
       "description": "Additionner trois mesures stockées dans un tableau.",
-      "source": "#include <stdio.h>\nint main(void) {\n    int mesures[] = {2, 4, 6}, i, total = 0;\n    for (i = 0; i < 3; i++) total += mesures[i];\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
+      "source": "#include <stdio.h>\nint main(void) {\n    int mesures[3];\n    int i;\n    int total = 0;\n    mesures[0] = 2;\n    mesures[1] = 4;\n    mesures[2] = 6;\n    for (i = 0; i < 3; i++) total = total + mesures[i];\n    printf(\"%d\\n\", total);\n    return 0;\n}\n",
       "expected": "12\n"
     },
     "module": "practice",
@@ -418,8 +418,8 @@ export const trainingLessons=[
     "goal": "Utiliser une boucle while avec une condition d’arrêt.",
     "concept": "while vérifie sa condition avant chaque tour. Une variable évolue à chaque tour pour atteindre une condition fausse.",
     "mission": "Complète recharges(n) : retire 2 unités tant que n >= 2 et retourne le nombre de retraits. 0 <= n <= 100. Utilise while.",
-    "starter": "int recharges(int n) {\n    int tours = 0;\n    while (n > 2) {\n        n -= 2;\n        tours++;\n    }\n    return tours;\n}\n",
-    "solution": "int recharges(int n) {\n    int tours = 0;\n    while (n >= 2) {\n        n -= 2;\n        tours++;\n    }\n    return tours;\n}\n",
+    "starter": "int recharges(int n) {\n    int tours = 0;\n    while (n > 2) {\n        n = n - 2;\n        tours++;\n    }\n    return tours;\n}\n",
+    "solution": "int recharges(int n) {\n    int tours = 0;\n    while (n >= 2) {\n        n = n - 2;\n        tours++;\n    }\n    return tours;\n}\n",
     "analogy": "Tu prends deux objets à chaque passage, jusqu’à ne plus pouvoir former de paire.",
     "tip": "Deux unités restantes permettent encore un retrait.",
     "mistake": "Ne pas modifier n peut empêcher la boucle de s’arrêter.",
@@ -464,7 +464,7 @@ export const trainingLessons=[
       "topic": "stock",
       "title": "Consommer des lots",
       "description": "Retirer des lots de trois unités d’un stock.",
-      "source": "#include <stdio.h>\nint main(void) {\n    int stock = 10, lots = 0;\n    while (stock >= 3) { stock -= 3; lots++; }\n    printf(\"%d\\n\", lots);\n    return 0;\n}\n",
+      "source": "#include <stdio.h>\nint main(void) {\n    int stock = 10;\n    int lots = 0;\n    while (stock >= 3) { stock = stock - 3; lots++; }\n    printf(\"%d\\n\", lots);\n    return 0;\n}\n",
       "expected": "3\n"
     },
     "module": "practice",

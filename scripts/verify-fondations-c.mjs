@@ -3,6 +3,7 @@ import {resolve,dirname} from "node:path";
 import {fileURLToPath} from "node:url";
 import vm from "node:vm";
 import {lessons,makeCases} from "../campus/fondations/curriculum.mjs";
+import {trainingLessons} from "../campus/fondations/training.mjs";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const wasm1=readFileSync(resolve(root,"academy-v4/compiler.wasm"));
 const wasm2=readFileSync(resolve(root,"academy-v4/assembler.wasm"));
@@ -44,6 +45,19 @@ for(const l of lessons){
  }
  console.log("PASS "+l.id+" ("+cases.length+" cases)");
 }
+let challengeCases=0;
+for(const l of trainingLessons){
+ const initial=makeCases(l,l.starter),fixed=makeCases(l,l.solution);let failed=0;
+ for(const [phase,cases] of [["starter",initial],["solution",fixed]])for(const c of cases){
+  let out;try{out=await compileRun(c.source,c.stdin);}catch(e){throw Error(l.id+" "+phase+" "+c.name+": "+e.message+"\n"+c.source);}
+  if(out.code!==0)throw Error(l.id+" "+phase+" "+c.name+" exited "+out.code+" "+out.stderr);
+  if(phase==="starter"){if(out.stdout!==c.expected.trim())failed++;}
+  else{if(out.stdout!==c.expected.trim())throw Error(l.id+" "+c.name+": expected "+JSON.stringify(c.expected)+", got "+JSON.stringify(out));challengeCases++;}
+ }
+ if(!failed)throw Error(l.id+" starter unexpectedly passed all cases");
+ console.log("PASS "+l.id+" pinned WASM: "+failed+" starter mismatches and "+fixed.length+" solution cases");
+}
+console.log("PASS optional challenges: "+trainingLessons.length+" red starters and "+challengeCases+" green cases in actual WASM compiler");
 const badSource="#include <stdio.h>\nint main(void) { printf(\"oops\" return 0; }\n";
 try{await compileRun(badSource);throw new Error("Malformed code unexpectedly compiled.");}
 catch(e){if(e.message==="Malformed code unexpectedly compiled.")throw e;console.log("PASS C compiler rejects syntactically invalid code");}

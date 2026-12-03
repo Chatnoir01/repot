@@ -1,3 +1,5 @@
 # Défis facultatifs
 
 Six exercices C89 originaux, chacun avec trois cas de test. Le parcours de 18 leçons garde son propre compteur. Les défis disposent de leurs propres identifiants, code sauvegardé, historique partagé, exemples d’application et références de cours héritées de la notion associée. Le coach spécialisé reconnaît les quatre défis de logique et de boucles via les concepts existants ; les deux défis de calcul utilisent les explications génériques et le registre commun. Les tests observent les sorties, pas la structure exacte du programme : ils ne prouvent pas qu’une boucle demandée est effectivement utilisée, ni une maîtrise indépendante. Aucun texte de manuel n’est reproduit. Les exemples natifs et le parcours navigateur sont vérifiés en CI.
+
+Les six défis font aussi l’objet de vérifications rouge/vert avec le compilateur c2wasm épinglé, et non uniquement GCC. Le test Chromium vérifie un résultat obsolète ignoré après modification du code pendant l’exécution. Des liens directs relient chaque défi à sa notion d’origine. Les écritures C ont été simplifiées pour limiter les dépendances aux particularités du sous-ensemble c2wasm.

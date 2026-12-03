@@ -1,6 +1,8 @@
 import {chromium} from "playwright";
 import {spawn} from "node:child_process";
 import assert from "node:assert/strict";
+import {lessons} from "../campus/fondations/curriculum.mjs";
+import {trainingLessons} from "../campus/fondations/training.mjs";
 const server=spawn("python3",["-m","http.server","8766","--bind","127.0.0.1","--directory","."],{stdio:"ignore"});
 let browser;
 const errors=[];
@@ -23,9 +25,10 @@ try{
  const r=await page.goto(uri,{waitUntil:"load"});
  assert.equal(r.status(),200);
  await page.locator("#lesson-nav .nav-lesson").first().waitFor();
- assert.equal(await page.locator("#lesson-nav .nav-lesson").count(),18);
+ assert.equal(await page.locator("#lesson-nav .nav-lesson").count(),lessons.length+trainingLessons.length);
+ assert.equal(await page.locator("#lesson-progress").textContent(),"0 / "+lessons.length);
  assert.match(await page.title(),/Fondations C/);
- console.log("PASS 18 missions are accessible in the real browser");
+ console.log("PASS all core lessons and optional challenges are accessible in the real browser");
  assert.equal(await page.locator("#guided-details").evaluate(n=>n.open),false);
  await page.locator("#guided-details > summary").click();
  await expectText(page,"trace-counter","1 / 2");
