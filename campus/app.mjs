@@ -147,7 +147,7 @@ function renderGuide(){
 }
 function renderLearning(){
  const project=currentProject(),guide=getGuidedLesson(project.id),section=$("guided-lesson");
- section.hidden=!guide;
+ section.hidden=!guide;$("studio-guided").hidden=!guide;
  if(!guide)return; // Personal projects have no invented guided course.
  learningStep=Math.max(0,Math.min(learningStep,2));
  const step=guide.stages[learningStep];
@@ -231,6 +231,7 @@ function closeMilestone(){
  const dialog=$("milestone-dialog");if(dialog.open)dialog.close();
 }
 function renderProject(){
+ $("studio-guided").open=false;$("studio-reference").open=false;
  hideCoach();coachUsed=false;refreshSharedHistory();
  const p=currentProject(),w=workspace(),t=tracksById[p.track];
  const homeTitle=$("home-project-title");if(homeTitle){homeTitle.textContent=p.title;$("home-project-description").textContent=p.description||"Continue ton projet personnel.";$("home-resume-label").textContent=w.updated>0?"Reprendre mon projet":"Projet à découvrir";}
@@ -533,4 +534,5 @@ document.addEventListener("keydown",event=>{
  }
 });
 window.addEventListener("pagehide",()=>{if(working)stopExecution();});
+$("studio-explorer").open=!window.matchMedia("(max-width:760px)").matches;
 initEditor();renderProject();renderLibrary();
