@@ -17,7 +17,7 @@
 <body>
 <a href="#lesson-main" class="skip-link">Passer directement à la leçon</a>
 <header class="site-header">
- <a class="brand" href="../index.html"><span class="brand-logo">{ }</span> DEV<span class="brand-slash">/</span>LAB <span class="brand-light">LEARNING</span></a>
+ <a class="brand" href="../essentiel/index.html"><span class="brand-logo">{ }</span> DEV<span class="brand-slash">/</span>LAB <span class="brand-light">LEARNING</span></a>
  <div class="course-name"><span class="course-pulse" aria-hidden="true"></span> Apprendre le C</div>
  <a class="exit-link" href="../essentiel/index.html"><span aria-hidden="true">↖</span> Toutes les activités</a>
 </header>
@@ -47,9 +47,11 @@
   <div class="content-layout">
    <div class="learning-column">
     <section class="learn-card" aria-labelledby="journey-title">
-     <div class="card-heading"><div><span class="card-number"></span><h3 id="journey-title">L’idée</h3></div><span class="card-icon" aria-hidden="true">✦</span></div>
+     <div class="card-heading"><div><span class="card-number"></span><h3 id="journey-title">Comprendre</h3></div><span class="card-icon" aria-hidden="true">✦</span></div>
      <p id="concept-text"></p>
-     <div class="analogy"><span aria-hidden="true" class="analogy-icon">💡</span><div><strong>Imagine ça…</strong><p id="analogy-text"></p></div></div>
+     <a class="lesson-code-link" href="#code-title">Passer à l’exercice ↓</a>
+     <details id="analogy-details" class="learning-detail"><summary>Une autre façon de comprendre</summary><div class="analogy"><p id="analogy-text"></p></div></details>
+     <details id="application-details" class="learning-detail"><summary>Exemple concret et cours de référence</summary><section id="application-example"></section></details>
     </section>
     <details class="learning-detail" id="guided-details"><summary>Voir un exemple animé</summary>
 <section class="trace-card" aria-labelledby="trace-title">
@@ -90,7 +92,7 @@
    <div class="coding-column">
     <section class="workshop" aria-labelledby="code-title">
      <div class="workshop-top"><span class="workshop-tag">Ton atelier</span><span class="workshop-ready"><i></i> C · en direct</span></div>
-     <div class="workshop-intro"><h3 id="code-title">À toi de coder</h3><p id="mission-text"></p></div>
+     <div class="workshop-intro"><h3 id="code-title" tabindex="-1">À toi de coder</h3><p id="mission-text"></p></div>
      <details class="task-steps"><summary>Besoin d’un guide ?</summary><div class="action-steps" id="lesson-steps" aria-label="Étapes proposées"></div></details>
      <div class="code-window">
       <div class="editor-top"><div class="editor-tab"><span class="c-icon">C</span><strong id="code-file">main.c</strong><span class="tab-dot">●</span></div><div class="editor-top-tools"><span>FICHIER SOURCE</span><button type="button" id="download-code" title="Exporter le code en fichier .c">↓ Exporter</button></div></div>

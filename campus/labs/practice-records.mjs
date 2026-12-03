@@ -39,6 +39,17 @@ export const records=buildPracticeCatalog([
         "description": "Déterminer combien de jours comporte février pour une année donnée.",
         "source": "def jours_fevrier(annee):\n    bissextile = annee % 400 == 0 or (annee % 4 == 0 and annee % 100 != 0)\n    return 29 if bissextile else 28\n\nprint(jours_fevrier(2000))\nprint(jours_fevrier(1900))\n",
         "expected": "29\n28\n"
+      },
+      "lesson": {
+        "summary": "Le modulo % donne le reste d'une division entière. Une comparaison comme reste == 0 produit True ou False.",
+        "steps": [
+          "Calcule le reste avec %.",
+          "Compare ce reste à zéro avec ==.",
+          "Combine les conditions avec and, or et not."
+        ],
+        "code": "nombre = 18\nprint(nombre % 5)\nprint(nombre % 3 == 0)\n",
+        "expected": "3\nTrue\n",
+        "pitfall": "Ne confonds pas % (reste) et / (division). Les exceptions doivent être prises en compte avant la règle générale."
       }
     }
   },
@@ -80,6 +91,17 @@ export const records=buildPracticeCatalog([
         "description": "Personnaliser un message, y compris lorsque le prénom est inconnu.",
         "source": "def bienvenue(nom='visiteur'):\n    return f'Bonjour {nom} !'\n\nprint(bienvenue())\nprint(bienvenue('Alice'))\n",
         "expected": "Bonjour visiteur !\nBonjour Alice !\n"
+      },
+      "lesson": {
+        "summary": "Un paramètre reçoit une valeur lors de l'appel. Une valeur par défaut est utilisée si aucun argument n'est fourni.",
+        "steps": [
+          "Déclare un paramètre avec une valeur par défaut.",
+          "Utilise le paramètre dans une chaîne formatée f-string.",
+          "Retourne la chaîne avec return."
+        ],
+        "code": "def etiquette(couleur='bleu'):\n    return f'Couleur : {couleur}'\n\nprint(etiquette())\nprint(etiquette('vert'))\n",
+        "expected": "Couleur : bleu\nCouleur : vert\n",
+        "pitfall": "Mettre le nom entre guillemets sans interpolation affiche le mot littéral. Les espaces et la ponctuation font partie du résultat."
       }
     }
   },
@@ -121,6 +143,17 @@ export const records=buildPracticeCatalog([
         "description": "Produire un message à réutiliser dans un journal ou une interface.",
         "source": "def etat_service():\n    return 'Service pret'\n\nprint(etat_service())\n",
         "expected": "Service pret\n"
+      },
+      "lesson": {
+        "summary": "def définit une fonction. return transmet une valeur à celui qui appelle la fonction, tandis que print affiche du texte.",
+        "steps": [
+          "Déclare la fonction avec def et des parenthèses.",
+          "Indente les instructions de son corps.",
+          "Appelle la fonction pour récupérer sa valeur."
+        ],
+        "code": "def nombre():\n    return 7\n\nvaleur = nombre()\nprint(valeur + 2)\n",
+        "expected": "9\n",
+        "pitfall": "Une fonction qui affiche 7 avec print mais ne retourne rien renvoie None. On ne peut pas additionner None et 2."
       }
     }
   },
@@ -153,6 +186,17 @@ export const records=buildPracticeCatalog([
         "description": "Filtrer les petites quantités dans une liste de stock.",
         "source": "for quantite in [12, 3, 0]:\n    if quantite < 5:\n        print(quantite)\n",
         "expected": "3\n0\n"
+      },
+      "lesson": {
+        "summary": "Une boucle for visite les éléments d'une liste. if décide si une instruction doit être exécutée pour l'élément actuel.",
+        "steps": [
+          "La variable de boucle prend une valeur de la liste à chaque passage.",
+          "Teste la valeur courante avec une condition.",
+          "Indente l'instruction qui dépend de la condition."
+        ],
+        "code": "for note in [7, 12, 10, 15]:\n    if note >= 10:\n        print(note)\n",
+        "expected": "12\n10\n15\n",
+        "pitfall": "Avec <, la valeur égale au seuil est exclue. Avec <=, elle est incluse. Une mauvaise indentation peut afficher toutes les valeurs."
       }
     }
   },
@@ -186,6 +230,17 @@ export const records=buildPracticeCatalog([
         "description": "Calculer une ligne en centimes sans utiliser de nombres décimaux.",
         "source": "def montant(prix_centimes, quantite):\n    return prix_centimes * quantite\n\nprint(montant(250, 3))\n",
         "expected": "750\n"
+      },
+      "lesson": {
+        "summary": "Les paramètres sont les valeurs reçues par une fonction lors de chaque appel. return renvoie le résultat calculé.",
+        "steps": [
+          "Définis les paramètres entre parenthèses.",
+          "Effectue un calcul à partir des paramètres.",
+          "Retourne le résultat sans le remplacer par une constante."
+        ],
+        "code": "def distance(vitesse, duree):\n    return vitesse * duree\n\nprint(distance(6, 2))\nprint(distance(6, 0))\n",
+        "expected": "12\n0\n",
+        "pitfall": "Un résultat écrit en dur ne fonctionne que pour certaines entrées. Une quantité nulle doit produire un total nul."
       }
     }
   },
@@ -236,6 +291,26 @@ export const records=buildPracticeCatalog([
             3
           ]
         ]
+      },
+      "lesson": {
+        "summary": "SELECT choisit les colonnes, WHERE filtre les lignes et ORDER BY détermine leur ordre.",
+        "steps": [
+          "Identifie les colonnes demandées après SELECT.",
+          "Écris la condition après WHERE.",
+          "Utilise ORDER BY pour obtenir un ordre explicite."
+        ],
+        "code": "SELECT nom, quantite\nFROM stock\nWHERE quantite >= 3\nORDER BY quantite DESC;\n",
+        "expected": [
+          [
+            "Clavier",
+            12
+          ],
+          [
+            "Souris",
+            3
+          ]
+        ],
+        "pitfall": "Sans ORDER BY, l'ordre n'est pas garanti. Le filtre >= inclut la valeur 3 ; > l'exclurait."
       }
     }
   },
@@ -276,6 +351,21 @@ export const records=buildPracticeCatalog([
             15
           ]
         ]
+      },
+      "lesson": {
+        "summary": "Une fonction d'agrégation résume plusieurs lignes en une valeur. SUM additionne les valeurs numériques non NULL.",
+        "steps": [
+          "Repère la colonne numérique à résumer.",
+          "Applique la fonction d'agrégation dans SELECT.",
+          "Vérifie que la requête renvoie une seule ligne et une seule colonne."
+        ],
+        "code": "SELECT COUNT(*) AS produits\nFROM stock;\n",
+        "expected": [
+          [
+            3
+          ]
+        ],
+        "pitfall": "COUNT(*) compte les lignes, pas les quantités. SUM(quantite) additionne les quantités. Sur une table vide, SUM renvoie NULL, COUNT renvoie 0."
       }
     }
   }

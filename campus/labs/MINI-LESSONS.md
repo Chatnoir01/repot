@@ -1,0 +1,1 @@
+Seven original short lessons embedded in reviewed exercise records. Summary visible, detailed worked example and expected reference output optional. No copied textbook text; course references remain separate. Native execution checks verify examples in Python/SQLite, not learner submissions. The existing exercise source and tests are unchanged.
