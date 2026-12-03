@@ -54,6 +54,11 @@ for(const probe of pointerProbes){
  if(out.code!==0||out.stdout!==probe.expected)throw Error("Compiler compatibility probe "+probe.label+": "+JSON.stringify(out));
  console.log("PASS compatibility probe "+probe.label);
 }
+const memoryProbes=[
+ {label:"global address and dereference write",source:"#include <stdio.h>\nint q = 3;\nvoid inc(int *p) { *p = *p + 2; }\nint main(void) { inc(&q); printf(\"%d\\n\", q); return 0; }",expected:"5"},
+ {label:"struct fields and pointer arrow",source:"#include <stdio.h>\nstruct Produit { int prix; int quantite; };\nstruct Produit article;\nint lire(struct Produit *p) { return p->prix * p->quantite; }\nint main(void) { article.prix = 4; article.quantite = 3; printf(\"%d\\n\", lire(&article)); return 0; }",expected:"12"}
+];
+for(const probe of memoryProbes){let out;try{out=await compileRun(probe.source);}catch(e){throw Error("Memory compatibility probe "+probe.label+": "+e.message);}if(out.code!==0||out.stdout!==probe.expected)throw Error("Memory compatibility probe "+probe.label+": "+JSON.stringify(out));console.log("PASS compatibility probe "+probe.label);}
 let challengeCases=0;
 for(const l of trainingLessons){
  const initial=makeCases(l,l.starter),fixed=makeCases(l,l.solution);let failed=0;

@@ -40,5 +40,12 @@ try{
  }
  assert.equal(await p.locator("#lesson-progress").textContent(),"0 / 18");
  assert.equal(await p.locator("#challenge-progress").textContent(),"3 / "+trainingLessons.length+" défis facultatifs réussis");
+ for(const [id,red] of [["f32","1 / 3"],["f34","1 / 3"]]){
+  const exercise=trainingLessons.find(l=>l.id===id);
+  await p.goto(base+"fondations/?lesson="+id);await p.waitForFunction(title=>document.querySelector("#lesson-title").textContent===title,exercise.title);
+  await verify(red);await p.locator("#code-editor").fill(exercise.solution);await verify("3 / 3");await p.locator("#stay-lesson").click();
+ }
+ assert.equal(await p.locator("#lesson-progress").textContent(),"0 / 18");
+ assert.equal(await p.locator("#challenge-progress").textContent(),"5 / "+trainingLessons.length+" défis facultatifs réussis");
  assert.deepEqual(errors,[]);console.log("PASS C challenge compiler red/green, stale rejection, direct parent links and independent persistence");
 }finally{await browser?.close();server.kill();}

@@ -9,3 +9,6 @@ Six défis supplémentaires f25–f30 : tableaux, maxima, filtres, chaînes born
 
 
 La première CI des exercices f25–f30 a reproduit une erreur de compilation c2wasm sur f25, malgré GCC vert. Les paramètres de tableaux utilisent désormais la notation explicite de pointeur déjà employée dans Academy V4 (int * / char *), avec des tableaux initialisés dans les tests. Deux sondes minimales isolent la compatibilité des pointeurs int et char ; les six défis restent soumis à la totalité des tests natifs, WASM et navigateur. Cette correction est une hypothèse de compatibilité à confirmer en CI, et non une modification du compilateur.
+
+
+f31–f34 : lecture et écriture par pointeur, échange y compris alias, fiche struct Produit. Les scénarios éditoriaux peuvent définir un objet global dans globals, placé après le code de l'étudiant avant le main de test ; aucune donnée utilisateur n'est interpolée. L'adresse d'un objet global est préférée à celle d'un scalaire local (limitation documentée de c2wasm). Les tests de mutation comparent distinctement la valeur retournée et la valeur en mémoire, ou les deux cases après échange. Les nouvelles sondes WASM et tous les cas restent obligatoires ; la prise en charge effective de struct est à confirmer avant fusion. Les tests ne prouvent pas la sûreté mémoire générale.

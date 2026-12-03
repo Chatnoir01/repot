@@ -164,6 +164,7 @@ const chapters=[
   }
 ];
 chapters.push({id:"c-strings",source:"wikilivres-c",language:"c",title:"Chaînes de caractères",url:"https://fr.wikibooks.org/wiki/Programmation_C/Cha%C3%AEnes_de_caract%C3%A8res",focus:"Tableaux de char, terminateur nul et précautions sur les tailles ; exemples DEV/LAB bornés."});
+chapters.push({id:"c-pointers",source:"wikilivres-c",language:"c",title:"Pointeurs",url:"https://fr.wikibooks.org/wiki/Programmation_C/Pointeurs",focus:"Adresse, déréférencement et modification ; le compilateur DEV/LAB ne couvre pas toutes les formes du C."},{id:"c-structs",source:"wikilivres-c",language:"c",title:"Types avancés — structures",url:"https://fr.wikibooks.org/wiki/Programmation_C/Types_avanc%C3%A9s",focus:"Déclaration de struct, champs et pointeurs vers structures."});
 const assignments={
   "f01": [
     "c-base",
