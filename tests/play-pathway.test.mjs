@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {directory,languages} from "../campus/essentiel/directory.mjs";
+import {pathModel,coverage} from "../campus/play/pathway.mjs";
+test("all five pathways are a complete nonduplicating projection of the native directory",()=>{const ids=languages.flatMap(l=>pathModel([],[],l.id).groups.flatMap(g=>g.items.map(r=>r.id)));assert.deepEqual([...ids].sort(),directory().map(r=>r.id).sort());assert.equal(new Set(ids).size,ids.length);const c=coverage();assert.equal(c.activities,c.quizzes);assert.equal(c.activities,c.alternatives);assert.equal(c.practiceVariants,73);});
+test("quiz evidence is not code validation and failed code has priority",()=>{let p=pathModel([],["f01"],"c");assert.equal(p.quiz,1);assert.equal(p.passed,0);assert.equal(p.next.id,"f01");p=pathModel([{activity:"f01",kind:"test",passed:true},{activity:"f15",kind:"test",passed:false}],["f01"],"c");assert.equal(p.passed,1);assert.equal(p.next.id,"f15");assert.equal(pathModel([],[],"unknown").total,0);assert.equal(pathModel([{activity:"web-hero",kind:"manual"}],[],"web").manual,1);});
