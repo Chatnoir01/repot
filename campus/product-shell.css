@@ -1,21 +1,23 @@
+/* Campus Play palette: violet for identity, green reserved for success feedback. */
+:root{--campus-accent:#6541c7;--campus-accent-dark:#492b9f;--campus-paper:#f4f3fa;--campus-ink:#191a30;--campus-muted:#625f78;--campus-border:#dedbe9;--campus-soft:#eee8ff}
 /* Campus product shell — common navigation, isolated from runtime/editor styles. */
 body > header.campus-product-header {
   position: relative; inset: auto; display: block; width: 100%; max-width: none;
-  padding: 0; margin: 0; min-height: 0; background: #fff; color: #202c26;
-  border: 0; border-bottom: 1px solid #dce4da; box-shadow: none; z-index: 20;
+  padding: 0; margin: 0; min-height: 0; background: #fff; color: var(--campus-ink);
+  border: 0; border-bottom: 1px solid var(--campus-border); box-shadow: none; z-index: 20;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: light; box-sizing: border-box;
 }
 .campus-product-header *, .campus-product-header *::before, .campus-product-header *::after {box-sizing:border-box}
 .campus-product-header .campus-product-bar {max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px;}
-.campus-product-header .campus-product-brand {display: inline-flex; align-items: center; gap: 10px; min-height: 44px; flex: none; text-decoration: none; color: #214c37;}
-.campus-product-header .campus-product-mark {display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #214c37; color: #eaf3db; font: 700 16px/1 ui-monospace, monospace;}
+.campus-product-header .campus-product-brand {display: inline-flex; align-items: center; gap: 10px; min-height: 44px; flex: none; text-decoration: none; color: var(--campus-accent);}
+.campus-product-header .campus-product-mark {display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--campus-accent); color: #ffffff; font: 700 16px/1 ui-monospace, monospace;}
 .campus-product-header .campus-product-name {display:block; font-size: 1.15rem; font-weight: 780; line-height: 1.05; letter-spacing: -.04em;}
-.campus-product-header .campus-product-name small {display:block; font-size: .63rem; font-weight: 650; letter-spacing: .08em; color:#58675d; margin-top:4px;}
+.campus-product-header .campus-product-name small {display:block; font-size: .63rem; font-weight: 650; letter-spacing: .08em; color:var(--campus-muted); margin-top:4px;}
 .campus-product-header .campus-product-nav {display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0;}
-.campus-product-header .campus-product-nav a {display: inline-flex; align-items: center; justify-content: center; padding: 9px 13px; min-height: 44px; border-radius: 10px; font-size: .9rem; font-weight: 650; line-height:1.2; color:#394b40; text-decoration:none; white-space:nowrap; border: 1px solid transparent; transition: background .16s ease,color .16s ease;}
-.campus-product-header .campus-product-nav a:hover {background:#f0f3ed; color:#214c37;}
-.campus-product-header .campus-product-nav a[aria-current] {background:#e5efdf; color:#214c37; border-color:#cddfc7;}
+.campus-product-header .campus-product-nav a {display: inline-flex; align-items: center; justify-content: center; padding: 9px 13px; min-height: 44px; border-radius: 10px; font-size: .9rem; font-weight: 650; line-height:1.2; color:#53476d; text-decoration:none; white-space:nowrap; border: 1px solid transparent; transition: background .16s ease,color .16s ease;}
+.campus-product-header .campus-product-nav a:hover {background:#f3efff; color:var(--campus-accent);}
+.campus-product-header .campus-product-nav a[aria-current] {background:var(--campus-soft); color:var(--campus-accent); border-color:#d5c9fb;}
 .campus-product-header a:focus-visible {outline:3px solid #6c4ac1; outline-offset:3px;}
 @media (max-width: 700px) {
   .campus-product-header .campus-product-bar {flex-wrap:wrap; gap:8px; padding:10px 16px;}

@@ -1,14 +1,14 @@
 /* Campus workspace system. Presentation only: never changes execution, grading or editor events. */
 [data-campus-workspace]{
  --cw-radius:14px;--cw-focus:#6c4ac1;--cw-font:ui-monospace,SFMono-Regular,Consolas,monospace;
- --cw-run:#214c37;--cw-run-text:#fff;--cw-run-hover:#173d2b;
- --cw-secondary:#fff;--cw-secondary-text:#214c37;--cw-secondary-line:#9db6a0;
- --cw-panel-line:#dce4da;--cw-stop:#fff5f1;--cw-stop-text:#863d30;--cw-stop-line:#d6a99e;
+ --cw-run:#6541c7;--cw-run-text:#fff;--cw-run-hover:#492b9f;
+ --cw-secondary:#fff;--cw-secondary-text:#6541c7;--cw-secondary-line:#a99acb;
+ --cw-panel-line:#dedbe9;--cw-stop:#fff5f1;--cw-stop-text:#863d30;--cw-stop-line:#d6a99e;
 }
 [data-campus-workspace="dark"]{
- --cw-focus:#c4b5fd;--cw-run:#d9f4b4;--cw-run-text:#203923;--cw-run-hover:#e9ffd1;
- --cw-secondary:#263b32;--cw-secondary-text:#e5efdf;--cw-secondary-line:#789583;
- --cw-panel-line:#486258;--cw-stop:#332825;--cw-stop-text:#ffd1c2;--cw-stop-line:#986a5a;
+ --cw-focus:#c4b5fd;--cw-run:#c4b5fd;--cw-run-text:#201b3d;--cw-run-hover:#e8e1ff;
+ --cw-secondary:#30274f;--cw-secondary-text:#eee8ff;--cw-secondary-line:#8e79ba;
+ --cw-panel-line:#65548c;--cw-stop:#332825;--cw-stop-text:#ffd1c2;--cw-stop-line:#986a5a;
 }
 [data-campus-workspace] [data-workspace-panel]{
  min-width:0;border-radius:var(--cw-radius);border-color:var(--cw-panel-line);
