@@ -1,0 +1,4 @@
+// Pure presentation state: moving through a lesson never grants learning evidence.
+export function position(index,length){const size=Number.isInteger(length)&&length>0?length:0;return size?Math.min(size-1,Math.max(0,Number.isInteger(index)?index:0)):0;}
+export function stepPosition(index,delta,length){return position(position(index,length)+(delta===1||delta===-1?delta:0),length);}
+export function courseState(course,teacher=0,page=0,frame=0){const approaches=course?.approaches||[],selected=position(teacher,approaches.length),blocks=approaches[selected]?.blocks||[],current=position(page,blocks.length),block=blocks[current]||null,frames=block?.type==="trace"?block.items:[];return {teacher:selected,page:current,block,total:blocks.length,frame:position(frame,frames.length),frames:frames.length,atEnd:blocks.length>0&&current===blocks.length-1};}
