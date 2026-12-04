@@ -3,7 +3,7 @@ import {mountApplication} from "../learning-engine/universal-applications.mjs";
 import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons as baseLessons,modules as baseModules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {trainingLessons,trainingModule} from "./training.mjs";
-import {stockProject,projectStage,projectProgress} from "./stock-project.mjs";
+import {stockProject,projectStage,projectProgress,componentIds,componentVersion,readComponentSnapshots,assemblyStatus} from "./stock-project.mjs";
 const lessons=[...baseLessons,...trainingLessons],modules=[...baseModules,trainingModule];
 import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
@@ -21,10 +21,11 @@ const element=(tag,className,text)=>{
 const KEY="devlab-fondations-c-v1";
 const validIds=new Set(lessons.map(l=>l.id));
 function loadProgress(){
- const defaults={done:[],code:{}};
+ const defaults={done:[],code:{},components:{version:componentVersion,sources:{}}};
  try{
   const raw=JSON.parse(localStorage.getItem(KEY)||"null");
   if(!raw||typeof raw!=="object")return defaults;
+  defaults.components.sources=readComponentSnapshots(raw.components);
   if(Array.isArray(raw.done))defaults.done=[...new Set(raw.done.filter(id=>validIds.has(id)))];
   if(raw.code&&typeof raw.code==="object"){
    for(const l of lessons)if(typeof raw.code[l.id]==="string")defaults.code[l.id]=raw.code[l.id].slice(0,12000);
@@ -78,7 +79,7 @@ function progress(){
  write("lesson-progress",n+" / "+baseLessons.length);
  $("lesson-progress-fill").style.width=(100*n/baseLessons.length)+"%";
  write("challenge-progress",trainingLessons.filter(l=>state.done.includes(l.id)).length+" / "+trainingLessons.length+" défis facultatifs réussis");
- renderStockProject();
+ renderStockProject();renderAssembly();
  return n;
 }
 function drawNavigation(){
@@ -199,7 +200,15 @@ function renderStockProject(){
  const p=projectProgress(state.done);root.append(element("strong","",stockProject.title),element("p","",p.passed+" / "+p.total+" étapes déjà validées · étape "+stage.index));
  const list=element("ol","");
  for(const id of stockProject.stages){const l=lessons.find(x=>x.id===id),li=element("li",""),link=element("a","",l.title.replace("Gestionnaire de stock — ",""));link.href="?lesson="+id+"#lesson-main";if(id===current().id)link.setAttribute("aria-current","step");li.append(link,element("span","",state.done.includes(id)?" · Validée":" · À faire"));list.append(li);}
- root.append(list,element("small","","Étapes indépendantes, libres dans leur ordre. Le journal réutilise des fonctions de référence, pas tes solutions sauvegardées."));
+ root.append(list,element("small","","Les étapes 1 à 4 restent indépendantes. La dernière assemble tes trois fonctions personnelles validées. Les validations passées ne prouvent pas que le code actuel passe encore."));
+}
+function currentAssembly(){return assemblyStatus(state.code,state.components.sources);}
+function renderAssembly(){
+ const root=$("personal-assembly");root.hidden=current().id!=="f39";if(root.hidden)return;
+ const a=currentAssembly(),list=$("assembly-components");list.replaceChildren();
+ for(const item of a.items){const l=lessons.find(x=>x.id===item.id),li=element("li",""),link=element("a","",l.title.replace("Gestionnaire de stock — ",""));link.href="?lesson="+item.id+"#lesson-main";li.append(link,element("span","",item.status==="ready"?" · Code validé":item.status==="changed"?" · Modifié depuis le test":" · À revalider"));list.append(li);}
+ write("assembly-status",a.ready?"Trois composants disponibles. Teste maintenant le programme assemblé.":"Valide les versions actuelles des trois composants avant de compiler. Les anciennes validations ne suffisent pas.");
+ $("assembly-preview").hidden=!a.ready;write("assembly-source",a.prefix||"");
 }
 function renderRelatedTraining(lesson){
  const root=$("related-training");root.replaceChildren();
@@ -307,7 +316,10 @@ function startRun(mode="run"){
  resetDiagnostic();
  write("test-counter","—");
  $("test-explanation").hidden=true;$("test-explanation").textContent="";
- const allCases=makeCases(lesson,source);
+ const assembly=lesson.id==="f39"?currentAssembly():null;
+ if(assembly&&!assembly.ready){write("runtime-status","COMPOSANTS MANQUANTS");write("result-console","Revalide les trois fonctions personnelles avant de compiler.");renderAssembly();return;}
+ const allCases=makeCases(lesson,source,assembly?assembly.prefix:"");
+ if(allCases.some(c=>c.source.length>12000)){write("runtime-status","CODE TROP LONG");write("result-console","Le code assemblé et son test dépassent 12 000 caractères. Réduis le programme.");return;}
  const cases=mode==="test"?allCases:[allCases[0]];
  const id=++runNumber;
  let worker;
@@ -369,6 +381,10 @@ function startRun(mode="run"){
    }
    $("test-explanation").hidden=false;write("test-explanation",message);
    $("test-explanation").classList.toggle("success",validated);
+   if(validated&&componentIds.includes(lesson.id)){
+    state.components.sources[lesson.id]=source;save();
+   }
+   if(!validated&&componentIds.includes(lesson.id)&&state.components.sources[lesson.id]===source){delete state.components.sources[lesson.id];save();}
    if(validated&&!state.done.includes(lesson.id)){
     state.done.push(lesson.id);save();progress();drawNavigation();showCompletion();
    }
@@ -418,6 +434,7 @@ function compileObservationOnce(oneCase,id,deadlineMs=12000){
 }
 async function runRealTrace(){
  if(isRunning)return;
+ if(current().id==="f39"){write("actual-trace-message","Observation non disponible pour le code composé. Utilise les tests réels du projet.");return;}
  const source=code();
  if(!source.trim()||source.length>11200){
   write("actual-trace-message","Observation non disponible : le fichier est vide ou trop volumineux.");
@@ -478,10 +495,12 @@ async function runRealTrace(){
 }
 function downloadCode(){
  storeCode();
- const file=new Blob([code()],{type:"text/x-c;charset=utf-8"});
+ const assembly=current().id==="f39"?currentAssembly():null;
+ if(assembly&&!assembly.ready){write("result-console","Revalide les composants avant de télécharger le code assemblé.");return;}
+ const file=new Blob([(assembly?assembly.prefix:"")+code()],{type:"text/x-c;charset=utf-8"});
  const url=URL.createObjectURL(file);
  const a=document.createElement("a");a.href=url;
- a.download=current().tests.some(t=>t.expression)?"fonction.c":"main.c";
+ a.download=assembly?"stock-fonctions.c":current().tests.some(t=>t.expression)?"fonction.c":"main.c";
  document.body.append(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1200);
 }
