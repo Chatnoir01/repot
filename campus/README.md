@@ -102,3 +102,5 @@ Les cours affichent une partie à la fois avec précédent/suivant, indicateur d
 
 ### Finitions : manipulation directe et feedback
 Le puzzle accepte une sélection puis une destination, les flèches existantes et un glissement depuis la poignée (pointer events). Le déplacement seul ne valide rien. Les nouveaux XP affichent une confirmation uniquement si saveWin renvoie un gain. Un test en cours est un état neutre, avec arrêt explicite et conservation du code; un indice n'est plus affiché comme une réussite. Les tests de navigateur/tactiles restent obligatoires avant publication.
+
+Le mode concentration est facultatif et ne reconstruit pas la mission : seules les sections secondaires sont masquées. Les raccourcis et les changements de vue permettent de le quitter. Le code saisi et l'état de la tentative restent en mémoire. Ce comportement est prévu dans les smoke tests, encore non exécutés.
