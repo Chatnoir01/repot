@@ -80,17 +80,24 @@ try{
  await p.locator("#code-editor").fill(assembled.solution);await verify("5 / 5");await p.locator("#stay-lesson").click();
  assert.match(await p.locator("#stock-project-path").textContent(),/5 \/ 5 étapes déjà validées/);
  await p.locator('#assembly-components a[href*="lesson=f35"]').click();
- const own=trainingLessons.find(l=>l.id==="f35").solution+"\n/* Mon composant personnel */\n";
+ const receipt=trainingLessons.find(l=>l.id==="f35");
+ const waitLesson=async lesson=>p.waitForFunction(title=>document.querySelector("#lesson-title")?.textContent===title,lesson.title);
+ await waitLesson(receipt);
+ const own=receipt.solution+"\n/* Mon composant personnel */\n";
  await p.locator("#code-editor").fill(own);
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("devlab-fondations-c-v1")).code.f35),own);
  await p.locator('#stock-project-path a[href*="lesson=f39"]').click();
+ await waitLesson(assembled);
  assert.match(await p.locator("#assembly-components").textContent(),/Modifié depuis le test/);
  await p.locator("#validate-code").click();assert.equal(await p.locator("#runtime-status").textContent(),"COMPOSANTS MANQUANTS");
  assert.equal(await p.locator("#code-editor").inputValue(),assembled.solution);
- await p.locator('#assembly-components a[href*="lesson=f35"]').click();await verify("5 / 5");
+ await p.locator('#assembly-components a[href*="lesson=f35"]').click();await waitLesson(receipt);assert.equal(await p.locator("#code-editor").inputValue(),own);await verify("5 / 5");
  await p.locator('#stock-project-path a[href*="lesson=f39"]').click();
+ await waitLesson(assembled);
  assert.match(await p.locator("#assembly-source").textContent(),/Mon composant personnel/);
  assert.equal(await p.locator("#code-editor").inputValue(),assembled.solution);
  await verify("5 / 5");await p.reload();
+ await waitLesson(assembled);
  assert.match(await p.locator("#assembly-source").textContent(),/Mon composant personnel/);
  assert.deepEqual(errors,[]);console.log("PASS C challenge compiler red/green, stale rejection, direct parent links and independent persistence");
 }finally{await browser?.close();server.kill();}
