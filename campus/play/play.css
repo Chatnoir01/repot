@@ -99,3 +99,5 @@ body[data-campus-view="home"] #paths,body[data-campus-view="environments"] .lab-
 .path-all{margin-top:14px}.path-all>summary,.path-chapter>summary{cursor:pointer;min-height:44px;padding:12px 0;color:#492b9f;font-weight:750}.path-chapter{border-top:1px solid #dedbe9}.path-list{list-style:none;padding:0;margin:0}.path-node{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee8ff}.path-node strong,.path-node small{display:block}.path-node strong{font-size:.87rem}.path-node small{font-size:.73rem;color:#625f78;line-height:1.6}.path-node-actions{display:flex;gap:6px;flex-shrink:0}
 @media(max-width:850px){.play-grid{grid-template-areas:"arena" "path" "journey" "worlds" "side"}.play-path-section{padding:14px}}
 @media(max-width:540px){.path-node{flex-direction:column;align-items:stretch}.path-next{grid-template-columns:1fr}.path-node-actions>*{flex:1}}
+
+.journey-node[data-adventure^="python-"] .journey-glyph{background:#ffedbb;color:#795308}.journey-node[data-adventure^="sql-"] .journey-glyph{background:#dcecff;color:#1f538c}

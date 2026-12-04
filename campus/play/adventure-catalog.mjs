@@ -1,5 +1,7 @@
 import {projectMap} from "../catalog.mjs";
+import {practiceById} from "../labs/practice.mjs";
 const make=(id,lines,question,explanation)=>Object.freeze({id,language:projectMap[id].track,title:projectMap[id].title,brief:projectMap[id].guide.mission,concept:projectMap[id].guide.concept,hint:projectMap[id].guide.hint,example:lines.join("\n"),puzzle:Object.freeze({id:id+":order:v1",activityId:id,version:1,type:"order",language:projectMap[id].track,question,lines:Object.freeze(lines),initial:Object.freeze([lines.length-1,...lines.slice(0,-1).map((_,i)=>i)]),explanation}),code:Object.freeze({id:id+":compile:v1",activityId:id,version:1,type:"code",language:projectMap[id].track,question:projectMap[id].guide.mission,explanation:projectMap[id].guide.review})});
+const lab=(id,lines,question,explanation)=>{const p=practiceById(id);if(!p)throw Error("Missing practice "+id);return Object.freeze({id,language:p.language,title:p.title,brief:p.mission,concept:p.concept,hint:p.hints[0],example:lines.join("\n"),puzzle:Object.freeze({id:id+":order:v1",activityId:id,version:1,type:"order",language:p.language,question,lines:Object.freeze(lines),initial:Object.freeze([lines.length-1,...lines.slice(0,-1).map((_,i)=>i)]),explanation}),code:Object.freeze({id:id+":execute:v1",activityId:id,version:1,type:"code",language:p.language,question:p.mission,explanation:"Vérifie le résultat avec le laboratoire existant."})});};
 export const adventures=Object.freeze([
  make("c-hello",['#include <stdio.h>','int main(void) {','    printf("Salut !\\n");','    return 0;','}'],"Assemble un premier programme.","La déclaration précède main, puis viennent les instructions et la fermeture du bloc."),
  make("c-functions",["int doubler(int n) {","    return n * 2;","}"],"Assemble la fonction qui double un nombre.","La signature ouvre la fonction, return transmet le double et l’accolade ferme le bloc."),
@@ -8,7 +10,14 @@ export const adventures=Object.freeze([
  make("js-first",["function tripler(n) {","  return n * 3;","}"],"Assemble une fonction JavaScript.","La fonction reçoit un paramètre et renvoie le résultat."),
  make("js-access",["function adulte(age) {","  if (age >= 18) return true;","  return false;","}"],"Assemble une règle d’accès.","Le cas vrai est traité avant le retour par défaut."),
  make("js-cart",["function somme(prix) {","  let total = 0;","  for (const p of prix) total += p;","  return total;","}"],"Assemble un calcul de panier.","Le total est initialisé, alimenté par chaque prix, puis retourné."),
- make("js-scores",["function score(n) {","  if (n >= 16) return 'excellent';","  if (n >= 10) return 'réussi';","  return 'à revoir';","}"],"Assemble les seuils dans le bon ordre.","Le seuil supérieur doit être testé avant le seuil inférieur.")
+ make("js-scores",["function score(n) {","  if (n >= 16) return 'excellent';","  if (n >= 10) return 'réussi';","  return 'à revoir';","}"],"Assemble les seuils dans le bon ordre.","Le seuil supérieur doit être testé avant le seuil inférieur."),
+ lab("python-hello",["def nombre():","    return 7","print(nombre())"],"Assemble un appel de fonction.","Définis la fonction avant de l’appeler. return transmet la valeur."),
+ lab("python-two-fer",["def etiquette(couleur='bleu'):","    return 'Couleur : ' + couleur","print(etiquette('vert'))"],"Assemble une fonction à paramètre par défaut.","Le paramètre reçoit une valeur explicite ou la valeur par défaut."),
+ lab("python-total",["def cout(prix, nombre):","    return prix * nombre","print(cout(5, 2))"],"Assemble le calcul d’un montant.","La fonction calcule puis l’appel utilise le résultat."),
+ lab("python-stock",["for note in [7, 12, 15]:","    if note >= 10:","        print(note)"],"Assemble la boucle et son filtre.","L’indentation associe l’affichage à la condition et la condition à la boucle."),
+ lab("python-leap",["def divisible(n):","    return n % 4 == 0","print(divisible(12))"],"Assemble un test de divisibilité.","Le modulo calcule un reste ; la comparaison produit un booléen."),
+ lab("sql-stock",["SELECT nom, quantite","FROM stock","WHERE quantite >= 3","ORDER BY quantite DESC;"],"Assemble une requête filtrée.","SELECT choisit les colonnes, FROM la table, WHERE le filtre, ORDER BY l’ordre."),
+ lab("sql-total",["SELECT COUNT(*) AS produits","FROM stock;"],"Assemble une requête d’agrégation.","COUNT compte les lignes de la table. SUM additionne les valeurs.")
 ]);
 export const adventureById=id=>adventures.find(a=>a.id===id)||null;
 export const adventureVariants=Object.freeze(adventures.flatMap(a=>[a.puzzle,a.code]));
