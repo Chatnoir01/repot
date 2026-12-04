@@ -127,3 +127,26 @@ body[data-campus-view="home"] #paths,body[data-campus-view="environments"] .lab-
 .puzzle-status{color:#d7cdef;font-size:.81rem;line-height:1.55;margin:10px 0}.puzzle-grip{display:grid;place-items:center;min-height:44px;width:44px;border:1px solid #8e79ba;border-radius:9px;background:#493a71;color:#fff;font-size:1.4rem;cursor:grab;touch-action:none;user-select:none}.puzzle-grip:active{cursor:grabbing}.play-order-line{grid-template-columns:44px minmax(0,1fr) 44px 44px;transition:border-color .15s,background .15s}.puzzle-selected,.puzzle-drop{outline:2px solid #c4b5fd;outline-offset:2px;background:#493a71}.puzzle-grip[aria-pressed=true]{background:#c4b5fd;color:#201b3d}.puzzle-grip:disabled{opacity:.55;cursor:default}.play-feedback[data-result=pending]{background:#30274f;color:#eee8ff;border:1px solid #8e79ba}.play-reward{display:block;color:#e8e1ff;background:#493a71;border:1px solid #b39bea;border-radius:12px;padding:10px 14px;font-weight:800;margin:10px 0;animation:play-reward-in .28s ease-out both}@keyframes play-reward-in{from{transform:translateY(5px);opacity:0}to{transform:translateY(0);opacity:1}}.play-primary:not(:disabled),.play-option:not(:disabled){transition:transform .12s,background .12s}.play-primary:not(:disabled):active,.play-option:not(:disabled):active{transform:translateY(2px)}.play-home [hidden]{display:none!important}@media(max-width:390px){.play-order-line{gap:4px;padding:5px}.puzzle-grip,.play-move{width:44px}.play-order-line code{font-size:.77rem}}
 
 .play-shortcuts #play-focus{margin-left:auto;background:#fff;color:#492b9f;border-color:#d5c9fb}.play-shortcuts #play-focus[aria-pressed=true]{background:#34236c;color:white;border-color:#34236c}.play-home[data-focus=true] .play-grid{grid-template-columns:minmax(0,780px);grid-template-areas:"arena";justify-content:center}.play-home[data-focus=true] .play-grid>.play-side,.play-home[data-focus=true] .play-grid>.play-world-section,.play-home[data-focus=true] .play-grid>.play-path-section,.play-home[data-focus=true] .play-grid>.play-journey-section{display:none!important}.play-home[data-focus=true] .play-arena{width:100%;margin-inline:auto}@media(max-width:850px){.play-shortcuts #play-focus{margin-left:0}}
+
+/* Compact lobby: keep all adventures reachable, with an explicit, reversible preview. */
+.journey-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;color:#625f78;font-size:.8rem}
+.journey-more{min-height:44px;padding:8px 13px;border:1px solid #d5c9fb;border-radius:10px;background:#eee8ff;color:#492b9f;font-size:.8rem;font-weight:750}
+.journey-more[aria-expanded=true]{background:white}
+.play-home .play-top{align-items:center}
+@media(max-width:540px){
+ .lab-home.play-home{padding:14px 12px}
+ .play-home .play-top{margin-bottom:12px;gap:8px}
+ .play-home .play-top h1{font-size:clamp(1.7rem,7vw,2.25rem);line-height:1.08;letter-spacing:-.045em}
+ .play-top p:last-child{font-size:.8rem;line-height:1.4}
+ .play-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:12px}
+ .play-shortcuts a,.play-shortcuts button{font-size:.73rem;padding:6px;min-width:0;text-align:center;overflow-wrap:anywhere;line-height:1.25}
+ .play-shortcuts #play-focus{margin:0}
+ .play-journey-section{padding:14px}
+ .play-journey{gap:7px}
+ .journey-node{grid-template-columns:32px minmax(0,1fr);grid-template-areas:"glyph title" "glyph status";min-height:80px;padding:9px;gap:4px 7px;align-content:center;align-items:center}
+ .journey-node .journey-glyph{grid-area:glyph;width:32px;height:32px;border-radius:9px;font-size:.85rem}
+ .journey-node strong{grid-area:title;font-size:.78rem;overflow-wrap:anywhere}
+ .journey-node small{grid-area:status;font-size:.68rem}
+ .journey-toolbar{margin-bottom:8px}
+ .journey-more{padding-inline:9px}
+}
