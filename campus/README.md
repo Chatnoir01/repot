@@ -73,3 +73,6 @@ Le registre des missions conserve les IDs des quiz V1 et introduit des identifia
 
 ## Parcours d’aventures partagées
 Huit aventures C/JS sont définies dans adventure-catalog.mjs. Une seule interface réutilise les questions, puzzles et tests canoniques; JS utilise une iframe opaque dédiée et le Worker existant. Les sessions restent isolées par ID; le checkpoint historique c-functions est conservé. Les autres langages conservent leurs quiz et ateliers, sans annoncer d’exécution intégrée non disponible.
+
+## Rappel actif et révisions Campus Play
+Les réponses aux quiz rapides alimentent un registre local distinct des XP : une erreur est à revoir immédiatement, les succès sont espacés sur 1/3/7/14/30 jours. Un succès anticipé ne raccourcit pas l’intervalle. Ce calendrier est une heuristique initiale, pas une estimation clinique de mémoire ni une preuve de maîtrise. Les anciennes validations sans date de quiz ne sont pas inventées. Les environnements historiques sont conservés à #paths, en dehors du lobby.
