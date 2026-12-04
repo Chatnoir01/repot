@@ -15,7 +15,7 @@ let libraryFilter="all", sidebarFilter="all",working=false,request=0,abortRun=nu
 let learningStep=0,selectedAnswer=null,quizChecked=false;
 const sharedStorage=browserStorage();let codeRevision=0,helpIndex=0,coachUsed=false;
 function hideCoach(){ $("studio-coach").hidden=true;helpIndex=0; }
-function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" test(s) évalué(s)":"");}
+function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" test(s) évalué(s) conservé(s)":"");}
 function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);helpIndex=0;renderCoachHelp();}
 function renderCoachHelp(){const m=alternativeHelp(currentProject(),helpIndex++);if(!m)return;put("studio-method",m.title);put("studio-explanation",m.prompt);coachUsed=true;}
 
