@@ -40,3 +40,8 @@
 @media(min-width:650px){.play-home .skill-route{width:100%;max-width:460px;margin-inline:auto;gap:8px}.play-home .skill-stage:nth-child(even){margin-left:24px}.play-home .skill-route::before{display:none}.play-home .skill-stage:not(:last-child)::after{content:"";position:absolute;width:3px;height:17px;background:var(--map-line);left:25px;bottom:-13px;transform:rotate(-25deg);pointer-events:none}.play-home .skill-stage:nth-child(even)::after{transform:rotate(25deg);left:12px}}
 @media(max-width:540px){.play-home .skill-map{padding:10px}.play-home .skill-chapter{min-width:116px;max-width:132px}.play-home .skill-node-copy strong{font-size:.81rem}.play-home .skill-actions>*{padding-inline:7px;font-size:.75rem}}
 @media(prefers-reduced-motion:no-preference){.play-home .skill-node,.play-home .skill-marker{transition:background .16s ease,transform .16s ease}.play-home .skill-node:active .skill-marker{transform:translateY(3px)}}
+
+/* Details belong to the selected node, not a detached panel below the chapter. */
+.play-home .skill-route{max-width:none;gap:8px}.play-home .skill-stage:nth-child(even){margin-left:0}.play-home .skill-stage::after{display:none}.play-home .skill-route::before{display:block;left:25px;top:31px;bottom:31px}
+.play-home .skill-stage>.skill-detail{position:relative;margin:7px 0 7px 62px;min-width:0;padding:12px;gap:8px}.play-home .skill-detail h3{font-size:1rem}.play-home .skill-actions>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:540px){.play-home .skill-stage>.skill-detail{margin-left:0}.play-home .skill-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.play-home .skill-actions>.path-play{grid-column:1/-1}}
