@@ -264,14 +264,16 @@ function renderProject(){
 // Preserve legacy anchors and in-page state; explicit work routes hide unrelated sections.
 function applyCampusView(){
  const target=document.getElementById(location.hash.slice(1));
- const view=target?.closest("#studio")?"studio":target?.closest("#project-library")?"projects":"home";
+ const query=new URLSearchParams(location.search);
+ const directProject=Object.hasOwn(projectMap,query.get("project"))||["c","js","web"].includes(query.get("track"));
+ const view=target?.closest("#studio")?"studio":target?.closest("#project-library")?"projects":!location.hash&&directProject?"studio":"home";
  const previous=document.body.dataset.campusView;
  document.body.dataset.campusView=view;
  const header=document.querySelector(".campus-product-header");
  for(const link of header.querySelectorAll("[aria-current]"))link.removeAttribute("aria-current");
  const current=view==="home"?header.querySelector(".campus-product-brand"):header.querySelector('a[href$="'+(view==="studio"?"#studio":"#project-library")+'"]');
  current?.setAttribute("aria-current",view==="home"?"page":"location");
- if(view!==previous&&view!=="home")target?.scrollIntoView({block:"start",behavior:"auto"});
+ if(view!==previous&&view!=="home")(target||document.getElementById(view==="studio"?"studio":"project-library"))?.scrollIntoView({block:"start",behavior:"auto"});
 }
 function openStudio(){
  const url=new URL(location.href);

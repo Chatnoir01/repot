@@ -50,3 +50,18 @@ body[data-campus-view="home"] .campus-product-header .campus-product-brand{color
 @media(max-width:850px){.play-grid{grid-template-columns:1fr}.play-side{grid-template-columns:repeat(2,minmax(0,1fr))}.play-worlds{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:540px){.lab-home.play-home{padding:18px 14px}.play-top{align-items:flex-start!important}.play-pill{font-size:.75rem;padding:8px}.play-options{grid-template-columns:1fr}.play-side{grid-template-columns:1fr}.play-worlds{grid-template-columns:repeat(2,minmax(0,1fr))}.play-card{padding:15px}.play-arena{border-radius:19px}.play-world-head{margin-top:22px}.play-world-head h2{font-size:1.2rem}}
 @media(prefers-reduced-motion:reduce){.play-home *{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+/* Home is a lobby, not a document containing the entire IDE. Direct legacy routes still work. */
+body[data-campus-view="home"] #studio,body[data-campus-view="home"] #project-library{display:none!important}
+.play-grid{grid-template-areas:"arena side" "worlds worlds";align-items:start}
+.play-arena{grid-area:arena}.play-side{grid-area:side}.play-world-section{grid-area:worlds;min-width:0}
+.play-world-head{margin:5px 0 12px}
+.play-round-meter,.play-meter{appearance:none;-webkit-appearance:none;border:0;border-radius:20px;overflow:hidden;background:#e4e0ed}
+.play-round-meter{background:#4b406c}
+.play-round-meter::-webkit-progress-bar{background:#4b406c;border-radius:20px}.play-round-meter::-webkit-progress-value{background:#b9fa79;border-radius:20px}
+.play-meter::-webkit-progress-bar{background:#e4e0ed;border-radius:20px}.play-meter::-webkit-progress-value{background:#6541c7;border-radius:20px}
+.play-round-meter::-moz-progress-bar{background:#b9fa79}.play-meter::-moz-progress-bar{background:#6541c7}
+.play-home .play-primary:disabled{background:#b9fa79;color:#172514;opacity:1;border-color:#789d62}
+@media(min-width:851px){.play-arena{min-height:426px}.play-side{gap:10px}.play-card{padding:16px}.play-card p{margin-bottom:8px}.play-card .play-link{min-height:40px;padding:7px 0}}
+@media(max-width:850px){.play-grid{grid-template-areas:"arena" "worlds" "side"}.play-world-head{margin-top:5px}}
+@media(max-width:700px){body[data-campus-view="home"] .campus-product-header .campus-product-bar{padding:8px 14px;gap:3px}body[data-campus-view="home"] .campus-product-header .campus-product-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding:2px 3px 4px}body[data-campus-view="home"] .campus-product-header .campus-product-nav a{flex:none;padding-inline:8px;min-height:44px}body[data-campus-view="home"] .campus-product-header .campus-product-brand{min-height:40px}body[data-campus-view="home"] .campus-product-header .campus-product-mark{width:34px;height:34px}}

@@ -1,7 +1,7 @@
-import {lessons,answerPrediction} from "../fondations/curriculum.mjs";
+import {lessons} from "../fondations/curriculum.mjs";
 import {trainingLessons} from "../fondations/training.mjs";
 import {directory,languages} from "../essentiel/directory.mjs";
-import {getGuidedLesson,checkUnderstanding} from "../learning.mjs";
+import {getGuidedLesson} from "../learning.mjs";
 import {activityHref} from "../learning-engine/universal-applications.mjs";
 export const PLAY_KEY="devlab-play-v1", XP=20;
 const originals=[

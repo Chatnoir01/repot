@@ -20,9 +20,10 @@ try{
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  const page=await browser.newPage({viewport:{width:1366,height:900},acceptDownloads:true});
  page.on("pageerror",e=>failures.push("Browser JS error: "+e.message));
- const response=await page.goto(base,{waitUntil:"load"});
+ const response=await page.goto(base+"#studio",{waitUntil:"load"});
  assert.equal(response.status(),200);
  await page.waitForSelector("#project-navigation button");
+ await page.locator("#studio-guided > summary").click();
  console.log("PASS Campus UI loads");
  await expectText(page,"learning-step-counter","ÉTAPE 1 / 3");
  assert.ok((await page.locator("#learning-explainer").textContent()).length>70);
@@ -41,7 +42,7 @@ try{
  await page.locator("#btn-restart-lesson").click();
  await expectText(page,"learning-step-counter","ÉTAPE 1 / 3");
  console.log("PASS interactive guided lesson with explanation, steps and honest knowledge checks");
- await page.locator('[data-track-select="js"]').click();
+ await page.goto(base+"?track=js#studio");
  await expectText(page,"breadcrumb-track","JAVASCRIPT");
  await page.locator("#code-editor").fill('function doubler(n){return n*2;}\nconsole.log("preuve",doubler(4));');
  await page.locator("#btn-test").click();
@@ -55,7 +56,7 @@ try{
  await page.locator("#btn-run").click();
  await expectText(page,"runtime-status","ERREUR JS",12000);
  console.log("PASS infinite JavaScript loop is interrupted");
- await page.locator('[data-track-select="web"]').click();
+ await page.goto(base+"?track=web#studio");
  await expectText(page,"breadcrumb-track","HTML & CSS");
  const preview=page.frameLocator("#preview-frame");
  await preview.locator("h1").waitFor({timeout:10000});
@@ -67,7 +68,7 @@ try{
  await page.locator("#milestone-dialog[open]").waitFor({timeout:4000});
  assert.match(await page.locator("#milestone-description").textContent(),/pas évaluée automatiquement/);
  await page.locator("#close-milestone").click();
- await page.locator('[data-track-select="c"]').click();
+ await page.goto(base+"?track=c#studio");
  await expectText(page,"breadcrumb-track","LANGAGE C");
  await page.locator("#code-editor").fill('#include <stdio.h>\nint main(void){printf("Bonjour DEVLAB !\\n");return 0;}');
  await page.locator("#btn-test").click();
@@ -82,9 +83,9 @@ try{
  console.log("PASS projects and progress survive reload");
  const mobile=await browser.newPage({viewport:{width:390,height:844}});
  mobile.on("pageerror",e=>failures.push("Mobile JS error: "+e.message));
- const mobileResponse=await mobile.goto(base,{waitUntil:"load"});
+ const mobileResponse=await mobile.goto(base+"#studio",{waitUntil:"load"});
  assert.equal(mobileResponse.status(),200);
- await mobile.waitForSelector("#project-navigation button");
+ await mobile.locator("#studio-guided > summary").click();
  await mobile.locator('[data-learn-step="1"]').click();
  await expectText(mobile,"learning-step-counter","ÉTAPE 2 / 3");
  const widths=await mobile.evaluate(()=>({view:window.innerWidth,document:document.documentElement.scrollWidth}));
