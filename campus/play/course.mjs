@@ -5,12 +5,15 @@ import {getGuidedLesson} from "../learning.mjs";
 import {practiceById} from "../labs/practice.mjs";
 import {directory} from "../essentiel/directory.mjs";
 import {readingFor} from "../essentiel/course-map.mjs";
+import {objectiveFor} from "./mission-objectives.mjs";
 const rows=new Map(directory().map(r=>[r.id,r]));
 const foundations=new Map([...lessons,...trainingLessons].map(l=>[l.id,l]));
 export const teachers=Object.freeze([
  Object.freeze({id:"clear",name:"Le professeur pas à pas",subtitle:"Comprendre le pourquoi et le vocabulaire",mark:"01"}),
  Object.freeze({id:"concrete",name:"Le professeur du concret",subtitle:"Relier la notion à une situation familière",mark:"02"}),
- Object.freeze({id:"visual",name:"Le professeur de l’atelier",subtitle:"Observer le fonctionnement dans un exemple",mark:"03"})
+ Object.freeze({id:"visual",name:"Le professeur de l’atelier",subtitle:"Observer le fonctionnement dans un exemple",mark:"03"}),
+ Object.freeze({id:"contrast",name:"Le professeur des erreurs",subtitle:"Comparer deux raisonnements et éviter les pièges",mark:"04"}),
+ Object.freeze({id:"transfer",name:"Le professeur des projets",subtitle:"Appliquer la notion dans un nouveau contexte",mark:"05"})
 ]);
 const text=(title,body)=>({type:"text",title,body});
 const code=(title,body,expected="")=>({type:"code",title,body,expected});
@@ -41,5 +44,6 @@ function standard(id){
  if(p){const l=p.learning.lesson,e=p.learning.explanations,a=p.learning.application;return [[text("Le principe",l.summary),steps("Décompose la notion",l.steps),text("Le piège à éviter",l.pitfall)],[text("Dans une vraie situation",e.application),text("Exemple concret",a.description),code(a.title,a.source,a.expected),text("Cas à comparer",e.boundary)],[code("Exemple préparé",l.code,l.expected),text("Suis les valeurs",e.trace),steps("Méthode d’atelier",l.steps),text("Attention",l.pitfall)]];}
  return null;
 }
-export function courseFor(id){const row=rows.get(id);if(!row)return null;const lessons=pilot[id]||standard(id);if(!lessons)return null;return {id,title:row.title,goal:foundations.get(id)?.goal||row.description,authored:!!pilot[id],approaches:teachers.map((teacher,i)=>({...teacher,blocks:lessons[i].filter(b=>b.type==="text"?typeof b.body==="string"&&b.body.trim():b.type==="code"?typeof b.body==="string"&&b.body.trim():Array.isArray(b.items)&&b.items.length)})),readings:readingFor(id)};}
+export function missionBrief(id){const row=rows.get(id),o=objectiveFor(id);if(!row||!o)return null;const l=foundations.get(id),p=practiceById(id);const practice=l?.mission||p?.mission||getGuidedLesson(id)?.stages?.at(-1)?.instruction||row.description;return {objectives:o.objectives,prerequisites:o.prerequisites.map(key=>({id:key,title:rows.get(key).title,href:rows.get(key).href})),evidence:{quiz:"Le quiz vérifie une réponse à une question, pas la maîtrise du langage.",practice,limit:row.language==="web"?"Aperçu et vérification manuelle ; aucune validation automatique de maîtrise.":"Les tests valident les résultats des cas prévus, pas toutes les entrées ni la méthode de résolution."}};}
+export function courseFor(id){const row=rows.get(id),brief=missionBrief(id),o=objectiveFor(id);if(!row||!brief)return null;const existing=pilot[id]||standard(id);if(!existing)return null;const parts=[...existing,[text("Deux raisonnements à comparer",o.contrast),steps("Vérifie ton raisonnement",["Identifie la différence entre les deux situations.","Explique la conséquence sur le résultat avant de tester."])],[text("Dans une nouvelle situation",o.transfer),steps("À toi de transposer",["Identifie les données et le résultat recherché.","Propose une solution, puis confronte-la à un autre cas."])]];return {id,title:row.title,goal:foundations.get(id)?.goal||row.description,authored:!!pilot[id],...brief,approaches:teachers.map((teacher,i)=>({...teacher,blocks:parts[i].filter(b=>b.type==="text"?typeof b.body==="string"&&b.body.trim():b.type==="code"?typeof b.body==="string"&&b.body.trim():Array.isArray(b.items)&&b.items.length)})),readings:readingFor(id)};}
 export function shouldTeach({review=false,known=false,completed=false}={}){return !review&&!known&&!completed;}

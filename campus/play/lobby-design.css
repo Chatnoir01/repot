@@ -101,3 +101,7 @@ body[data-campus-view="home"]{background:var(--campus-paper,#f5f4fa)}
  .play-home .play-world,.play-home .journey-node{transition:background .16s ease,border-color .16s ease,transform .16s ease}
  .play-home .play-world:not(:disabled):active,.play-home .journey-node:not(:disabled):active{transform:translateY(1px)}
 }
+
+/* Teaching contract: clear goals, optional prerequisites, five editorial approaches. */
+.play-home .course-objectives{margin:12px 0;padding:12px 14px;border:1px solid #76639b;border-left:3px solid #c4b5fd;border-radius:12px;background:#30264e;color:#f8f5ff}
+.play-home .course-objectives h3{margin:0 0 7px;font-size:.92rem;color:#fff}.play-home .course-objectives ul{margin:0;padding-left:19px}.play-home .course-objectives li,.play-home .course-contract p{font-size:.84rem;line-height:1.55}.play-home .course-contract{margin-top:8px}.play-home .course-contract summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;color:#e8e1ff;font-size:.83rem;font-weight:650}.play-home .course-contract a{color:#e8e1ff;text-decoration:underline}.play-home .mission-objective{margin:8px 0;color:#dfd7f2;font-size:.85rem;line-height:1.5;border-left:3px solid #c4b5fd;padding-left:10px}.play-home .course-teachers{grid-template-columns:repeat(3,minmax(0,1fr))}.play-home .course-teacher{min-height:76px}.play-home .course-teacher strong{overflow-wrap:anywhere}@media(max-width:540px){.play-home .course-teachers{grid-template-columns:repeat(2,minmax(0,1fr))}.play-home .course-teacher{min-height:64px}.play-home .course-objectives{padding:10px}}
