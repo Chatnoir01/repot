@@ -1,0 +1,16 @@
+import {preferences,savePreference,nextHelp,alternate,checkPractice} from "./adaptive-tutor.mjs";
+import {missions} from "./game.mjs";
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
+export function mountTutor(root,{id,kind="prediction",storage,onAssist=()=>{}}){
+ root.replaceChildren();let prefs=preferences(storage),seen=[],used=[],current=null,rated=false;
+ const actions=el("div","tutor-play-actions"),panel=el("section","tutor-play-panel"),heading=el("h3","","Un autre regard"),body=el("p","tutor-play-text"),rating=el("div","tutor-play-actions"),status=el("p","tutor-play-status");
+ panel.hidden=true;panel.setAttribute("aria-label","Aide pédagogique");body.setAttribute("role","status");status.setAttribute("role","status");
+ const button=(label,fn)=>{const b=el("button","tutor-play-button",label);b.type="button";b.addEventListener("click",fn);return b;};
+ const rate=helpful=>{if(!current||rated)return;rated=true;const r=savePreference(storage,prefs,kind,current.id,helpful);prefs=r.preferences;status.textContent=r.saved?"Préférence enregistrée.":"Préférence retenue pour cette session.";yes.disabled=no.disabled=true;};
+ const yes=button("Ça m’aide",()=>rate(true)),no=button("Pas encore",()=>{rate(false);explain();});
+ rating.append(yes,no);panel.append(heading,body,rating,status);
+ const practice=el("section","tutor-play-panel");practice.hidden=true;practice.setAttribute("aria-label","Exercice alternatif");
+ function explain(){onAssist();const m=nextHelp(id,kind,prefs,seen);if(!m)return;if(seen.includes(m.id))seen=[];seen.push(m.id);current=m;rated=false;heading.textContent=m.title;body.textContent=m.body;status.textContent=m.specific?"Explication liée à cette notion.":"Méthode de raisonnement générale ; aucune cause d’erreur n’est présumée.";yes.disabled=no.disabled=false;panel.hidden=false;practice.hidden=true;}
+ function another(){onAssist();const q=alternate(id,used);practice.replaceChildren();practice.hidden=false;panel.hidden=true;practice.append(el("h3","","Un autre exercice"));if(!q){practice.append(el("p","","Pas encore de variante vérifiée pour cette notion."));const original=missions.find(x=>x.id===id);if(original){const link=el("a","tutor-play-link","Ouvrir la leçon et son exercice original →");link.href=original.href;practice.append(link);}return;}if(used.includes(q.id))used=[];used.push(q.id);practice.append(el("p","","Même notion, nouvel exemple. Sans XP supplémentaire."),el("pre","",q.code),el("p","",q.question));const options=el("div","tutor-play-actions"),feedback=el("p","tutor-play-status");feedback.setAttribute("role","status");for(const [i,t] of q.options.entries()){const b=button(t,()=>{const r=checkPractice(q.id,i);feedback.textContent=(r.correct?"✓ Bien joué. ":"À revoir. ")+r.explanation;for(const x of options.children)x.disabled=true;b.dataset.result=r.correct?"correct":"incorrect";});options.append(b);}practice.append(options,feedback,button("Encore un exemple",another),button("Revenir à la mission",()=>{practice.hidden=true;}));}
+ actions.append(button("Je ne comprends pas",explain),button("Expliquer autrement",explain),button("Faire un autre exercice",another));root.append(actions,panel,practice);
+}
