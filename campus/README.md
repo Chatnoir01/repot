@@ -64,3 +64,6 @@ Le workflow \`Campus checks\` exécute aussi un scénario Playwright/Chromium en
 - `learning-engine/` : registre, observations, diagnostics, explications et graphes pédagogiques. Le registre est calculé à partir du code, pas d'un total écrit à la main.
 
 La progression commune distingue dernier test réussi, échec, activité sans résultat, pratique déclarée et validation historique à revérifier. Aucun de ces états ne constitue une certification de maîtrise. Les anciennes URLs et données locales restent compatibles.
+
+## Campus Play
+Accueil jouable : séries courtes de questions liées au registre canonique, cinq univers, XP uniques par quiz réussi (20 XP), sauvegarde locale séparée. Les quiz sont des observations de prédiction, jamais des validations de compilation. Pas de compte, de pénalité de pause ni de classement. Le bouton Coder pour de vrai ouvre l’activité existante. Les choix de direction artistique et de rétention nécessitent des tests utilisateurs.
