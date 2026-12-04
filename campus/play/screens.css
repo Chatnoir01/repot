@@ -1,0 +1,24 @@
+/* A single active screen, with persistent in-memory DOM. No learning engine changes. */
+.play-home[data-screen] .play-grid{grid-template-columns:minmax(0,860px);grid-template-areas:none;justify-content:center;align-items:start}
+.play-home[data-screen] .play-main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.play-home[data-screen=progress] .play-main{display:none}
+.play-home[data-screen] [data-play-panel][hidden]{display:none!important}
+.play-home[data-screen] .play-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.play-home[data-screen] .play-build-card{grid-column:1/-1}
+.play-home[data-screen] .play-shortcuts{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin-inline:auto;gap:6px}
+.play-home[data-screen] .play-shortcuts a{min-width:0;min-height:44px;background:white;color:#492b9f;overflow-wrap:anywhere;text-align:center;padding:8px 5px}
+.play-home[data-screen] .play-shortcuts a[aria-current=page]{background:#34236c;border-color:#34236c;color:white}
+.play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{grid-column:span 2;margin:0}
+.play-home[data-screen=mission] .play-top{max-width:860px;margin-inline:auto}
+.play-home[data-focus=true] .play-top{display:none}
+.play-home[data-focus=true] .play-shortcuts>a:not([data-screen-link=mission]),.play-home[data-focus=true] #play-review-shortcut{display:none}
+.play-home[data-focus=true] .play-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.play-home[data-focus=true] .play-shortcuts #play-focus{grid-column:auto}
+.play-home[data-screen] .course-trace-nav{display:grid;grid-template-columns:minmax(44px,auto) minmax(0,1fr);gap:8px}
+.play-home[data-screen] .course-trace-nav button{min-width:0;min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;padding:9px}
+.play-home[data-screen] .course-trace-nav button:last-child{grid-column:1/-1}
+.play-home[data-screen=route] .play-world-section{padding:14px}
+.play-home[data-screen=route] .play-worlds{grid-template-columns:repeat(5,minmax(0,1fr))}
+.play-home[data-screen=route] .play-world{min-height:84px;display:grid;grid-template-columns:1fr;grid-template-areas:"glyph" "name" "count" "meter";justify-items:center;text-align:center;padding:8px;gap:5px}
+.play-home[data-screen=route] .play-world .play-world-bar{width:100%}
+@media(max-width:540px){.play-home[data-screen] .play-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{grid-column:auto}.play-home[data-screen] .play-side{grid-template-columns:minmax(0,1fr)}.play-home[data-screen=route] .play-worlds{grid-template-columns:repeat(3,minmax(0,1fr))}.play-home[data-screen=route] .play-world{min-height:82px}.play-home[data-screen] .play-grid{gap:0}}
