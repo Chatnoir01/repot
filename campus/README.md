@@ -9,7 +9,8 @@
 | C | c2wasm, compilateur C89/C90 partiel, WebAssembly dans un Worker | Sortie comparée à plusieurs cas issus du cursus V4 |
 | JavaScript | Moteur JS du navigateur dans un Worker créé au sein d'une iframe sandboxée sans même origine | Fonctions appelées avec plusieurs entrées |
 | HTML/CSS | Navigateur, prévisualisation dans une iframe sans scripts | Validation **manuelle**, pas de certification automatique |
-| Python | **Non disponible** | Ne pas annoncer d'interpréteur Python avant intégration |
+| Python | Pyodide 0.27.7, laboratoire navigateur | Exercices avec résultats attendus, sans stdin interactif |
+| SQL | sql.js 1.13.0, laboratoire navigateur | Requêtes et résultats comparés dans une base éphémère |
 
 12 projets guidés (4 par parcours) et des projets personnels. Les projets peuvent contenir plusieurs fichiers. **Seul le fichier d'entrée est exécuté en C et JS** : le compilateur actuel ne lie pas plusieurs fichiers C, et le moteur JS ne résout pas les imports de modules du projet. Pour HTML/CSS, les fichiers \`index.html\` et \`style.css\` sont combinés dans l'aperçu.
 
@@ -50,6 +51,16 @@ Le workflow \`Campus checks\` exécute aussi un scénario Playwright/Chromium en
 
 - Construire des projets plus longs, des checkpoints pédagogiques plus exigeants et des revues de code.
 - Remplacer progressivement l'éditeur textarea par un véritable éditeur local embarqué, après tests d'accessibilité.
-- Ajouter Python via un moteur WASM local ou une infrastructure d'exécution correctement isolée et mesurée.
+- Renforcer l'isolation des laboratoires Python/SQL, auto-héberger les dépendances vérifiées et documenter les limites.
 - Permettre un compilateur C complet, des projets C/JS multifichiers et du débogage.
 - Envisager un compte utilisateur et une synchronisation **uniquement après** mise en place d'une politique de confidentialité, des contrôles d'accès et de la sécurité serveur.
+
+## Organisation du produit
+
+- `essentiel/` : accueil d’apprentissage et répertoire canonique, progression par état et recommandation explicite.
+- `fondations/` : parcours C, défis et projet de stock, compiler et observer séparément.
+- `universal/` : activités natives paginées et filtrées ; références externes distinctes, pas de validation automatique des ressources.
+- `labs/` : Python et SQL avec CodeMirror et Worker ; dépendances distantes versionnées, sans garantie d'intégrité immuable. Voir son README avant une diffusion large.
+- `learning-engine/` : registre, observations, diagnostics, explications et graphes pédagogiques. Le registre est calculé à partir du code, pas d'un total écrit à la main.
+
+La progression commune distingue dernier test réussi, échec, activité sans résultat, pratique déclarée et validation historique à revérifier. Aucun de ces états ne constitue une certification de maîtrise. Les anciennes URLs et données locales restent compatibles.

@@ -12,7 +12,7 @@ const tutorStorage=(()=>{try{return window.localStorage;}catch{return null;}})()
 let preferences=readPreferences(tutorStorage),seenHelp=[],currentHelp=null,helpUsed=false;
 function hideTutor(){currentHelp=null;seenHelp=[];$("tutor-panel").hidden=true;$("tutor-evidence").textContent="";$("tutor-title").textContent="";$("tutor-text").textContent="";}
 function showHelp(){if(!exercise)return;helpUsed=true;currentHelp=nextHelp(exercise,preferences,seenHelp);if(!currentHelp)return;if(seenHelp.includes(currentHelp.id))seenHelp=[];seenHelp.push(currentHelp.id);$("tutor-title").textContent=currentHelp.title;$("tutor-text").textContent=currentHelp.prompt;}
-function renderHistory(){const el=$("practice-history");el.hidden=!exercise;if(!exercise)return;const s=activityState(readHistory(tutorStorage),exercise.id);el.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" tentative(s) évaluée(s)":"");}
+function renderHistory(){const el=$("practice-history");el.hidden=!exercise;if(!exercise)return;const s=activityState(readHistory(tutorStorage),exercise.id);el.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" tentative(s) évaluée(s) conservée(s)":"");}
 function showTutor(report){const evidence=evidenceFor(exercise,report);if(!evidence)return;$("tutor-panel").hidden=false;$("tutor-evidence").textContent=evidence.message;showHelp();}
 const initialExercise=practiceById(new URLSearchParams(location.search).get("exercise"));
 function storageKey(){return exercise?"devlab-practice-"+exercise.id:"devlab-lab-"+language;}

@@ -31,6 +31,16 @@ try{
  assert.match(await p.locator("#actual-trace-state").textContent(),/score.*8/s);
  assert.equal((await p.locator("#result-console").textContent()).trim(),"8");
  console.log("PASS real C observation records CORRECTED values 5 -> 8, verified against original");
+ // Edit in the same event-loop turn as observation starts, before the worker can return.
+ await p.evaluate(()=>{document.querySelector("#observe-code").click();const input=document.querySelector("#code-editor");input.value=input.value.replace("score + 3","score + 4");input.dispatchEvent(new Event("input",{bubbles:true}));});
+ await p.waitForFunction(()=>!document.querySelector("#observe-code").disabled,{},{timeout:45000});
+ assert.equal(await p.locator("#actual-trace").isHidden(),true,"an earlier source must not publish a trace after an edit");
+ assert.equal(await p.locator("#runtime-status").textContent(),"CODE MODIFIÉ");
+ await p.locator("#observe-code").click();
+ await waitText(p,"actual-trace-status","MESURÉ PAR LE VRAI PROGRAMME C");
+ await p.locator("#actual-trace-next").click();
+ assert.match(await p.locator("#actual-trace-state").textContent(),/score.*9/s);
+ console.log("PASS edits invalidate in-flight observation; fresh measurement uses the new source");
  await p.locator("#code-editor").fill('int main(void) { return 0; }');
  assert.equal(await p.locator("#actual-trace").isHidden(),true);
  await p.locator("#code-editor").fill('#include <stdio.h>\nint main(void) {\n    int score = ;\n    printf("%d\\n", score);\n    return 0;\n}');
@@ -51,6 +61,7 @@ try{
  assert.match(await p.locator("#code-editor").inputValue(),/\(\)/);
  assert.match(await p.locator("#editor-position").textContent(),/L\d+:C\d+/);
  console.log("PASS editor smart delimiter and position tracking");
+ const editor=p.locator("#code-editor");await editor.focus();const before=await editor.inputValue();await editor.press("Escape");await editor.press("Tab");assert.equal(await editor.evaluate(e=>document.activeElement===e),false,"keyboard users must be able to leave the editor");assert.equal(await editor.inputValue(),before,"leaving the editor must not change source");await editor.focus();await editor.press("Tab");assert.equal(await editor.evaluate(e=>document.activeElement===e),true,"ordinary Tab still indents");await editor.fill(before);
  await p.locator("#lesson-nav .nav-lesson").nth(15).click();
  await p.locator("#observe-code").click();
  assert.match(await p.locator("#actual-trace-message").textContent(),/n'a pas d'affectation entière simple/);

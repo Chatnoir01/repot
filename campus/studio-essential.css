@@ -18,3 +18,13 @@
 .studio-reference .coach-card{margin-top:12px}
 #editor-title{scroll-margin-top:100px}
 @media(max-width:760px){.studio-shell{display:flex;flex-direction:column}.studio-extra{margin-inline:9px}.studio-brief{padding:10px}.studio-reference .coach-inner{padding:10px 12px}}
+
+/* Explicit, backward-compatible work routes. The home keeps legacy content. */
+body[data-campus-view="studio"] .lab-home,
+body[data-campus-view="studio"] #paths,
+body[data-campus-view="studio"] #project-library,
+body[data-campus-view="projects"] .lab-home,
+body[data-campus-view="projects"] #paths,
+body[data-campus-view="projects"] #studio{display:none!important}
+body[data-campus-view="studio"] #studio,
+body[data-campus-view="projects"] #project-library{padding-block:clamp(20px,4vw,48px);min-height:60vh}

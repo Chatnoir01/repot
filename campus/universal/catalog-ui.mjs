@@ -1,5 +1,7 @@
 import {searchLanguages,language} from "./languages.mjs";
 import {destinationFor,filterReferences,upstreamURL} from "./catalog-routing.mjs";
+import {directory as nativeDirectory, languages as nativeLanguages} from "../essentiel/directory.mjs";
+import {filterNative,nativePage,PAGE_SIZE} from "./native-library.mjs";
 import {practiceList} from "../labs/practice.mjs";
 import {overview,readHistory,browserStorage,activityState,stateLabel,activities} from "../learning-engine/orchestrator.mjs";
 const $=id=>document.getElementById(id);
@@ -13,8 +15,33 @@ function renderReferences(reset=false){if(reset)offset=0;const matches=filterRef
 $("load-exercises").addEventListener("click",async()=>{const btn=$("load-exercises");btn.disabled=true;$("exercise-count").textContent="Chargement…";try{const res=await fetch("./exercism-snapshot.json");if(!res.ok)throw Error("HTTP "+res.status);const data=await res.json();if(data.version!==1||!Array.isArray(data.records)||data.records.length>20000)throw Error("Catalogue invalide");records=data.records.filter(r=>r&&typeof r.title==="string"&&typeof r.slug==="string"&&upstreamURL(r)&&language(r.language));for(const id of [...new Set(records.map(r=>r.language))].sort()){const opt=el("option",language(id).name);opt.value=id;$("exercise-language").append(opt);}$("exercise-filters").hidden=false;btn.hidden=true;renderReferences(true);}catch(e){$("exercise-count").textContent="Catalogue indisponible. Réessaie.";}finally{btn.disabled=false;}});
 $("exercise-query").addEventListener("input",()=>renderReferences(true));$("exercise-language").addEventListener("change",()=>renderReferences(true));$("more").addEventListener("click",()=>renderReferences());
 
-const history=readHistory(browserStorage()),summary=overview(history);$("shared-overview").textContent="Historique commun des "+activities().length+" activités · "+summary.passed+" dernier(s) test(s) réussi(s) · "+summary.retry+" à retravailler · "+summary.practised+" pratique(s) déclarée(s) · "+summary.previous+" terminé(s) auparavant à revérifier · "+summary.new+" sans résultat enregistré.";
-for(const r of practiceList()){const li=el("li"),a=el("a","Ouvrir l’exercice");a.href="../labs/index.html?exercise="+r.id;li.dataset.language=r.language;const mark=el("span",r.language==="python"?"Py":"SQL");mark.className="practice-mark";mark.setAttribute("aria-hidden","true");const meta=el("span",(language(r.language)?.name||r.language)+" · "+r.concept);meta.className="practice-meta";const status=activityState(history,r.id),stamp=el("span",stateLabel(status.status));stamp.className="practice-observation";stamp.dataset.state=status.status;li.append(mark,el("strong",r.title),meta,stamp,a);$("local-exercises").append(li);}
+const nativeRows=nativeDirectory(),storage=browserStorage();
+let history=readHistory(storage),nativeLimit=PAGE_SIZE;
+const nativeLabels=new Map(nativeLanguages.map(l=>[l.id,l]));
+for(const l of nativeLanguages){const option=el("option",l.title);option.value=l.id;$("native-language").append(option);}
+function renderNative(){
+ const summary=overview(history);
+ $("shared-overview").textContent=activities().length+" activités · "+summary.passed+" dernier(s) test(s) réussi(s) · "+summary.retry+" à retravailler · "+summary.practised+" pratique(s) déclarée(s) · "+summary.previous+" à revérifier · "+summary.new+" sans résultat enregistré.";
+ const filtered=filterNative(nativeRows,id=>activityState(history,id).status,{language:$("native-language").value,query:$("native-query").value,status:$("native-status").value});
+ const page=nativePage(filtered,nativeLimit),root=$("local-exercises");
+ $("native-count").textContent=page.total?String(page.rows.length)+" / "+page.total+" activités affichées":"Aucune activité ne correspond à ces filtres.";
+ root.replaceChildren();
+ for(const r of page.rows){
+  const li=el("li"),a=el("a","Ouvrir l’activité →");a.href=r.href;a.setAttribute("aria-label","Ouvrir : "+r.title);li.dataset.language=r.language;li.dataset.activity=r.id;
+  const lang=nativeLabels.get(r.language),mark=el("span",lang?.mark||r.language);mark.className="practice-mark";mark.setAttribute("aria-hidden","true");
+  const meta=el("span",(lang?.title||r.language)+" · "+r.type);meta.className="practice-meta";
+  const desc=el("p",r.description);desc.className="native-description";
+  const stamp=el("span",stateLabel(r.status));stamp.className="practice-observation";stamp.dataset.state=r.status;
+  li.append(mark,el("strong",r.title),meta,desc,stamp,a);root.append(li);
+ }
+ $("native-more").hidden=!page.hasMore;
+}
+function resetNative(){nativeLimit=PAGE_SIZE;renderNative();}
+$("native-query").addEventListener("input",resetNative);
+for(const id of ["native-language","native-status"])$(id).addEventListener("change",resetNative);
+$("native-more").addEventListener("click",()=>{const previous=nativeLimit;nativeLimit+=PAGE_SIZE;renderNative();$("local-exercises").children[previous]?.querySelector("a")?.focus({preventScroll:true});});
+window.addEventListener("pageshow",()=>{history=readHistory(storage);renderNative();});
+renderNative();
 
 import {applicationList,activityHref,topicNames} from "../learning-engine/universal-applications.mjs";
 const directory=$("application-directory");directory.querySelector("summary").textContent="Explorer les "+activities().length+" applications concrètes";function renderApplicationDirectory(){const root=$("application-topics");if(root.childElementCount)return;const entries=applicationList();for(const [topic,title] of Object.entries(topicNames)){const section=el("section"),list=el("ul");section.append(el("h3",title));for(const a of entries.filter(x=>x.topic===topic)){const li=el("li"),link=el("a",a.title+" · "+a.language.toUpperCase());link.href=activityHref(a.id,"subpage");li.append(link,el("span",a.description));list.append(li);}section.append(list);root.append(section);}}

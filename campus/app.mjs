@@ -6,6 +6,7 @@ import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage,stateLabel} from "./learning-engine/orchestrator.mjs";
 import {mountApplication} from "./learning-engine/universal-applications.mjs";
 import {practiceList} from "./labs/practice.mjs";
+import {bindTextareaIndent} from "./editor-keyboard.mjs";
 const $=id=>document.getElementById(id);
 const put=(id,value)=>{$(id).textContent=String(value)};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
@@ -15,7 +16,7 @@ let libraryFilter="all", sidebarFilter="all",working=false,request=0,abortRun=nu
 let learningStep=0,selectedAnswer=null,quizChecked=false;
 const sharedStorage=browserStorage();let codeRevision=0,helpIndex=0,coachUsed=false;
 function hideCoach(){ $("studio-coach").hidden=true;helpIndex=0; }
-function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" test(s) évalué(s)":"");}
+function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" test(s) évalué(s) conservé(s)":"");}
 function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);helpIndex=0;renderCoachHelp();}
 function renderCoachHelp(){const m=alternativeHelp(currentProject(),helpIndex++);if(!m)return;put("studio-method",m.title);put("studio-explanation",m.prompt);coachUsed=true;}
 
@@ -253,12 +254,34 @@ function renderProject(){
  put("checks-count",p.track==="web"?"MANUEL":p.checks?.length? "0 / "+p.checks.length:"MODE LIBRE");
  $("check-results").replaceChildren(el("li","",p.track==="web"?"Vérifie visuellement la page, puis marque-la comme pratiquée.":"Les résultats des tests apparaîtront ici."));
  put("check-disclaimer",p.track==="web"?"Pas de validation automatique du HTML/CSS : le progrès reflète uniquement ta pratique.":"Les tests utilisent le moteur réel et les cas définis dans le cours.");
- put("editor-help",p.track==="web"?"L'aperçu utilise index.html et style.css. Aucun script n'est exécuté.":"Ctrl + Entrée : exécuter · Ctrl + Maj + Entrée : tester");
+ put("editor-help",(p.track==="web"?"L’aperçu HTML/CSS n’exécute aucun script.":"Ctrl + Entrée : exécuter · Ctrl + Maj + Entrée : tester.")+" Tab : indenter · Échap puis Tab : quitter.");
  updateEditor();
  renderNavigation();renderGuide();renderLearning();progress();
  if(p.track==="web")updateWebPreview();
  else $("preview-frame").srcdoc="";
  persist();
+}
+// Preserve legacy anchors and in-page state; explicit work routes hide unrelated sections.
+function applyCampusView(){
+ const target=document.getElementById(location.hash.slice(1));
+ const view=target?.closest("#studio")?"studio":target?.closest("#project-library")?"projects":"home";
+ const previous=document.body.dataset.campusView;
+ document.body.dataset.campusView=view;
+ const header=document.querySelector(".campus-product-header");
+ for(const link of header.querySelectorAll("[aria-current]"))link.removeAttribute("aria-current");
+ const current=view==="home"?header.querySelector(".campus-product-brand"):header.querySelector('a[href$="'+(view==="studio"?"#studio":"#project-library")+'"]');
+ current?.setAttribute("aria-current",view==="home"?"page":"location");
+ if(view!==previous&&view!=="home")target?.scrollIntoView({block:"start",behavior:"auto"});
+}
+function openStudio(){
+ const url=new URL(location.href);
+ if(url.hash!=="#studio"){location.hash="studio";url.hash="#studio";}
+ url.searchParams.delete("track");
+ if(Object.hasOwn(projectMap,state.active))url.searchParams.set("project",state.active);
+ else url.searchParams.delete("project");
+ history.replaceState(history.state,"",url);
+ applyCampusView();
+ document.getElementById("studio").scrollIntoView({block:"start",behavior:"auto"});
 }
 function selectProject(id,scroll=false){
  if(!findProject(id))return;
@@ -266,7 +289,7 @@ function selectProject(id,scroll=false){
  saveEditor();state.active=id;
  learningStep=0;selectedAnswer=null;quizChecked=false;
  renderProject();
- if(scroll)document.getElementById("studio").scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+ if(scroll)openStudio();
 }
 function updateWebPreview(){
  const p=currentProject();if(p.track!=="web")return;
@@ -420,14 +443,7 @@ function importProject(file){
 function initEditor(){
  $("code-editor").addEventListener("input",()=>{codeRevision++;hideCoach();saveEditor();refreshLines();if(currentProject().track==="web")put("runtime-status","MODIFICATIONS EN ATTENTE");});
  $("code-editor").addEventListener("scroll",()=>{$("line-numbers").scrollTop=$("code-editor").scrollTop;});
- $("code-editor").addEventListener("keydown",event=>{
-  if(event.key==="Tab"){
-   event.preventDefault();
-   const box=$("code-editor"),start=box.selectionStart,end=box.selectionEnd;
-   box.setRangeText("  ",start,end,"end");
-   box.dispatchEvent(new Event("input",{bubbles:true}));
-  }
- });
+ bindTextareaIndent($("code-editor"),"  ");
 }
 $("learn-tabs").querySelectorAll("[data-learn-step]").forEach(button=>{
  button.addEventListener("click",()=>setLearningStep(Number(button.dataset.learnStep)));
@@ -535,4 +551,5 @@ document.addEventListener("keydown",event=>{
 });
 window.addEventListener("pagehide",()=>{if(working)stopExecution();});
 $("studio-explorer").open=!window.matchMedia("(max-width:760px)").matches;
-initEditor();renderProject();renderLibrary();
+initEditor();renderProject();renderLibrary();applyCampusView();
+window.addEventListener("hashchange",applyCampusView);

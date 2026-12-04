@@ -1,0 +1,51 @@
+/* Campus workspace system. Presentation only: never changes execution, grading or editor events. */
+[data-campus-workspace]{
+ --cw-radius:14px;--cw-focus:#6c4ac1;--cw-font:ui-monospace,SFMono-Regular,Consolas,monospace;
+ --cw-run:#214c37;--cw-run-text:#fff;--cw-run-hover:#173d2b;
+ --cw-secondary:#fff;--cw-secondary-text:#214c37;--cw-secondary-line:#9db6a0;
+ --cw-panel-line:#dce4da;--cw-stop:#fff5f1;--cw-stop-text:#863d30;--cw-stop-line:#d6a99e;
+}
+[data-campus-workspace="dark"]{
+ --cw-focus:#c4b5fd;--cw-run:#d9f4b4;--cw-run-text:#203923;--cw-run-hover:#e9ffd1;
+ --cw-secondary:#263b32;--cw-secondary-text:#e5efdf;--cw-secondary-line:#789583;
+ --cw-panel-line:#486258;--cw-stop:#332825;--cw-stop-text:#ffd1c2;--cw-stop-line:#986a5a;
+}
+[data-campus-workspace] [data-workspace-panel]{
+ min-width:0;border-radius:var(--cw-radius);border-color:var(--cw-panel-line);
+}
+[data-campus-workspace] button[data-workspace-action]{
+ min-height:44px;border-radius:10px;font-family:system-ui,sans-serif;font-size:.86rem;
+ font-weight:700;letter-spacing:0;line-height:1.25;white-space:normal;
+ transition:background .16s ease,border-color .16s ease;transform:none;
+}
+[data-campus-workspace] button[data-workspace-action="run"],
+[data-campus-workspace] button#run[data-workspace-action="run"]{
+ background:var(--cw-run);color:var(--cw-run-text);border:1px solid var(--cw-run);
+}
+[data-campus-workspace] button[data-workspace-action="run"]:not(:disabled):hover,
+[data-campus-workspace] button#run[data-workspace-action="run"]:not(:disabled):hover{
+ background:var(--cw-run-hover);border-color:var(--cw-run-hover);color:var(--cw-run-text);transform:none;
+}
+[data-campus-workspace] button[data-workspace-action="check"]{
+ background:var(--cw-secondary);color:var(--cw-secondary-text);border:1px solid var(--cw-secondary-line);
+}
+[data-campus-workspace] button[data-workspace-action="check"]:not(:disabled):hover{
+ background:var(--cw-secondary);color:var(--cw-secondary-text);border-color:var(--cw-secondary-text);transform:none;
+}
+[data-campus-workspace] button[data-workspace-action="stop"]{
+ background:var(--cw-stop);color:var(--cw-stop-text);border:1px solid var(--cw-stop-line);
+}
+[data-campus-workspace] button[data-workspace-action]:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+[data-campus-workspace] button[data-workspace-action]:focus-visible{
+ outline:3px solid var(--cw-focus);outline-offset:3px;
+}
+[data-campus-workspace] [data-workspace-panel="editor"] textarea,
+[data-campus-workspace] [data-workspace-panel="editor"] .cm-content,
+[data-campus-workspace] [data-workspace-panel="output"] pre{font-family:var(--cw-font)}
+/* Preserve editor line-number alignment and CodeMirror geometry; font size/line height belong to each editor. */
+@media(max-width:600px){
+ [data-campus-workspace] button[data-workspace-action]{font-size:.8rem;padding-inline:10px;overflow-wrap:anywhere}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-campus-workspace] button[data-workspace-action]{transition:none}
+}

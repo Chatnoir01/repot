@@ -20,7 +20,24 @@ export function normalizeObservation(id,event){
  return {activity:id,concept:a.concept,kind:event.kind,passed:event.passed,assisted:typeof event.assisted==="boolean"?event.assisted:null};
 }
 function parseStored(storage,key){try{return JSON.parse(storage.getItem(key)||"null");}catch{return null;}}
-function cleanEvents(raw){return Array.isArray(raw)?raw.slice(-500).map(e=>normalizeObservation(e?.activity,e)).filter(Boolean):[];}
+const HISTORY_LIMIT=500;
+const isResult=e=>["test","manual","legacy-completed"].includes(e.kind);
+// Keep the recent journal and one last result for any activity absent from
+// the recent result window. Older checkpoints stay in chronological order.
+function retainEvents(events){
+ if(events.length<=HISTORY_LIMIT)return events;
+ const recent=events.slice(-HISTORY_LIMIT),seen=new Set(recent.filter(isResult).map(e=>e.activity)),checkpoints=[];
+ for(let i=events.length-HISTORY_LIMIT-1;i>=0;i--){
+  const event=events[i];
+  if(isResult(event)&&!seen.has(event.activity)){seen.add(event.activity);checkpoints.push(event);}
+ }
+ return [...checkpoints.reverse(),...recent];
+}
+function cleanEvents(raw){
+ if(!Array.isArray(raw))return [];
+ const limit=HISTORY_LIMIT+Object.keys(definitions).length;
+ return retainEvents(raw.slice(-limit).map(e=>normalizeObservation(e?.activity,e)).filter(Boolean));
+}
 function snapshot(storage){
  const raw=parseStored(storage,KEY);
  if(raw?.version===2&&Array.isArray(raw.events))return cleanEvents(raw.events);
@@ -41,9 +58,9 @@ function snapshot(storage){
    const entry=normalizeObservation(id,{kind:a.mode==="manual"?"manual":"legacy-completed"});if(entry)legacy.push(entry);
   }
  }
- return [...legacy,...existing].slice(-500);
+ return retainEvents([...legacy,...existing]);
 }
-function writeHistory(storage,events){try{storage.setItem(KEY,JSON.stringify({version:2,events:events.slice(-500)}));return true;}catch{return false;}}
+function writeHistory(storage,events){try{storage.setItem(KEY,JSON.stringify({version:2,events:retainEvents(events)}));return true;}catch{return false;}}
 export function readHistory(storage){
  const raw=parseStored(storage,KEY),events=snapshot(storage);
  if(raw?.version!==2)writeHistory(storage,events);

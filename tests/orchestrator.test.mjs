@@ -8,3 +8,16 @@ test("first real mismatch and same-display typed mismatch",()=>{const a=checkSui
 
 test("legacy snapshots migrate once, without claiming old completion is a current pass",()=>{const s=store();s.setItem("devlab-fondations-c-v1",JSON.stringify({done:["f01","f01","invalid"],code:{f01:"private"}}));s.setItem("devlab-campus-v1",JSON.stringify({completed:["js-first","web-hero"]}));s.setItem("devlab-practice-observations-v1",JSON.stringify([{exercise:"python-total",passed:false,assisted:false},{exercise:"python-total",passed:true,assisted:true}]));const h=readHistory(s);assert.deepEqual(overview(h),{passed:1,retry:0,practised:1,previous:2,new:activities().length-4});assert.equal(activityState(h,"python-total").attempts,2);assert.equal(activityState(h,"js-first").attempts,0);assert.equal(readHistory(s).length,h.length);assert.equal(JSON.stringify(h).includes("private"),false);observe(s,"js-first",{kind:"test",passed:false});assert.equal(activityState(readHistory(s),"js-first").status,"retry");assert.equal(readHistory(s).length,h.length+1);});
 test("migration never duplicates an activity with newer recorded tests",()=>{const s=store();s.setItem("devlab-learning-observations-v1",JSON.stringify([{activity:"python-total",kind:"test",passed:false,assisted:false}]));s.setItem("devlab-practice-observations-v1",JSON.stringify([{exercise:"python-total",passed:true,assisted:true}]));const h=readHistory(s);assert.equal(h.length,1);assert.equal(activityState(h,"python-total").status,"retry");assert.equal(observe(s,"f01",{kind:"legacy-completed"}),false);});
+
+// A bounded attempt journal must never erase the last observed state of another activity.
+test("retaining recent attempts does not erase older evaluated, manual or historical progress",()=>{
+ const s=store();s.setItem("devlab-fondations-c-v1",JSON.stringify({done:["f01"]}));
+ observe(s,"js-first",{kind:"test",passed:true});observe(s,"python-total",{kind:"test",passed:false});observe(s,"web-hero",{kind:"manual"});
+ for(let i=0;i<510;i++)observe(s,"f02",{kind:"prediction",passed:i%2===0});
+ let h=readHistory(s);assert.equal(activityState(h,"js-first").status,"passed");assert.equal(activityState(h,"python-total").status,"retry");assert.equal(activityState(h,"web-hero").status,"practised");assert.equal(activityState(h,"f01").status,"previous");assert.equal(activityState(h,"f02").status,"new");
+ assert.ok(h.length<=500+activities().length);assert.deepEqual(readHistory(s),h);
+ observe(s,"js-first",{kind:"test",passed:false});h=readHistory(s);assert.equal(activityState(h,"js-first").status,"retry");
+ for(let i=0;i<510;i++)observe(s,"f02",{kind:"prediction",passed:true});
+ assert.equal(activityState(readHistory(s),"js-first").status,"retry");
+ assert.ok(readHistory(s).length<=500+activities().length);
+});
