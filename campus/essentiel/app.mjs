@@ -1,4 +1,4 @@
-import {summarizeLearning} from "./dashboard.mjs";
+import {summarizeLearning,nextActivity} from "./dashboard.mjs";
 import {directory,languages,searchDirectory} from "./directory.mjs";
 import {readingFor} from "./course-map.mjs";
 import {courseSources} from "./course-sources.mjs";
@@ -11,10 +11,13 @@ for(const l of [{id:"",title:"Tous"},...languages]){const b=el("button",l.title)
 const languageCards=$("learning-language-cards");
 function renderDashboard(){
  const summary=summarizeLearning(rows,id=>activityState(history,id).status);
- $("learning-progress-summary").textContent=summary.attempted+" / "+summary.total+" activités avec un résultat enregistré";
+ $("learning-progress-summary").textContent=summary.attempted+" / "+summary.total+" activités avec un état enregistré";
  $("learning-progress-bar").max=Math.max(1,summary.total);
  $("learning-progress-bar").value=summary.attempted;
- for(const key of ["passed","retry","new"])$("learning-"+key).textContent=String(summary[key]);
+ for(const key of ["passed","retry","new","practised","previous"])$("learning-"+key).textContent=String(summary[key]);
+ const next=nextActivity(rows,id=>activityState(history,id).status),start=$("learning-start");
+ if(next){start.href=next.row.href;start.textContent=({retry:"Retravailler : ",previous:"Revérifier : ",new:"Découvrir : "})[next.status]+next.row.title;}
+ else{start.href="../universal/index.html";start.textContent="Explorer la bibliothèque";}
  languageCards.replaceChildren();
  for(const language of languages){
   const stats=summary.byLanguage[language.id];if(!stats)continue;

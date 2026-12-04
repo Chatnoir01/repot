@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {summarizeLearning} from "../campus/essentiel/dashboard.mjs";
+import {summarizeLearning,nextActivity} from "../campus/essentiel/dashboard.mjs";
 const rows=[{id:"a",language:"c"},{id:"b",language:"c"},{id:"c",language:"python"},{id:"d",language:"sql"},{id:"e",language:"web"},{id:"f",language:"js"}];
 test("dashboard counts distinguish tests, manual work and historical results",()=>{
  const statuses={a:"passed",b:"retry",c:"new",d:"previous",e:"practised",f:"unknown"};
@@ -17,4 +17,16 @@ test("every registered activity is represented by exactly one status",()=>{
   const s=summarizeLearning(rows,()=>status);
   assert.equal(s[status],rows.length);assert.equal(s.passed+s.retry+s.new+s.previous+s.practised,s.total);
  }
+});
+
+test("next activity prioritizes retry, then historical review, then untouched work",()=>{
+ const states={a:"new",b:"previous",c:"retry",d:"passed",e:"practised",f:"passed"};
+ assert.deepEqual(nextActivity(rows,id=>states[id]),{row:rows[2],status:"retry"});
+ states.c="passed";assert.deepEqual(nextActivity(rows,id=>states[id]),{row:rows[1],status:"previous"});
+ states.b="passed";assert.deepEqual(nextActivity(rows,id=>states[id]),{row:rows[0],status:"new"});
+ states.a="practised";assert.equal(nextActivity(rows,id=>states[id]),null);
+ assert.equal(nextActivity([],()=>{throw Error("unreachable")}),null);
+});
+test("unknown state is not treated as a completed activity",()=>{
+ assert.deepEqual(nextActivity(rows.slice(0,1),()=>"unknown"),{row:rows[0],status:"new"});
 });

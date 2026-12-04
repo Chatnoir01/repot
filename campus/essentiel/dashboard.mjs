@@ -10,3 +10,13 @@ export function summarizeLearning(rows, stateFor) {
  result.attempted=result.total-result.new;
  return result;
 }
+
+// A transparent recommendation, not a mastery score or a locked curriculum.
+export function nextActivity(rows,stateFor){
+ const items=rows.map(row=>({row,status:stateFor(row.id)}));
+ for(const status of ["retry","previous","new"]){
+  const match=items.find(item=>status==="new"?!["passed","retry","previous","practised"].includes(item.status):item.status===status);
+  if(match)return {row:match.row,status};
+ }
+ return null;
+}
