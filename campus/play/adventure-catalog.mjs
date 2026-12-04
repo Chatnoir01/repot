@@ -1,7 +1,12 @@
 import {projectMap} from "../catalog.mjs";
 import {practiceById} from "../labs/practice.mjs";
+import {lessons} from "../fondations/curriculum.mjs";
+import {trainingLessons} from "../fondations/training.mjs";
 const make=(id,lines,question,explanation)=>Object.freeze({id,language:projectMap[id].track,title:projectMap[id].title,brief:projectMap[id].guide.mission,concept:projectMap[id].guide.concept,hint:projectMap[id].guide.hint,example:lines.join("\n"),puzzle:Object.freeze({id:id+":order:v1",activityId:id,version:1,type:"order",language:projectMap[id].track,question,lines:Object.freeze(lines),initial:Object.freeze([lines.length-1,...lines.slice(0,-1).map((_,i)=>i)]),explanation}),code:Object.freeze({id:id+":compile:v1",activityId:id,version:1,type:"code",language:projectMap[id].track,question:projectMap[id].guide.mission,explanation:projectMap[id].guide.review})});
 const lab=(id,lines,question,explanation)=>{const p=practiceById(id);if(!p)throw Error("Missing practice "+id);return Object.freeze({id,language:p.language,title:p.title,brief:p.mission,concept:p.concept,hint:p.hints[0],example:lines.join("\n"),puzzle:Object.freeze({id:id+":order:v1",activityId:id,version:1,type:"order",language:p.language,question,lines:Object.freeze(lines),initial:Object.freeze([lines.length-1,...lines.slice(0,-1).map((_,i)=>i)]),explanation}),code:Object.freeze({id:id+":execute:v1",activityId:id,version:1,type:"code",language:p.language,question:p.mission,explanation:"Vérifie le résultat avec le laboratoire existant."})});};
+export const foundationLessons=Object.freeze([...lessons,...trainingLessons]);
+export const foundationById=id=>foundationLessons.find(l=>l.id===id)||null;
+const foundation=l=>{const lines=l.trace.map(t=>t.caption+"\n"+Object.entries(t.vars||{}).map(([k,v])=>k+" : "+v).join(" · "));return Object.freeze({id:l.id,language:"c",title:l.title,brief:l.mission,concept:l.concept,hint:l.tip,example:"",foundation:true,puzzle:Object.freeze({id:l.id+":trace-order:v1",activityId:l.id,version:1,type:"order",kind:"trace",language:"c",question:"Remets les étapes de cette démonstration dans l’ordre.",lines:Object.freeze(lines),initial:Object.freeze([lines.length-1,...lines.slice(0,-1).map((_,i)=>i)]),explanation:"Cette trace pédagogique illustre un exemple préparé. Le test suivant exécutera ton propre code."}),code:Object.freeze({id:l.id+":compile:v1",activityId:l.id,version:1,type:"code",language:"c",question:l.mission,explanation:l.recap})});};
 export const adventures=Object.freeze([
  make("c-hello",['#include <stdio.h>','int main(void) {','    printf("Salut !\\n");','    return 0;','}'],"Assemble un premier programme.","La déclaration précède main, puis viennent les instructions et la fermeture du bloc."),
  make("c-functions",["int doubler(int n) {","    return n * 2;","}"],"Assemble la fonction qui double un nombre.","La signature ouvre la fonction, return transmet le double et l’accolade ferme le bloc."),
@@ -17,7 +22,8 @@ export const adventures=Object.freeze([
  lab("python-stock",["for note in [7, 12, 15]:","    if note >= 10:","        print(note)"],"Assemble la boucle et son filtre.","L’indentation associe l’affichage à la condition et la condition à la boucle."),
  lab("python-leap",["def divisible(n):","    return n % 4 == 0","print(divisible(12))"],"Assemble un test de divisibilité.","Le modulo calcule un reste ; la comparaison produit un booléen."),
  lab("sql-stock",["SELECT nom, quantite","FROM stock","WHERE quantite >= 3","ORDER BY quantite DESC;"],"Assemble une requête filtrée.","SELECT choisit les colonnes, FROM la table, WHERE le filtre, ORDER BY l’ordre."),
- lab("sql-total",["SELECT COUNT(*) AS produits","FROM stock;"],"Assemble une requête d’agrégation.","COUNT compte les lignes de la table. SUM additionne les valeurs.")
+ lab("sql-total",["SELECT COUNT(*) AS produits","FROM stock;"],"Assemble une requête d’agrégation.","COUNT compte les lignes de la table. SUM additionne les valeurs."),
+ ...foundationLessons.map(foundation)
 ]);
 export const adventureById=id=>adventures.find(a=>a.id===id)||null;
 export const adventureVariants=Object.freeze(adventures.flatMap(a=>[a.puzzle,a.code]));
