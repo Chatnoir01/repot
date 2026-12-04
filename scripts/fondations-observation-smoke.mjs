@@ -61,6 +61,7 @@ try{
  assert.match(await p.locator("#code-editor").inputValue(),/\(\)/);
  assert.match(await p.locator("#editor-position").textContent(),/L\d+:C\d+/);
  console.log("PASS editor smart delimiter and position tracking");
+ const editor=p.locator("#code-editor");await editor.focus();const before=await editor.inputValue();await editor.press("Escape");await editor.press("Tab");assert.equal(await editor.evaluate(e=>document.activeElement===e),false,"keyboard users must be able to leave the editor");assert.equal(await editor.inputValue(),before,"leaving the editor must not change source");await editor.focus();await editor.press("Tab");assert.equal(await editor.evaluate(e=>document.activeElement===e),true,"ordinary Tab still indents");await editor.fill(before);
  await p.locator("#lesson-nav .nav-lesson").nth(15).click();
  await p.locator("#observe-code").click();
  assert.match(await p.locator("#actual-trace-message").textContent(),/n'a pas d'affectation entière simple/);
