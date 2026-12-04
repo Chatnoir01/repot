@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {position,stepPosition,courseState} from "../campus/play/course-navigation.mjs";
+const c={approaches:[{blocks:[{type:"text"},{type:"trace",items:[{}, {}, {}]}]},{blocks:[{type:"code"}]}]};
+test("navigation remains bounded and handles invalid or empty input",()=>{assert.equal(position(-1,3),0);assert.equal(position(9,3),2);assert.equal(position(NaN,3),0);assert.equal(position(5,0),0);assert.equal(stepPosition(0,-1,3),0);assert.equal(stepPosition(2,1,3),2);assert.equal(stepPosition(1,1,3),2);assert.equal(stepPosition(1,4,3),1);});
+test("course pages and demonstration frames are independent and bounded",()=>{assert.deepEqual(courseState(c),{teacher:0,page:0,block:c.approaches[0].blocks[0],total:2,frame:0,frames:0,atEnd:false});let s=courseState(c,0,1,99);assert.equal(s.frame,2);assert.equal(s.frames,3);assert.equal(s.atEnd,true);s=courseState(c,1,8,2);assert.equal(s.page,0);assert.equal(s.frame,0);assert.equal(s.frames,0);assert.equal(s.atEnd,true);assert.equal(courseState(null).block,null);});

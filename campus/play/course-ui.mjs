@@ -1,14 +1,36 @@
 import {courseFor} from "./course.mjs";
+import {courseState,stepPosition} from "./course-navigation.mjs";
 import {mountReading} from "../essentiel/course-map.mjs";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 export function mountCourse(root,id,{onContinue=()=>{},onSwitch=()=>{},initial=0,reviewing=false}={}){
  const c=courseFor(id);root.replaceChildren();if(!c)return false;
- let chosen=Math.max(0,Math.min(c.approaches.length-1,initial));const top=el("div","course-top"),title=el("h2","course-title",c.title);title.tabIndex=-1;top.append(el("small","course-eyebrow",reviewing?"COURS · REVOIR LA NOTION":"COURS · AVANT LA PRATIQUE"),title,el("p","course-goal",c.goal));root.append(top);
- const switcher=el("div","course-teachers");switcher.setAttribute("role","group");switcher.setAttribute("aria-label","Choisir une manière d’apprendre");const content=el("div","course-content");content.setAttribute("aria-live","polite");const footer=el("div","course-footer");
+ let state=courseState(c,initial),full=false;
+ const top=el("div","course-top"),title=el("h2","course-title",c.title);title.tabIndex=-1;top.append(el("small","course-eyebrow",reviewing?"COURS · REVOIR LA NOTION":"COURS · AVANT LA PRATIQUE"),title,el("p","course-goal",c.goal));root.append(top);
+ const switcher=el("div","course-teachers");switcher.setAttribute("role","group");switcher.setAttribute("aria-label","Choisir une manière d’apprendre");
+ const content=el("div","course-content");const nav=el("div","course-page-nav"),status=el("p","course-page-status");status.setAttribute("role","status");const meter=el("progress","course-page-meter");meter.setAttribute("aria-label","Étapes du cours");
+ const footer=el("div","course-footer");
  const button=(label,cls,fn)=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b;};
- const pick=i=>{chosen=i;render();onSwitch(i);};
+ const pick=i=>{state=courseState(c,i);render();onSwitch(i);};
  const buttons=c.approaches.map((a,i)=>{const b=button("","course-teacher",()=>pick(i));b.append(el("span","course-mark",a.mark),el("strong","",a.name),el("small","",a.subtitle));switcher.append(b);return b;});
- function render(){const a=c.approaches[chosen];buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===chosen)));content.replaceChildren();for(const b of a.blocks){const section=el("section","course-block");section.append(el("h3","",b.title));if(b.type==="text")section.append(el("p","",b.body));else if(b.type==="code"){section.append(el("pre","",b.body));if(b.expected)section.append(el("small","course-output","Résultat attendu / illustré :"),el("pre","course-output-code",b.expected));}else if(b.type==="steps"){const list=el("ol","course-steps");for(const item of b.items)list.append(el("li","",item));section.append(list);}else if(b.type==="trace"){section.append(el("small","course-output","Illustration préparée, pas une exécution réelle."));const list=el("ol","course-trace");for(const item of b.items){const li=el("li","");li.append(el("strong","",item.caption));const vars=el("div","course-vars");for(const [k,v] of Object.entries(item.vars||{}))vars.append(el("code","",k+" = "+v));li.append(vars);list.append(li);}section.append(list);}content.append(section);}}
- footer.append(button("Je ne comprends pas, change de professeur","tutor-play-button",()=>pick((chosen+1)%c.approaches.length)));const proceed=button(reviewing?"Revenir à mon exercice":"Passer à l’exercice →","play-primary",()=>onContinue(false));proceed.dataset.courseContinue="true";footer.append(proceed);if(!reviewing){const skip=button("Je connais déjà cette notion","play-quiet",()=>onContinue(true));skip.dataset.courseSkip="true";footer.append(skip);}
- root.append(el("p","course-note","Trois approches pédagogiques rédigées, pas des enseignants en direct."),switcher,content,footer);mountReading(root,id);render();return true;
+ function focusBlock(){content.querySelector("h3")?.focus({preventScroll:true});}
+ function move(delta){state=courseState(c,state.teacher,stepPosition(state.page,delta,state.total));render();focusBlock();}
+ const prev=button("← Précédent","tutor-play-button",()=>move(-1)),next=button("Suivant →","play-primary",()=>move(1)),all=button("Voir tout le cours","play-quiet",()=>{full=!full;render();});all.setAttribute("aria-pressed","false");
+ nav.append(prev,next,all);
+ function paintBlock(b){const section=el("section","course-block"),heading=el("h3","",b.title);heading.tabIndex=-1;section.append(heading);
+  if(b.type==="text")section.append(el("p","",b.body));
+  else if(b.type==="code"){section.append(el("pre","",b.body));if(b.expected)section.append(el("small","course-output","Résultat attendu / illustré :"),el("pre","course-output-code",b.expected));}
+  else if(b.type==="steps"){const list=el("ol","course-steps");for(const item of b.items)list.append(el("li","",item));section.append(list);}
+  else if(b.type==="trace"){
+   section.append(el("small","course-output","Démonstration préparée, pas une exécution réelle."));
+   const list=el("ol","course-trace"),traceNav=el("div","course-trace-nav"),traceStatus=el("p","course-page-status");traceStatus.setAttribute("role","status");let frame=0;
+   const back=button("←","tutor-play-button",()=>{frame=stepPosition(frame,-1,b.items.length);draw();}),forward=button("Étape suivante →","tutor-play-button",()=>{frame=stepPosition(frame,1,b.items.length);draw();}),reset=button("Recommencer","play-quiet",()=>{frame=0;draw();});
+   back.setAttribute("aria-label","Étape précédente de la démonstration");
+   function draw(){list.replaceChildren();const item=b.items[frame];if(item){const li=el("li","");li.append(el("strong","",item.caption));const vars=el("div","course-vars");for(const [k,v] of Object.entries(item.vars||{}))vars.append(el("code","",k+" = "+v));li.append(vars);list.append(li);}traceStatus.textContent="Démonstration "+(frame+1)+" / "+b.items.length;back.disabled=frame===0;forward.disabled=frame===b.items.length-1;}
+   traceNav.append(back,forward,reset);section.append(traceStatus,list,traceNav);draw();
+  }
+  return section;
+ }
+ function render(){const a=c.approaches[state.teacher];buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===state.teacher)));content.replaceChildren();for(const b of full?a.blocks:[state.block].filter(Boolean))content.append(paintBlock(b));status.textContent=full?"Cours complet · "+state.total+" parties":"Partie "+(state.page+1)+" / "+state.total;meter.max=Math.max(1,state.total);meter.value=full?state.total:state.page+1;prev.disabled=full||state.page===0;next.disabled=full||state.atEnd;all.textContent=full?"Revenir au pas à pas":"Voir tout le cours";all.setAttribute("aria-pressed",String(full));}
+ footer.append(button("Je ne comprends pas, change de professeur","tutor-play-button",()=>{pick((state.teacher+1)%c.approaches.length);buttons[state.teacher].focus();}));const proceed=button(reviewing?"Revenir à mon exercice":"Passer à l’exercice →","play-primary",()=>onContinue(false));proceed.dataset.courseContinue="true";footer.append(proceed);if(!reviewing){const skip=button("Je connais déjà cette notion","play-quiet",()=>onContinue(true));skip.dataset.courseSkip="true";footer.append(skip);}
+ root.append(el("p","course-note","Trois approches pédagogiques rédigées, pas des enseignants en direct."),switcher,status,meter,content,nav,footer);mountReading(root,id);render();return true;
 }
