@@ -107,3 +107,6 @@ Le mode concentration est facultatif et ne reconstruit pas la mission : seules l
 
 ### Accueil compact et navigation
 La liste des aventures affiche quatre entrées par défaut, avec un compteur réel et un bouton permettant de développer/réduire tous les résultats du filtre. Changer de filtre rétablit l'aperçu. Tous les identifiants, aventures, XP, états de validation et liens restent inchangés. Les raccourcis internes du lobby ne ferment plus une aventure active; ouvrir un autre environnement ou lancer un nouveau parcours garde le comportement existant. Les styles mobiles réduisent l'encombrement de l'en-tête et des cartes sans masquer les commandes. Tests de couverture et smoke responsive ajoutés.
+
+### Direction visuelle Campus Play
+Deux colonnes indépendantes sur ordinateur : mission, univers, parcours et aventures dans un flux continu; progression et liens dans une colonne secondaire. Sur mobile les deux flux s'empilent, avec les mêmes commandes et tous les contenus. Palette et géométrie propres à Play dans `play/lobby-design.css`. Le motif orbital est purement décoratif et n'est pas Nox; aucun modèle, rig ou asset Nox modifié. Les tests de géométrie vérifient l'alignement et l'absence de vide imposé par la colonne de progression. Le moteur pédagogique reste inchangé.
