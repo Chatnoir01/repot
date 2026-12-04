@@ -531,7 +531,7 @@ $("stop-code").addEventListener("click",()=>{cancelRun();write("runtime-status",
 $("reset-code").addEventListener("click",()=>{
  if(isRunning)return;
  if(!window.confirm("Repartir du code initial de cette mission ? Tes modifications actuelles seront remplacées."))return;
- setCode(current().starter);storeCode();
+ setCode(current().starter);onCodeChanged();
 });
 $("show-hint").addEventListener("click",()=>{
  hintClicks++;
@@ -545,7 +545,16 @@ $("resume-button").addEventListener("click",()=>selectLesson(index+1,true));
 $("close-completion").addEventListener("click",closeCompletion);
 $("stay-lesson").addEventListener("click",closeCompletion);
 $("continue-lesson").addEventListener("click",()=>{closeCompletion();selectLesson(index+1,true);});
-$("code-editor").addEventListener("input",()=>{codeRevision++;refreshLineNumbers();storeCode();resetMeasuredTrace();});
+function onCodeChanged(){
+ codeRevision++;refreshLineNumbers();storeCode();resetMeasuredTrace();resetDiagnostic();
+ if(observingAbort){
+  cancelRun();
+  write("runtime-status","CODE MODIFIÉ");
+  write("actual-trace-message","Le code a changé. Relance l’observation pour mesurer la nouvelle version.");
+  write("result-console","Observation annulée : le code a changé.");
+ }
+}
+$("code-editor").addEventListener("input",onCodeChanged);
 $("code-editor").addEventListener("click",updateCursorPosition);
 $("code-editor").addEventListener("keyup",updateCursorPosition);
 $("code-editor").addEventListener("scroll",()=>{$("editor-line-numbers").scrollTop=$("code-editor").scrollTop;});
