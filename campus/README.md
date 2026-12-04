@@ -76,3 +76,6 @@ Huit aventures C/JS sont définies dans adventure-catalog.mjs. Une seule interfa
 
 ## Rappel actif et révisions Campus Play
 Les réponses aux quiz rapides alimentent un registre local distinct des XP : une erreur est à revoir immédiatement, les succès sont espacés sur 1/3/7/14/30 jours. Un succès anticipé ne raccourcit pas l’intervalle. Ce calendrier est une heuristique initiale, pas une estimation clinique de mémoire ni une preuve de maîtrise. Les anciennes validations sans date de quiz ne sont pas inventées. Les environnements historiques sont conservés à #paths, en dehors du lobby.
+
+## Aide adaptative sans IA générative
+Campus Play propose les actions Je ne comprends pas, Expliquer autrement et Faire un autre exercice. Le moteur de préférences est partagé avec Fondations. Les variantes originales vérifiées couvrent quatre activités (affectation, for, fonctions C et JS) ; les autres disposent d'une méthode générale ou d'un lien vers la leçon. Les exercices alternatifs ne donnent pas de XP et ne remplacent pas une validation canonique. Les demandes d'aide signalent une tentative assistée. Les réponses aux variantes ne sont pas encore utilisées pour estimer la maîtrise ni conservées entre sessions.
