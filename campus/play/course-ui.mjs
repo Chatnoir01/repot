@@ -1,0 +1,14 @@
+import {courseFor} from "./course.mjs";
+import {mountReading} from "../essentiel/course-map.mjs";
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
+export function mountCourse(root,id,{onContinue=()=>{},onSwitch=()=>{},initial=0}={}){
+ const c=courseFor(id);root.replaceChildren();if(!c)return false;
+ let chosen=Math.max(0,Math.min(c.approaches.length-1,initial));const top=el("div","course-top"),title=el("h2","course-title",c.title);title.tabIndex=-1;top.append(el("small","course-eyebrow","COURS · AVANT LA PRATIQUE"),title,el("p","course-goal",c.goal));root.append(top);
+ const switcher=el("div","course-teachers");switcher.setAttribute("role","group");switcher.setAttribute("aria-label","Choisir une manière d’apprendre");const content=el("div","course-content");content.setAttribute("aria-live","polite");const footer=el("div","course-footer");
+ const button=(label,cls,fn)=>{const b=el("button",cls,label);b.type="button";b.addEventListener("click",fn);return b;};
+ const pick=i=>{chosen=i;render();onSwitch(i);};
+ const buttons=c.approaches.map((a,i)=>{const b=button("","course-teacher",()=>pick(i));b.append(el("span","course-mark",a.mark),el("strong","",a.name),el("small","",a.subtitle));switcher.append(b);return b;});
+ function render(){const a=c.approaches[chosen];buttons.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===chosen)));content.replaceChildren();for(const b of a.blocks){const section=el("section","course-block");section.append(el("h3","",b.title));if(b.type==="text")section.append(el("p","",b.body));else if(b.type==="code"){section.append(el("pre","",b.body));if(b.expected)section.append(el("small","course-output","Résultat attendu / illustré :"),el("pre","course-output-code",b.expected));}else if(b.type==="steps"){const list=el("ol","course-steps");for(const item of b.items)list.append(el("li","",item));section.append(list);}else if(b.type==="trace"){section.append(el("small","course-output","Illustration préparée, pas une exécution réelle."));const list=el("ol","course-trace");for(const item of b.items){const li=el("li","");li.append(el("strong","",item.caption));const vars=el("div","course-vars");for(const [k,v] of Object.entries(item.vars||{}))vars.append(el("code","",k+" = "+v));li.append(vars);list.append(li);}section.append(list);}content.append(section);}}
+ footer.append(button("Je ne comprends pas, change de professeur","tutor-play-button",()=>pick((chosen+1)%c.approaches.length)),button("Passer à l’exercice →","play-primary",()=>onContinue(false)),button("Je connais déjà cette notion","play-quiet",()=>onContinue(true)));footer.lastChild.dataset.courseSkip="true";footer.children[1].dataset.courseContinue="true";
+ root.append(el("p","course-note","Trois approches pédagogiques rédigées, pas des enseignants en direct."),switcher,content,footer);mountReading(root,id);render();return true;
+}
