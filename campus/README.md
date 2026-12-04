@@ -99,3 +99,6 @@ Le bouton Revoir le cours est également disponible dans le tutoriel des quiz, p
 
 ### Finitions : lecture progressive
 Les cours affichent une partie à la fois avec précédent/suivant, indicateur de lecture et option cours complet. Les traces préparées sont manipulables étape par étape et explicitement distinguées de l'exécution réelle. Aucun XP ni état de maîtrise n'est attribué à cette navigation. Les raccourcis du lobby donnent accès aux univers, parcours, aventures et révisions; la révision garde le même moteur. Les contrôles clavier et les captures restent à confirmer par CI navigateur.
+
+### Finitions : manipulation directe et feedback
+Le puzzle accepte une sélection puis une destination, les flèches existantes et un glissement depuis la poignée (pointer events). Le déplacement seul ne valide rien. Les nouveaux XP affichent une confirmation uniquement si saveWin renvoie un gain. Un test en cours est un état neutre, avec arrêt explicite et conservation du code; un indice n'est plus affiché comme une réussite. Les tests de navigateur/tactiles restent obligatoires avant publication.
