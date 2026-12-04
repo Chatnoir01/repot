@@ -6,6 +6,7 @@ import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage,stateLabel} from "./learning-engine/orchestrator.mjs";
 import {mountApplication} from "./learning-engine/universal-applications.mjs";
 import {practiceList} from "./labs/practice.mjs";
+import {bindTextareaIndent} from "./editor-keyboard.mjs";
 const $=id=>document.getElementById(id);
 const put=(id,value)=>{$(id).textContent=String(value)};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
@@ -420,14 +421,7 @@ function importProject(file){
 function initEditor(){
  $("code-editor").addEventListener("input",()=>{codeRevision++;hideCoach();saveEditor();refreshLines();if(currentProject().track==="web")put("runtime-status","MODIFICATIONS EN ATTENTE");});
  $("code-editor").addEventListener("scroll",()=>{$("line-numbers").scrollTop=$("code-editor").scrollTop;});
- $("code-editor").addEventListener("keydown",event=>{
-  if(event.key==="Tab"){
-   event.preventDefault();
-   const box=$("code-editor"),start=box.selectionStart,end=box.selectionEnd;
-   box.setRangeText("  ",start,end,"end");
-   box.dispatchEvent(new Event("input",{bubbles:true}));
-  }
- });
+ bindTextareaIndent($("code-editor"),"  ");
 }
 $("learn-tabs").querySelectorAll("[data-learn-step]").forEach(button=>{
  button.addEventListener("click",()=>setLearningStep(Number(button.dataset.learnStep)));

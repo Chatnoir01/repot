@@ -9,6 +9,7 @@ import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-t
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
 import {recordObservation as recordAdaptiveObservation,showAdaptiveAdvice} from "./adaptive.mjs";
 import {observeExplanation,hideExplanation} from "./alternative-explanation.mjs";
+import {bindTextareaIndent} from "../editor-keyboard.mjs";
 function recordObservation(id,event){observeShared(browserStorage(),id,event);try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
 const $=id=>document.getElementById(id);
 const write=(id,value)=>{$(id).textContent=String(value);};
@@ -575,13 +576,8 @@ $("code-editor").addEventListener("keydown",event=>{
    event.preventDefault();const next=input.selectionStart+1;input.setSelectionRange(next,next);updateCursorPosition();return;
   }
  }
- if(event.key==="Tab"){
-  event.preventDefault();
-  const input=$("code-editor"),start=input.selectionStart,end=input.selectionEnd;
-  input.setRangeText("    ",start,end,"end");
-  input.dispatchEvent(new Event("input",{bubbles:true}));
- }
 });
+bindTextareaIndent($("code-editor"),"    ");
 document.addEventListener("keydown",event=>{
  if((event.ctrlKey||event.metaKey)&&event.key==="Enter"){event.preventDefault();startRun(event.shiftKey?"test":"run");}
  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){event.preventDefault();storeCode();}
