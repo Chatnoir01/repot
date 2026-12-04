@@ -3,6 +3,7 @@ import {trainingLessons} from "../fondations/training.mjs";
 import {directory,languages} from "../essentiel/directory.mjs";
 import {getGuidedLesson} from "../learning.mjs";
 import {activityHref} from "../learning-engine/universal-applications.mjs";
+import {adventureVariants} from "./adventure-catalog.mjs";
 export const LEGACY_PLAY_KEY="devlab-play-v1", PLAY_KEY="devlab-play-v2", XP=20;
 const originals=[
  {id:"f08",kind:"Sortie du code",code:'int score = 5;\nscore += 3;\nprintf("%d", score);',question:"Que va afficher ce code ?",options:["5","8","3"],correct:1,explanation:"+= ajoute 3 à la valeur actuelle : 5 + 3 = 8."},
@@ -24,11 +25,8 @@ const fromC=[...lessons,...trainingLessons].filter(l=>!originals.some(q=>q.id===
 const fromProjects=rows.filter(r=>!originals.some(q=>q.id===r.id)&&getGuidedLesson(r.id)).map(r=>{const q=getGuidedLesson(r.id).question;return {id:r.id,kind:"Question de logique",question:q.prompt,options:q.options,correct:q.correct,explanation:q.explanation};});
 const cards=[...originals,...fromC,...fromProjects].map(q=>Object.freeze({...q,activityId:q.id,version:1,type:"choice",options:Object.freeze([...q.options]),language:byId.get(q.id).language,title:byId.get(q.id).title,href:activityHref(q.id)}));
 export const missions=Object.freeze(cards);
-export const pilotVariants=Object.freeze([
- Object.freeze({id:"c-functions:order:v1",activityId:"c-functions",version:1,type:"order",language:"c",question:"Assemble la fonction qui double un nombre.",lines:Object.freeze(["int doubler(int n) {","    return n * 2;","}"]),initial:Object.freeze([2,0,1]),explanation:"La signature ouvre la fonction, return transmet le double et l’accolade ferme le bloc."}),
- Object.freeze({id:"c-functions:compile:v1",activityId:"c-functions",version:1,type:"code",language:"c",question:"Fais fonctionner doubler(n).",explanation:"Le vrai compilateur vérifie plusieurs entrées."})
-]);
-export const registry=Object.freeze([...missions,...pilotVariants]);
+export const pilotVariants=Object.freeze(adventureVariants.filter(q=>q.activityId==="c-functions"));
+export const registry=Object.freeze([...missions,...adventureVariants]);
 const known=new Set(registry.map(q=>q.id));
 export function normalizePlay(raw){return {version:2,solved:[1,2].includes(raw?.version)&&Array.isArray(raw.solved)?[...new Set(raw.solved.filter(id=>known.has(id)))]:[]};}
 function readKey(storage,key){try{return normalizePlay(JSON.parse(storage.getItem(key)));}catch{return normalizePlay(null);}}
@@ -39,4 +37,4 @@ export function chooseRound(language,state,size=3){const solved=new Set(normaliz
 export function playStats(state){const solved=new Set(normalizePlay(state).solved);return {xp:solved.size*XP,solved:solved.size,total:registry.length,coverage:rows.filter(r=>registry.some(q=>q.activityId===r.id)).length,activities:rows.length,worlds:languages.map(l=>({...l,missions:registry.filter(q=>q.language===l.id).length,solved:registry.filter(q=>q.language===l.id&&solved.has(q.id)).length,activities:rows.filter(r=>r.language===l.id).length}))};}
 
 export function moveLine(order,from,to){if(!Array.isArray(order)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=order.length||to>=order.length)return order;const next=[...order];next.splice(to,0,next.splice(from,1)[0]);return next;}
-export function checkOrder(id,order){const q=pilotVariants.find(q=>q.id===id&&q.type==="order");if(!q||!Array.isArray(order)||order.length!==q.lines.length||new Set(order).size!==q.lines.length||order.some(n=>!Number.isInteger(n)||n<0||n>=q.lines.length))return null;return {correct:order.every((n,i)=>n===i),explanation:q.explanation};}
+export function checkOrder(id,order){const q=adventureVariants.find(q=>q.id===id&&q.type==="order");if(!q||!Array.isArray(order)||order.length!==q.lines.length||new Set(order).size!==q.lines.length||order.some(n=>!Number.isInteger(n)||n<0||n>=q.lines.length))return null;return {correct:order.every((n,i)=>n===i),explanation:q.explanation};}
