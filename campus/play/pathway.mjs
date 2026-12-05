@@ -174,7 +174,7 @@ const routes={
 const counts=new Map();
 for(const variant of practiceVariants)counts.set(variant.activityId,(counts.get(variant.activityId)||0)+1);
 const accomplished=r=>r.status==="passed"||r.status==="practised";
-export function pathModel(history=[],solved=[],language="c"){
+export function pathModel(history=[],solved=[],language="c",dueIds=[]){
  const wins=new Set(solved),groups=[],states=new Map();let number=0;
  for(const [id,title,ids] of (Object.hasOwn(routes,language)?routes[language]:[])){
   const items=ids.map(key=>{const r=byId.get(key),s=activityState(history,key).status,quiz=wins.has(key),o=objectiveFor(key);return {...r,number:++number,href:activityHref(key),status:s,label:stateLabel(s),quiz,evidence:s==="new"&&quiz?"quiz":s,mode:activity(key).mode,alternatives:counts.get(key)||0,hasQuiz:quizIds.has(key),hasAdventure:!!adventureById(key),objectives:o.objectives,prerequisites:o.prerequisites};});
@@ -183,7 +183,28 @@ export function pathModel(history=[],solved=[],language="c"){
  }
  const chosen=groups.flatMap(g=>g.items);
  for(const r of chosen)r.pendingPrerequisites=r.prerequisites.filter(id=>!states.has(id)||!accomplished(states.get(id))).map(id=>({id,title:byId.get(id)?.title||id}));
- const next=chosen.find(r=>r.status==="retry")||chosen.find(r=>r.status==="previous")||chosen.find(r=>r.status==="new"&&!r.pendingPrerequisites.length)||chosen.find(r=>r.status==="new")||null;
- return {language,title:languages.find(l=>l.id===language)?.title||"",groups,next,total:chosen.length,passed:chosen.filter(r=>r.status==="passed").length,manual:chosen.filter(r=>r.status==="practised").length,quiz:chosen.filter(r=>r.quiz).length};
+ const recommendations=recommendPath(chosen,history,dueIds);
+ return {language,title:languages.find(l=>l.id===language)?.title||"",groups,next:recommendations[0]?.item||null,recommendations,total:chosen.length,passed:chosen.filter(r=>r.status==="passed").length,manual:chosen.filter(r=>r.status==="practised").length,quiz:chosen.filter(r=>r.quiz).length};
 }
 export function coverage(){return {activities:rows.length,quizzes:rows.filter(r=>quizIds.has(r.id)).length,alternatives:rows.filter(r=>counts.has(r.id)).length,practiceVariants:practiceVariants.length};}
+
+// Prefer observed difficulties over unknown prerequisites. Never treat a quiz as a code pass.
+export function recommendPath(items,history=[],dueIds=[]){
+ const byId=new Map(items.map(item=>[item.id,item])),latestPrediction=new Map();
+ for(const event of history){if(!byId.has(event.activity)||typeof event.passed!=="boolean")continue;if(event.kind==="prediction")latestPrediction.set(event.activity,event);}
+ const result=[],seen=new Set();
+ const add=(item,kind,reason,action)=>{if(!item||seen.has(item.id))return;seen.add(item.id);result.push({item,kind,reason,action});};
+ const hasFailedPrediction=item=>latestPrediction.get(item.id)?.passed===false;
+ // A failure in a prerequisite is independent evidence, not a diagnosis of the dependent exercise.
+ for(const item of items.filter(r=>r.status==="retry")){
+  const prerequisite=item.prerequisites.map(id=>byId.get(id)).find(r=>r&&(r.status==="retry"||hasFailedPrediction(r)));
+  if(prerequisite)add(prerequisite,"prerequisite-review","Une difficulté a aussi été observée sur cette notion préalable à « "+item.title+" ».",prerequisite.status==="retry"?"code":"course");
+  add(item,"code-retry","Le dernier test de code a échoué. Reprends le cas observé, puis reteste.","code");
+ }
+ for(const id of dueIds){const item=byId.get(id);if(item)add(item,"scheduled-review","Une révision est arrivée à échéance selon tes réponses précédentes.","review");}
+ for(const item of items)if(hasFailedPrediction(item))add(item,"prediction-review","La dernière prédiction était incorrecte. Revois la notion avec le laboratoire.","course");
+ for(const item of items)if(item.status==="previous")add(item,"verify-previous","Cette activité a été terminée auparavant, mais aucun test actuel ne la confirme.","code");
+ for(const item of items)if(item.status==="new"&&!item.pendingPrerequisites.length)add(item,"discover","Prochaine notion du parcours sans prérequis restant à vérifier.",item.quiz?"code":"course");
+ for(const item of items)if(item.status==="new")add(item,"discover","Activité accessible librement ; les notions préalables restent conseillées.",item.quiz?"code":"course");
+ return result.slice(0,3);
+}
