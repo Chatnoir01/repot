@@ -1,27 +1,21 @@
-import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
+import {compareBehavior,explainBehavior,compareRows,explainRows,nextBehaviorCheck} from "../learning-engine/logic-engine.mjs";
 import {diagnose} from "../learning-engine/error-dna.mjs";
 import {chooseExplanation,cleanPreferences,ratePreference} from "../learning-engine/explanation-preferences.mjs";
 import {assess} from "../learning-engine/learning-dna.mjs";
 import {practiceById} from "./practice.mjs";
 export const PROGRESS_KEY="devlab-practice-observations-v1";
 export const PREFERENCES_KEY="devlab-practice-explanations-v1";
-function show(v){return v===undefined?"aucune valeur":JSON.stringify(v)?.slice(0,200)||"aucune valeur";}
 export function evidenceFor(exercise,report){
  if(!exercise||report?.status!=="failed")return null;
  const diagnosis=diagnose({kind:"test",passed:false});
  if(exercise.check.kind==="python-output"){
   const diff=compareBehavior(report.expected,report.actual,{strict:true});
   if(diff.status!=="mismatch")return null;
-  return {family:diagnosis.family,message:explainBehavior(diff),position:diff.line,cause:null};
+  return {family:diagnosis.family,message:explainBehavior(diff),position:diff.line,observation:nextBehaviorCheck(diff).kind,cause:null};
  }
  if(exercise.check.kind==="sql-rows"){
-  const expected=report.expected,actual=report.actual;
-  if(!Array.isArray(actual))return {family:diagnosis.family,message:"Une seule table de résultats est attendue. Vérifie le nombre de requêtes qui renvoient des résultats.",cause:null};
-  for(let i=0;i<Math.max(expected.length,actual.length);i++){
-   const e=expected[i],a=actual[i];
-   if(!Array.isArray(e)||!Array.isArray(a))return {family:diagnosis.family,message:"Ligne de résultat "+(i+1)+" : attendu "+show(e)+", obtenu "+show(a)+". La cause reste à confirmer.",cause:null};
-   for(let j=0;j<Math.max(e.length,a.length);j++)if(!Object.is(e[j],a[j]))return {family:diagnosis.family,message:"Ligne "+(i+1)+", colonne "+(j+1)+" : attendu "+show(e[j])+", obtenu "+show(a[j])+". La cause reste à confirmer.",cause:null};
-  }
+  const diff=compareRows(report.expected,report.actual);const message=explainRows(diff);
+  if(message)return {family:diagnosis.family,message,observation:diff.kind,position:diff.row??null,column:diff.column??null,cause:null};
  }
  return null;
 }
