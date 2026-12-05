@@ -2,6 +2,7 @@ import {courseFor} from "./course.mjs";
 import {courseState,stepPosition,traceSnapshot,createTraceMemory} from "./course-navigation.mjs";
 import {mountReading} from "../essentiel/course-map.mjs";
 import {mountLoopDemo} from "../labs/concept-demo.mjs";
+import {mountLogicDemo} from "../labs/logic-demo.mjs";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 export function mountCourse(root,id,{onContinue=()=>{},onSwitch=()=>{},initial=0,reviewing=false}={}){
  const c=courseFor(id);root.replaceChildren();if(!c)return false;
@@ -34,5 +35,5 @@ export function mountCourse(root,id,{onContinue=()=>{},onSwitch=()=>{},initial=0
  }
  function render(){const a=c.approaches[state.teacher];select.value=String(state.teacher);methodHint.textContent=a.subtitle;content.replaceChildren();if(full){for(const [page,b] of a.blocks.entries())content.append(paintBlock(b,state.teacher,page));}else if(state.block)content.append(paintBlock(state.block,state.teacher,state.page));status.textContent=full?"Cours complet · "+state.total+" parties":"Partie "+(state.page+1)+" / "+state.total;meter.max=Math.max(1,state.total);meter.value=full?state.total:state.page+1;prev.disabled=full||state.page===0;next.disabled=full||state.atEnd;all.textContent=full?"Revenir au pas à pas":"Voir tout le cours";all.setAttribute("aria-pressed",String(full));}
  const alternative=button("Expliquer autrement","tutor-play-button course-alternative",()=>{pick((state.teacher+1)%c.approaches.length);content.querySelector("h3")?.scrollIntoView({block:"nearest",behavior:"auto"});});const proceed=button(reviewing?"Revenir à mon exercice":"Passer à l’exercice →","play-primary",()=>onContinue(false));proceed.dataset.courseContinue="true";footer.append(proceed);if(!reviewing){const skip=button("Je connais déjà cette notion","play-quiet",()=>onContinue(true));skip.dataset.courseSkip="true";footer.append(skip);}
- const help=el("div","course-inline-help");help.append(alternative,el("small","","5 approches, la même notion."));root.append(switcher,status,meter,content,nav,help);const lab=el("details","");if(mountLoopDemo(lab,id))root.append(lab);root.append(footer,goals);mountReading(root,id);render();return true;
+ const help=el("div","course-inline-help");help.append(alternative,el("small","","5 approches, la même notion."));root.append(switcher,status,meter,content,nav,help);const lab=el("details","");if(mountLoopDemo(lab,id)||mountLogicDemo(lab,id))root.append(lab);root.append(footer,goals);mountReading(root,id);render();return true;
 }
