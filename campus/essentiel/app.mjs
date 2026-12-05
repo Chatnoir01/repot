@@ -1,3 +1,4 @@
+import {levelLabel} from "../learning-engine/activity-levels.mjs";
 import {summarizeLearning,nextActivity} from "./dashboard.mjs";
 import {directory,languages,searchDirectory} from "./directory.mjs";
 import {readingFor} from "./course-map.mjs";
@@ -25,19 +26,19 @@ function renderDashboard(){
   card.type="button";card.dataset.language=language.id;
   const mark=el("span",language.mark,"learning-language-mark");mark.setAttribute("aria-hidden","true");
   card.append(mark,el("strong",language.title),el("span",language.intro,"learning-language-intro"),el("small",stats.total+" activités · "+stats.passed+" tests réussis"));
-  card.addEventListener("click",()=>{selected=language.id; $("activity-query").value="";render();$("activity-heading").focus({preventScroll:true});$("activities").scrollIntoView({block:"start"});});
+  card.addEventListener("click",()=>{selected=language.id; $("activity-query").value="";$("activity-level").value="";render();$("activity-heading").focus({preventScroll:true});$("activities").scrollIntoView({block:"start"});});
   languageCards.append(card);
  }
 }
 function render(){
- const query=$("activity-query").value,items=searchDirectory(rows,selected,query),root=$("activity-list");
+ const query=$("activity-query").value,level=$("activity-level").value,items=searchDirectory(rows,selected,query).filter(r=>!level||r.level===level),root=$("activity-list");
  for(const b of filters.children)b.setAttribute("aria-pressed",String(b.dataset.language===selected));
  $("activity-count").textContent=items.length+" activité"+(items.length===1?"":"s");$("empty").hidden=items.length!==0;root.replaceChildren();
  for(const l of languages){const subset=items.filter(r=>r.language===l.id);if(!subset.length)continue;
- const panel=el("details",undefined,"language-block");panel.dataset.language=l.id;panel.open=!!selected||!!query.trim()||opened.has(l.id);
+ const panel=el("details",undefined,"language-block");panel.dataset.language=l.id;panel.open=!!selected||!!query.trim()||!!level||opened.has(l.id);
  panel.addEventListener("toggle",()=>{if(!selected&&!$("activity-query").value.trim()){if(panel.open)opened.add(l.id);else opened.delete(l.id);}});
  const summary=el("summary"),mark=el("span",l.mark,"mark"),info=el("span",undefined,"language-info");mark.setAttribute("aria-hidden","true");info.append(el("span",l.title+" · "+subset.length),el("small",l.intro));summary.append(mark,info);panel.append(summary);
- for(const group of new Set(subset.map(r=>r.group))){const box=el("div",undefined,"group");box.append(el("h3",group));for(const r of subset.filter(x=>x.group===group)){const row=el("div",undefined,"activity-row"),copy=el("div",undefined,"activity-copy"),link=el("a","Ouvrir →");row.dataset.activity=r.id;copy.append(el("strong",r.title),el("p",r.description),el("small",r.type+" · "+stateLabel(activityState(history,r.id).status)));const reading=readingFor(r.id)[0];if(reading){const ref=el("a","Cours : "+reading.title,"reading-link");ref.href=reading.url;ref.target="_blank";ref.rel="noopener noreferrer";copy.append(ref);}link.href=r.href;link.setAttribute("aria-label","Ouvrir : "+r.title);row.append(copy,link);box.append(row);}panel.append(box);}root.append(panel);}
+ for(const group of new Set(subset.map(r=>r.group))){const box=el("div",undefined,"group");box.append(el("h3",group));for(const r of subset.filter(x=>x.group===group)){const row=el("div",undefined,"activity-row"),copy=el("div",undefined,"activity-copy"),link=el("a","Ouvrir →");row.dataset.activity=r.id;row.dataset.level=r.level;copy.append(el("strong",r.title),el("p",r.description),el("small",levelLabel(r.level)+" · "+r.type+" · "+stateLabel(activityState(history,r.id).status)));const reading=readingFor(r.id)[0];if(reading){const ref=el("a","Cours : "+reading.title,"reading-link");ref.href=reading.url;ref.target="_blank";ref.rel="noopener noreferrer";copy.append(ref);}link.href=r.href;link.setAttribute("aria-label","Ouvrir : "+r.title);row.append(copy,link);box.append(row);}panel.append(box);}root.append(panel);}
  const courseRoot=$("course-list");courseRoot.replaceChildren();for(const s of courseSources(selected)){const card=el("article",undefined,"course");card.append(el("span",s.locale==="fr"?"Français":"Anglais","dl-tag"),el("h3",s.title),el("p",s.author),el("p",s.topics));const site=el("a","Site du cours"),pdf=el("a","PDF de référence ↗");site.href=s.page;pdf.href=s.pdf;for(const link of [site,pdf]){link.target="_blank";link.rel="noopener noreferrer";}card.append(site,pdf);const d=el("details");d.append(el("summary","Licence et réutilisation"),el("p",s.license),el("p",s.policy),el("p",s.status==="pdf-viewed"?"PDF consulté à la source ; non stocké ici.":"Lien annoncé par l’éditeur ; téléchargement non vérifié."));card.append(d);courseRoot.append(card);}
 }
-$("activity-query").addEventListener("input",render);window.addEventListener("pageshow",()=>{history=readHistory(storage);renderDashboard();render();});renderDashboard();render();
+$("activity-query").addEventListener("input",render);$("activity-level").addEventListener("change",render);window.addEventListener("pageshow",()=>{history=readHistory(storage);renderDashboard();render();});renderDashboard();render();

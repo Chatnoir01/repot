@@ -10,3 +10,15 @@
 .library-main #local-exercises a{display:flex;align-items:center;min-height:44px;padding-top:0;text-decoration:none}
 @media(max-width:700px){.native-toolbar{grid-template-columns:1fr 1fr}.native-toolbar>div:first-child{grid-column:1/-1}}
 @media(max-width:400px){.native-toolbar{grid-template-columns:1fr}}
+
+/* VNext: task difficulty and observed progress are different metadata. */
+.native-toolbar{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))}
+#native-clear{grid-column:1/-1;justify-self:end;min-height:44px;font-size:.8rem;color:var(--campus-accent-dark);background:transparent;border-color:var(--campus-border);white-space:normal}
+#native-clear:disabled{opacity:.55;cursor:default}
+.native-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-start}
+.library-main .native-level{font-size:.76rem;font-weight:700;border-radius:6px;padding:3px 8px;background:#e5edfb;color:#294b83;line-height:1.5}
+.library-main .native-level[data-level=practice]{background:#eaf2e9;color:#345c38}
+.library-main .native-level[data-level=advanced]{background:#f5e7d5;color:#754a24}
+.native-goal{border-top:1px solid var(--campus-border);padding-top:9px;margin:4px 0 0;font-size:.82rem;line-height:1.45;color:var(--campus-ink);overflow-wrap:anywhere}
+@media(max-width:800px){.native-toolbar{grid-template-columns:1fr 1fr}.native-toolbar>div:first-child{grid-column:1/-1}}
+@media(max-width:400px){.native-toolbar{grid-template-columns:1fr}#native-clear{justify-self:stretch}}
