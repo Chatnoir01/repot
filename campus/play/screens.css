@@ -7,12 +7,12 @@
 .play-home[data-screen] .play-build-card{grid-column:1/-1}
 .play-home[data-screen] .play-shortcuts{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin-inline:auto;gap:6px;align-items:center}
 .play-home[data-screen] .play-shortcuts a{border:1px solid transparent;background:transparent;color:var(--cp-muted)}
-.play-home[data-screen] .play-shortcuts a:hover{background:#eee8ff}
+.play-home[data-screen] .play-shortcuts a:hover{background:var(--campus-soft)}
 .play-home[data-screen] .play-shortcuts button[hidden]{display:none!important}
 .play-home[data-screen]:not([data-screen=mission]) .play-shortcuts #play-review-shortcut{grid-column:1/-1}
 @media(min-width:700px){.play-home[data-screen] .play-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr)) repeat(2,minmax(0,1.15fr))}.play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{grid-column:auto}.play-home[data-screen]:not([data-screen=mission]) .play-shortcuts #play-review-shortcut{grid-column:span 2}}
 .play-home[data-screen] .play-shortcuts a{min-width:0;min-height:44px;overflow-wrap:anywhere;text-align:center;padding:8px 5px}
-.play-home[data-screen] .play-shortcuts a[aria-current=page]{background:#34236c;border-color:#34236c;color:white}
+.play-home[data-screen] .play-shortcuts a[aria-current=page]{background:var(--campus-ink);border-color:var(--campus-ink);color:white}
 .play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{margin:0;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 @media(max-width:699px){.play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{grid-column:span 2}}
 .play-home[data-screen] .play-top{max-width:860px;margin-inline:auto}

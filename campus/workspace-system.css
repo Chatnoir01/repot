@@ -1,20 +1,20 @@
 /* Campus workspace system. Presentation only: never changes execution, grading or editor events. */
 [data-campus-workspace]{
- --cw-radius:14px;--cw-focus:#6c4ac1;--cw-font:ui-monospace,SFMono-Regular,Consolas,monospace;
- --cw-run:#6541c7;--cw-run-text:#fff;--cw-run-hover:#492b9f;
- --cw-secondary:#fff;--cw-secondary-text:#6541c7;--cw-secondary-line:#a99acb;
- --cw-panel-line:#dedbe9;--cw-stop:#fff5f1;--cw-stop-text:#863d30;--cw-stop-line:#d6a99e;
+ --cw-radius:var(--campus-radius-panel,14px);--cw-focus:var(--campus-accent,#6246c7);--cw-font:var(--campus-mono,monospace);
+ --cw-run:var(--campus-accent,#6246c7);--cw-run-text:#fff;--cw-run-hover:var(--campus-accent-dark,#4932a0);
+ --cw-secondary:#fff;--cw-secondary-text:var(--campus-accent,#6246c7);--cw-secondary-line:#a9a0c9;
+ --cw-panel-line:var(--campus-border,#dfe2e8);--cw-stop:#fff5f1;--cw-stop-text:#863d30;--cw-stop-line:#d6a99e;
 }
 [data-campus-workspace="dark"]{
- --cw-focus:#c4b5fd;--cw-run:#c4b5fd;--cw-run-text:#201b3d;--cw-run-hover:#e8e1ff;
- --cw-secondary:#30274f;--cw-secondary-text:#eee8ff;--cw-secondary-line:#8e79ba;
- --cw-panel-line:#65548c;--cw-stop:#332825;--cw-stop-text:#ffd1c2;--cw-stop-line:#986a5a;
+ --cw-focus:var(--campus-night-accent,#a898ef);--cw-run:#c4b5fd;--cw-run-text:var(--campus-night,#191b24);--cw-run-hover:#e8e1ff;
+ --cw-secondary:var(--campus-night-panel,#252831);--cw-secondary-text:var(--campus-night-ink,#f8f8fb);--cw-secondary-line:var(--campus-night-border,#55596c);
+ --cw-panel-line:var(--campus-night-border,#55596c);--cw-stop:#332825;--cw-stop-text:#ffd1c2;--cw-stop-line:#986a5a;
 }
 [data-campus-workspace] [data-workspace-panel]{
  min-width:0;border-radius:var(--cw-radius);border-color:var(--cw-panel-line);
 }
 [data-campus-workspace] button[data-workspace-action]{
- min-height:44px;border-radius:10px;font-family:system-ui,sans-serif;font-size:.86rem;
+ min-height:var(--campus-touch,44px);border-radius:var(--campus-radius-control,8px);font-family:var(--campus-font,system-ui);font-size:.86rem;
  font-weight:700;letter-spacing:0;line-height:1.25;white-space:normal;
  transition:background .16s ease,border-color .16s ease;transform:none;
 }
