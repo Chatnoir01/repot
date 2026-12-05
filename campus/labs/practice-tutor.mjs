@@ -20,7 +20,7 @@ export function evidenceFor(exercise,report){
  return null;
 }
 export function nextHelp(exercise,preferences,seen=[]){
- const context=exercise&&practiceById(exercise.id)?.learning.explanations;if(!context)return null;
+ const context=exercise&&(exercise.generated?exercise.learning?.explanations:practiceById(exercise.id)?.learning.explanations);if(!context)return null;
  const method=chooseExplanation("test",preferences,seen);
  return method?{...method,prompt:context[method.id]||method.prompt}:null;
 }
