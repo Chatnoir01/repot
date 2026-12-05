@@ -12,7 +12,7 @@ for(const file of paths) test("Campus shared product navigation: "+file,()=>{
  for(const label of labels) assert.ok(header.includes(">"+label+"</a>"),label);
  const prefix=file==="campus/index.html"?"":"../";
  assert.ok(html.includes('href="'+prefix+'product-shell.css"'));
- assert.ok(header.includes('href="'+(prefix?prefix+'index.html#play-arena':'#play-arena')+'"'));
+ assert.ok(header.includes('href="'+(prefix?prefix+'index.html#campus-home':'#campus-home')+'"'));
  for(const match of header.matchAll(/href="([^"]+)"/g)){
   const [path,fragment]=match[1].split("#");
   const target=path?resolve(dirname(file),path):resolve(file);
@@ -24,5 +24,5 @@ for(const file of paths) test("Campus shared product navigation: "+file,()=>{
 
 test("main product links retain the active document and query parameters",()=>{
  const html=readFileSync("campus/index.html","utf8");const header=html.match(/<header class="campus-product-header">[\s\S]*?<\/header>/)[0];const current=new URL("https://example.test/campus/index.html?project=js-cart#studio");
- for(const hash of ["#play-arena","#studio","#project-library"]){assert.ok(header.includes('href="'+hash+'"'),hash);const next=new URL(hash,current);assert.equal(next.pathname,current.pathname);assert.equal(next.search,current.search);}
+ for(const hash of ["#campus-home","#studio","#project-library"]){assert.ok(header.includes('href="'+hash+'"'),hash);const next=new URL(hash,current);assert.equal(next.pathname,current.pathname);assert.equal(next.search,current.search);}
 });
