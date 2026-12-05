@@ -1,3 +1,4 @@
+import {levelLabel} from "../learning-engine/activity-levels.mjs";
 import {courseFor} from "./course.mjs";
 import {courseState,stepPosition,traceSnapshot,createTraceMemory,readerAction} from "./course-navigation.mjs";
 import {mountReading} from "../essentiel/course-map.mjs";
@@ -7,7 +8,7 @@ const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=
 export function mountCourse(root,id,{onContinue=()=>{},onSwitch=()=>{},initial=0,reviewing=false}={}){
  const c=courseFor(id);root.replaceChildren();if(!c)return false;
  let state=courseState(c,initial),full=false;const traceMemory=createTraceMemory();
- const top=el("div","course-top"),title=el("h2","course-title",c.title);title.tabIndex=-1;top.append(el("small","course-eyebrow",reviewing?"COURS · REVOIR LA NOTION":"COURS · AVANT LA PRATIQUE"),title,el("p","course-goal",c.goal));root.append(top);
+ const top=el("div","course-top"),title=el("h2","course-title",c.title);title.tabIndex=-1;top.append(el("small","course-eyebrow",reviewing?"COURS · REVOIR LA NOTION":"COURS · AVANT LA PRATIQUE"),title,el("p","course-goal",c.goal),el("p","course-outcome",levelLabel(c.level)+" · Objectif : "+c.objectives[0]));root.append(top);
  const goals=el("details","course-objectives"),list=el("ul","");goals.append(el("summary","","Objectifs et détails de la mission"));for(const objective of c.objectives)list.append(el("li","",objective));goals.append(list);const details=el("details","course-contract");details.append(el("summary","","Prérequis et critères de réussite"));if(c.prerequisites.length){const prereq=el("ul","");for(const p of c.prerequisites){const li=el("li",""),a=el("a","",p.title);a.href=p.href.replace(/^\.\.\//,"");li.append(a);prereq.append(li);}details.append(el("p","","Notions conseillées (non bloquantes) :"),prereq);}else details.append(el("p","","Aucun prérequis obligatoire dans Campus."));details.append(el("p","",c.evidence.quiz),el("p","","Pratique : "+c.evidence.practice),el("p","",c.evidence.limit));goals.append(details);
  const switcher=el("label","course-method"),select=el("select","course-method-select"),methodHint=el("small","course-method-hint");switcher.append(el("span","","Manière d’apprendre"),select,methodHint);select.setAttribute("aria-label","Choisir une manière d’apprendre");
  const content=el("div","course-content");const nav=el("div","course-page-nav"),status=el("p","course-page-status");status.setAttribute("role","status");const meter=el("progress","course-page-meter");meter.setAttribute("aria-label","Étapes du cours");

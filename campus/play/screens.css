@@ -87,3 +87,24 @@
 .play-home[data-screen=home] .home-evidence summary{cursor:pointer;min-height:44px;padding:12px 0;color:#bfc6d1;font-weight:650}
 .play-home[data-screen=home] .home-explore{display:flex;flex-direction:column;align-items:stretch;gap:0;border:0;padding:0}
 .play-home[data-screen=home] .home-explore a{display:flex;justify-content:space-between;border-top:1px solid #292e35;padding:12px 4px;color:#f8f8fb;text-decoration:none}
+
+/* VNext: distinguish the learning mode and evidence, not only the XP. */
+.play-home .round-mode{margin:0 0 10px;color:var(--cp-muted-on-dark);font-size:.72rem;font-weight:750;letter-spacing:.07em;line-height:1.45}
+.play-home .world-mode-note{font-size:.85rem;line-height:1.55;color:var(--campus-muted);margin:8px 0 14px}
+.play-home .course-outcome{font-size:.82rem;line-height:1.5;color:var(--cp-muted-on-dark);border-left:2px solid var(--campus-night-accent);padding-left:10px;margin:8px 0 0}
+.play-home .round-summary{margin:16px 0}
+.play-home .round-summary[hidden]{display:none}
+.play-home .round-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
+.play-home .round-stat{min-width:0;border:1px solid #565a68;border-radius:12px;padding:12px;background:#20232d}
+.play-home .round-stat dt{font-size:.78rem;color:#c8cedd;line-height:1.35;overflow-wrap:anywhere}
+.play-home .round-stat dd{margin:4px 0 0;font-size:1.65rem;font-weight:750;color:#f4f5f8}
+.play-home .round-stat[data-result=independent]{border-color:#6db794}
+.play-home .round-stat[data-result=incorrect]{border-color:#d69f88}
+.play-home .round-note{font-size:.85rem;line-height:1.6;color:var(--cp-muted-on-dark);margin:14px 0}
+.play-home .round-result-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.play-home .round-result{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid #565a68;border-radius:12px;padding:12px;min-width:0}
+.play-home .round-result>div{min-width:0;flex:1 1 180px;display:grid;gap:3px;overflow-wrap:anywhere}
+.play-home .round-result strong{color:var(--cp-text-on-dark)}
+.play-home .round-result small{color:var(--cp-muted-on-dark);font-size:.78rem}
+.play-home .round-result a{min-height:44px;display:inline-flex;align-items:center;overflow-wrap:anywhere;white-space:normal}
+@media(max-width:540px){.play-home .round-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.play-home .round-result a{width:100%}}

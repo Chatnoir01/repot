@@ -5,6 +5,7 @@ import {practiceVariants} from "./adaptive-tutor.mjs";
 import {adventureById} from "./adventure-catalog.mjs";
 import {activityHref} from "../learning-engine/universal-applications.mjs";
 import {objectiveFor} from "./mission-objectives.mjs";
+import {quizEvidence} from "./guided-round.mjs";
 const rows=directory(),byId=new Map(rows.map(r=>[r.id,r])),quizIds=new Set(missions.map(q=>q.id));
 const routes={
  "c": [
@@ -175,9 +176,9 @@ const counts=new Map();
 for(const variant of practiceVariants)counts.set(variant.activityId,(counts.get(variant.activityId)||0)+1);
 const accomplished=r=>r.status==="passed"||r.status==="practised";
 export function pathModel(history=[],solved=[],language="c",dueIds=[]){
- const wins=new Set(solved),groups=[],states=new Map();let number=0;
+ const wins=new Set(solved),groups=[],states=new Map(),predictionFor=quizEvidence(history);let number=0;
  for(const [id,title,ids] of (Object.hasOwn(routes,language)?routes[language]:[])){
-  const items=ids.map(key=>{const r=byId.get(key),s=activityState(history,key).status,quiz=wins.has(key),o=objectiveFor(key);return {...r,number:++number,href:activityHref(key),status:s,label:stateLabel(s),quiz,evidence:s==="new"&&quiz?"quiz":s,mode:activity(key).mode,alternatives:counts.get(key)||0,hasQuiz:quizIds.has(key),hasAdventure:!!adventureById(key),objectives:o.objectives,prerequisites:o.prerequisites};});
+  const items=ids.map(key=>{const r=byId.get(key),s=activityState(history,key).status,quiz=wins.has(key),o=objectiveFor(key),prediction=predictionFor(key).prediction;return {...r,number:++number,href:activityHref(key),status:s,label:stateLabel(s),quiz,prediction,evidence:s!=="new"?s:prediction==="incorrect"?"prediction-retry":prediction==="assisted"?"quiz-assisted":quiz||prediction==="independent"||prediction==="unqualified"?"quiz":s,mode:activity(key).mode,alternatives:counts.get(key)||0,hasQuiz:quizIds.has(key),hasAdventure:!!adventureById(key),objectives:o.objectives,prerequisites:o.prerequisites};});
   for(const item of items)states.set(item.id,item);
   groups.push({id,title,items,completed:items.filter(accomplished).length});
  }

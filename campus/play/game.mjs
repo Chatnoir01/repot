@@ -1,3 +1,4 @@
+import {guidedRound} from "./guided-round.mjs";
 import {lessons} from "../fondations/curriculum.mjs";
 import {trainingLessons} from "../fondations/training.mjs";
 import {directory,languages} from "../essentiel/directory.mjs";
@@ -33,7 +34,7 @@ function readKey(storage,key){try{return normalizePlay(JSON.parse(storage.getIte
 export function readPlay(storage){return {version:2,solved:[...new Set([...readKey(storage,LEGACY_PLAY_KEY).solved,...readKey(storage,PLAY_KEY).solved])]};}
 export function saveWin(storage,state,id){const old=normalizePlay(state),disk=readPlay(storage),solved=[...new Set([...old.solved,...disk.solved])];if(!known.has(id))return {state:{version:2,solved},earned:0,saved:false};const earned=solved.includes(id)?0:XP;if(earned)solved.push(id);const next={version:2,solved};let saved=false;try{storage.setItem(PLAY_KEY,JSON.stringify(next));saved=true;}catch{}return {state:next,earned,saved};}
 export function missionResult(id,choice){const q=missions.find(x=>x.id===id);if(!q||!Number.isInteger(choice)||choice<0||choice>=q.options.length)return null;return {correct:choice===q.correct,explanation:q.explanation};}
-export function chooseRound(language,state,size=3){const solved=new Set(normalizePlay(state).solved),pool=(language==="c"?rows.map(r=>missions.find(q=>q.id===r.id)).filter(Boolean):missions).filter(q=>!language||q.language===language),fresh=pool.filter(q=>!solved.has(q.id));return [...fresh,...pool.filter(q=>solved.has(q.id))].slice(0,Math.max(0,Math.min(3,Number.isInteger(size)?size:3)));}
+export function chooseRound(language,state,size=3,{mode="explore",history=[],reviewItems={}}={}){const solved=new Set(normalizePlay(state).solved),pool=(language==="c"?rows.map(r=>missions.find(q=>q.id===r.id)).filter(Boolean):missions).filter(q=>!language||q.language===language),fresh=pool.filter(q=>!solved.has(q.id));const limit=Math.max(0,Math.min(3,Number.isInteger(size)?size:3));return mode==="guided"?guidedRound(pool,history,reviewItems,limit):[...fresh,...pool.filter(q=>solved.has(q.id))].slice(0,limit);}
 export function playStats(state){const solved=new Set(normalizePlay(state).solved);return {xp:solved.size*XP,solved:solved.size,total:registry.length,coverage:rows.filter(r=>registry.some(q=>q.activityId===r.id)).length,activities:rows.length,worlds:languages.map(l=>({...l,missions:registry.filter(q=>q.language===l.id).length,solved:registry.filter(q=>q.language===l.id&&solved.has(q.id)).length,activities:rows.filter(r=>r.language===l.id).length}))};}
 
 export function moveLine(order,from,to){if(!Array.isArray(order)||!Number.isInteger(from)||!Number.isInteger(to)||from<0||to<0||from>=order.length||to>=order.length)return order;const next=[...order];next.splice(to,0,next.splice(from,1)[0]);return next;}

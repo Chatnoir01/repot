@@ -62,3 +62,4 @@
 .play-home .skill-stage>.skill-detail{border:0;border-left:2px solid var(--map-line);border-radius:0;padding:12px 16px;margin-left:22px}
 .play-home .skill-step-extra{border-top:1px solid var(--campus-border);margin-top:5px}
 .play-home .skill-step-extra p{margin:0 0 8px}
+.play-home .skill-stage[data-evidence=prediction-retry] .skill-marker,.play-home .skill-stage[data-evidence=quiz-assisted] .skill-marker{background:#fff1d8;color:#77500c;border-color:#d6b36a;border-style:dashed;box-shadow:none}
