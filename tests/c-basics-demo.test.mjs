@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {arithmeticModel,consoleModel} from "../campus/labs/c-basics-demo.mjs";
+test("integer division and modulo use truncation toward zero, never floor",()=>{for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++){if(!b){assert.equal(arithmeticModel(a,b,"/").valid,false);assert.equal(arithmeticModel(a,b,"%").result,null);continue;}const q=arithmeticModel(a,b,"/").result,r=arithmeticModel(a,b,"%").result;assert.equal(a,q*b+r);assert.ok(Math.abs(r)<Math.abs(b));assert.ok(r===0||Math.sign(r)===Math.sign(a));assert.equal(q,Math.trunc(a/b)||0);}});
+test("arithmetic and assignments return exact bounded results",()=>{assert.equal(arithmeticModel(4,7,"+").result,11);assert.equal(arithmeticModel(7,3,"*").result,21);assert.equal(arithmeticModel(5,3,"+=").result,8);assert.throws(()=>arithmeticModel(21,1,"+"));});
+test("console distinguishes newlines, comments and empty output",()=>{assert.equal(consoleModel().after,"Alpha\nBeta\n");assert.equal(consoleModel({newline:false}).after,"AlphaBeta\n");assert.equal(consoleModel({comment:true}).after,"Alpha\n");assert.equal(consoleModel({first:"",newline:false,comment:true}).after,"");assert.throws(()=>consoleModel({first:'"'}));});

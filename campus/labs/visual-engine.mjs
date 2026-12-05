@@ -5,6 +5,7 @@ import {mountMemoryDemo} from "./memory-demo.mjs";
 import {mountStackDemo} from "./stack-demo.mjs";
 import {mountMultilingualDemo} from "./multilingual-demo.mjs";
 import {mountWebDemo} from "./web-demo.mjs";
+import {mountCBasicsDemo} from "./c-basics-demo.mjs";
 const groups=[
  {family:"loop",language:"c",ids:["f14","f15"],mount:mountLoopDemo},
  {family:"decision",language:"c",ids:["f10","f11","f12","f13"],mount:mountLogicDemo},
@@ -24,7 +25,10 @@ const groups=[
  {family:"aggregate",language:"sql",ids:["sql-total"],mount:mountMultilingualDemo},
  {family:"box",language:"web",ids:["web-hero"],mount:mountWebDemo},
  {family:"layout",language:"web",ids:["web-cards","web-dashboard"],mount:mountWebDemo},
- {family:"dom",language:"web",ids:["web-profile"],mount:mountWebDemo}
+ {family:"dom",language:"web",ids:["web-profile"],mount:mountWebDemo},
+ {family:"console",language:"c",ids:["f01","f02","f04","c-hello"],mount:mountCBasicsDemo},
+ {family:"variable",language:"c",ids:["f03","f08"],mount:mountCBasicsDemo},
+ {family:"arithmetic",language:"c",ids:["f05","f06","f07","f09","f17"],mount:mountCBasicsDemo}
 ];
 const entries=new Map();
 for(const group of groups)for(const id of group.ids){if(entries.has(id))throw Error("Duplicate visual lab: "+id);entries.set(id,{meta:Object.freeze({id,family:group.family,language:group.language,kind:"reference-model"}),mount:group.mount});}
