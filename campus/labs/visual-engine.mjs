@@ -1,0 +1,32 @@
+// Central registry: reference models only, no execution, grading or XP.
+import {mountDemo,mountLoopDemo} from "./concept-demo.mjs";
+import {mountLogicDemo} from "./logic-demo.mjs";
+import {mountMemoryDemo} from "./memory-demo.mjs";
+import {mountStackDemo} from "./stack-demo.mjs";
+const groups=[
+ {family:"loop",language:"c",ids:["f14","f15"],mount:mountLoopDemo},
+ {family:"decision",language:"c",ids:["f10","f11","f12","f13"],mount:mountLogicDemo},
+ {family:"array",language:"c",ids:["f25"],mount:mountLogicDemo},
+ {family:"function",language:"c",ids:["f16","c-functions"],mount:mountMemoryDemo},
+ {family:"string",language:"c",ids:["f28","f29"],mount:mountMemoryDemo},
+ {family:"pointer",language:"c",ids:["f31","f32","f33"],mount:mountMemoryDemo},
+ {family:"stack",language:"c",ids:["f30"],mount:mountStackDemo},
+ {family:"basket",language:"python",ids:["python-total"],mount:mountDataDemo},
+ {family:"filter",language:"python",ids:["python-stock"],mount:mountDataDemo},
+ {family:"filter",language:"sql",ids:["sql-stock"],mount:mountDataDemo}
+];
+const entries=new Map();
+for(const group of groups)for(const id of group.ids){if(entries.has(id))throw Error("Duplicate visual lab: "+id);entries.set(id,{meta:Object.freeze({id,family:group.family,language:group.language,kind:"reference-model"}),mount:group.mount});}
+export const visualLabs=Object.freeze([...entries.values()].map(e=>e.meta));
+export function visualLabFor(id){return entries.get(id)?.meta||null;}
+export function visualCoverage(){const byLanguage={};for(const lab of visualLabs)byLanguage[lab.language]=(byLanguage[lab.language]||0)+1;return {total:visualLabs.length,byLanguage};}
+function mountDataDemo(root,id){
+ const summary=document.createElement("summary"),body=document.createElement("div");summary.textContent="Laboratoire interactif : manipuler les données";body.className="visual-data-model";mountDemo(body,id);if(body.hidden)return false;root.className="course-loop-demo course-data-demo";root.append(summary,body);return true;
+}
+export function mountVisualLab(root,id){
+ const entry=entries.get(id);if(!entry)return false;
+ root.replaceChildren();
+ if(!entry.mount(root,id)){root.replaceChildren();return false;}
+ root.classList.add("visual-lab");root.dataset.visualLab=entry.meta.id;root.dataset.visualLanguage=entry.meta.language;root.dataset.visualKind=entry.meta.kind;
+ return true;
+}
