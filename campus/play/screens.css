@@ -22,3 +22,9 @@
 .play-home[data-screen=route] .play-world{min-height:84px;display:grid;grid-template-columns:1fr;grid-template-areas:"glyph" "name" "count" "meter";justify-items:center;text-align:center;padding:8px;gap:5px}
 .play-home[data-screen=route] .play-world .play-world-bar{width:100%}
 @media(max-width:540px){.play-home[data-screen] .play-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{grid-column:auto}.play-home[data-screen] .play-side{grid-template-columns:minmax(0,1fr)}.play-home[data-screen=route] .play-worlds{grid-template-columns:repeat(3,minmax(0,1fr))}.play-home[data-screen=route] .play-world{min-height:82px}.play-home[data-screen] .play-grid{gap:0}}
+
+/* The route cards browse the map; starting a series is a separate action. */
+.play-home .play-world-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.play-home .play-world-actions button{min-height:44px}
+.play-home .path-all>.path-select{margin:12px 0;max-width:100%}
+@media(max-width:540px){.play-home .play-world-actions{width:100%}.play-home .play-world-actions button{flex:1;min-width:0}}

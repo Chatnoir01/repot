@@ -5,7 +5,7 @@ function render(screen){if(!screen)return;home.dataset.screen=screen;const visib
  for(const a of nav.querySelectorAll("a[data-screen-link]")){if(a.dataset.screenLink===screen)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
  const focus=document.getElementById("play-focus");focus.hidden=screen!=="mission";if(screen!=="mission"){home.dataset.focus="false";focus.setAttribute("aria-pressed","false");focus.textContent="Concentration";}
 }
-export function openPlayScreen(screen,{navigate=true,scroll=true}={}){if(!Object.hasOwn(screenHashes,screen))return false;render(screen);const hash=screenHashes[screen];if(navigate&&location.hash!==hash)history.pushState(history.state,"",hash);if(scroll)document.getElementById(hash.slice(1))?.scrollIntoView({block:"start",behavior:"auto"});return true;}
+export function openPlayScreen(screen,{navigate=true,scroll=true}={}){if(!Object.hasOwn(screenHashes,screen))return false;render(screen);const hash=screenHashes[screen];if(navigate&&location.hash!==hash)history.pushState(history.state,"",hash);if(scroll)document.getElementById(screen==="route"?"play-world-title":hash.slice(1))?.scrollIntoView({block:"start",behavior:"auto"});return true;}
 function sync(){const screen=screenForHash(location.hash);if(screen)render(screen);}
 for(const a of nav.querySelectorAll("a[data-screen-link]"))a.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;e.preventDefault();openPlayScreen(a.dataset.screenLink);});
 window.addEventListener("hashchange",sync);window.addEventListener("popstate",sync);render(screenForHash(location.hash)||"mission");
