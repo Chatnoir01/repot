@@ -1,0 +1,129 @@
+/* Campus / Fieldnotes — shared tokens for the learning experience.
+   Authored SVG navigation symbols, flat reading surfaces, game relief only on progression.
+   The studio and external reference pages keep their existing shells. */
+body[data-campus-view=home]{
+ --campus-paper:#f5f6f2;--campus-ink:#202b31;--campus-muted:#56656b;--campus-accent:#146c65;--campus-accent-dark:#104f4a;--campus-border:#d8e0db;--campus-soft:#e3efea;
+ background:var(--campus-paper);color:var(--campus-ink)
+}
+.campus-tools{display:none;position:relative}
+body[data-campus-view=home] .campus-product-nav{display:none!important}
+body[data-campus-view=home] .campus-tools{display:block}
+body[data-campus-view=home] .campus-product-bar{max-width:940px;padding:10px 24px;flex-wrap:nowrap;gap:12px}
+body[data-campus-view=home] .campus-product-brand{color:#202b31;gap:10px}
+body[data-campus-view=home] .campus-product-mark{width:36px;height:36px;border-radius:10px;background:#202b31;color:white}
+body[data-campus-view=home] .campus-product-name{font-size:1.28rem;font-weight:800}
+body[data-campus-view=home] .campus-product-name small{display:none}
+.campus-tools>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--campus-border);border-radius:8px;color:var(--campus-ink);font-weight:650;font-size:.86rem;cursor:pointer}
+.campus-tools>summary::-webkit-details-marker{display:none}
+.campus-tools nav{position:absolute;right:0;top:calc(100% + 6px);min-width:220px;max-width:calc(100vw - 32px);padding:6px;border:1px solid var(--campus-border);border-radius:10px;background:white;box-shadow:0 12px 24px #202b3120;z-index:30}
+.campus-tools nav a{display:flex;align-items:center;min-height:44px;padding:10px;color:var(--campus-ink);font-size:.87rem;text-decoration:none}
+.campus-tools nav a:hover{background:var(--campus-soft)}
+.lab-home.play-home{--cp-ink:#202b31;--cp-muted:#56656b;--cp-violet:#146c65;--cp-violet-deep:#104f4a;--cp-line:#d8e0db;--cp-radius:14px;--cp-panel:#fff;--play-ink:#202b31;--play-muted:#56656b;--play-accent:#146c65;max-width:940px;padding:16px 24px 40px;color:var(--cp-ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.play-home .play-top{background:none;border:0;border-radius:0;padding:2px 0 10px;margin:0 0 6px;overflow:visible}
+.play-home .play-top::after{display:none}
+.play-home .play-top h1{font-size:1.12rem;font-weight:700;letter-spacing:-.025em;line-height:1.3;margin:0;color:#202b31}
+.play-home .play-pill{background:#e3efea;border:0;border-radius:6px;color:#104f4a;padding:7px 10px;font-size:.75rem;box-shadow:none}
+.play-home[data-screen] .play-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 20px;align-items:stretch}
+.play-home[data-screen] .play-shortcuts a{display:flex;flex-direction:row;gap:8px;min-height:48px;padding:8px;background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:#56656b;font-size:.85rem;font-weight:680;box-shadow:none}
+.play-home[data-screen] .play-shortcuts a[aria-current=page]{background:#e3efea;color:#104f4a;border-bottom-color:#146c65;border-radius:8px 8px 0 0}
+.play-home[data-screen] .play-shortcuts a svg{flex-shrink:0}
+.play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{background:transparent;color:#56656b;border:0;border-radius:6px;font-size:.78rem;min-height:44px;grid-column:span 2;justify-content:center;box-shadow:none}
+.play-home[data-screen] .play-shortcuts #play-review-shortcut:not(:disabled){color:#104f4a}
+.play-home[data-screen] .play-shortcuts #play-focus[aria-pressed=true]{background:#e3efea;color:#104f4a}
+.play-home[data-screen=mission] .play-grid{grid-template-columns:minmax(0,720px)}
+.play-home[data-screen] .play-grid{grid-template-columns:minmax(0,860px)}
+.play-home .play-arena{background:#fff;color:#202b31;border:1px solid #d8e0db;border-radius:14px;box-shadow:none;padding:clamp(18px,4vw,36px);min-height:0}
+.play-home .play-arena h2,.play-home .play-arena h3{color:#202b31;letter-spacing:-.025em}
+.play-home .play-arena-head,.play-home .adventure-head,.play-home .course-eyebrow{color:#56656b;letter-spacing:.045em;font-size:.72rem}
+.play-home .play-round-meter,.play-home .course-page-meter{background:#e1e8e3}
+.play-home .play-round-meter::-webkit-progress-bar,.play-home .course-page-meter::-webkit-progress-bar{background:#e1e8e3}
+.play-home .play-round-meter::-webkit-progress-value,.play-home .course-page-meter::-webkit-progress-value,.play-home .play-meter::-webkit-progress-value{background:#146c65}
+.play-home .play-round-meter::-moz-progress-bar,.play-home .course-page-meter::-moz-progress-bar,.play-home .play-meter::-moz-progress-bar{background:#146c65}
+.play-home .play-course,.play-home .course-title{color:#202b31}
+.play-home .course-title{font-size:clamp(1.48rem,3vw,2rem);line-height:1.2}
+.play-home .course-goal,.play-home .course-method,.play-home .course-method-hint,.play-home .course-page-status,.play-home .course-output,.play-home .play-code-label,.play-home .puzzle-status,.play-home .mission-objective{color:#56656b}
+.play-home .course-method{margin:18px 0 12px}
+.play-home .course-method-select{background:#f5f6f2;color:#202b31;border:1px solid #bdc9c3;border-radius:8px;color-scheme:light}
+.play-home .course-block,.play-home .tutor-play-panel.play-course .course-block{background:none;border:0;border-radius:0;padding:10px 0 18px}
+.play-home .course-block h3{font-size:1.18rem;line-height:1.4;margin-bottom:12px}
+.play-home .course-block p,.play-home .course-block li{font-size:1rem;line-height:1.75;color:#26363b}
+.play-home .play-arena pre,.play-home .course-block pre,.play-home .play-editor{background:#202b31;border-color:#202b31;color:#d9f3e7;border-radius:10px;font-size:.88rem;line-height:1.65}
+.play-home .course-block pre.course-output-code{background:#e7f2eb;border-color:#d8e0db;color:#174e3b}
+.play-home .course-trace li{background:#f5f6f2;border:1px solid #d8e0db;border-radius:10px}
+.play-home .course-vars code{background:#202b31;color:#d9f3e7;border:0}
+.play-home .course-objectives{background:transparent;color:#202b31;border:0;border-top:1px solid #d8e0db;border-radius:0;padding:0}
+.play-home .course-objectives>summary,.play-home .course-contract summary,.play-home .course-contract a,.play-home .play-course .course-reading,.play-home .play-course .course-reading a,.play-home .play-course .course-reading small{color:#104f4a}
+.play-home .course-inline-help{margin:8px 0}
+.play-home .play-primary,.play-home .path-play,.play-home .play-review-button{background:#146c65;color:white;border:1px solid #146c65;border-radius:9px;box-shadow:none;font-weight:730}
+.play-home .play-primary:disabled,.play-home .play-review-button:disabled{background:#e5ebe7;color:#697a71;border-color:#d8e0db;opacity:1}
+.play-home .play-quiet,.play-home .adventure-head button{color:#104f4a;text-decoration:none}
+.play-home .tutor-play-button,.play-home .path-practice,.play-home .play-world-head button,.play-home .play-move,.play-home .puzzle-grip{background:#fff;border:1px solid #bdc9c3;color:#104f4a;border-radius:8px;font-weight:650}
+.play-home .tutor-play-button:hover:not(:disabled){background:#e3efea;border-color:#146c65}
+.play-home .play-option{background:white;border:1px solid #cbd6d0;border-bottom:3px solid #cbd6d0;color:#202b31;border-radius:10px;font-size:.95rem}
+.play-home .play-option-letter{background:#edf1ee;color:#56656b}
+.play-home .play-option[aria-pressed=true]{background:#e3efea;border-color:#146c65}
+.play-home .play-option[data-result=correct],.play-home .tutor-play-panel .tutor-play-button[data-result=correct],.play-home .play-feedback[data-result=correct]{background:#e3f2e7;border-color:#6eaa7c;color:#245a37}
+.play-home .play-option[data-result=incorrect],.play-home .tutor-play-panel .tutor-play-button[data-result=incorrect],.play-home .play-feedback[data-result=incorrect]{background:#fbeceb;border-color:#d3948d;color:#8b352d}
+.play-home .play-feedback,.play-home .play-feedback[data-result=pending],.play-home .tutor-play-panel{background:#f5f6f2;color:#26363b;border:1px solid #d8e0db;border-radius:10px}
+.play-home .tutor-play-status,.play-home .tutor-play-link{color:#104f4a}
+.play-home .play-tutor{border-color:#d8e0db}
+.play-home .play-order-line{background:#f5f6f2;border-color:#d8e0db}
+.play-home .play-order-line code{color:#202b31}
+.play-home .puzzle-selected,.play-home .puzzle-drop{background:#e3efea;outline-color:#146c65}
+.play-home .puzzle-grip[aria-pressed=true]{background:#146c65;color:#fff}
+.play-home .adventure-steps span{background:#edf1ee;color:#56656b}
+.play-home .adventure-steps [aria-current=step]{background:#e3efea;color:#104f4a}
+.play-home .play-reward{background:#fff3d4;color:#77500c;border-color:#e3c477}
+.play-home .play-world-section,.play-home .play-path-section,.play-home .play-journey-section,.play-home .play-card{border:0;background:#fff;border-radius:14px;box-shadow:none}
+.play-home .play-kicker,.play-home .play-review-card .play-kicker{color:#104f4a;letter-spacing:.06em;font-weight:700}
+.play-home .path-select,.play-home .journey-intro,.play-home .play-card p,.play-home .play-card small{color:#56656b}
+.play-home .path-select select{background:#f5f6f2;color:#202b31;border-color:#bdc9c3}
+.play-home .play-world-head h2{color:#202b31;font-weight:750}
+.play-home[data-screen=route] .play-worlds{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.play-home[data-screen=route] .play-world{min-height:84px;border:1px solid #d8e0db;border-radius:10px;background:#f5f6f2;box-shadow:none;padding:8px 4px;grid-template-areas:"glyph" "name";gap:5px}
+.play-home .play-world .play-world-count,.play-home .play-world .play-world-bar{display:none}
+.play-home .play-world[aria-pressed=true]{background:#e3efea;border:2px solid #146c65;padding:7px 3px}
+.play-home .play-world .play-world-icon{width:34px;height:34px;border-radius:8px}
+.play-home .play-world strong{font-size:.75rem}
+.play-home .path-next{background:#e3efea;color:#202b31;border-radius:10px}
+.play-home .path-next small,.play-home .path-all>summary,.play-home .path-chapter>summary,.play-home .play-card .play-link{color:#104f4a}
+.play-home .skill-map{background:#f5f6f2;border:0;border-radius:12px;--map-accent:#146c65;--map-deep:#104f4a;--map-light:#e3efea;--map-line:#b8d5c9}
+.play-home .skill-chapter{background:white;border-color:#d8e0db;border-radius:8px}
+.play-home .skill-stage-head h3{font-size:1.25rem}
+.play-home .skill-route{max-width:560px;gap:10px;margin-inline:auto;padding-top:16px}
+.play-home .skill-route::before{left:28px;border-left:3px dashed var(--map-line)}
+.play-home .skill-node{grid-template-columns:58px minmax(0,1fr);gap:12px;min-height:72px;border-radius:10px}
+.play-home .skill-marker{width:56px;height:56px;border-radius:19px;border:2px solid var(--map-line);box-shadow:0 4px 0 var(--map-line);font-size:1.25rem}
+.play-home .skill-node[data-recommended=true] .skill-marker{background:var(--map-accent);color:#fff;border-color:var(--map-deep);box-shadow:0 4px 0 var(--map-deep);outline:none}
+.play-home .skill-node[aria-pressed=true]{background:transparent;outline:0}
+.play-home .skill-node[aria-pressed=true] .skill-node-copy strong{color:var(--map-deep)}
+.play-home .skill-node[aria-pressed=true] .skill-marker{outline:2px solid var(--map-accent);outline-offset:3px}
+.play-home .skill-node-copy strong{font-size:.95rem;color:#202b31}.play-home .skill-node-copy small,.play-home .skill-prereq,.play-home .skill-proof{color:#56656b}
+.play-home .skill-stage>.skill-detail{margin-left:70px;border:0;border-left:3px solid var(--map-accent);border-radius:0 8px 8px 0;padding:12px}
+.play-home .skill-objectives{font-size:.88rem;color:#26363b}
+.play-home .skill-actions .path-play{flex-basis:100%}
+.play-home .journey-node{background:#f5f6f2;border-color:#d8e0db;border-radius:10px}
+.play-home .play-score strong{color:#104f4a}
+.play-home .play-pilot{background:#e3efea;color:#104f4a;border-color:#b8d5c9}
+.play-home :focus-visible,.play-home .play-arena :focus-visible,.play-home .skill-node:focus-visible{outline:3px solid #146c65;outline-offset:3px}
+@media(min-width:650px){.play-home[data-screen=mission] .play-grid{grid-template-columns:minmax(0,720px)}}
+@media(max-width:540px){
+ body[data-campus-view=home] .campus-product-bar{padding:8px 14px}
+ .lab-home.play-home{padding:12px 12px 24px}
+ .play-home[data-screen] .play-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin-bottom:12px}
+ .play-home[data-screen] .play-shortcuts a{flex-direction:column;gap:4px;padding:7px 2px;min-height:58px;font-size:.68rem}
+ .play-home[data-screen] .play-shortcuts #play-review-shortcut,.play-home[data-screen] .play-shortcuts #play-focus{grid-column:span 2}
+ .play-home[data-focus=true] .play-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .play-home[data-focus=true] .play-shortcuts #play-focus{grid-column:auto}
+ .play-home .play-arena{padding:18px 15px}
+ .play-home[data-screen=route] .play-worlds{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ .play-home[data-screen=route] .play-world{min-height:72px;padding:6px 3px}
+ .play-home[data-screen=route] .play-world[aria-pressed=true]{padding:5px 2px}
+ .play-home .play-world strong{font-size:.65rem;overflow-wrap:anywhere}
+ .play-home .play-world .play-world-icon{width:30px;height:30px}
+ .play-home .skill-route{gap:7px}
+ .play-home .skill-stage>.skill-detail{margin-left:0}
+ .play-home .skill-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .play-home .course-block p,.play-home .course-block li{font-size:1rem}
+}
+@media(prefers-reduced-motion:reduce){.play-home *, .campus-tools *{animation:none!important;transition:none!important}}
