@@ -150,3 +150,10 @@ body[data-campus-view="home"] #paths,body[data-campus-view="environments"] .lab-
  .journey-toolbar{margin-bottom:8px}
  .journey-more{padding-inline:9px}
 }
+
+/* Prepared trace snapshots: show previous values in text, not color alone. */
+.play-home .course-vars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin:12px 0 4px}
+.play-home .course-var{display:grid;align-content:start;gap:4px;min-width:0;padding:8px;border:1px solid #65548c;background:#14112a;border-radius:8px}
+.play-home .course-var code{border:0;background:transparent;padding:0;line-height:1.55}
+.play-home .course-var small,.play-home .course-trace-absent{color:#dfd7f2;font-size:.73rem;line-height:1.4;overflow-wrap:anywhere}
+.play-home .course-var[data-change=changed],.play-home .course-var[data-change=new]{border-color:#c4b5fd;background:#30274f}
