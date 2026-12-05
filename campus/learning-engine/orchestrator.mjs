@@ -1,4 +1,4 @@
-import {compareBehavior,explainBehavior} from "./logic-engine.mjs";
+import {compareBehavior,explainBehavior,nextBehaviorCheck} from "./logic-engine.mjs";
 import {diagnose} from "./error-dna.mjs";
 import {assess} from "./learning-dna.mjs";
 import {explanationFor} from "./explanation-engine.mjs";
@@ -93,7 +93,7 @@ export function checkSuite(track,result,checks,expectedCount){
  const failed=checks.find(c=>!c.ok);
  if(!failed)return {status:"passed"};
  const diff=compareBehavior(String(failed.expected??""),String(failed.got??""),{strict:true});
- return {status:"failed",label:String(failed.label||"Test").slice(0,200),evidence:diff.status==="mismatch"?explainBehavior(diff):"Les valeurs affichées semblent identiques, mais le test a échoué. Vérifie leur type et leur représentation.",cause:null};
+ return {status:"failed",label:String(failed.label||"Test").slice(0,200),evidence:diff.status==="mismatch"?explainBehavior(diff):"Les valeurs affichées semblent identiques, mais le test a échoué. Vérifie leur type et leur représentation.",cause:null,observation:diff.status==="mismatch"?nextBehaviorCheck(diff).kind:"same-display-mismatch"};
 }
 export function alternativeHelp(project,index){
  const method=explanationFor("test",index);if(!method)return null;
