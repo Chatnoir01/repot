@@ -11,3 +11,6 @@ test("session keeps the same model, evicts least recent and isolates hosts",()=>
  a.get("f03",make);assert.equal(a.size(),2);assert.notEqual(a.get("f02",make).serial,2);assert.notEqual(b.get("f01",make),first);
  assert.equal(a.get("unknown",()=>{throw Error("must not create");}),null);assert.throws(()=>createVisualSession(0));
 });
+
+import {visualInstruction} from "../campus/labs/visual-engine.mjs";
+test("visual instructions cover every registered family and reject inherited keys",()=>{for(const lab of visualLabs)assert.equal(typeof visualInstruction(lab.family),"string");assert.match(visualInstruction("loop"),/répétitions/);assert.equal(visualInstruction("toString"),visualInstruction("unknown"));});
