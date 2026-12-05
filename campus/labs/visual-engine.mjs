@@ -3,6 +3,7 @@ import {mountDemo,mountLoopDemo} from "./concept-demo.mjs";
 import {mountLogicDemo} from "./logic-demo.mjs";
 import {mountMemoryDemo} from "./memory-demo.mjs";
 import {mountStackDemo} from "./stack-demo.mjs";
+import {mountMultilingualDemo} from "./multilingual-demo.mjs";
 const groups=[
  {family:"loop",language:"c",ids:["f14","f15"],mount:mountLoopDemo},
  {family:"decision",language:"c",ids:["f10","f11","f12","f13"],mount:mountLogicDemo},
@@ -13,7 +14,13 @@ const groups=[
  {family:"stack",language:"c",ids:["f30"],mount:mountStackDemo},
  {family:"basket",language:"python",ids:["python-total"],mount:mountDataDemo},
  {family:"filter",language:"python",ids:["python-stock"],mount:mountDataDemo},
- {family:"filter",language:"sql",ids:["sql-stock"],mount:mountDataDemo}
+ {family:"filter",language:"sql",ids:["sql-stock"],mount:mountDataDemo},
+ {family:"function",language:"js",ids:["js-first"],mount:mountMultilingualDemo},
+ {family:"decision",language:"js",ids:["js-access","js-scores"],mount:mountMultilingualDemo},
+ {family:"aggregate",language:"js",ids:["js-cart"],mount:mountMultilingualDemo},
+ {family:"decision",language:"python",ids:["python-leap"],mount:mountMultilingualDemo},
+ {family:"function",language:"python",ids:["python-hello","python-two-fer"],mount:mountMultilingualDemo},
+ {family:"aggregate",language:"sql",ids:["sql-total"],mount:mountMultilingualDemo}
 ];
 const entries=new Map();
 for(const group of groups)for(const id of group.ids){if(entries.has(id))throw Error("Duplicate visual lab: "+id);entries.set(id,{meta:Object.freeze({id,family:group.family,language:group.language,kind:"reference-model"}),mount:group.mount});}
