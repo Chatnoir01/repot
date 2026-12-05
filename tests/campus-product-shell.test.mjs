@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 const paths=["campus/index.html","campus/essentiel/index.html","campus/universal/index.html","campus/labs/index.html","campus/fondations/index.html"];
-const labels=["Cours","Bibliothèque","Studio","Atelier","Projets"];
+const labels=["Accueil","Apprendre","Studio","Progression","Aventures","Cours","Bibliothèque","Atelier","Projets"];
 for(const file of paths) test("Campus shared product navigation: "+file,()=>{
  const html=readFileSync(file,"utf8");
  const header=html.match(/<header class="campus-product-header">[\s\S]*?<\/header>/)?.[0];
  assert.ok(header,"shared header is required");
- assert.match(header,/aria-label="Navigation du Campus"/);
+ assert.match(header,/aria-label="Navigation du Campus"/);assert.match(header,/<summary>Explorer<\/summary>/);
  for(const label of labels) assert.ok(header.includes(">"+label+"</a>"),label);
  const prefix=file==="campus/index.html"?"":"../";
  assert.ok(html.includes('href="'+prefix+'product-shell.css"'));
