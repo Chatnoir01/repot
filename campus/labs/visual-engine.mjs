@@ -51,3 +51,29 @@ export function mountVisualLab(root,id){
  root.classList.add("visual-lab");root.dataset.visualLab=entry.meta.id;root.dataset.visualLanguage=entry.meta.language;root.dataset.visualKind=entry.meta.kind;
  return true;
 }
+
+// Session-scoped LRU: retain live controls without serializing inputs or awarding evidence.
+export function createVisualSession(limit=6){
+ if(!Number.isInteger(limit)||limit<1||limit>12)throw RangeError("Invalid visual session limit");
+ const cache=new Map();
+ return Object.freeze({get(id,create){
+  if(!visualLabFor(id))return null;
+  if(cache.has(id)){const value=cache.get(id);cache.delete(id);cache.set(id,value);return value;}
+  const value=create(id);if(!value)return null;cache.set(id,value);
+  if(cache.size>limit)cache.delete(cache.keys().next().value);
+  return value;
+ },size:()=>cache.size});
+}
+export function createVisualElement(id){
+ if(!visualLabFor(id))return null;
+ const lab=document.createElement("details");
+ function initialize(){
+  if(!mountVisualLab(lab,id))return false;
+  const toolbar=document.createElement("div");toolbar.className="visual-lab-toolbar";
+  const label=document.createElement("small");label.textContent="Modèle de référence · sans XP";
+  const reset=document.createElement("button");reset.type="button";reset.className="play-quiet";reset.dataset.visualReset="true";reset.textContent="Réinitialiser le laboratoire";
+  reset.addEventListener("click",()=>{initialize();lab.open=true;lab.querySelector("[data-visual-reset]")?.focus({preventScroll:true});});
+  toolbar.append(label,reset);lab.append(toolbar);return true;
+ }
+ return initialize()?lab:null;
+}
