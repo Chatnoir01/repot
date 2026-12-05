@@ -36,12 +36,12 @@ export function generatedPractice(id,seed){
   if(id==="f10"||id==="f11"){expression=id==="f10"?"a >= b":"a > b";answer=Number(id==="f10"?left>=right:left>right);}
   else if(id==="f12"||id==="f18"){expression="a >= b && stock > 0";answer=Number(left>=right&&stock>0);}
   else{expression="a != 0 || b != 0";answer=Number(left!==0||right!==0);}
-  difficulty=left===right||left===0||right===0||stock===0?"cas-limite":"standard";
+  difficulty=(id==="f13"?left===0||right===0:left===right||(["f12","f18"].includes(id)&&stock===0))?"cas-limite":"standard";
   code="int a = "+left+", b = "+right+(["f12","f18"].includes(id)?", stock = "+stock:"")+";\n"+(id==="f10"?"int resultat = 0;\nif ("+expression+") resultat = 1;":"int resultat;\nif ("+expression+") resultat = 1;\nelse resultat = 0;");
   question="Quelle valeur contient resultat ?";explanation="La condition "+expression+" est "+(answer?"vraie":"fausse")+" pour ces valeurs : resultat = "+answer+".";distractors=[1-answer,2];
  }else if(["f25","f26","f27","c-arrays"].includes(id)){
   const values=id==="f25"?[a,b,3]:[x-8,y-8,-3],mode=id==="f26"?"max":id==="f27"?"count":"sum",threshold=0,m=scanModel(values,mode,threshold);answer=m.result;
-  difficulty=values.some(v=>v<0)||values.includes(0)?"cas-limite":"standard";
+  difficulty=values.includes(0)||(mode==="max"&&values.every(v=>v<0))||(mode==="count"&&values.filter(v=>v<0).length===values.length)?"cas-limite":"standard";
   const name=mode==="max"?"meilleur":mode==="count"?"compte":"total";
   code="int v[3] = {"+values.join(", ")+"};\nint i, "+name+" = "+(mode==="max"?"v[0]":"0")+";\nfor (i = "+(mode==="max"?1:0)+"; i < 3; i++) {\n  "+(mode==="max"?"if (v[i] > meilleur) meilleur = v[i];":mode==="count"?"if (v[i] < 0) compte++;":"total += v[i];")+"\n}";
   question="Quelle valeur contient "+name+" après la boucle ?";explanation=m.frames.map(f=>f.value+" : "+f.before+" → "+f.after).join(" ; ")+". Résultat : "+answer+".";distractors=[values[0],values[1],values[2],values.length,0];
