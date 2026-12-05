@@ -6,6 +6,7 @@ import {mountStackDemo} from "./stack-demo.mjs";
 import {mountMultilingualDemo} from "./multilingual-demo.mjs";
 import {mountWebDemo} from "./web-demo.mjs";
 import {mountCBasicsDemo} from "./c-basics-demo.mjs";
+import {mountCProjectDemo} from "./c-project-demo.mjs";
 const groups=[
  {family:"loop",language:"c",ids:["f14","f15"],mount:mountLoopDemo},
  {family:"decision",language:"c",ids:["f10","f11","f12","f13"],mount:mountLogicDemo},
@@ -28,7 +29,12 @@ const groups=[
  {family:"dom",language:"web",ids:["web-profile"],mount:mountWebDemo},
  {family:"console",language:"c",ids:["f01","f02","f04","c-hello"],mount:mountCBasicsDemo},
  {family:"variable",language:"c",ids:["f03","f08"],mount:mountCBasicsDemo},
- {family:"arithmetic",language:"c",ids:["f05","f06","f07","f09","f17"],mount:mountCBasicsDemo}
+ {family:"arithmetic",language:"c",ids:["f05","f06","f07","f09","f17"],mount:mountCBasicsDemo},
+ {family:"decision",language:"c",ids:["f18","c-budget","f21","f22"],mount:mountCProjectDemo},
+ {family:"arithmetic",language:"c",ids:["f19","f20"],mount:mountCProjectDemo},
+ {family:"loop",language:"c",ids:["f23","f24"],mount:mountCProjectDemo},
+ {family:"array",language:"c",ids:["f26","f27","c-arrays"],mount:mountCProjectDemo},
+ {family:"stock-project",language:"c",ids:["f35","f36","f37","f38","f39"],mount:mountCProjectDemo}
 ];
 const entries=new Map();
 for(const group of groups)for(const id of group.ids){if(entries.has(id))throw Error("Duplicate visual lab: "+id);entries.set(id,{meta:Object.freeze({id,family:group.family,language:group.language,kind:"reference-model"}),mount:group.mount});}
