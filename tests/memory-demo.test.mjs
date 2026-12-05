@@ -1,0 +1,6 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {callModel,stringModel,pointerModel} from "../campus/labs/memory-demo.mjs";
+test("passing an integer copies it; local calculation does not change caller",()=>{for(let x=-20;x<=20;x++){const m=callModel(x);assert.equal(m.returned,x*2);assert.equal(m.callerAfter,x);}assert.throws(()=>callModel(21));});
+test("ASCII byte model includes NUL even for empty strings",()=>{assert.deepEqual(stringModel(""),{length:0,capacity:1,occurrences:0,bytes:[0]});assert.deepEqual(stringModel("banana"),{length:6,capacity:7,occurrences:3,bytes:[98,97,110,97,110,97,0]});assert.equal(stringModel("Aa","a").occurrences,1);assert.throws(()=>stringModel("é"));assert.throws(()=>stringModel("123456789"));});
+test("pointer read, write, swap and alias preserve other cells",()=>{for(let a=-20;a<=20;a++)for(let b=-20;b<=20;b++){assert.deepEqual(pointerModel({a,b,mode:"read",target:"b"}).after,{a,b});assert.equal(pointerModel({a,b,mode:"read",target:"b"}).returned,b);assert.deepEqual(pointerModel({a,b,mode:"add",delta:2}).after,{a:a+2,b});assert.deepEqual(pointerModel({a,b,mode:"swap"}).after,{a:b,b:a});assert.deepEqual(pointerModel({a,b,mode:"swap",alias:true}).after,{a,b});}assert.throws(()=>pointerModel({target:"null"}));});
