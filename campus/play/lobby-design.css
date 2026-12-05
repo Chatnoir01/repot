@@ -11,21 +11,13 @@
 }
 body[data-campus-view="home"]{background:var(--campus-paper,#f5f4fa)}
 .play-home .play-top{
- position:relative;isolation:isolate;overflow:hidden;
- align-items:center!important;gap:16px;padding:22px 26px;margin:0 0 12px;
- border:1px solid #dcd1fa;border-radius:var(--cp-radius);
- background:linear-gradient(112deg,#fff 0%,#f3edff 65%,#e9dfff 100%);
+ align-items:center!important;gap:12px;padding:8px 0 12px;margin:0 0 10px;
+ border:0;border-bottom:1px solid var(--cp-line);border-radius:0;background:transparent;
 }
-.play-home .play-top::after{
- content:"";position:absolute;z-index:-1;pointer-events:none;right:-42px;top:-94px;
- width:235px;height:235px;border:1px solid #c8b7ef;border-radius:50%;
- box-shadow:0 0 0 24px #d5c7f533,0 0 0 48px #d5c7f526,0 0 0 72px #d5c7f51c;
-}
-.play-home .play-top h1{font-size:clamp(2rem,4vw,3.15rem);line-height:1.04;letter-spacing:-.055em;color:var(--cp-ink);margin:0 0 6px}
+.play-home .play-top h1{font-size:clamp(1.65rem,3vw,2.25rem);line-height:1.15;letter-spacing:-.035em;color:var(--cp-ink);margin:0 0 4px}
 .play-home .play-kicker{color:var(--cp-violet-deep);font-size:.68rem;letter-spacing:.11em}
 .play-home .play-top p:last-child{color:var(--cp-muted);font-size:.9rem;line-height:1.45}
 .play-hero-meta{display:grid;justify-items:end;gap:7px;flex-shrink:0}
-.play-hero-caption{color:var(--cp-violet-deep);font-size:.74rem;max-width:145px;text-align:right}
 .play-home .play-pill{background:#fff;color:var(--cp-violet-deep);border-color:#d6c6fb;box-shadow:0 3px 10px #493b8810}
 .play-home .play-shortcuts{gap:7px;margin-bottom:16px}
 .play-home .play-shortcuts a,.play-home .play-shortcuts button{border-radius:11px;border-color:var(--cp-line);font-weight:700}
@@ -80,10 +72,9 @@ body[data-campus-view="home"]{background:var(--campus-paper,#f5f4fa)}
 }
 @media(max-width:540px){
  .lab-home.play-home{padding:12px 12px 24px;--cp-radius:16px}
- .play-home .play-top{padding:15px 13px;gap:8px;margin-bottom:10px}
- .play-home .play-top h1{font-size:clamp(1.55rem,6.8vw,2.2rem)}
+ .play-home .play-top{padding:4px 0 10px;gap:8px;margin-bottom:8px}
+ .play-home .play-top h1{font-size:clamp(1.4rem,5.5vw,1.9rem)}
  .play-home .play-top p:last-child{font-size:.78rem}
- .play-hero-caption{display:none}
  .play-home .play-pill{padding:8px 9px;font-size:.72rem}
  .play-home .play-shortcuts{gap:5px;margin-bottom:12px}
  .play-home .play-world-section,.play-home .play-path-section,.play-home .play-journey-section,.play-home .play-card{padding:13px}
