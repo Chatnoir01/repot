@@ -1,9 +1,9 @@
 // Finite deterministic question spaces. No eval, source execution, or external generation.
 import {arithmeticModel} from "../labs/c-basics-demo.mjs";
 import {sumModel} from "../labs/multilingual-demo.mjs";
-import {pointerModel} from "../labs/memory-demo.mjs";
-import {scanModel} from "../labs/c-project-demo.mjs";
-const ids=["f05","f06","f07","f08","f09","f14","f15","c-functions","js-first","python-total","js-cart","sql-total","f10","f11","f12","f13","f18","f25","f26","f27","f31","f32","f33","c-arrays"];
+import {pointerModel,stringModel} from "../labs/memory-demo.mjs";
+import {scanModel,stockOperation} from "../labs/c-project-demo.mjs";
+const ids=["f05","f06","f07","f08","f09","f14","f15","c-functions","js-first","python-total","js-cart","sql-total","f10","f11","f12","f13","f18","f25","f26","f27","f31","f32","f33","c-arrays","f16","f17","f19","f20","f21","f22","f23","f24","f28","f29","f30","f35","f36","f37","f38","f39"];
 export const generatedActivities=Object.freeze(ids);
 const count=256;
 export function generatedCount(id){return ids.includes(id)?count:0;}
@@ -53,6 +53,39 @@ export function generatedPractice(id,seed){
   answer=mode==="swap"?m.after.a:m.returned;question=mode==="swap"?"Quelle est la valeur finale de a ?":"Quelle valeur contient resultat ?";
   explanation=mode==="swap"?(alias?"p et q visent la même variable ; a ne change pas.":"Les valeurs de a et b sont échangées.")+" a = "+answer+".":"p vise "+target+" ; le déréférencement donne "+answer+(mode==="add"?" après l’ajout de 2.":".");
   distractors=[left,right,left+delta,right+delta,0];
+ }else if(["f16","f17","f19","f20","f21","f22","f23","f24","f30"].includes(id)){
+  if(id==="f16"){const n=x-8;answer=n*b;code="int calculer(int n) { return n * "+b+"; }\n/* appel : calculer("+n+") */";question="Que renvoie calculer("+n+") ?";explanation=n+" × "+b+" = "+answer+".";distractors=[n+b,n,b];}
+  else if(id==="f17"){const n=x-8;code="int pair(int n) { return n % 2 == 0; }\nint a = "+n+", b = "+b+";\nint resultat = pair(a + b);";answer=Number((n+b)%2===0);question="Quelle valeur contient resultat ?";explanation="La somme "+(n+b)+(answer?" est paire.":" est impaire.")+" La comparaison renvoie "+answer+".";distractors=[1-answer,2];}
+  else if(id==="f19"||id==="f20"){answer=arithmeticModel(a,b,id==="f19"?"+":"%").result;code="int "+(id==="f19"?"stock = "+a+", livraison = "+b+";\nint resultat = stock + livraison;":"objets = "+a+", carton = "+b+";\nint resultat = objets % carton;");question="Quelle valeur contient resultat ?";explanation=id==="f19"?a+" + "+b+" = "+answer+".":a+" = "+Math.trunc(a/b)+" × "+b+" + "+answer+".";distractors=[a,b,Math.trunc(a/b),a+b];}
+  else if(id==="f21"){const t=22+x,seuil=22+y;answer=Number(t>=seuil);code="int t = "+t+", seuil = "+seuil+";\nint resultat = t >= seuil;";question="Quelle valeur contient resultat ?";explanation=t+" >= "+seuil+" : "+(answer?"vrai":"faux")+".";difficulty=t===seuil?"cas-limite":"standard";distractors=[1-answer,2];}
+  else if(id==="f22"){const places=x,inscrit=y%2;answer=Number(places>=b&&inscrit===1);code="int places = "+places+", demande = "+b+", inscrit = "+inscrit+";\nint resultat = places >= demande && inscrit == 1;";question="La réservation est-elle autorisée ? (1 = oui, 0 = non)";explanation="Il faut assez de places et une inscription valide. Résultat : "+answer+".";difficulty=places===b||places===0?"cas-limite":"standard";distractors=[1-answer,2];}
+  else if(id==="f23"){answer=(a+b)*(a+b+1)/2-a*(a+1)/2;code="int i, total = 0;\nfor (i = "+(a+1)+"; i <= "+(a+b)+"; i++) total += i;";question="Quelle valeur contient total ?";explanation="Additionne chaque entier de "+(a+1)+" à "+(a+b)+", bornes incluses : "+answer+".";distractors=[a+b,b,answer-1];}
+  else if(id==="f24"){answer=Math.floor(x/b);code="int n = "+x+", tours = 0;\nwhile (n >= "+b+") { n -= "+b+"; tours++; }";question="Combien de passages dans la boucle ?";explanation="Chaque passage retire "+b+" tant que n >= "+b+". Nombre de passages : "+answer+".";difficulty=x<b||x===b?"cas-limite":"standard";distractors=[answer+1,Math.ceil(x/b),x];}
+  else{answer=(x-8)*2+b;code="int base(int n) { return n * 2; }\nint total(int n) { return base(n) + "+b+"; }\n/* appel : total("+(x-8)+") */";question="Que renvoie total("+(x-8)+") ?";explanation="base renvoie "+((x-8)*2)+", puis total ajoute "+b+" : "+answer+".";distractors=[(x-8)*2,x-8+b,b];}
+ }else if(id==="f28"||id==="f29"){
+  const word=id==="f28"?String.fromCharCode(65+y).repeat(x+1):seed.toString(2).padStart(8,"0").replace(/0/g,"a").replace(/1/g,"b");
+  answer=id==="f28"?word.length:stringModel(word,"a").occurrences;
+  code='char mot[] = "'+word+'";';
+  question=id==="f28"?"Combien de caractères précèdent le terminateur nul ?":"Combien de fois le caractère a apparaît-il ?";
+  explanation=id==="f28"?"La chaîne contient "+answer+" caractère(s) ASCII, plus un octet nul dans le tableau.":"Le caractère a apparaît "+answer+" fois avant le terminateur nul.";
+  difficulty=id==="f29"&&(answer===0||answer===8)?"cas-limite":"standard";distractors=id==="f28"?[answer+1,answer-1,0]:[8-answer,8,answer+1];
+ }else if(["f35","f36","f37","f38","f39"].includes(id)){
+  const initial=id==="f36"?[85+x,0]:[x,85+y],qty=b;
+  const type=id==="f35"?2:id==="f36"?1:id==="f37"?3:id==="f38"?(seed%2===0?1:2):3;
+  const before=id==="f36"?[85+x,0]:id==="f38"?[x,0]:initial;
+  const op={type,from:0,to:1,quantity:qty},m=stockOperation(before,op);
+  if(id==="f39"){
+   const second=stockOperation(m.after,{type:2,from:1,quantity:1});answer=second.after[1];
+   code="/* Stock initial : ["+before.join(", ")+"] ; capacité 100 */\noperation(stock, 2, 3, 0, 1, "+qty+");\noperation(stock, 2, 2, 1, 0, 1);";
+   question="Quelle est la valeur finale de stock[1] après les deux opérations ?";
+   explanation="Transfert : "+m.reason+". Puis retrait : "+second.reason+". Stock final : ["+second.after.join(", ")+"].";
+   difficulty=!m.accepted?"cas-limite":"standard";
+  }else{
+   const call=id==="f35"?"retirer(stock, 2, 0, "+qty+");":id==="f36"?"recevoir(stock, 2, 0, "+qty+");":id==="f37"?"transferer(stock, 2, 0, 1, "+qty+");":"mouvement(stock, 2, "+type+", 0, "+qty+");";
+   code="/* Stock initial : ["+before.join(", ")+"] ; capacité 100 */\n"+call;
+   answer=m.after[0];question="Quelle est la valeur finale de stock[0] ?";explanation=m.reason+". Stock final : ["+m.after.join(", ")+"].";difficulty=!m.accepted||m.after.includes(100)||m.after[0]===0?"cas-limite":"standard";
+  }
+  distractors=[before[0],before[1],before[0]+qty,before[0]-qty,0];
  }else{
   const values=[x-8,y-8,3];answer=sumModel(values).result;
   code=id==="js-cart"?"let total = 0;\nfor (const prix of ["+values.join(", ")+"]) total += prix;":"-- valeurs de la colonne quantite : "+values.join(", ")+"\nSELECT SUM(quantite) FROM stock;";
