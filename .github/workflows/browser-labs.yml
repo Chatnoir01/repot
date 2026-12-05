@@ -51,6 +51,7 @@ jobs:
       - run: node scripts/editor-smoke.mjs
       - run: node scripts/practice-smoke.mjs
       - run: node scripts/design-smoke.mjs
+      - run: node scripts/nox-browser-smoke.mjs
       - run: node scripts/shared-learning-smoke.mjs
       - run: node scripts/verify-application-examples.mjs
       - run: node scripts/verify-c-challenges.mjs

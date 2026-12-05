@@ -1,0 +1,11 @@
+import {noxEvents} from "./model.mjs";
+const allowed=new Set(noxEvents);
+const last=new Map();
+export const noxEventName="campus-nox-evidence";
+export function emitNox(scope,type){
+ if(!["mission","studio"].includes(scope)||!allowed.has(type))return;
+ const detail=Object.freeze({scope,type});
+ last.set(scope,detail);
+ if(typeof window!=="undefined")window.dispatchEvent(new CustomEvent(noxEventName,{detail}));
+}
+export function lastNox(scope){return last.get(scope)?.type;}

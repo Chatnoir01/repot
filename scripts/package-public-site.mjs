@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 const root=resolve(import.meta.dirname,".."),out=join(root,".release");
 const publicDirs=new Set(["assets","campus","academy-v4","academy","atelier","projets","laboratoire","technologies","a-propos","journal","contact","confidentialite"]);
 const rootFiles=new Set(["index.html","404.html","robots.txt","sitemap.xml","favicon.ico",".nojekyll","CNAME"]);
-const extensions=/\.(?:html|css|m?js|json|wasm|wat|c|h|svg|png|jpe?g|webp|ico|woff2?|txt|xml|md)$/i;
+const extensions=/\.(?:html|css|m?js|json|wasm|wat|c|h|svg|png|jpe?g|webp|ico|woff2?|txt|xml|md|glb)$/i;
 const tracked=execFileSync("git",["ls-files","-z"],{cwd:root,encoding:"utf8"}).split("\0").filter(Boolean);
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const manifest=[];
@@ -29,6 +29,9 @@ for(const [path,expected] of Object.entries(compilerPins)){
 const bundle="campus/labs/editor.bundle.mjs";
 assert.ok(existsSync(join(root,bundle)),"Build the editor before packaging");if(!manifest.some(x=>x.path===bundle))copy(bundle);
 if(existsSync(join(root,bundle+".LEGAL.txt")))copy(bundle+".LEGAL.txt");
+const noxBundle="campus/nox/viewer.bundle.mjs";
+assert.ok(existsSync(join(root,noxBundle)),"Build Nox viewer before packaging");if(!manifest.some(x=>x.path===noxBundle))copy(noxBundle);
+if(existsSync(join(root,noxBundle+".LEGAL.txt")))copy(noxBundle+".LEGAL.txt");
 const lock=JSON.parse(readFileSync(join(root,"editor-build/package-lock.json"),"utf8"));
 const notices=[];
 for(const [path,pkg] of Object.entries(lock.packages||{})){
@@ -41,7 +44,7 @@ for(const [path,pkg] of Object.entries(lock.packages||{})){
 }
 const noticeIndex="campus/labs/vendor-notices/index.json";
 const noticeBytes=Buffer.from(JSON.stringify(notices,null,2));writeFileSync(join(out,noticeIndex),noticeBytes);manifest.push({path:noticeIndex,bytes:noticeBytes.length,sha256:createHash("sha256").update(noticeBytes).digest("hex")});
-for(const required of ["index.html","campus/index.html","campus/labs/index.html","campus/universal/index.html","academy/index.html","academy-v4/index.html","atelier/index.html",bundle,"campus/labs/lucide-LICENSE.txt"])assert.ok(manifest.some(x=>x.path===required),"Missing public file: "+required);
+for(const required of ["index.html","campus/index.html","campus/labs/index.html","campus/universal/index.html","academy/index.html","academy-v4/index.html","atelier/index.html",bundle,noxBundle,"campus/nox/nox-v35.glb","campus/nox/nox-v35.webp","campus/labs/lucide-LICENSE.txt"])assert.ok(manifest.some(x=>x.path===required),"Missing public file: "+required);
 assert.ok(!manifest.some(x=>x.path.startsWith("campus/universal/quarantine/")));
 writeFileSync(join(out,"release-manifest.json"),JSON.stringify({version:1,files:manifest.sort((a,b)=>a.path.localeCompare(b.path))},null,2));
 console.log("Prepared "+manifest.length+" public files and "+notices.length+" dependency notices (no deployment)");
