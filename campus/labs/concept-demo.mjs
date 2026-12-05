@@ -21,3 +21,27 @@ export function mountDemo(root,id){
   threshold=range("Seuil strict",0,15,5,render);root.append(result);render();
  }
 }
+
+// A bounded reference model of integer counters, not a C interpreter.
+export function loopModel({kind="for",start=1,bound=5,step=1,inclusive=false,wrongDirection=false}={}){
+ if(!["for","while"].includes(kind)||![start,bound].every(n=>Number.isInteger(n)&&n>=0&&n<=10)||!Number.isInteger(step)||step<1||step>3||typeof inclusive!=="boolean"||typeof wrongDirection!=="boolean")throw RangeError("Invalid loop parameters");
+ const descending=kind==="while",operator=descending?(inclusive?">=":">"):(inclusive?"<=":"<"),delta=(descending?-1:1)*step*(wrongDirection?-1:1),frames=[],output=[];
+ const condition=n=>descending?(inclusive?n>=bound:n>bound):(inclusive?n<=bound:n<bound);
+ let counter=start,terminated=false;for(let check=0;check<16;check++){const passes=condition(counter);frames.push({counter,passes,printed:passes?counter:null});if(!passes){terminated=true;break;}output.push(counter);counter+=delta;}
+ return {kind,operator,delta,frames,output,terminated};
+}
+export function mountLoopDemo(root,id){
+ if(!["f14","f15"].includes(id))return false;
+ const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;},kind=id==="f14"?"for":"while",state={kind,start:kind==="for"?1:3,bound:kind==="for"?5:0,step:1,inclusive:false,wrongDirection:false};let frame=0,model;
+ root.className="course-loop-demo";root.append(el("summary","Laboratoire interactif : manipuler la boucle"));const note=el("p","Modèle de référence calculé. Ce n’est pas l’exécution de ton programme.");root.append(note);
+ const controls=el("div");controls.className="loop-controls";root.append(controls);const code=el("pre"),readout=el("div"),status=el("p"),output=el("p");readout.className="loop-state";status.setAttribute("role","status");
+ function range(key,label,min,max){const wrap=el("label",label+" "),out=el("output",String(state[key])),input=el("input");input.type="range";input.min=min;input.max=max;input.value=state[key];input.dataset.loopParameter=key;input.addEventListener("input",()=>{state[key]=Number(input.value);out.textContent=input.value;rebuild();});wrap.append(out,input);controls.append(wrap);}
+ range("start","Départ",0,10);range("bound","Limite",0,10);range("step","Pas",1,3);
+ function toggle(key,label){const wrap=el("label"),input=el("input");input.type="checkbox";input.dataset.loopParameter=key;input.addEventListener("change",()=>{state[key]=input.checked;rebuild();});wrap.append(input,document.createTextNode(label));controls.append(wrap);}
+ toggle("inclusive","Inclure la limite (=)");toggle("wrongDirection","Inverser le sens de mise à jour");
+ const nav=el("div");nav.className="loop-nav";const button=(text,action)=>{const b=el("button",text);b.type="button";b.className="tutor-play-button";b.addEventListener("click",action);nav.append(b);return b;};
+ const back=button("← Précédent",()=>{frame=Math.max(0,frame-1);draw();}),next=button("Suivant →",()=>{frame=Math.min(model.frames.length-1,frame+1);draw();}),reset=button("Recommencer",()=>{frame=0;draw();});
+ function draw(){const item=model.frames[frame];readout.replaceChildren(el("strong","Compteur : "+item.counter),el("code",item.counter+" "+model.operator+" "+state.bound+" → "+(item.passes?"vrai":"faux")),el("p",item.passes?"Le corps s’exécute, puis le compteur change de "+model.delta+".":"La condition est fausse : sortie de la boucle."));status.textContent="Test "+(frame+1)+" / "+model.frames.length;output.textContent="Sortie jusqu’ici : "+(model.output.slice(0,frame+1).join(" ")||"aucun affichage");back.disabled=frame===0;next.disabled=frame===model.frames.length-1;reset.disabled=frame===0;if(!model.terminated&&frame===model.frames.length-1)status.textContent+=" · Limite de 16 tests atteinte : le compteur s’éloigne de la condition d’arrêt."};
+ function rebuild(){model=loopModel(state);frame=0;const update=(kind==="for"?"i":"n")+(model.delta>0?" += ":" -= ")+Math.abs(model.delta),v=kind==="for"?"i":"n",condition=v+" "+model.operator+" "+state.bound;code.textContent=kind==="for"?"for ("+v+" = "+state.start+"; "+condition+"; "+update+") {\n    printf(\"%d \", "+v+");\n}":"n = "+state.start+";\nwhile ("+condition+") {\n    printf(\"%d \", n);\n    "+update+";\n}";draw();}
+ root.append(code,status,readout,output,nav);rebuild();return true;
+}
