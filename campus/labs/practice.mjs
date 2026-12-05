@@ -2,7 +2,7 @@ import {records} from "./practice-records.mjs";
 const copy=x=>JSON.parse(JSON.stringify(x));
 export function practiceList(language){return records.filter(x=>!language||x.language===language).map(copy);}
 export function practiceById(id){const x=records.find(x=>x.id===id);return x?copy(x):null;}
-export function submission(exercise,code){if(typeof code!=="string")throw Error("Code invalide");const value=code+(exercise?.check?.suffix||"");if(value.length>16000)throw Error("Code trop long pour le test.");return value;}
+export function submission(exercise,code){if(typeof code!=="string")throw Error("Code invalide");const value=(exercise?.generated&&exercise.language==="sql"?exercise.check.prefix||"":"")+code+(exercise?.check?.suffix||"");if(value.length>16000)throw Error("Code trop long pour le test.");return value;}
 export function evaluatePractice(exercise,result){
  if(!exercise||!result?.ok||result.truncated)return {status:"inconclusive",message:"Le test n’est pas terminé. Consulte le résultat d’exécution."};
  const check=exercise.check;let actual,expected=check.expected;
