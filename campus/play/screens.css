@@ -62,3 +62,16 @@
 .play-home .home-explore{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 4px 20px;border-bottom:1px solid var(--campus-border)}
 .play-home .home-explore a{flex-shrink:0}
 @media(max-width:600px){.play-home .home-feature{grid-template-columns:minmax(0,1fr);gap:0}.play-home .home-code-mark{display:none}.play-home .home-resume{width:100%}.play-home .home-secondary{grid-template-columns:1fr;gap:14px;padding:17px}.play-home .home-evidence{border-left:0;border-top:1px solid var(--campus-border);padding:14px 0 0}.play-home .home-explore{display:grid;gap:4px}.play-home .campus-welcome{gap:16px}}
+
+/* Dark home, with restrained blue actions and neutral secondary information. */
+.play-home[data-screen=home],.play-home[data-screen=home] .play-top,.play-home[data-screen=home] .play-grid{background:#101214;color:#f8f8fb;border-color:#292e35;box-shadow:none}
+.play-home[data-screen=home] .play-top :is(h1,h2,p){color:#f8f8fb}
+.play-home[data-screen=home] .home-feature{background:#191c20;border-color:#292e35}
+.play-home[data-screen=home] .home-resume{background:#79a9ff;color:#101214;border-color:#79a9ff}
+.play-home[data-screen=home] .home-resume:hover{background:#a4c5ff;color:#101214}
+.play-home[data-screen=home] .home-secondary{background:transparent;border:0;border-radius:0;padding:8px 0}
+.play-home[data-screen=home] .home-evidence,.play-home[data-screen=home] .home-explore{border-color:#292e35}
+.play-home[data-screen=home] :is(.home-secondary,.home-explore) h3{color:#f8f8fb}
+.play-home[data-screen=home] :is(.home-secondary,.home-explore) p{color:#bfc6d1}
+.play-home[data-screen=home] :is(.home-secondary,.home-explore) :is(a,button){color:#79a9ff}
+.play-home[data-screen=home] .home-code-mark{color:#79a9ff;border-color:#292e35}

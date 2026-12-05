@@ -1,5 +1,5 @@
 /* Numbered skill routes, accessible buttons and persistent chapter selection. */
-.play-home .skill-map{--map-accent:var(--campus-accent);--map-deep:var(--campus-accent-dark);--map-light:var(--campus-soft);--map-line:#cdbdf6;margin-top:14px;padding:14px;background:var(--campus-paper);border:1px solid var(--campus-border);border-radius:var(--campus-radius-panel);min-width:0}
+.play-home .skill-map{--map-accent:var(--campus-accent);--map-deep:var(--campus-accent-dark);--map-light:var(--campus-soft);--map-line:#b7c9e8;margin-top:14px;padding:14px;background:var(--campus-paper);border:1px solid var(--campus-border);border-radius:var(--campus-radius-panel);min-width:0}
 #play-path[data-world=c] .skill-map{--map-accent:#285b97;--map-deep:#21466f;--map-light:#e5effb;--map-line:#b2cbe9}
 #play-path[data-world=python] .skill-map{--map-accent:#846008;--map-deep:#634500;--map-light:#fff1ce;--map-line:#e4c879}
 #play-path[data-world=sql] .skill-map{--map-accent:#20627a;--map-deep:#174c60;--map-light:#dff1f7;--map-line:#accdd9}
@@ -46,7 +46,7 @@
 .play-home .skill-stage>.skill-detail{position:relative;margin:7px 0 7px 62px;min-width:0;padding:12px;gap:8px}.play-home .skill-detail h3{font-size:1rem}.play-home .skill-actions>*{min-width:0;overflow-wrap:anywhere}
 @media(max-width:540px){.play-home .skill-stage>.skill-detail{margin-left:0}.play-home .skill-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.play-home .skill-actions>.path-play{grid-column:1/-1}}
 
-.play-home .path-next .path-reason{grid-column:1/-1;color:#453963;font-size:.83rem;line-height:1.45;margin:0;overflow-wrap:anywhere}.play-home .path-recommendation-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.play-home .path-recommendation-actions>*{min-height:44px;max-width:100%;white-space:normal}.play-home .path-recommendation-more{grid-column:1/-1;font-size:.8rem;color:#453963}.play-home .path-recommendation-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.play-home .path-recommendation-more>div{border-top:1px solid #d5caee;padding:8px 0}.play-home .path-recommendation-more p{margin:4px 0;overflow-wrap:anywhere}
+.play-home .path-next .path-reason{grid-column:1/-1;color:#34445f;font-size:.83rem;line-height:1.45;margin:0;overflow-wrap:anywhere}.play-home .path-recommendation-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.play-home .path-recommendation-actions>*{min-height:44px;max-width:100%;white-space:normal}.play-home .path-recommendation-more{grid-column:1/-1;font-size:.8rem;color:#34445f}.play-home .path-recommendation-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}.play-home .path-recommendation-more>div{border-top:1px solid #c8d4e6;padding:8px 0}.play-home .path-recommendation-more p{margin:4px 0;overflow-wrap:anywhere}
 
 /* V5: chapter selection is a disclosure, not a second horizontal dashboard. */
 .play-home .skill-map{background:var(--campus-surface);padding:clamp(12px,3vw,24px)}
