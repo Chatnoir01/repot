@@ -1,9 +1,10 @@
 // Finite deterministic question spaces. No eval, source execution, or external generation.
 import {arithmeticModel} from "../labs/c-basics-demo.mjs";
-import {sumModel} from "../labs/multilingual-demo.mjs";
+import {sumModel,leapModel} from "../labs/multilingual-demo.mjs";
+import {boxModel,layoutModel} from "../labs/web-demo.mjs";
 import {pointerModel,stringModel} from "../labs/memory-demo.mjs";
 import {scanModel,stockOperation} from "../labs/c-project-demo.mjs";
-const ids=["f05","f06","f07","f08","f09","f14","f15","c-functions","js-first","python-total","js-cart","sql-total","f10","f11","f12","f13","f18","f25","f26","f27","f31","f32","f33","c-arrays","f16","f17","f19","f20","f21","f22","f23","f24","f28","f29","f30","f35","f36","f37","f38","f39"];
+const ids=["f05","f06","f07","f08","f09","f14","f15","c-functions","js-first","python-total","js-cart","sql-total","f10","f11","f12","f13","f18","f25","f26","f27","f31","f32","f33","c-arrays","f16","f17","f19","f20","f21","f22","f23","f24","f28","f29","f30","f35","f36","f37","f38","f39","f01","f02","f03","f04","c-hello","c-budget","python-hello","python-two-fer","python-stock","python-leap","js-access","js-scores","sql-stock","web-hero","web-cards","web-profile","web-dashboard"];
 export const generatedActivities=Object.freeze(ids);
 const count=256;
 export function generatedCount(id){return ids.includes(id)?count:0;}
@@ -86,6 +87,35 @@ export function generatedPractice(id,seed){
    answer=m.after[0];question="Quelle est la valeur finale de stock[0] ?";explanation=m.reason+". Stock final : ["+m.after.join(", ")+"].";difficulty=!m.accepted||m.after.includes(100)||m.after[0]===0?"cas-limite":"standard";
   }
   distractors=[before[0],before[1],before[0]+qty,before[0]-qty,0];
+ }else if(["f01","f02","f03","f04","c-hello"].includes(id)){
+  if(id==="f01"||id==="c-hello"){const msg="Lot "+a+"-"+b;answer=msg;code=(id==="c-hello"?'#include <stdio.h>\nint main(void) {\n    ':'')+'printf("'+msg+(id==="c-hello"?'\\n':'')+'");'+(id==="c-hello"?'\n    return 0;\n}':"");question="Quel texte est affiché (sans compter le retour à la ligne) ?";explanation="printf écrit le texte littéral entre guillemets : "+msg+".";distractors=["Lot "+b+"-"+a,"Lot "+(a+b),"printf"];}
+  else if(id==="f02"){const lines=Array.from({length:a},(_,i)=>"Lot "+b+"-"+(i+1));answer=a;code='printf("'+lines.join("\\n")+'");';question="Combien de lignes de texte sont affichées ?";explanation="Chaque \\n sépare deux lignes ; il y a "+a+" ligne(s) de texte.";distractors=[a-1,a+1,b];}
+  else if(id==="f03"){answer=x-8;code="int places = "+answer+", reserve = "+b+";\nprintf(\"%d\", places);";question="Quel entier est affiché ?";explanation="%d affiche la valeur de places, soit "+answer+".";distractors=[b,answer+b,0];}
+  else{answer=a;code='/* printf("%d", '+b+'); */\nprintf("%d", '+a+');';question="Quel entier est affiché ?";explanation="L’instruction en commentaire est ignorée ; seul "+a+" est affiché.";distractors=[b,a+b,0];}
+ }else if(id==="c-budget"){
+  const budget=a,price=b,stock=seed%3===0?0:1;answer=Number(budget>=price&&stock>0);
+  code="int budget = "+budget+", prix = "+price+", stock = "+stock+";\nint resultat = budget >= prix && stock > 0;";
+  question="Quelle valeur contient resultat ?";explanation="Il faut un budget suffisant ET du stock. Résultat : "+answer+".";distractors=[1-answer,2];difficulty=budget===price||stock===0?"cas-limite":"standard";
+ }else if(id==="python-hello"||id==="python-two-fer"){
+  if(id==="python-hello"){answer=a*b;code="def nombre():\n    return "+a+"\nprint(nombre() * "+b+")";question="Quel entier est affiché ?";explanation="La fonction retourne "+a+", puis le code appelant multiplie cette valeur par "+b+".";distractors=[a,b,a+b];}
+  else{const defaultName="ami"+a,provided="visiteur"+b,omit=seed%2===0;answer="Bonjour "+(omit?defaultName:provided);code="def salut(nom=\""+defaultName+"\"):\n    return \"Bonjour \" + nom\nprint(salut("+(omit?"":"\""+provided+"\"")+"))";if(omit)code+="\n# Autre argument possible : "+provided;question="Quel texte est affiché ?";explanation=omit?"Sans argument, la valeur par défaut est utilisée.":"L’argument fourni remplace la valeur par défaut.";distractors=["Bonjour "+(omit?provided:defaultName),"Bonjour nom","Bonjour"];}
+ }else if(id==="python-stock"||id==="sql-stock"){
+  const values=[x,y,8],threshold=8;answer=values.filter(v=>v<threshold).length;
+  code=id==="python-stock"?"for q in ["+values.join(", ")+"]:\n    if q < 8:\n        print(q)":"-- Une ligne par quantité : "+values.join(", ")+"\nSELECT COUNT(*) FROM stock WHERE quantite < 8;";
+  question=id==="python-stock"?"Combien de lignes sont affichées ?":"Quel nombre de lignes est retourné par COUNT(*) ?";explanation="Seules les quantités strictement inférieures à 8 sont retenues : "+answer+" ligne(s).";distractors=[values.filter(v=>v<=8).length,3,0];difficulty=values.includes(threshold)?"cas-limite":"standard";
+ }else if(id==="python-leap"){
+  const year=1800+seed;answer=leapModel(year).result?"True":"False";code="year = "+year+"\nprint(year % 400 == 0 or (year % 4 == 0 and year % 100 != 0))";question="Quel booléen est affiché ?";explanation=year+" est "+(answer==="True"?"bissextile":"non bissextile")+" selon la règle des multiples de 4, 100 et 400.";difficulty=year%100===0?"cas-limite":"standard";distractors=[answer==="True"?"False":"True","None"];
+ }else if(id==="js-access"||id==="js-scores"){
+  if(id==="js-access"){const age=10+x,limit=10+y;answer=age>=limit?"autorisé":"refusé";code='function acces(age) {\n  return age >= '+limit+' ? "autorisé" : "refusé";\n}\nacces('+age+');';question="Que renvoie acces("+age+") ?";explanation=age+" >= "+limit+" : "+answer+".";distractors=[answer==="autorisé"?"refusé":"autorisé","undefined"];difficulty=age===limit?"cas-limite":"standard";}
+  else{const score=5+x,low=5+Math.floor(y/4),high=12+y%4;answer=score>=high?"excellent":score>=low?"réussi":"à revoir";code='function mention(score) {\n  if (score >= '+high+') return "excellent";\n  if (score >= '+low+') return "réussi";\n  return "à revoir";\n}\nmention('+score+');';question="Que renvoie mention("+score+") ?";explanation="La première condition vraie détermine le retour : "+answer+".";distractors=["excellent","réussi","à revoir"];difficulty=score===high||score===low?"cas-limite":"standard";}
+ }else if(id==="web-hero"){
+  const width=100+4*x,padding=y;answer=boxModel({width,padding,border:2,margin:0,sizing:"content-box"}).outer;code="<h1>Mon projet</h1>\n/* CSS */\nh1 { width: "+width+"px; padding: "+padding+"px; border: 2px solid; box-sizing: content-box; }";question="Quelle est la largeur extérieure du titre, bordures incluses, en pixels ?";explanation=width+" + 2 × ("+padding+" + 2) = "+answer+" px. Le titre reste sémantiquement un h1.";distractors=[width,width+padding+2,width+2*padding];
+ }else if(id==="web-cards"){
+  const width=320+32*x,breakpoint=320+32*y;answer=layoutModel({width,breakpoint,columns:3}).columns;code=".grid { display: grid; grid-template-columns: repeat(3, 1fr); }\n@media (max-width: "+breakpoint+"px) { .grid { grid-template-columns: 1fr; } }\n/* Largeur de l’écran : "+width+"px */";question="Combien de colonnes sont actives ?";explanation=width+" px "+(width<=breakpoint?"respecte":"dépasse")+" le seuil de "+breakpoint+" px : "+answer+" colonne(s).";distractors=[1,2,3];difficulty=width===breakpoint?"cas-limite":"standard";
+ }else if(id==="web-profile"){
+  const target="section-"+a,section="section-"+b;answer=Number(target===section);code='<a href="#'+target+'">Découvrir</a>\n<section id="'+section+'">Mon projet</section>';question="Le lien cible-t-il cette section ? (1 = oui, 0 = non)";explanation="Le fragment doit correspondre exactement à l’identifiant. Résultat : "+answer+".";distractors=[1-answer,2];difficulty=target===section?"cas-limite":"standard";
+ }else if(id==="web-dashboard"){
+  const columns=y%4+1,gap=4+4*Math.floor(y/4);answer=Math.ceil(a/columns);code=".metrics { display: grid; grid-template-columns: repeat("+columns+", 1fr); gap: "+gap+"px; }\n/* "+a+" cartes, chacune occupant une cellule */";question="Combien de lignes de cartes seront nécessaires ?";explanation="On répartit "+a+" cartes sur "+columns+" colonne(s), soit "+answer+" ligne(s).";distractors=[Math.floor(a/columns),a,columns];difficulty=a%columns!==0?"cas-limite":"standard";
  }else{
   const values=[x-8,y-8,3];answer=sumModel(values).result;
   code=id==="js-cart"?"let total = 0;\nfor (const prix of ["+values.join(", ")+"]) total += prix;":"-- valeurs de la colonne quantite : "+values.join(", ")+"\nSELECT SUM(quantite) FROM stock;";
