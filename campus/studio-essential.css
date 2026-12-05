@@ -43,3 +43,13 @@ body[data-campus-view="projects"] #project-library{padding-block:clamp(20px,4vw,
 #studio .run-buttons{flex-wrap:wrap}
 #studio .run-buttons button{min-height:44px}
 @media(max-width:760px){#studio .studio-shell{min-width:0}#studio .studio-main{min-width:0}#studio .bottom-panels{grid-template-columns:minmax(0,1fr)}}
+
+/* Keep studio output and instructions on matching dark surfaces. */
+#studio .terminal-panel,#studio .checks-panel,#studio .mission-brief,#studio .stdin-row{background:var(--campus-night-panel);color:var(--campus-night-ink);border-color:var(--campus-night-border)}
+#studio .mission-brief p,#studio .checks-panel li,#studio .checks-panel li small,#studio .checks-panel>p,#studio .stdin-row label{color:var(--campus-night-muted);overflow-wrap:anywhere}
+#studio .checks-panel li.pass{color:#68d5a0}
+#studio .checks-panel li.fail{color:#ffb29c}
+#studio #stdin-field{background:var(--campus-night-code);color:var(--campus-night-ink);border-color:var(--campus-night-border);width:100%;box-sizing:border-box}
+#studio #result-console{font-size:.9rem;line-height:1.65;min-height:160px;max-height:420px;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;user-select:text}
+#studio .bottom-panels{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){#studio .bottom-panels{grid-template-columns:minmax(0,1fr)}}
