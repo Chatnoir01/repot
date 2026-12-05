@@ -47,9 +47,9 @@ body > header.campus-product-header {
 
 /* Dark identity for the Campus entry; other course pages retain their readable light surfaces until audited. */
 body:has(.play-home){background:#101214;color:#f8f8fb}
-body:has(.play-home)>header.campus-product-header{background:#191c20;color:#f8f8fb;border-color:#292e35;color-scheme:dark}
-body:has(.play-home) .campus-product-brand,body:has(.play-home) .campus-product-name{color:#f8f8fb}
-body:has(.play-home) .campus-product-name small,body:has(.play-home) .campus-product-nav a,body:has(.play-home) .campus-explore>summary{color:#bfc6d1}
-body:has(.play-home) .campus-product-mark{background:#292e35;color:#79a9ff}
-body:has(.play-home) .campus-product-nav a[aria-current],body:has(.play-home) .campus-product-nav a:hover,body:has(.play-home) .campus-explore[open]>summary,body:has(.play-home) .campus-explore:has(a[aria-current])>summary{background:#292e35;color:#79a9ff}
-body:has(.play-home) .campus-explore-menu{background:#191c20;border-color:#626a75}
+body:has(.campus-product-header)>header.campus-product-header{background:#191c20;color:#f8f8fb;border-color:#292e35;color-scheme:dark}
+body:has(.campus-product-header) .campus-product-brand,body:has(.campus-product-header) .campus-product-name{color:#f8f8fb}
+body:has(.campus-product-header) .campus-product-name small,body:has(.campus-product-header) .campus-product-nav a,body:has(.campus-product-header) .campus-explore>summary{color:#bfc6d1}
+body:has(.campus-product-header) .campus-product-mark{background:#292e35;color:#79a9ff}
+body:has(.campus-product-header) .campus-product-nav a[aria-current],body:has(.campus-product-header) .campus-product-nav a:hover,body:has(.campus-product-header) .campus-explore[open]>summary,body:has(.campus-product-header) .campus-explore:has(a[aria-current])>summary{background:#292e35;color:#79a9ff}
+body:has(.campus-product-header) .campus-explore-menu{background:#191c20;border-color:#626a75}
