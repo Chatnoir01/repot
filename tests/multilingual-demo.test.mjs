@@ -1,0 +1,7 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {sumModel,leapModel,jsRule,messageModel} from "../campus/labs/multilingual-demo.mjs";
+test("accumulator distinguishes JS empty list and SQL empty or all NULL",()=>{assert.equal(sumModel([]).result,0);assert.equal(sumModel([3,-2,7]).result,8);assert.equal(sumModel([],{sql:true}).result,null);assert.equal(sumModel([null,null],{sql:true}).result,null);assert.equal(sumModel([null,0],{sql:true}).result,0);assert.equal(sumModel([5,null,3],{sql:true}).result,8);assert.throws(()=>sumModel([null]));});
+test("Gregorian leap rule including century exceptions",()=>{for(const [year,result] of [[1900,false],[2000,true],[2024,true],[2100,false],[2400,true],[1996,true]])assert.equal(leapModel(year).result,result);assert.throws(()=>leapModel(0));});
+test("JS rules cover every relevant boundary",()=>{for(let n=-20;n<=20;n++)assert.equal(jsRule("js-first",n).result,n*2);for(let n=0;n<=100;n++)assert.equal(jsRule("js-access",n).result,n>=18?"autorisé":"refusé");for(let n=0;n<=20;n++)assert.equal(jsRule("js-scores",n).result,n>=16?"excellent":n>=10?"réussi":"à revoir");});
+test("default argument is not an explicitly empty string",()=>{assert.equal(messageModel("python-two-fer","default").result,"One for you, one for me.");assert.equal(messageModel("python-two-fer","empty").result,"One for , one for me.");assert.equal(messageModel("python-hello","default").result,"Hello, World!");});

@@ -1,5 +1,6 @@
 import {pathModel} from "./pathway.mjs";
 import {languages} from "../essentiel/directory.mjs";
+import {visualLabFor} from "../labs/visual-engine.mjs";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const labels={new:"À découvrir",quiz:"Quiz réussi",passed:"Tests réussis",practised:"Pratique déclarée",retry:"À retravailler",previous:"À revérifier"};
 const states=new WeakMap();
@@ -26,7 +27,7 @@ export function mountPath(root,history,solved,onQuiz,onAdventure){
   const panel=el("section","skill-detail");panel.id="skill-step-detail";panel.dataset.selected=active.id;panel.setAttribute("aria-label","Détails de l’étape "+active.number);panel.append(el("small","","ÉTAPE "+active.number+" · "+labels[active.evidence]),el("h3","",active.title));const objectives=el("ul","skill-objectives");for(const o of active.objectives)objectives.append(el("li","",o));panel.append(objectives);
   if(active.pendingPrerequisites.length)panel.append(el("p","skill-prereq","Notions conseillées : "+active.pendingPrerequisites.map(x=>x.title).join(" · ")+". Accès libre."));
   panel.append(el("p","skill-proof",active.mode==="manual"?"Aperçu et pratique déclarée, sans test automatique.":"Les quiz et les tests de code sont enregistrés séparément."));
-  const controls=el("div","skill-actions");actions(active,controls);panel.append(controls);activeStage?.append(panel);
+  if(visualLabFor(active.id))panel.append(el("p","skill-visual-note","Laboratoire interactif disponible dans le cours."));const controls=el("div","skill-actions");actions(active,controls);panel.append(controls);activeStage?.append(panel);
   const hadGroups=container.children.length>0,opened=new Set([...container.querySelectorAll("details[open]")].map(d=>d.dataset.group));container.replaceChildren();for(const [i,group] of p.groups.entries()){const d=el("details","path-chapter");d.dataset.group=group.id;d.open=opened.has(group.id)||(!hadGroups&&i===0);d.append(el("summary","",group.title+" · "+group.items.length));const all=el("ul","path-list");for(const item of group.items){const li=el("li","path-node");li.dataset.activity=item.id;const description=el("div","");description.append(el("strong","",item.number+". "+item.title),el("small","",item.label+" · "+(item.quiz?"Quiz réussi":"Quiz à découvrir")+" · "+item.alternatives+" variante"+(item.alternatives===1?"":"s")));const controls=el("div","path-node-actions");actions(item,controls);li.append(description,controls);all.append(li);}d.append(all);container.append(d);}
   if(focusNode||wasMap&&focusedId){const node=[...map.querySelectorAll("[data-map-id]")].find(b=>b.dataset.mapId===(focusNode?active.id:focusedId));node?.focus({preventScroll:true});if(focusNode)node?.scrollIntoView({block:"nearest",behavior:"auto"});}else if(focusChapter||wasMap&&focusedChapter){[...map.querySelectorAll("[data-chapter-id]")].find(b=>b.dataset.chapterId===(focusChapter?g.id:focusedChapter))?.focus({preventScroll:true});}
  }
