@@ -1,0 +1,5 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {stackModel} from "../campus/labs/stack-demo.mjs";
+test("nested calls preserve the caller and return the correct invoice",()=>{for(let p=0;p<=10;p++)for(let q=0;q<=10;q++)for(let s=0;s<=10;s++){const m=stackModel({price:p,quantity:q,shipping:s});assert.equal(m.result,p*q+s);assert.equal(Math.max(...m.frames.map(f=>f.stack.length)),3);assert.equal(m.frames.at(-1).stack.length,1);assert.equal(m.frames.at(-1).stack[0].locals.resultat,m.result);}});
+test("bounded recursion reaches base case and unwinds every call",()=>{let expected=1;for(let n=0;n<=6;n++){expected*=n||1;const m=stackModel({mode:"factorial",n});assert.equal(m.result,expected);assert.equal(Math.max(...m.frames.map(f=>f.stack.length)),n+2);assert.equal(m.frames.at(-1).stack.length,1);assert.equal(m.frames.filter(f=>f.caption.startsWith("Retour de factorielle")).length,n+1);}assert.throws(()=>stackModel({mode:"factorial",n:7}));assert.throws(()=>stackModel({mode:"factorial",n:-1}));});
