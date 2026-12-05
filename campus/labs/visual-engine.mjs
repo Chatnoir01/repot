@@ -4,6 +4,7 @@ import {mountLogicDemo} from "./logic-demo.mjs";
 import {mountMemoryDemo} from "./memory-demo.mjs";
 import {mountStackDemo} from "./stack-demo.mjs";
 import {mountMultilingualDemo} from "./multilingual-demo.mjs";
+import {mountWebDemo} from "./web-demo.mjs";
 const groups=[
  {family:"loop",language:"c",ids:["f14","f15"],mount:mountLoopDemo},
  {family:"decision",language:"c",ids:["f10","f11","f12","f13"],mount:mountLogicDemo},
@@ -20,7 +21,10 @@ const groups=[
  {family:"aggregate",language:"js",ids:["js-cart"],mount:mountMultilingualDemo},
  {family:"decision",language:"python",ids:["python-leap"],mount:mountMultilingualDemo},
  {family:"function",language:"python",ids:["python-hello","python-two-fer"],mount:mountMultilingualDemo},
- {family:"aggregate",language:"sql",ids:["sql-total"],mount:mountMultilingualDemo}
+ {family:"aggregate",language:"sql",ids:["sql-total"],mount:mountMultilingualDemo},
+ {family:"box",language:"web",ids:["web-hero"],mount:mountWebDemo},
+ {family:"layout",language:"web",ids:["web-cards","web-dashboard"],mount:mountWebDemo},
+ {family:"dom",language:"web",ids:["web-profile"],mount:mountWebDemo}
 ];
 const entries=new Map();
 for(const group of groups)for(const id of group.ids){if(entries.has(id))throw Error("Duplicate visual lab: "+id);entries.set(id,{meta:Object.freeze({id,family:group.family,language:group.language,kind:"reference-model"}),mount:group.mount});}
