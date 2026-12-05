@@ -75,3 +75,15 @@
 .play-home[data-screen=home] :is(.home-secondary,.home-explore) p{color:#bfc6d1}
 .play-home[data-screen=home] :is(.home-secondary,.home-explore) :is(a,button){color:#79a9ff}
 .play-home[data-screen=home] .home-code-mark{color:#79a9ff;border-color:#292e35}
+
+/* Home: a single learning action, with secondary evidence on demand. */
+.play-home[data-screen=home] .campus-welcome{max-width:760px;margin-inline:auto;gap:24px}
+.play-home[data-screen=home] .home-feature{display:block;padding:clamp(24px,5vw,48px)}
+.play-home[data-screen=home] .home-feature-copy{max-width:580px}
+.play-home[data-screen=home] .home-secondary{display:block;padding:0}
+.play-home[data-screen=home] .home-review{padding:0 4px 12px}
+.play-home[data-screen=home] .home-review .home-overline{color:#bfc6d1}
+.play-home[data-screen=home] .home-evidence{border:0;border-top:1px solid #292e35;padding:0 4px}
+.play-home[data-screen=home] .home-evidence summary{cursor:pointer;min-height:44px;padding:12px 0;color:#bfc6d1;font-weight:650}
+.play-home[data-screen=home] .home-explore{display:flex;flex-direction:column;align-items:stretch;gap:0;border:0;padding:0}
+.play-home[data-screen=home] .home-explore a{display:flex;justify-content:space-between;border-top:1px solid #292e35;padding:12px 4px;color:#f8f8fb;text-decoration:none}
