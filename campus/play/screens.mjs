@@ -1,7 +1,7 @@
-import {screenHashes,screenForHash,panelsFor} from "./screen-model.mjs";
+import {screenHashes,screenForHash,panelsFor,screenHeading} from "./screen-model.mjs";
 const home=document.querySelector(".play-home"),nav=home.querySelector(".play-shortcuts");
 const panels=[...home.querySelectorAll("[data-play-panel]")];
-function render(screen){if(!screen)return;home.dataset.screen=screen;const visible=panelsFor(screen);for(const panel of panels)panel.hidden=!visible.includes(panel.dataset.playPanel);
+function render(screen){if(!screen)return;home.dataset.screen=screen;const heading=screenHeading(screen);document.getElementById("hero-title").textContent=heading.title;document.getElementById("play-screen-description").textContent=heading.description;const visible=panelsFor(screen);for(const panel of panels)panel.hidden=!visible.includes(panel.dataset.playPanel);
  for(const a of nav.querySelectorAll("a[data-screen-link]")){if(a.dataset.screenLink===screen)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");}
  const focus=document.getElementById("play-focus");focus.hidden=screen!=="mission";if(screen!=="mission"){home.dataset.focus="false";focus.setAttribute("aria-pressed","false");focus.textContent="Concentration";}
 }

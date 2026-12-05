@@ -1,4 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {screenHashes,screenForHash,panelsFor} from "../campus/play/screen-model.mjs";
+import {screenHashes,screenForHash,panelsFor,screenHeading} from "../campus/play/screen-model.mjs";
 test("canonical and historical anchors resolve without capturing external workspaces",()=>{for(const [screen,hash] of Object.entries(screenHashes))assert.equal(screenForHash(hash),screen);assert.equal(screenForHash(""),"mission");assert.equal(screenForHash("#play-world-title"),"route");assert.equal(screenForHash("#play-path"),"route");assert.equal(screenForHash("#play-journey"),"adventures");for(const hash of ["#studio","#paths","#project-library","#unknown","constructor"])assert.equal(screenForHash(hash),null);});
 test("four screens expose only their own content",()=>{assert.deepEqual(panelsFor("mission"),["mission"]);assert.deepEqual(panelsFor("route"),["worlds","path"]);assert.deepEqual(panelsFor("adventures"),["journey"]);assert.deepEqual(panelsFor("progress"),["progress"]);assert.deepEqual(panelsFor("invalid"),["mission"]);});
+
+test("each screen has a distinct, meaningful heading without changing learning state",()=>{const all=Object.keys(screenHashes).map(screenHeading);assert.equal(new Set(all.map(h=>h.title)).size,4);for(const h of all){assert.ok(h.title.length&&h.description.length);assert.ok(Object.isFrozen(h));}assert.equal(screenHeading("constructor"),screenHeading("mission"));});
