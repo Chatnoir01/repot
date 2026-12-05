@@ -26,6 +26,8 @@
 <link rel="stylesheet" href="play/screens.css">
 <script type="module" src="play/app.mjs"></script>
 <script type="module" src="play/adventure.mjs"></script>
+<link rel="stylesheet" href="mascot/nox.css">
+<script type="module" src="mascot/nox.mjs"></script>
 </head>
 <body>
 <a href="#studio" class="skip-link">Aller directement au studio de code</a>
@@ -37,6 +39,16 @@
   <section id="campus-home" data-play-panel="home" class="campus-welcome" aria-labelledby="home-activity-title" hidden>
  <div class="home-feature"><div class="home-feature-copy"><p id="home-activity-label" class="home-overline">TON APPRENTISSAGE</p><h2 id="home-activity-title">Ton premier programme</h2><p id="home-activity-description">Comprends une notion, puis applique-la.</p><button id="home-resume" class="home-resume" type="button">Commencer à apprendre <span aria-hidden="true">→</span></button></div></div>
  <div class="home-secondary"><section class="home-review"><p class="home-overline">À REVOIR</p><h3 id="home-due">Aucune révision prévue</h3><button id="home-review" type="button" disabled>Faire ma révision</button></section><details class="home-evidence"><summary>Mes progrès</summary><h3 id="home-tested">0 activité testée</h3><p id="home-quiz-count">0 mission réussie</p><a href="#play-progress-title">Voir ma progression <span aria-hidden="true">→</span></a></details></div>
+ <section class="campus-mascot" aria-labelledby="nox-title" data-campus-nox>
+  <div class="campus-mascot-copy"><p class="home-overline">MASCOTTE DU CAMPUS</p><h3 id="nox-title">Rencontre Nox</h3></div>
+  <button type="button" class="campus-mascot-button" aria-expanded="false" aria-controls="nox-panel" data-nox-toggle>Voir en 3D</button>
+  <div id="nox-panel" class="campus-mascot-panel" hidden>
+   <div data-nox-stage></div>
+   <p role="status" data-nox-status></p>
+   <button type="button" class="campus-mascot-button" data-nox-animate hidden>Lancer l’animation</button>
+   <a class="campus-mascot-download" href="mascot/nox-v28.glb" download>Télécharger le modèle GLB</a>
+  </div>
+ </section>
  <section class="home-explore" aria-label="Autres espaces"><a href="#path-title">Mon parcours <span aria-hidden="true">→</span></a><a href="#studio">Studio de création <span aria-hidden="true">→</span></a></section>
  </section>
  <article data-play-panel="mission" class="play-arena" id="play-arena" aria-label="Mission Campus"><div id="play-quick"><div class="play-arena-head"><span id="play-kind">Défi de logique</span><span id="play-step">MISSION 1 / 3</span></div><progress id="play-round-meter" value="0" max="3" aria-label="Progression de la série" class="play-round-meter"></progress><section id="play-course" class="play-course" hidden></section><div id="play-quiz"><p id="play-objective" class="mission-objective" hidden></p><h2 id="play-question" tabindex="-1">Prêt pour ton premier défi ?</h2><pre id="play-code" hidden></pre><div id="play-options" class="play-options" role="group" aria-label="Réponses proposées"></div><p class="play-feedback" id="play-feedback" role="status" hidden></p><div class="play-actions"><button class="play-primary" id="play-check" type="button" disabled>Vérifier ma réponse</button><button class="play-quiet" id="play-skip" type="button">Passer</button><button class="play-primary" id="play-restart" type="button" hidden>Nouvelle série</button><a class="play-quiet" id="play-open" href="fondations/index.html" hidden>Coder pour de vrai →</a></div><div id="play-tutor" class="play-tutor"></div></div><noscript><a href="fondations/index.html">Ouvrir les leçons de C</a></noscript></div><div id="play-adventure" hidden aria-labelledby="adventure-title"></div></article>

@@ -1,0 +1,13 @@
+.campus-mascot{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.65rem 1rem;margin-block:1rem;padding:1rem 1.15rem;border:1px solid var(--border,#344252);border-radius:1rem}
+.campus-mascot-copy{min-width:0}
+.campus-mascot h3,.campus-mascot p{margin:0}
+.campus-mascot h3{margin-top:.25rem;font-size:1.05rem}
+.campus-mascot-button,.campus-mascot-download{font:inherit;font-size:.88rem}
+.campus-mascot-button{color:inherit;background:transparent;border:1px solid currentColor;border-radius:.65rem;padding:.55rem .75rem;cursor:pointer}
+.campus-mascot-button:disabled{opacity:.55;cursor:default}
+.campus-mascot-panel{grid-column:1/-1}
+.campus-mascot [hidden]{display:none}
+.campus-mascot-panel model-viewer{display:block;width:100%;height:clamp(15rem,45vw,24rem);margin-block:.35rem .7rem;border-radius:.85rem;background:#1a2030;--poster-color:transparent}
+.campus-mascot-panel p:not(:empty){margin-block:.35rem .6rem}
+.campus-mascot-download{display:inline-block;margin:.35rem .5rem .3rem 0;color:inherit;text-underline-offset:.2em}
+@media(max-width:360px){.campus-mascot{padding:.75rem;gap:.5rem}.campus-mascot-button{padding:.45rem .55rem}}
