@@ -1,3 +1,5 @@
+import {visualLabFor} from "../labs/visual-engine.mjs";
+import {learningModes} from "../learning-engine/learning-modes.mjs";
 import {directory,languages} from "../essentiel/directory.mjs";
 import {activityState,stateLabel,activity} from "../learning-engine/orchestrator.mjs";
 import {missions} from "./game.mjs";
@@ -177,7 +179,7 @@ const accomplished=r=>r.status==="passed"||r.status==="practised";
 export function pathModel(history=[],solved=[],language="c",dueIds=[]){
  const wins=new Set(solved),groups=[],states=new Map();let number=0;
  for(const [id,title,ids] of (Object.hasOwn(routes,language)?routes[language]:[])){
-  const items=ids.map(key=>{const r=byId.get(key),s=activityState(history,key).status,quiz=wins.has(key),o=objectiveFor(key);return {...r,number:++number,href:activityHref(key),status:s,label:stateLabel(s),quiz,evidence:s==="new"&&quiz?"quiz":s,mode:activity(key).mode,alternatives:counts.get(key)||0,hasQuiz:quizIds.has(key),hasAdventure:!!adventureById(key),objectives:o.objectives,prerequisites:o.prerequisites};});
+  const items=ids.map(key=>{const r=byId.get(key),s=activityState(history,key).status,quiz=wins.has(key),o=objectiveFor(key);return {...r,number:++number,href:activityHref(key),status:s,label:stateLabel(s),quiz,evidence:s==="new"&&quiz?"quiz":s,mode:activity(key).mode,learningModes:learningModes({visual:!!visualLabFor(key),prediction:quizIds.has(key)||(counts.get(key)||0)>0,manual:activity(key).mode==="manual"}),alternatives:counts.get(key)||0,hasQuiz:quizIds.has(key),hasAdventure:!!adventureById(key),objectives:o.objectives,prerequisites:o.prerequisites};});
   for(const item of items)states.set(item.id,item);
   groups.push({id,title,items,completed:items.filter(accomplished).length});
  }
