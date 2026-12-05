@@ -1,14 +1,14 @@
 /* Campus workspace system. Presentation only: never changes execution, grading or editor events. */
 [data-campus-workspace]{
- --cw-radius:var(--campus-radius-panel,14px);--cw-focus:var(--campus-accent,#6246c7);--cw-font:var(--campus-mono,monospace);
- --cw-run:var(--campus-accent,#6246c7);--cw-run-text:#fff;--cw-run-hover:var(--campus-accent-dark,#4932a0);
- --cw-secondary:#fff;--cw-secondary-text:var(--campus-accent,#6246c7);--cw-secondary-line:#a9a0c9;
+ --cw-radius:var(--campus-radius-panel,14px);--cw-focus:var(--campus-accent,#315fc4);--cw-font:var(--campus-mono,monospace);
+ --cw-run:var(--campus-accent,#315fc4);--cw-run-text:#fff;--cw-run-hover:var(--campus-accent-dark,#244a9f);
+ --cw-secondary:#fff;--cw-secondary-text:var(--campus-accent,#315fc4);--cw-secondary-line:#a4afbf;
  --cw-panel-line:var(--campus-border,#dfe2e8);--cw-stop:#fff5f1;--cw-stop-text:#863d30;--cw-stop-line:#d6a99e;
 }
 [data-campus-workspace="dark"]{
- --cw-focus:var(--campus-night-accent,#a898ef);--cw-run:#c4b5fd;--cw-run-text:var(--campus-night,#191b24);--cw-run-hover:#e8e1ff;
- --cw-secondary:var(--campus-night-panel,#252831);--cw-secondary-text:var(--campus-night-ink,#f8f8fb);--cw-secondary-line:var(--campus-night-border,#55596c);
- --cw-panel-line:var(--campus-night-border,#55596c);--cw-stop:#332825;--cw-stop-text:#ffd1c2;--cw-stop-line:#986a5a;
+ --cw-focus:var(--campus-night-accent,#79a9ff);--cw-run:#79a9ff;--cw-run-text:var(--campus-night,#101214);--cw-run-hover:#e8efff;
+ --cw-secondary:var(--campus-night-panel,#191c20);--cw-secondary-text:var(--campus-night-ink,#f8f8fb);--cw-secondary-line:var(--campus-night-border,#626a75);
+ --cw-panel-line:var(--campus-night-border,#626a75);--cw-stop:#332825;--cw-stop-text:#ffd1c2;--cw-stop-line:#986a5a;
 }
 [data-campus-workspace] [data-workspace-panel]{
  min-width:0;border-radius:var(--cw-radius);border-color:var(--cw-panel-line);
