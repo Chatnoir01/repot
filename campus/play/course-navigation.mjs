@@ -7,3 +7,6 @@ export function courseState(course,teacher=0,page=0,frame=0){const approaches=co
 export function traceSnapshot(items,index){const frames=Array.isArray(items)?items:[],frame=position(index,frames.length),current=frames[frame],previous=frame>0?frames[frame-1]:null,vars=current?.vars||{},before=previous?.vars||{};return {frame,caption:current?.caption||"",values:Object.entries(vars).map(([name,value])=>({name,value,previous:before[name],status:!previous?"initial":!Object.hasOwn(before,name)?"new":Object.is(before[name],value)?"same":"changed"})),absent:previous?Object.keys(before).filter(name=>!Object.hasOwn(vars,name)):[]};}
 // Keep each approach/block cursor independent while the lesson remains mounted.
 export function createTraceMemory(){const frames=new Map();return {get:(teacher,page,length)=>position(frames.get(teacher+":"+page),length),set:(teacher,page,index,length)=>{const frame=position(index,length);frames.set(teacher+":"+page,frame);return frame;}};}
+
+// Exactly one prominent learning action; full reading is a deliberate alternative.
+export function readerAction(state,full=false){return full||state?.atEnd?"practice":"next";}
