@@ -1,27 +1,55 @@
-/* Campus Play palette: violet for identity, green reserved for success feedback. */
-:root{--campus-accent:#6541c7;--campus-accent-dark:#492b9f;--campus-paper:#f4f3fa;--campus-ink:#191a30;--campus-muted:#625f78;--campus-border:#dedbe9;--campus-soft:#eee8ff}
+/* Campus V5 — shared semantic tokens, independent of any individual screen. */
+:root{
+ --campus-accent:#315fc4;--campus-accent-dark:#244a9f;--campus-paper:#f5f6f8;--campus-surface:#ffffff;--campus-ink:#101214;--campus-muted:#565d6c;--campus-border:#dfe2e8;--campus-soft:#e8efff;
+ --campus-night:#101214;--campus-night-panel:#191c20;--campus-night-code:#101214;--campus-night-border:#626a75;--campus-night-ink:#f8f8fb;--campus-night-muted:#bfc6d1;--campus-night-accent:#79a9ff;
+ --campus-success:#216b4d;--campus-warning:#805c16;--campus-danger:#a33842;
+ --campus-radius-control:8px;--campus-radius-panel:14px;--campus-touch:44px;
+ --campus-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --campus-mono:ui-monospace,SFMono-Regular,Consolas,monospace;
+}
 /* Campus product shell — common navigation, isolated from runtime/editor styles. */
 body > header.campus-product-header {
   position: relative; inset: auto; display: block; width: 100%; max-width: none;
-  padding: 0; margin: 0; min-height: 0; background: #fff; color: var(--campus-ink);
+  padding: 0; margin: 0; min-height: 0; background: var(--campus-surface); color: var(--campus-ink);
   border: 0; border-bottom: 1px solid var(--campus-border); box-shadow: none; z-index: 20;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--campus-font);
   color-scheme: light; box-sizing: border-box;
 }
 .campus-product-header *, .campus-product-header *::before, .campus-product-header *::after {box-sizing:border-box}
-.campus-product-header .campus-product-bar {max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px;}
-.campus-product-header .campus-product-brand {display: inline-flex; align-items: center; gap: 10px; min-height: 44px; flex: none; text-decoration: none; color: var(--campus-accent);}
-.campus-product-header .campus-product-mark {display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--campus-accent); color: #ffffff; font: 700 16px/1 ui-monospace, monospace;}
+.campus-product-header .campus-product-bar {max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; justify-content: space-between; gap: 24px;}
+.campus-product-header .campus-product-brand {display: inline-flex; align-items: center; gap: 10px; min-height: var(--campus-touch); flex: none; text-decoration: none; color: var(--campus-ink); }
+.campus-product-header .campus-product-mark {display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--campus-radius-control); background: var(--campus-ink); color: #ffffff; font: 700 16px/1 var(--campus-mono);}
 .campus-product-header .campus-product-name {display:block; font-size: 1.15rem; font-weight: 780; line-height: 1.05; letter-spacing: -.04em;}
 .campus-product-header .campus-product-name small {display:block; font-size: .63rem; font-weight: 650; letter-spacing: .08em; color:var(--campus-muted); margin-top:4px;}
 .campus-product-header .campus-product-nav {display: flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0;}
-.campus-product-header .campus-product-nav a {display: inline-flex; align-items: center; justify-content: center; padding: 9px 13px; min-height: 44px; border-radius: 10px; font-size: .9rem; font-weight: 650; line-height:1.2; color:#53476d; text-decoration:none; white-space:nowrap; border: 1px solid transparent; transition: background .16s ease,color .16s ease;}
-.campus-product-header .campus-product-nav a:hover {background:#f3efff; color:var(--campus-accent);}
-.campus-product-header .campus-product-nav a[aria-current] {background:var(--campus-soft); color:var(--campus-accent); border-color:#d5c9fb;}
-.campus-product-header a:focus-visible {outline:3px solid #6c4ac1; outline-offset:3px;}
+.campus-product-header .campus-product-nav a {display: inline-flex; align-items: center; justify-content: center; padding: 9px 13px; min-height: var(--campus-touch); border-radius: var(--campus-radius-control); font-size: .9rem; font-weight: 650; line-height:1.2; color:var(--campus-muted); text-decoration:none; white-space:nowrap; border: 1px solid transparent; transition: background .16s ease,color .16s ease;}
+.campus-product-header .campus-product-nav a:hover {background:var(--campus-paper); color:var(--campus-accent);}
+.campus-product-header .campus-product-nav a[aria-current] {background:var(--campus-soft); color:var(--campus-accent); border-color:transparent;}
+.campus-product-header a:focus-visible {outline:3px solid var(--campus-accent); outline-offset:3px;}
 @media (max-width: 700px) {
   .campus-product-header .campus-product-bar {flex-wrap:wrap; gap:8px; padding:10px 16px;}
   .campus-product-header .campus-product-nav {width:100%; gap:4px;}
   .campus-product-header .campus-product-nav a {padding:8px 10px; font-size:.82rem;}
 }
 @media (prefers-reduced-motion: reduce) {.campus-product-header .campus-product-nav a {transition:none;}}
+
+/* Five destinations; Explorer contains secondary destinations without adding a second nav. */
+.campus-product-header .campus-product-nav{display:flex;align-items:center;gap:4px}
+.campus-explore{position:relative;min-width:0}
+.campus-explore>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px 13px;min-height:var(--campus-touch);font-size:.9rem;font-weight:650;color:var(--campus-muted);border-radius:var(--campus-radius-control)}
+.campus-explore>summary::-webkit-details-marker{display:none}
+.campus-explore>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px}
+.campus-explore[open]>summary,.campus-explore:has(a[aria-current])>summary{background:var(--campus-soft);color:var(--campus-accent)}
+.campus-explore>summary:focus-visible{outline:3px solid var(--campus-accent);outline-offset:3px}
+.campus-explore-menu{position:absolute;top:calc(100% + 6px);right:0;min-width:180px;padding:6px;border:1px solid var(--campus-border);border-radius:var(--campus-radius-panel);background:var(--campus-surface);box-shadow:0 12px 30px #10121420;z-index:30}
+.campus-product-header .campus-explore-menu a{display:flex;justify-content:flex-start;width:100%;text-align:left}
+@media(max-width:700px){.campus-product-header .campus-product-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.campus-product-header .campus-product-nav>a,.campus-explore>summary{padding:7px 2px;font-size:clamp(.65rem,2.4vw,.82rem);white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-align:center}.campus-explore-menu{right:-55px;min-width:174px}.campus-product-header .campus-explore-menu a{font-size:.82rem}}
+
+/* Dark identity for the Campus entry; other course pages retain their readable light surfaces until audited. */
+body:has(.play-home){background:#101214;color:#f8f8fb}
+body:has(.play-home)>header.campus-product-header{background:#191c20;color:#f8f8fb;border-color:#292e35;color-scheme:dark}
+body:has(.play-home) .campus-product-brand,body:has(.play-home) .campus-product-name{color:#f8f8fb}
+body:has(.play-home) .campus-product-name small,body:has(.play-home) .campus-product-nav a,body:has(.play-home) .campus-explore>summary{color:#bfc6d1}
+body:has(.play-home) .campus-product-mark{background:#292e35;color:#79a9ff}
+body:has(.play-home) .campus-product-nav a[aria-current],body:has(.play-home) .campus-product-nav a:hover,body:has(.play-home) .campus-explore[open]>summary,body:has(.play-home) .campus-explore:has(a[aria-current])>summary{background:#292e35;color:#79a9ff}
+body:has(.play-home) .campus-explore-menu{background:#191c20;border-color:#626a75}

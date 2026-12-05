@@ -64,14 +64,19 @@ export function createVisualSession(limit=6){
   return value;
  },size:()=>cache.size});
 }
+export function visualInstruction(family){
+ const instructions={loop:"Modifie une borne, puis observe les répétitions.",decision:"Change une valeur et observe la décision.",array:"Modifie une donnée et suis les étapes.",pointer:"Observe la relation entre une adresse et sa valeur.",stack:"Observe les appels et leurs retours.",layout:"Change la largeur et observe la disposition.",box:"Modifie les dimensions et observe la boîte.",filter:"Change le critère et observe les données retenues."};
+ return Object.hasOwn(instructions,family)?instructions[family]:"Modifie un paramètre et observe le résultat.";
+}
 export function createVisualElement(id){
  if(!visualLabFor(id))return null;
  const lab=document.createElement("details");
  function initialize(){
   if(!mountVisualLab(lab,id))return false;
+  const instruction=document.createElement("p");instruction.className="visual-lab-instruction";instruction.textContent=visualInstruction(visualLabFor(id).family);lab.querySelector("summary")?.after(instruction);
   const toolbar=document.createElement("div");toolbar.className="visual-lab-toolbar";
-  const label=document.createElement("small");label.textContent="Modèle de référence · sans XP";
-  const reset=document.createElement("button");reset.type="button";reset.className="play-quiet";reset.dataset.visualReset="true";reset.textContent="Réinitialiser le laboratoire";
+  const label=document.createElement("small");label.textContent="Simulation pédagogique · distincte du test de code";
+  const reset=document.createElement("button");reset.type="button";reset.className="play-quiet";reset.dataset.visualReset="true";reset.textContent="Réinitialiser";
   reset.addEventListener("click",()=>{initialize();lab.open=true;lab.querySelector("[data-visual-reset]")?.focus({preventScroll:true});});
   toolbar.append(label,reset);lab.append(toolbar);return true;
  }
