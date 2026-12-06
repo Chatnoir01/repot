@@ -13,6 +13,7 @@ on:
       - 'tests/practice-schema.test.mjs'
       - 'scripts/design-smoke.mjs'
       - 'scripts/campus-layout-smoke.mjs'
+      - 'scripts/campus-exercise-smoke.mjs'
       - 'scripts/shared-learning-smoke.mjs'
       - 'scripts/application-graph-smoke.mjs'
       - 'scripts/verify-application-examples.mjs'
@@ -52,6 +53,7 @@ jobs:
       - run: node scripts/editor-smoke.mjs
       - run: node scripts/practice-smoke.mjs
       - run: node scripts/campus-layout-smoke.mjs
+      - run: node scripts/campus-exercise-smoke.mjs
       - run: node scripts/design-smoke.mjs
       - run: node scripts/nox-browser-smoke.mjs
       - run: node scripts/shared-learning-smoke.mjs

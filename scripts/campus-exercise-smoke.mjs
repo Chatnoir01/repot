@@ -1,0 +1,60 @@
+import {chromium} from "playwright";
+import {spawn} from "node:child_process";
+import assert from "node:assert/strict";
+import {mkdir} from "node:fs/promises";
+import {directory} from "../campus/essentiel/directory.mjs";
+const base="http://127.0.0.1:8798/campus/",server=spawn("python3",["-m","http.server","8798","--bind","127.0.0.1"],{stdio:"ignore"});
+let browser;
+try{
+ for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
+ browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
+ await mkdir("design-screenshots",{recursive:true});
+ for(const width of [320,390,820,1440]){
+  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(base+"universal/");
+  const rows=page.locator("#local-exercises li");
+  await rows.first().waitFor();
+  const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"overflow at "+width);
+  await fit();
+  assert.equal(await page.locator('#native-modes [data-mode=""] .mode-count').textContent(),String(directory().length));
+  await page.locator("#native-skill").selectOption("loops");
+  await page.locator("#native-level").selectOption("practice");
+  assert.deepEqual((await rows.evaluateAll(rs=>rs.map(r=>r.dataset.activity))).sort(),["f14","f15","f23","f24"]);
+  assert.equal(await page.locator('#native-modes [data-mode="code"] .mode-count').textContent(),"4");
+  await page.locator('#native-modes [data-mode="course"]').click();
+  await fit();
+  await page.screenshot({path:"design-screenshots/exercises-v7-"+width+".png",fullPage:true});
+  await page.reload();
+  assert.equal(await page.locator("#native-skill").inputValue(),"loops");
+  assert.equal(await page.locator('#native-modes [data-mode="course"]').getAttribute("aria-pressed"),"true");
+  const before=await page.evaluate(()=>localStorage.getItem("devlab-learning-observations-v1"));
+  await page.locator('li[data-activity="f14"] a').click();
+  await page.locator("#play-course .course-title").waitFor();
+  assert.equal(await page.locator("#play-quick").getAttribute("data-activity"),"f14");
+  assert.match(await page.locator("#play-course .course-title").textContent(),/for/);
+  assert.equal(await page.evaluate(()=>localStorage.getItem("devlab-learning-observations-v1")),before);
+  await page.goto(base+"universal/?mode=adventure&lang=python&skill=functions");
+  assert.equal(await page.locator('#native-modes [data-mode="adventure"]').getAttribute("aria-pressed"),"true");
+  await page.locator('li[data-activity="python-total"] a').click();
+  await page.locator("#adventure-course .course-title").waitFor();
+  assert.equal(await page.locator("#play-adventure").getAttribute("data-activity-title"),"Calculer un panier");
+  assert.equal(await page.evaluate(()=>localStorage.getItem("devlab-learning-observations-v1")),before);
+  await page.goto(base+"universal/?mode=code&lang=web");
+  await page.locator("#native-empty").waitFor();
+  assert.equal(await rows.count(),0);
+  await page.locator('#native-modes [data-mode="visual"]').click();
+  assert.equal(await rows.count(),4);
+  assert.ok((await rows.allTextContents()).every(t=>t.includes("validation manuelle")));
+  await page.locator("#native-clear").click();
+  assert.equal(await page.locator("#native-language").inputValue(),"");
+  await fit();
+  await page.goto(base+"essentiel/");
+  await page.locator("#activity-skill").selectOption("memory");
+  assert.deepEqual(await page.locator("[data-activity]").evaluateAll(rs=>rs.map(r=>r.dataset.activity)),["f31","f32","f33"]);
+  await fit();
+  assert.deepEqual(errors,[]);
+  await page.close();
+ }
+ console.log("PASS exercise workspace: four responsive widths, facets, reload, exact course/adventure links, no learning credit on entry, manual web, course repertoire");
+}finally{await browser?.close();server.kill();}

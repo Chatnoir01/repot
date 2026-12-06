@@ -128,3 +128,5 @@ body:has(.play-home) .play-home{max-width:none;margin:0;background:var(--campus-
  body:has(.play-home) .campus-product-header .campus-product-nav>a{padding-inline:1px;min-width:0;max-width:100%}
  body:has(.play-home) .campus-product-header .campus-product-nav>a>span{font-size:clamp(.57rem,2.4vw,.72rem);max-width:100%;white-space:nowrap}
 }
+/* Access to the complete practice workspace from the compact adventure screen. */
+.play-home .exercise-directory-link{display:flex;align-items:center;min-height:44px;margin:12px 0;padding:10px 14px;background:#eaf0fc;color:#24448a;border:1px solid #b6c9ed;border-radius:10px;font-weight:700;font-size:.88rem;line-height:1.45;text-decoration:none}
