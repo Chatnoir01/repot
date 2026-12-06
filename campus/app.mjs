@@ -297,6 +297,14 @@ function selectProject(id,scroll=false){
  renderProject();
  if(scroll)openStudio();
 }
+// Keep route selection and the single Nox renderer alive when opening built-in projects.
+document.addEventListener("click",event=>{
+ const link=event.target.closest?.("a[href]");
+ if(!link?.closest(".skill-actions,.path-node-actions,.path-recommendation-actions")||event.defaultPrevented||event.button!==0||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey||link.target||link.hasAttribute("download"))return;
+ const url=new URL(link.href,location.href),local=new URL("index.html",location.href),id=url.searchParams.get("project");
+ if(url.origin!==local.origin||url.pathname!==local.pathname||url.hash!=="#studio"||!Object.hasOwn(projectMap,id))return;
+ event.preventDefault();selectProject(id,true);
+});
 function updateWebPreview(){
  const p=currentProject();if(p.track!=="web")return;
  saveEditor();previewWeb($("preview-frame"),workspace().files);
@@ -393,7 +401,7 @@ async function execute(mode="run"){
     showTests(checks);
     const report=checkSuite(p.track,result,checks,p.checks?.length||0);
     if(revision!==codeRevision){showNotice("Code modifié pendant le test : résultat antérieur, aucune validation.",true);emitNox("studio","code-unverified");return;}
-    if(report.status==="passed"||report.status==="failed"){const saved=observe(sharedStorage,p.id,{kind:"test",passed:report.status==="passed",assisted});refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");}
+    if(report.status==="passed"||report.status==="failed"){const saved=observe(sharedStorage,p.id,{kind:"test",passed:report.status==="passed",assisted});refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");if(saved)window.dispatchEvent(new Event("campus-play-progress"));}
     if(report.status==="passed"){markVerified();showNotice("✓ Tous les tests réels ont réussi. Projet validé.");}
     else if(report.status==="failed"){showCoach(p,report);showNotice("Certains tests échouent. Observe les résultats et corrige le code.",true);}
     else showNotice("Test incomplet ou erreur d’exécution : aucune validation.",true);

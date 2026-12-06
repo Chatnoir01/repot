@@ -1,3 +1,4 @@
+import {createMapTraveler} from "./map-view.mjs";
 import {noxMessage,motionAllowed} from "./model.mjs";
 import {noxEventName,lastNox} from "./events.mjs";
 import {screenForHash} from "../play/screen-model.mjs";
@@ -5,7 +6,8 @@ const $=id=>document.getElementById(id);
 const root=$("nox-companion"),avatar=root.querySelector(".nox-avatar"),poster=root.querySelector("img"),toggle=$("nox-toggle"),help=$("nox-help"),status=$("nox-status"),title=$("nox-title"),body=$("nox-body");
 const motion=matchMedia("(prefers-reduced-motion: reduce)");
 let scope=null,type="welcome",enabled=false,visible=false,viewer=null,loading=false,epoch=0,busy=false,loadController=null;
-const sceneVisible=()=>visible&&!root.hidden&&root.getClientRects().length>0;
+const traveler=createMapTraveler(avatar,{reduced:()=>motion.matches,onMotion:moving=>{if(scope==="route")viewer?.play(moving?"Marche sur place":"Repos",moving?{speed:1.65,loop:true}:undefined);}});
+const sceneVisible=()=>visible&&!root.hidden&&avatar.getClientRects().length>0;
 function syncMotion(){
  viewer?.setActive(motionAllowed({enabled,visible:sceneVisible(),foreground:!document.hidden,reducedMotion:motion.matches,busy}));
 }
@@ -13,7 +15,7 @@ function display(typeNext){
  type=typeNext;const message=noxMessage(type);
  root.dataset.state=type;root.dataset.clip=message.clip;
  title.textContent=message.title;body.textContent=message.body;
- busy=type==="code-running";help.hidden=scope==="home"||type==="lesson"||type==="summary"||busy;viewer?.play(message.clip);syncMotion();
+ busy=type==="code-running";help.hidden=scope==="home"||scope==="route"||type==="lesson"||type==="summary"||busy;viewer?.play(message.clip);syncMotion();
 }
 function assistance(){
  const tutor=$("play-adventure").hidden?$("play-tutor"):$("play-adventure").querySelector(".play-tutor");
@@ -24,12 +26,13 @@ function assistance(){
 }
 function syncRoute(){
  const screen=screenForHash(location.hash),view=document.body.dataset.campusView;
- const next=view==="studio"?"studio":screen==="home"?"home":screen==="mission"?"mission":null;
+ const next=view==="studio"?"studio":screen==="home"?"home":screen==="mission"?"mission":screen==="route"?"route":null;
  const slot=next&&$("nox-"+next+"-slot");
- if(!slot){root.hidden=true;scope=null;syncMotion();return;}
- if(scope!==next){scope=next;slot.append(root);display(next==="home"?"welcome":lastNox(next)||(next==="studio"?"studio":"mission"));}
+ if(!slot){traveler.detach(root);root.hidden=true;scope=null;syncMotion();return;}
+ if(scope!==next){if(scope==="route")traveler.detach(root);scope=next;slot.append(root);display(next==="route"?"route":next==="home"?"welcome":lastNox(next)||(next==="studio"?"studio":"mission"));}
  root.hidden=false;
- help.hidden=next==="home"||type==="lesson"||type==="summary"||busy;syncMotion();
+ if(next==="route")traveler.update(document.querySelector("[data-skill-map]"));
+ help.hidden=next==="home"||next==="route"||type==="lesson"||type==="summary"||busy;syncMotion();
 }
 function setStatus(message){status.textContent=message;status.hidden=!message;}
 function disable3D(message=""){
@@ -47,16 +50,17 @@ async function enable3D(){
   if(ticket!==epoch)return;
   instance=await createNoxViewer(avatar,{signal:controller.signal,onLost:()=>{if(ticket===epoch)disable3D("3D indisponible. Nox reste accessible en image.");}});
   if(ticket!==epoch){instance.dispose();return;}
-  viewer=instance;loading=false;loadController=null;poster.hidden=true;root.dataset.mode="3d";setStatus("");toggle.textContent="Désactiver la 3D";viewer.play(noxMessage(type).clip);syncMotion();
+  viewer=instance;loading=false;loadController=null;poster.hidden=true;root.dataset.mode="3d";setStatus("");toggle.textContent="Désactiver la 3D";viewer.play(scope==="route"&&document.querySelector("#nox-map-traveler[data-moving=true]")?"Marche sur place":noxMessage(type).clip,scope==="route"&&document.querySelector("#nox-map-traveler[data-moving=true]")?{speed:1.65,loop:true}:undefined);syncMotion();
  }catch{instance?.dispose();if(ticket===epoch)disable3D("3D indisponible. Les activités continuent normalement.");}
 }
 toggle.addEventListener("click",()=>enabled||loading?disable3D():enable3D());
 help.addEventListener("click",()=>{if(!assistance()){setStatus("Ouvre d’abord une mission ou une leçon pour accéder à son aide.");}});
+document.addEventListener("campus-path-rendered",()=>{if(scope==="route")traveler.update(document.querySelector("[data-skill-map]"));});
 window.addEventListener(noxEventName,e=>{if(e.detail.scope===scope)display(e.detail.type);});
 for(const name of ["hashchange","popstate","campus-screen-change"])window.addEventListener(name,syncRoute);
-const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncMotion()},{threshold:.01});observer.observe(root);
+const observer=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncMotion()},{threshold:.01});observer.observe(avatar);
 document.addEventListener("visibilitychange",syncMotion);
-motion.addEventListener("change",()=>{if(motion.matches)disable3D("Animation désactivée selon tes préférences d’accessibilité.");});
+motion.addEventListener("change",()=>{if(motion.matches){traveler.stop();disable3D("Animation désactivée selon tes préférences d’accessibilité.");}});
 window.addEventListener("pagehide",()=>disable3D());
 window.addEventListener("pageshow",syncRoute);
 syncRoute();

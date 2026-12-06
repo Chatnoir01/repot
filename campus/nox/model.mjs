@@ -1,5 +1,6 @@
 // Nox reflects evidence from the existing learning engine. Nothing here grants XP or mastery.
 const feedback = {
+ route: ["Repos","Ton parcours","Sélectionne une étape. Nox se déplace sans modifier tes résultats."],
  welcome: ["Salut","Prêt à apprendre ?","Choisis une notion et avance à ton rythme."],
  lesson: ["Présentation","On découvre la notion","Lis l’exemple, puis essaie de prévoir ce que le code va faire."],
  mission: ["Repos","À toi de jouer","Observe le code et réfléchis avant de répondre."],

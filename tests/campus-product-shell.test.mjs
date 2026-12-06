@@ -8,8 +8,8 @@ for(const file of paths) test("Campus shared product navigation: "+file,()=>{
  const html=readFileSync(file,"utf8");
  const header=html.match(/<header class="campus-product-header">[\s\S]*?<\/header>/)?.[0];
  assert.ok(header,"shared header is required");
- assert.match(header,/aria-label="Navigation du Campus"/);assert.match(header,/<summary>Explorer<\/summary>/);
- for(const label of labels) assert.ok(header.includes(">"+label+"</a>"),label);
+ assert.match(header,/aria-label="Navigation du Campus"/);assert.match(header,file==="campus/index.html"?/<summary>Ressources<\/summary>/:/<summary>Explorer<\/summary>/);
+ for(const label of labels){const name=file==="campus/index.html"&&label==="Aventures"?"Pratiquer":label;assert.ok(header.includes(">"+name+"</a>")||header.includes(">"+name+"</span></a>"),name);}
  const prefix=file==="campus/index.html"?"":"../";
  assert.ok(html.includes('href="'+prefix+'product-shell.css"'));
  assert.ok(header.includes('href="'+(prefix?prefix+'index.html#campus-home':'#campus-home')+'"'));
