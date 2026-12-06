@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "esbuild editor-source.mjs --bundle --format=esm --platform=browser --target=es2022 --minify --legal-comments=linked --outfile=../campus/labs/editor.bundle.mjs"
+    "build": "esbuild editor-source.mjs --bundle --format=esm --platform=browser --target=es2022 --minify --legal-comments=linked --outfile=../campus/labs/editor.bundle.mjs && esbuild nox-viewer.mjs --bundle --format=esm --platform=browser --target=es2022 --minify --legal-comments=linked --outfile=../campus/nox/viewer.bundle.mjs"
   },
   "dependencies": {
     "codemirror": "6.0.2",
     "@codemirror/state": "6.5.2",
     "@codemirror/lang-python": "6.2.1",
-    "@codemirror/lang-sql": "6.8.0"
+    "@codemirror/lang-sql": "6.8.0",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "esbuild": "0.25.0"

@@ -1,3 +1,5 @@
+import {emitNox} from "./nox/events.mjs";
+import {testEvent,predictionEvent} from "./nox/model.mjs";
 import {screenForHash} from "./play/screen-model.mjs";
 import {projects,tracks,projectMap,getCCases,jsChecks} from "./catalog.mjs";
 import {STORAGE_KEY,defaultWorkspace,readState,saveState,addFile,cleanFiles,projectDone,completeProject} from "./state.mjs";
@@ -19,7 +21,7 @@ const sharedStorage=browserStorage();let codeRevision=0,helpIndex=0,coachUsed=fa
 function hideCoach(){ $("studio-coach").hidden=true;helpIndex=0; }
 function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" test(s) évalué(s) conservé(s)":"");}
 function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);helpIndex=0;renderCoachHelp();}
-function renderCoachHelp(){const m=alternativeHelp(currentProject(),helpIndex++);if(!m)return;put("studio-method",m.title);put("studio-explanation",m.prompt);coachUsed=true;}
+function renderCoachHelp(){emitNox("studio","help");const m=alternativeHelp(currentProject(),helpIndex++);if(!m)return;put("studio-method",m.title);put("studio-explanation",m.prompt);coachUsed=true;}
 
 const tracksById=Object.fromEntries(tracks.map(t=>[t.id,t]));
 const genericGuide={
@@ -233,6 +235,7 @@ function closeMilestone(){
  const dialog=$("milestone-dialog");if(dialog.open)dialog.close();
 }
 function renderProject(){
+ emitNox("studio","studio");
  $("studio-guided").open=false;$("studio-reference").open=false;
  hideCoach();coachUsed=false;refreshSharedHistory();
  const p=currentProject(),w=workspace(),t=tracksById[p.track];
@@ -314,6 +317,7 @@ function showTests(results){
  return results.length>0&&count===results.length;
 }
 function stopExecution(){
+ emitNox("studio","code-stopped");
  ++request;
  if(abortRun){abortRun.abort();abortRun=null;}
  $("runner-frame").srcdoc="";
@@ -324,7 +328,7 @@ function stopExecution(){
 function setWorking(value,mode){
  working=value;
  $("btn-run").disabled=value;$("btn-test").disabled=value;$("btn-stop").disabled=!value;
- if(value)put("runtime-status",mode==="test"?"TESTS EN COURS":"EXÉCUTION");
+ if(value){put("runtime-status",mode==="test"?"TESTS EN COURS":"EXÉCUTION");emitNox("studio","code-running");}
 }
 function markVerified(manual=false){
  const p=currentProject();
@@ -337,7 +341,7 @@ async function execute(mode="run"){
  if(working)return;
  saveEditor();
  const p=currentProject(),w=workspace();
- if(p.track==="web"){updateWebPreview();return;}
+ if(p.track==="web"){updateWebPreview();emitNox("studio","code-finished");return;}
  if(!Object.hasOwn(w.files,p.entry)){
   showNotice("Le fichier d'entrée "+p.entry+" manque.",true);return;
  }
@@ -360,7 +364,7 @@ async function execute(mode="run"){
    if(id!==request)return;
    if(!result.ok){
     put("result-console",result.error||"Le compilateur ne répond pas.");
-    put("runtime-status","ÉCHEC RÉEL");showNotice("Erreur du compilateur WebAssembly : aucun résultat simulé.",true);return;
+    put("runtime-status","ÉCHEC RÉEL");showNotice("Erreur du compilateur WebAssembly : aucun résultat simulé.",true);emitNox("studio","code-unverified");return;
    }
    const firstError=result.results.find(r=>!r.ok);
    const first=firstError||result.results[0];
@@ -388,21 +392,22 @@ async function execute(mode="run"){
    if(checks.length){
     showTests(checks);
     const report=checkSuite(p.track,result,checks,p.checks?.length||0);
-    if(revision!==codeRevision){showNotice("Code modifié pendant le test : résultat antérieur, aucune validation.",true);return;}
+    if(revision!==codeRevision){showNotice("Code modifié pendant le test : résultat antérieur, aucune validation.",true);emitNox("studio","code-unverified");return;}
     if(report.status==="passed"||report.status==="failed"){const saved=observe(sharedStorage,p.id,{kind:"test",passed:report.status==="passed",assisted});refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");}
     if(report.status==="passed"){markVerified();showNotice("✓ Tous les tests réels ont réussi. Projet validé.");}
     else if(report.status==="failed"){showCoach(p,report);showNotice("Certains tests échouent. Observe les résultats et corrige le code.",true);}
     else showNotice("Test incomplet ou erreur d’exécution : aucune validation.",true);
+    emitNox("studio",testEvent(report.status));
    }else{
     $("check-results").replaceChildren(el("li","","Ce projet n'a pas de tests automatiques, ou l'exécution a échoué."));
-    put("checks-count","0 / 0");
+    put("checks-count","0 / 0");emitNox("studio","code-unverified");
    }
   }else{
    $("check-results").replaceChildren(el("li","","Exécution libre terminée. Clique sur « Tester » pour valider le projet."));
-   put("checks-count","—");
+   put("checks-count","—");emitNox("studio",result.ok&&(!result.results||result.results.every(r=>r.ok&&r.exitCode===0))?"code-finished":"code-unverified");
   }
  }catch(error){
-  if(id===request){put("result-console",String(error?.message||error));put("runtime-status","ERREUR D'ENVIRONNEMENT");showNotice("L'environnement d'exécution a échoué : rien n'a été simulé.",true);}
+  if(id===request){put("result-console",String(error?.message||error));put("runtime-status","ERREUR D'ENVIRONNEMENT");showNotice("L'environnement d'exécution a échoué : rien n'a été simulé.",true);emitNox("studio","code-unverified");}
  }finally{
   if(id===request){working=false;abortRun=null;$("btn-run").disabled=false;$("btn-test").disabled=false;$("btn-stop").disabled=true;}
  }
@@ -473,6 +478,7 @@ $("lesson-answer").addEventListener("click",()=>{
  const evaluation=checkUnderstanding(project.id,selectedAnswer);
  quizChecked=true;
  observe(sharedStorage,project.id,{kind:"prediction",passed:evaluation.correct});
+ emitNox("studio",predictionEvent(evaluation.correct));
  const feedbackBox=$("answer-feedback");
  feedbackBox.hidden=false;feedbackBox.classList.toggle("wrong",!evaluation.correct);
  feedbackBox.textContent=(evaluation.correct?"✓ Bien compris ! ":"Pas encore — retiens ceci : ")+evaluation.explanation;
@@ -539,6 +545,7 @@ $("btn-download").addEventListener("click",()=>{
  showNotice("Fichier "+name+" téléchargé.");
 });
 $("btn-hint").addEventListener("click",()=>{
+ emitNox("studio","help");
  const guide=currentProject().guide;
  hintLevel=Math.min(hintLevel+1,2);
  $("hint-output").hidden=false;
