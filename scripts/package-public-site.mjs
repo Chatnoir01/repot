@@ -7,6 +7,7 @@ const root=resolve(import.meta.dirname,".."),out=join(root,".release");
 const publicDirs=new Set(["assets","campus","academy-v4","academy","atelier","projets","laboratoire","technologies","a-propos","journal","contact","confidentialite"]);
 const rootFiles=new Set(["index.html","404.html","robots.txt","sitemap.xml","favicon.ico",".nojekyll","CNAME"]);
 const extensions=/\.(?:html|css|m?js|json|wasm|wat|c|h|svg|png|jpe?g|webp|ico|woff2?|txt|xml|md)$/i;
+const approvedBinaryAssets=new Set(["campus/mascot/nox-v28.glb"]);
 const tracked=execFileSync("git",["ls-files","-z"],{cwd:root,encoding:"utf8"}).split("\0").filter(Boolean);
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const manifest=[];
@@ -18,7 +19,7 @@ function copy(relative,source=join(root,relative)){
 }
 for(const path of tracked){
  if(path.startsWith("campus/universal/quarantine/"))continue;
- const dir=path.split("/")[0];if(rootFiles.has(path)||(publicDirs.has(dir)&&extensions.test(path)))copy(path);
+ const dir=path.split("/")[0];if(rootFiles.has(path)||approvedBinaryAssets.has(path)||(publicDirs.has(dir)&&extensions.test(path)))copy(path);
 }
 const compilerPins={"academy/compiler.wasm":"5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49","academy/assembler.wasm":"6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef","academy-v4/compiler.wasm":"5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49","academy-v4/assembler.wasm":"6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef"};
 for(const [path,expected] of Object.entries(compilerPins)){
@@ -41,7 +42,7 @@ for(const [path,pkg] of Object.entries(lock.packages||{})){
 }
 const noticeIndex="campus/labs/vendor-notices/index.json";
 const noticeBytes=Buffer.from(JSON.stringify(notices,null,2));writeFileSync(join(out,noticeIndex),noticeBytes);manifest.push({path:noticeIndex,bytes:noticeBytes.length,sha256:createHash("sha256").update(noticeBytes).digest("hex")});
-for(const required of ["index.html","campus/index.html","campus/labs/index.html","campus/universal/index.html","academy/index.html","academy-v4/index.html","atelier/index.html",bundle,"campus/labs/lucide-LICENSE.txt"])assert.ok(manifest.some(x=>x.path===required),"Missing public file: "+required);
+for(const required of ["index.html","campus/index.html","campus/labs/index.html","campus/universal/index.html","academy/index.html","academy-v4/index.html","atelier/index.html",bundle,"campus/labs/lucide-LICENSE.txt",...approvedBinaryAssets])assert.ok(manifest.some(x=>x.path===required),"Missing public file: "+required);
 assert.ok(!manifest.some(x=>x.path.startsWith("campus/universal/quarantine/")));
 writeFileSync(join(out,"release-manifest.json"),JSON.stringify({version:1,files:manifest.sort((a,b)=>a.path.localeCompare(b.path))},null,2));
 console.log("Prepared "+manifest.length+" public files and "+notices.length+" dependency notices (no deployment)");
