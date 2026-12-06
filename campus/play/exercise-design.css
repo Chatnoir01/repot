@@ -1,0 +1,79 @@
+/* Campus / Nox identity. One restrained accent, a quiet reading surface and an
+   editor-like code surface. The 3D renderer and learning engines are unchanged. */
+body:has(.play-home){
+ --nox-action:#a5e3bd;--nox-action-ink:#14291f;--nox-surface:#1d2527;
+ --nox-line:#43534e;--nox-text:#f2f5f3;--nox-subtle:#b9c9c2;
+ --campus-app-action:var(--nox-action);--campus-app-bg:#131a1b;--campus-app-panel:var(--nox-surface);--campus-app-stroke:#35423f;
+}
+body:has(.play-home) .campus-product-header{background:#192221}
+body:has(.play-home) .campus-product-header .campus-product-nav a[aria-current]{background:#293d34;color:var(--nox-action)}
+.play-home[data-screen=home] .home-feature:has(.nox-companion){background:linear-gradient(135deg,#23362e 0%,#1d2527 65%);border-color:#43574b}
+.play-home[data-screen=home] .home-overline{color:var(--nox-action)}
+.play-home[data-screen=home] .home-resume{background:var(--nox-action);border-color:var(--nox-action);color:var(--nox-action-ink);box-shadow:none}
+.play-home[data-screen=mission] .play-arena{background:var(--nox-surface);border-color:var(--nox-line);padding:clamp(14px,3vw,32px)}
+.play-home .play-arena :is(#play-quick,#play-adventure){max-width:780px;margin-inline:auto;min-width:0}
+.play-home .play-arena :is(#play-question,#adventure-title){font-size:clamp(1.45rem,3vw,2rem);line-height:1.25;color:var(--nox-text);margin:16px 0 12px}
+.play-home .play-arena :is(.round-mode,.play-arena-head,.adventure-head){color:var(--nox-subtle)}
+.play-home .play-arena .mission-objective{color:var(--nox-subtle);background:#283530;border-color:var(--nox-line)}
+.play-home .play-arena :is(#play-code,#adventure-body>pre,.play-editor){background:#101818;color:#e6f3e9;border:1px solid #52625a;border-radius:12px;padding:16px;font-size:clamp(.83rem,1.7vw,.98rem);line-height:1.65;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+.play-home .play-arena .play-editor{white-space:pre;overflow:auto;min-height:180px;resize:vertical}
+.play-home .play-arena .play-code-label{color:var(--nox-subtle);line-height:1.55}
+.play-home .play-arena :is(.play-options,.course-check-options){display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.play-home .play-arena .play-option{display:grid;grid-template-columns:32px minmax(0,1fr) 22px;align-items:center;gap:12px;min-height:58px;padding:10px 12px;background:#26312e;color:var(--nox-text);border:1px solid #50635b;border-bottom-width:2px;border-radius:12px;font-size:.94rem;font-weight:650;text-align:left;box-shadow:none;transform:none}
+.play-home .play-arena .play-option-letter{display:grid;place-items:center;width:32px;height:32px;background:#36463e;color:#dcebe1;border:1px solid #56675e;border-radius:8px;font-size:.82rem}
+.play-home .play-arena .play-option-text{min-width:0;overflow-wrap:anywhere}
+.play-home .play-arena .play-option-verdict{width:20px;height:20px;border:1px solid #82948a;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:800}
+.play-home .play-arena .play-option[aria-pressed=true]{background:#334b3d;border-color:var(--nox-action)}
+.play-home .play-arena .play-option[aria-pressed=true] .play-option-verdict{background:var(--nox-action);border-color:var(--nox-action);box-shadow:inset 0 0 0 4px #334b3d}
+.play-home .play-arena .play-option[data-result=correct]{background:#244438;border-color:#8bd1a7;color:#e5f9e9}
+.play-home .play-arena .play-option[data-result=incorrect]{background:#472e2e;border-color:#e3a4a0;color:#ffedea}
+.play-home .play-arena .play-option[data-result] .play-option-verdict{box-shadow:none;background:transparent;color:inherit;border-color:currentColor}
+.play-home .play-arena .play-option[data-result=correct] .play-option-verdict::after{content:"✓"}
+.play-home .play-arena .play-option[data-result=incorrect] .play-option-verdict::after{content:"×"}
+.play-home .play-arena .play-option:not(:disabled):hover{border-color:var(--nox-action);transform:none}
+.play-home .play-arena .play-option:focus-visible,.play-home .play-arena button:focus-visible{outline:3px solid var(--nox-action);outline-offset:3px}
+.play-home .play-arena :is(.play-primary,[data-reader-primary=true],[data-course-continue]){background:var(--nox-action);color:var(--nox-action-ink);border:1px solid var(--nox-action);border-bottom:3px solid #64a77e;min-height:50px;border-radius:12px;box-shadow:none;font-weight:780}
+.play-home .play-arena .play-primary:disabled{background:#35443d;border-color:#4b5d53;color:#acbbb1;opacity:1}
+.play-home .play-arena .play-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.play-home .play-arena .play-actions>.play-primary{flex:1 1 100%}
+.play-home .play-arena .play-quiet{color:#d0e2d6;border-color:#56695f;min-height:44px}
+.play-home .play-arena .play-round-meter{accent-color:var(--nox-action)}
+.play-home .play-arena .play-round-meter::-webkit-progress-value{background:var(--nox-action)}
+.play-home .play-arena .play-round-meter::-moz-progress-bar{background:var(--nox-action)}
+.play-home .play-arena .adventure-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;margin:16px 0 20px;list-style:none}
+.play-home .play-arena .adventure-stage{display:flex;flex-direction:column;align-items:center;gap:5px;background:#25322d;border:1px solid #46574e;border-radius:12px;padding:10px 4px;min-width:0;text-align:center;font-size:.76rem;line-height:1.3;color:var(--nox-subtle)}
+.play-home .play-arena .adventure-stage .stage-number{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#354740;color:#e4eee6;font-weight:800}
+.play-home .play-arena .adventure-stage[data-stage=active]{border-color:var(--nox-action);background:#32493b;color:var(--nox-text)}
+.play-home .play-arena .adventure-stage[data-stage=active] .stage-number{background:var(--nox-action);color:var(--nox-action-ink)}
+.play-home .play-arena .adventure-stage[data-stage=done] .stage-number{background:#325644;color:#c5f1d4}
+.play-home .play-arena .stage-label{overflow-wrap:anywhere}
+.play-home .play-arena .play-order-line{background:#18221e;border:1px solid #4b5f54;border-radius:10px}
+.play-home .play-arena .play-order-line code{color:#e1efe5;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.play-home .play-arena :is(.puzzle-grip,.play-move){background:#35453c;border:1px solid #617268;color:#edf6ef}
+.play-home .play-arena .puzzle-grip[aria-pressed=true]{background:var(--nox-action);color:var(--nox-action-ink)}
+.play-home .play-arena :is(.puzzle-selected,.puzzle-drop){outline-color:var(--nox-action)}
+.play-home .play-arena .puzzle-status{color:var(--nox-subtle)}
+.play-home .play-arena #adventure-body>.play-primary{width:100%;margin:10px 0 6px}
+.play-home .play-arena .play-feedback{white-space:pre-wrap;overflow-wrap:anywhere;padding:13px 13px 13px 55px;position:relative;border-radius:12px;line-height:1.55;margin:14px 0 10px}
+.play-home .play-arena .play-feedback::before{content:"";position:absolute;top:12px;left:11px;width:36px;height:36px;background:url("../nox/brand.svg") center/contain no-repeat}
+.play-home .play-arena .play-feedback[data-result=correct]{background:#254334;color:#e4f8e9;border:1px solid #659b78}
+.play-home .play-arena .play-feedback[data-result=incorrect]{background:#442e2e;color:#ffe9e6;border:1px solid #ad7773}
+.play-home .play-arena .play-feedback[data-result=pending]{background:#263530;color:#e3eee6;border:1px solid #61776a}
+.play-home .play-arena .play-reward{background:#2d4537;color:#d1f0da;border-color:#609775}
+.play-home .play-arena .play-course .course-block{background:#27332f;border-color:#4d6156}
+.play-home .play-arena .play-course .course-eyebrow,.play-home .play-arena .play-course .course-active-method{color:var(--nox-action)}
+.play-home .play-arena .play-course .course-page-meter::-webkit-progress-value{background:var(--nox-action)}
+.play-home .play-arena .play-course .course-page-meter::-moz-progress-bar{background:var(--nox-action)}
+.play-home .play-arena .play-tutor{border-color:#52645a}
+.play-home .play-arena .play-tutor button{background:#293831;color:#dcece0;border-color:#54695d}
+.play-home .play-arena .play-tutor button:focus-visible{outline-color:var(--nox-action)}
+@media(max-width:420px){
+ .play-home .play-arena .play-option{gap:8px;padding:10px;grid-template-columns:28px minmax(0,1fr) 22px}
+ .play-home .play-arena .play-option-letter{width:28px;height:28px}
+ .play-home .play-arena .play-order-line{grid-template-columns:44px minmax(0,1fr) 44px 44px}
+ .play-home .play-arena .adventure-stage{font-size:.7rem}
+}
+@media(prefers-reduced-motion:reduce){.play-home .play-arena *{animation:none!important;transition:none!important}}
+/* Reset legacy step-chip typography now that each step has two semantic parts. */
+.play-home .play-arena .adventure-stage .stage-label{padding:0;background:transparent;color:inherit;border-radius:0;font-size:inherit}
+.play-home .play-arena .adventure-stage .stage-number{padding:0;font-size:.82rem}

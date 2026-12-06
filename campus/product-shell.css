@@ -53,3 +53,7 @@ body:has(.play-home) .campus-product-name small,body:has(.play-home) .campus-pro
 body:has(.play-home) .campus-product-mark{background:#292e35;color:#79a9ff}
 body:has(.play-home) .campus-product-nav a[aria-current],body:has(.play-home) .campus-product-nav a:hover,body:has(.play-home) .campus-explore[open]>summary,body:has(.play-home) .campus-explore:has(a[aria-current])>summary{background:#292e35;color:#79a9ff}
 body:has(.play-home) .campus-explore-menu{background:#191c20;border-color:#626a75}
+
+/* Recognizable Nox mark: single local vector across every Campus header. */
+.campus-product-header .campus-product-mark:has(img){background:transparent;padding:0;flex:0 0 40px;border:0;overflow:visible}
+.campus-product-header .campus-product-mark img{display:block;width:40px;height:40px;object-fit:contain}

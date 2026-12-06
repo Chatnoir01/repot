@@ -1,3 +1,4 @@
+import {paintChoice,markChoice} from "./exercise-choice.mjs";
 import {formativeQuestion,formativeResult,createFormativeMemory} from "./formative-check.mjs";
 import {levelLabel} from "../learning-engine/activity-levels.mjs";
 import {courseFor} from "./course.mjs";
@@ -36,8 +37,8 @@ export function mountCourse(root,id,{onContinue=()=>{},onSwitch=()=>{},initial=0
    const choices=el("div","course-check-options");choices.setAttribute("role","group");choices.setAttribute("aria-label","Choisir une réponse");
    for(const [i,option] of q.options.entries()){
     const b=button(option,"play-option",()=>{formativeMemory.choose(teacher,i,q);draw();host.querySelector('[data-check-choice="'+i+'"]')?.focus({preventScroll:true});});
-    b.dataset.checkChoice=String(i);b.setAttribute("aria-pressed",String(record.choice===i));b.disabled=record.checked;
-    if(record.checked&&i===q.correct)b.dataset.result="correct";else if(record.checked&&i===record.choice)b.dataset.result="incorrect";
+    paintChoice(b,i,option);b.dataset.checkChoice=String(i);b.setAttribute("aria-pressed",String(record.choice===i));b.disabled=record.checked;
+    if(record.checked&&i===q.correct)markChoice(b,"correct");else if(record.checked&&i===record.choice)markChoice(b,"incorrect");
     choices.append(b);
    }
    host.append(choices);
