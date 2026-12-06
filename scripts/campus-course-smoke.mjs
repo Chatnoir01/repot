@@ -1,0 +1,42 @@
+import {chromium} from "playwright";
+import {spawn} from "node:child_process";
+import assert from "node:assert/strict";
+import {mkdir} from "node:fs/promises";
+import {formativeQuestion} from "../campus/play/formative-check.mjs";
+const base="http://127.0.0.1:8799/campus/",server=spawn("python3",["-m","http.server","8799","--bind","127.0.0.1"],{stdio:"ignore"});
+let browser;
+try{
+ for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
+ browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
+ await mkdir("design-screenshots",{recursive:true});
+ for(const [width,id] of [[320,"f14"],[390,"python-total"],[820,"sql-stock"],[1440,"web-cards"],[390,"js-first"]]){
+  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(base+"?lesson="+id+"#play-arena");
+  const root=page.locator("#play-course"),outline=root.locator(".course-outline"),check=root.locator(".course-checkpoint");
+  await root.locator(".course-title").waitFor();
+  const snapshot=()=>page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>/learning-observations|play-v|play-review/.test(k)).map(k=>[k,localStorage.getItem(k)])));
+  const before=await snapshot(),fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"overflow at "+width+" "+id);
+  await fit();
+  const jump=async label=>{await outline.locator("summary").click();await outline.getByRole("button",{name:new RegExp(label)}).click();};
+  await jump("Comment raisonner");
+  assert.equal(await root.locator(".course-reasoning-method").count(),1);assert.equal(await root.locator(".course-reasoning-trap").count(),1);
+  await page.screenshot({path:"design-screenshots/reasoning-v8-"+id+"-"+width+".png",fullPage:true});
+  await jump("À toi de réfléchir");
+  let q=formativeQuestion(id,0);
+  assert.equal(await check.locator(".course-check-feedback").count(),0);assert.ok(await check.locator("[data-course-check]").isDisabled());
+  await check.locator('[data-check-choice="'+((q.correct+1)%3)+'"]').click();await check.locator("[data-course-check]").click();
+  assert.equal(await check.locator(".course-check-feedback").getAttribute("data-correct"),"false");
+  await root.locator(".course-page-nav").getByRole("button",{name:"← Précédent",exact:true}).click();
+  await root.locator(".course-page-nav").getByRole("button",{name:"Suivant →",exact:true}).click();
+  assert.equal(await check.locator(".course-check-feedback").getAttribute("data-correct"),"false");
+  await check.locator("[data-course-check-next]").click();assert.equal(await check.locator(".course-check-feedback").count(),0);q=formativeQuestion(id,0,1);
+  await check.locator('[data-check-choice="'+q.correct+'"]').click();await check.locator("[data-course-check]").click();
+  assert.equal(await check.locator(".course-check-feedback").getAttribute("data-correct"),"true");await fit();
+  assert.deepEqual(await snapshot(),before);
+  await page.screenshot({path:"design-screenshots/checkpoint-v8-"+id+"-"+width+".png",fullPage:true});
+  await root.getByRole("button",{name:"Observer et manipuler"}).click();assert.equal(await root.locator(".visual-lab").evaluate(e=>e.open),true);await fit();
+  await root.locator("[data-course-continue]").click();assert.equal(await page.locator("#play-quiz").isVisible(),true);assert.deepEqual(await snapshot(),before);
+  assert.deepEqual(errors,[]);await page.close();
+ }
+ console.log("PASS course reader: reasoning, wrong/right formative checks, retained response, new variant, visual labs, quiz transition, no progression across five languages and four widths");
+}finally{await browser?.close();server.kill();}
