@@ -4,7 +4,8 @@ import {position} from "./course-navigation.mjs";
 export function formativeQuestion(id,approach,attempt=0){
  const count=generatedCount(id);
  if(!count)return null;
- const seed=(17+position(approach,5)*47+position(attempt,count)*31)%count;
+ const salt=[...id].reduce((n,ch)=>(n*31+ch.charCodeAt(0))%count,0);
+ const seed=(salt+17+position(approach,5)*47+position(attempt,count)*31)%count;
  return generatedPractice(id,seed);
 }
 export function formativeResult(question,choice){

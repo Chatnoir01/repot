@@ -39,3 +39,7 @@ test("formative state is isolated, rejects invalid answers, preserves a checked 
  assert.equal(m.get(1).checked,true);
  assert.equal(formativeResult(q,3),null);
 });
+test("initial checkpoint answers do not all occupy the same choice across activities",()=>{
+ const positions=new Set(directory().map(row=>formativeQuestion(row.id,0).correct));
+ assert.equal(positions.size,3);
+});
