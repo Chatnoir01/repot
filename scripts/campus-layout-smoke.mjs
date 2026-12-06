@@ -17,7 +17,10 @@ try{
   await course.waitFor();
   assert.ok((await course.boundingBox()).y<450,"lesson heading must be above the fold");
   assert.ok((await p.locator("#nox-companion").boundingBox()).y>(await course.boundingBox()).y,"Nox follows rather than precedes course");
+  await p.locator(".campus-explore>summary").click();
+  assert.equal(await p.locator(".campus-explore").evaluate(e=>e.open),true);
   await p.locator('.campus-product-nav a[href="#path-title"]').click();
+  assert.equal(await p.locator(".campus-explore").evaluate(e=>e.open),false,"main navigation closes the resources overlay");
   const route=p.locator(".skill-route");
   await route.waitFor();
   const nodes=route.locator(".skill-node");const first=await nodes.nth(0).getAttribute("data-map-id"),second=await nodes.nth(1).getAttribute("data-map-id");
