@@ -1,4 +1,5 @@
-import {levelFor,levelLabel} from "../learning-engine/activity-levels.mjs";
+import {levelLabel} from "../learning-engine/activity-levels.mjs";
+import {discoveryFor,skillLabel} from "../learning-engine/activity-discovery.mjs";
 import {lessons,modules} from "../fondations/curriculum.mjs";
 import {trainingLessons} from "../fondations/training.mjs";
 import {stockProject,projectStage} from "../fondations/stock-project.mjs";
@@ -11,10 +12,10 @@ export function directory(){
  const rows=[...lessons.map(l=>({id:l.id,language:"c",title:l.title,description:l.goal,group:modules.find(m=>m.id===l.module)?.subtitle||"Fondations",type:"Leçon · exercice"})),...trainingLessons.map(l=>({id:l.id,language:"c",title:l.title,description:l.goal,group:projectStage(l.id)?stockProject.title:"Défis facultatifs",type:projectStage(l.id)?"Étape "+projectStage(l.id).index+" · tests":"Défi · tests"})),...projects.map(p=>({id:p.id,language:p.track,title:p.title,description:p.description,group:"Projets pratiques",type:p.track==="web"?"Projet · aperçu":"Projet · tests"})),...practiceList().map(p=>({id:p.id,language:p.language,title:p.title,description:p.concept,group:"Exercices pratiques",type:"Exercice · test"}))];
  const expected=new Set(activities().map(a=>a.id));
  if(rows.length!==expected.size||new Set(rows.map(r=>r.id)).size!==rows.length||rows.some(r=>!expected.has(r.id)))throw Error("Répertoire incohérent");
- return rows.map(r=>({...r,level:levelFor(r.id),href:activityHref(r.id,"subpage")}));
+ return rows.map(r=>({...r,...discoveryFor(r.id),href:activityHref(r.id,"subpage")}));
 }
 export function searchDirectory(rows,language="",query=""){
  const normalize=v=>String(v||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
  const terms=normalize(query).trim().slice(0,200).split(/\s+/).filter(Boolean);
- return rows.filter(r=>(!language||r.language===language)&&terms.every(t=>normalize([r.title,r.description,r.group,r.type,levelLabel(r.level),languages.find(l=>l.id===r.language)?.title].join(" ")).includes(t)));
+ return rows.filter(r=>(!language||r.language===language)&&terms.every(t=>normalize([r.title,r.description,r.group,r.type,skillLabel(r.skill),levelLabel(r.level),languages.find(l=>l.id===r.language)?.title].join(" ")).includes(t)));
 }

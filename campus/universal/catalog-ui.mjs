@@ -1,4 +1,5 @@
-import {levelLabel} from "../learning-engine/activity-levels.mjs";
+import {skills,skillLabel,studyModes,modeCounts,discoveryHref} from "../learning-engine/activity-discovery.mjs";
+import {levels,levelLabel} from "../learning-engine/activity-levels.mjs";
 import {objectiveFor} from "../play/mission-objectives.mjs";
 import {searchLanguages,language} from "./languages.mjs";
 import {destinationFor,filterReferences,upstreamURL} from "./catalog-routing.mjs";
@@ -20,35 +21,72 @@ $("exercise-query").addEventListener("input",()=>renderReferences(true));$("exer
 const nativeRows=orderNative(nativeDirectory()),storage=browserStorage();
 let history=readHistory(storage),nativeLimit=PAGE_SIZE;
 const nativeLabels=new Map(nativeLanguages.map(l=>[l.id,l]));
+const filterFields={"native-query":"q","native-language":"lang","native-level":"level","native-skill":"skill","native-status":"status"};
+const modesRoot=$("native-modes"),modeButtons=new Map();
+let selectedMode="";
 for(const l of nativeLanguages){const option=el("option",l.title);option.value=l.id;$("native-language").append(option);}
+for(const s of skills){const option=el("option",s.label);option.value=s.id;$("native-skill").append(option);}
+const allMode={id:"",label:"Toutes",description:"Retrouve toutes les activités Campus, classées par difficulté."};
+for(const m of [allMode,...studyModes]){
+ const button=el("button");button.type="button";button.dataset.mode=m.id;
+ const name=el("strong",m.label),count=el("span");count.className="mode-count";
+ button.append(name,count);button.addEventListener("click",()=>{selectedMode=m.id;resetNative();});
+ modeButtons.set(m.id,{button,count});modesRoot.append(button);
+}
+function restoreFilters(){
+ const params=new URLSearchParams(location.search);
+ selectedMode=studyModes.some(m=>m.id===params.get("mode"))?params.get("mode"):"";
+ for(const [id,key] of Object.entries(filterFields)){
+  const control=$(id),value=params.get(key)||"";
+  control.value=control.tagName==="SELECT"&&![...control.options].some(o=>o.value===value)?"":value.slice(0,200);
+ }
+}
+function saveFilters(){
+ const url=new URL(location.href);
+ for(const [id,key] of Object.entries(filterFields)){$(id).value?url.searchParams.set(key,$(id).value):url.searchParams.delete(key);}
+ selectedMode?url.searchParams.set("mode",selectedMode):url.searchParams.delete("mode");
+ try{window.history.replaceState(window.history.state,"",url);}catch{}
+}
+function filters(){return {language:$("native-language").value,query:$("native-query").value,status:$("native-status").value,level:$("native-level").value,skill:$("native-skill").value};}
 function renderNative(){
  const summary=overview(history);
  $("shared-overview").textContent=activities().length+" activités · "+summary.passed+" dernier(s) test(s) réussi(s) · "+summary.retry+" à retravailler · "+summary.practised+" pratique(s) déclarée(s) · "+summary.previous+" à revérifier · "+summary.new+" sans résultat enregistré.";
- const filtered=filterNative(nativeRows,id=>activityState(history,id).status,{language:$("native-language").value,query:$("native-query").value,status:$("native-status").value,level:$("native-level").value});
+ const stateFor=id=>activityState(history,id).status,base=filterNative(nativeRows,stateFor,filters()),counts=modeCounts(base);
+ for(const [id,{button,count}] of modeButtons){button.setAttribute("aria-pressed",String(id===selectedMode));count.textContent=String(id?counts[id]:base.length);}
+ const mode=studyModes.find(m=>m.id===selectedMode)||allMode;
+ $("native-mode-description").textContent=mode.description;
+ const filtered=selectedMode?base.filter(r=>r.modes.includes(selectedMode)):base;
  const page=nativePage(filtered,nativeLimit),root=$("local-exercises");
  $("native-count").textContent=page.total?String(page.rows.length)+" / "+page.total+" activités affichées":"Aucune activité ne correspond à ces filtres.";
+ $("native-empty").hidden=!!page.total;
  root.replaceChildren();
  for(const r of page.rows){
-  const li=el("li"),a=el("a","Ouvrir l’activité →");a.href=r.href;a.setAttribute("aria-label","Ouvrir : "+r.title);li.dataset.language=r.language;li.dataset.activity=r.id;li.dataset.level=r.level;
+  const li=el("li"),a=el("a",(mode.action||"Ouvrir l’activité")+" →");a.href=discoveryHref(r,selectedMode);a.setAttribute("aria-label",(mode.action||"Ouvrir")+" : "+r.title);li.dataset.language=r.language;li.dataset.activity=r.id;li.dataset.level=r.level;li.dataset.skill=r.skill;
   const lang=nativeLabels.get(r.language),mark=el("span",lang?.mark||r.language);mark.className="practice-mark";mark.setAttribute("aria-hidden","true");
-  const meta=el("span",(lang?.title||r.language)+" · "+r.type);meta.className="practice-meta";
-  const desc=el("p",r.description);desc.className="native-description";
+  const head=el("div");head.className="native-card-head";
+  const copy=el("div"),meta=el("span",(lang?.title||r.language)+" · "+skillLabel(r.skill));meta.className="practice-meta";
+  copy.append(meta,el("strong",r.title));head.append(mark,copy);
   const stamp=el("span",stateLabel(r.status));stamp.className="practice-observation";stamp.dataset.state=r.status;
   const badges=el("div");badges.className="native-badges";
-  const difficulty=el("span",levelLabel(r.level));difficulty.className="native-level";difficulty.dataset.level=r.level;badges.append(difficulty,stamp);
+  const difficulty=el("span","N"+(levels.findIndex(l=>l.id===r.level)+1)+" · "+levelLabel(r.level));difficulty.className="native-level";difficulty.dataset.level=r.level;badges.append(difficulty,stamp);
   const objective=objectiveFor(r.id),goal=el("p",objective.objectives[0]);goal.className="native-goal";
-  li.append(mark,el("strong",r.title),meta,desc,badges,goal,a);root.append(li);
+  const proof=el("small",r.validation==="manual"?"Aperçu · validation manuelle":"Tests de code disponibles");proof.className="native-proof";
+  const pending=r.prerequisites.filter(id=>!["passed","practised"].includes(stateFor(id)));
+  if(pending.length){const prereq=el("small","Notions conseillées : "+pending.map(id=>nativeRows.find(x=>x.id===id)?.title||id).join(" · ")+". Accès libre.");prereq.className="native-prereq";li.append(head,badges,goal,proof,prereq,a);}
+  else li.append(head,badges,goal,proof,a);
+  root.append(li);
  }
  $("native-more").hidden=!page.hasMore;
- $("native-clear").disabled=!["native-query","native-language","native-level","native-status"].some(id=>$(id).value);
+ $("native-clear").disabled=!selectedMode&&!Object.keys(filterFields).some(id=>$(id).value);
 }
-function resetNative(){nativeLimit=PAGE_SIZE;renderNative();}
+function resetNative(){nativeLimit=PAGE_SIZE;saveFilters();renderNative();}
 $("native-query").addEventListener("input",resetNative);
-for(const id of ["native-language","native-status","native-level"])$(id).addEventListener("change",resetNative);
-$("native-clear").addEventListener("click",()=>{for(const id of ["native-query","native-language","native-level","native-status"])$(id).value="";resetNative();$("native-query").focus();});
+for(const id of ["native-language","native-status","native-level","native-skill"])$(id).addEventListener("change",resetNative);
+$("native-clear").addEventListener("click",()=>{selectedMode="";for(const id of Object.keys(filterFields))$(id).value="";resetNative();$("native-query").focus();});
 $("native-more").addEventListener("click",()=>{const previous=nativeLimit;nativeLimit+=PAGE_SIZE;renderNative();$("local-exercises").children[previous]?.querySelector("a")?.focus({preventScroll:true});});
-window.addEventListener("pageshow",()=>{history=readHistory(storage);renderNative();});
-renderNative();
+window.addEventListener("pageshow",()=>{history=readHistory(storage);restoreFilters();renderNative();});
+window.addEventListener("popstate",()=>{restoreFilters();nativeLimit=PAGE_SIZE;renderNative();});
+restoreFilters();renderNative();
 
 import {applicationList,activityHref,topicNames} from "../learning-engine/universal-applications.mjs";
 const directory=$("application-directory");directory.querySelector("summary").textContent="Explorer les "+activities().length+" applications concrètes";function renderApplicationDirectory(){const root=$("application-topics");if(root.childElementCount)return;const entries=applicationList();for(const [topic,title] of Object.entries(topicNames)){const section=el("section"),list=el("ul");section.append(el("h3",title));for(const a of entries.filter(x=>x.topic===topic)){const li=el("li"),link=el("a",a.title+" · "+a.language.toUpperCase());link.href=activityHref(a.id,"subpage");li.append(link,el("span",a.description));list.append(li);}section.append(list);root.append(section);}}

@@ -2,8 +2,8 @@ import {activityOrder,levels,prerequisitesFor} from "../learning-engine/activity
 import {searchDirectory} from "../essentiel/directory.mjs";
 export const PAGE_SIZE=12;
 export const statuses=Object.freeze(["new","retry","passed","practised","previous"]);
-export function filterNative(rows,stateFor,{language="",query="",status="",level=""}={}){
- return searchDirectory(rows,language,query).map(row=>({...row,status:stateFor(row.id)})).filter(row=>(!status||row.status===status)&&(!level||row.level===level));
+export function filterNative(rows,stateFor,{language="",query="",status="",level="",skill="",mode=""}={}){
+ return searchDirectory(rows,language,query).map(row=>({...row,status:stateFor(row.id)})).filter(row=>(!status||row.status===status)&&(!level||row.level===level)&&(!skill||row.skill===skill)&&(!mode||row.modes?.includes(mode)));
 }
 export function nativePage(rows,limit=PAGE_SIZE){
  const count=Number.isSafeInteger(limit)&&limit>0?limit:PAGE_SIZE;
