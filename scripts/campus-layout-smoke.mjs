@@ -9,7 +9,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"]});
  mkdirSync("design-screenshots",{recursive:true});
  for(const width of [320,390,820,1440]){
-  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});const errors=[];p.on("pageerror",e=>errors.push(e.message));const fit=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"overflow "+width);
+  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});const errors=[];p.on("pageerror",e=>errors.push(e.message));const fit=async()=>{const result=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll("body *")].map(e=>({name:e.tagName+"."+String(e.className?.baseVal??e.className),x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).filter(e=>e.w>0&&(e.right>innerWidth+2||e.x< -2)).slice(0,20)}));assert.ok(result.width<=width+2,"overflow "+width+" "+JSON.stringify(result));};
   await p.goto(base);
   assert.ok((await p.locator("#nox-companion").boundingBox()).height<155,"Nox must not dominate home");
   await p.locator("#home-resume").click();
