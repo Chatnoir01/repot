@@ -1,0 +1,105 @@
+/* Campus V6 · one shared application shell, activity first, optional assistance afterwards.
+   This sheet is deliberately scoped to the Campus entry; the learning engines are untouched. */
+body:has(.play-home){--campus-app-bg:#14181e;--campus-app-panel:#1c222b;--campus-app-stroke:#333d49;--campus-app-text:#f3f5f8;--campus-app-dim:#bac4d1;--campus-app-action:#9cc4ff;background:var(--campus-app-bg);color:var(--campus-app-text);min-width:0;}
+body:has(.play-home) > main{max-width:none;min-width:0;background:var(--campus-app-bg);}
+body:has(.play-home) .campus-product-header{background:#191e25;border-color:var(--campus-app-stroke);}
+.campus-product-header .campus-product-nav>a>svg{width:21px;height:21px;flex:0 0 21px}
+.campus-product-header .campus-product-nav>a{gap:8px}
+body:has(.play-home) .campus-product-header .campus-product-nav a[aria-current]{background:#263a53;color:var(--campus-app-action)}
+@media(min-width:1080px){
+ body:has(.play-home) .campus-product-header{position:fixed;inset:0 auto 0 0;width:218px;min-height:100%;border-right:1px solid var(--campus-app-stroke);border-bottom:0;overflow:auto}
+ body:has(.play-home) .campus-product-bar{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:26px 18px;gap:34px}
+ body:has(.play-home) .campus-product-nav{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+ body:has(.play-home) .campus-product-nav>a,.campus-product-header .campus-explore>summary{justify-content:flex-start;padding:12px;min-height:49px}
+ body:has(.play-home) .campus-explore-menu{position:static;min-width:0;box-shadow:none;margin-top:6px}
+ body:has(.play-home)>main,body:has(.play-home)>.footer{margin-left:218px;width:calc(100% - 218px);max-width:none}
+}
+@media(max-width:1079px){
+ body:has(.play-home) .campus-product-bar{padding:10px 16px;min-height:64px}
+ body:has(.play-home) .campus-product-nav{width:auto;margin:0}
+}
+@media(max-width:700px){
+ body:has(.play-home){padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ body:has(.play-home) .campus-product-bar{flex-wrap:nowrap}
+ body:has(.play-home) .campus-product-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:#191e25;border-top:1px solid var(--campus-app-stroke);z-index:40;gap:2px;align-items:stretch}
+ body:has(.play-home) .campus-product-nav>a{display:flex;flex-direction:column;min-width:0;min-height:58px;padding:6px 1px;gap:4px;font-size:clamp(.57rem,2.4vw,.72rem);white-space:nowrap;overflow-wrap:normal;}
+ body:has(.play-home) .campus-product-nav>a>svg{width:20px;height:20px}
+ body:has(.play-home) .campus-explore{position:fixed;top:12px;right:12px;z-index:45}
+ body:has(.play-home) .campus-explore>summary{padding:8px 10px;font-size:.78rem;background:#252c36}
+ body:has(.play-home) .campus-explore-menu{right:0}
+}
+body:has(.play-home) .play-home{max-width:none;margin:0;background:var(--campus-app-bg);color:var(--campus-app-text);border:0;padding:clamp(14px,2.8vw,36px) clamp(12px,3vw,40px) 28px}
+.play-home[data-screen] .play-top{max-width:1000px;padding:0 0 12px;margin:0 auto 10px;background:transparent;color:var(--campus-app-text);border-color:var(--campus-app-stroke)}
+.play-home[data-screen] .play-top h1{font-size:clamp(1.45rem,3vw,2.15rem);color:var(--campus-app-text);margin:0 0 4px;letter-spacing:-.04em}
+.play-home[data-screen] .play-top p{color:var(--campus-app-dim);margin:0;font-size:.9rem}
+.play-home[data-screen] .play-top .play-kicker{color:var(--campus-app-action);font-size:.66rem;margin-bottom:5px}
+.play-home[data-screen] .play-grid{max-width:1000px;grid-template-columns:minmax(0,1000px);margin-inline:auto;background:transparent}
+.play-home[data-screen] .play-shortcuts{max-width:1000px;margin:0 auto 12px;border:0}
+.play-home[data-screen=mission] .play-top .play-hero-copy>p:not(.play-kicker){display:none}
+.play-home[data-screen=mission] .play-top .play-hero-meta{align-self:center}
+.play-home[data-screen=mission] .play-arena{background:#1c222b;border:1px solid var(--campus-app-stroke);border-radius:18px;box-shadow:none;padding:clamp(14px,2.5vw,26px)}
+.play-home .play-arena h2,.play-home .play-course .course-title{letter-spacing:-.035em}
+.play-home .play-arena .play-primary,.play-home .play-arena [data-reader-primary=true],.play-home .play-arena [data-course-continue]{background:#9cc4ff;color:#172639;border-color:#9cc4ff;box-shadow:none;border-radius:10px;font-weight:750}
+.play-home .play-arena .play-primary:disabled{opacity:.6}
+.play-home .play-arena .play-editor,.play-home .play-arena .play-code,.play-home .play-arena pre{background:#11161d;border-color:#455369;border-radius:10px}
+.play-home .play-arena .play-options{gap:9px}
+.play-home .play-arena .play-option{border-radius:10px}
+.play-home .play-arena .play-course{margin-top:12px}
+.play-home .play-arena .course-content{max-width:760px;margin-inline:auto}
+.play-home .play-arena .play-round-meter{accent-color:#9cc4ff}
+.play-home[data-screen=home] .campus-welcome{max-width:none}
+.play-home[data-screen=home] .home-feature:has(.nox-companion){grid-template-columns:minmax(0,1fr);gap:22px;padding:clamp(20px,3vw,32px);background:#1c222b;border-color:var(--campus-app-stroke)}
+.play-home[data-screen=home] .home-feature h2{font-size:clamp(1.55rem,3.3vw,2.45rem)}
+.play-home[data-screen=home] .home-feature-copy>p:not(.home-overline){margin-bottom:15px}
+#nox-home-slot .nox-companion,#nox-mission-slot .nox-companion,#nox-studio-slot .nox-companion{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"avatar copy actions";gap:9px;background:transparent;border:0;border-top:1px solid var(--campus-app-stroke);border-radius:0;padding:12px 0 0;}
+#nox-home-slot .nox-avatar,#nox-mission-slot .nox-avatar,#nox-studio-slot .nox-avatar{width:52px;height:60px;min-height:60px;max-height:60px;aspect-ratio:auto;background:transparent;align-self:center}
+.nox-companion .nox-kicker{display:none}
+.nox-companion .nox-title{font-size:.88rem}
+.nox-companion .nox-body{font-size:.77rem}
+.nox-companion .nox-actions{justify-content:flex-end}
+.nox-companion .nox-action{font-size:.72rem;min-height:44px}
+#nox-mission-slot{margin:18px 0 0}
+#nox-studio-slot{margin:10px 0}
+@media(max-width:600px){
+ #nox-home-slot .nox-companion,#nox-mission-slot .nox-companion,#nox-studio-slot .nox-companion{grid-template-columns:42px minmax(0,1fr);grid-template-areas:"avatar copy" "avatar actions";gap:3px 9px;padding-top:8px}
+ #nox-home-slot .nox-avatar,#nox-mission-slot .nox-avatar,#nox-studio-slot .nox-avatar{width:42px;height:49px;min-height:49px;max-height:49px}
+ .nox-companion .nox-actions{justify-content:flex-start}
+ .nox-companion .nox-copy .nox-body{font-size:.74rem;line-height:1.35}
+ .nox-companion .nox-copy .nox-title{margin:0}
+ .nox-companion [data-nox-status]{font-size:.69rem}
+ .play-home[data-screen=mission] .play-top{gap:6px}
+ .play-home[data-screen=mission] .play-top h1{font-size:1.4rem}
+}
+/* Map: readable light learning canvas with a dedicated animated lane. The moving avatar never covers a number or text. */
+.play-home[data-screen=route] .play-world-section,.play-home[data-screen=route] .play-path-section{border-radius:16px;box-shadow:none}
+.play-home[data-screen=route] .play-world-section{padding:clamp(12px,2vw,20px)}
+.play-home[data-screen=route] .play-worlds{gap:8px}
+.play-home[data-screen=route] .play-world-actions{gap:7px}
+.play-home[data-screen=route] .play-path-section{padding:clamp(12px,2.2vw,22px)}
+.play-home .skill-map{position:relative;border-radius:16px;overflow:clip}
+.play-home .skill-route{padding-left:64px;gap:11px}
+.play-home .skill-route::before{left:86px;border-left:3px solid var(--map-line)}
+.play-home .skill-node{min-height:65px}
+.play-home .skill-marker{width:44px;height:44px;box-shadow:0 3px 0 var(--map-line)}
+.play-home .skill-stage>.skill-detail{margin-left:22px;padding:10px 10px 14px}
+.play-home .skill-detail h3{display:none}
+.play-home .skill-detail>small{letter-spacing:.025em;line-height:1.35}
+#nox-route-slot{margin-top:12px}
+#nox-route-slot .nox-companion{display:flex;justify-content:space-between;align-items:center;background:#eef2f8;color:#172639;border:1px solid #d7dfeb;padding:8px 10px;border-radius:12px;gap:8px}
+#nox-route-slot .nox-title{color:#172639}
+#nox-route-slot .nox-body,#nox-route-slot [data-nox-status]{color:#465569}
+#nox-route-slot .nox-action{color:#22466f;border-color:#a7b8ce;background:#fff}
+#nox-route-slot .nox-avatar{display:none}
+#nox-map-traveler{position:absolute;width:54px;height:66px;z-index:3;pointer-events:none;will-change:transform}
+#nox-map-traveler .nox-avatar{display:block;width:54px;height:66px;min-height:0;background:transparent;overflow:visible}
+#nox-map-traveler .nox-avatar>img,#nox-map-traveler .nox-avatar>canvas{width:100%;height:100%;object-fit:contain}
+@media(max-width:450px){
+ .play-home .skill-map{padding:10px 7px}
+ .play-home .skill-route{padding-left:57px}
+ .play-home .skill-route::before{left:79px}
+ .play-home .skill-stage>.skill-detail{margin-left:-44px;padding:9px 8px}
+ .play-home .skill-node{gap:8px;padding-right:3px}
+ .play-home .skill-node-copy strong{font-size:.82rem}
+ #nox-route-slot .nox-companion{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){#nox-map-traveler{will-change:auto}}
