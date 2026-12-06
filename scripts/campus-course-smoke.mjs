@@ -14,6 +14,8 @@ try{
   await page.goto(base+"?lesson="+id+"#play-arena");
   const root=page.locator("#play-course"),outline=root.locator(".course-outline"),check=root.locator(".course-checkpoint");
   await root.locator(".course-title").waitFor();
+  assert.equal(await page.locator(".campus-product-mark img").evaluate(e=>e.complete&&e.naturalWidth>0),true);
+  assert.match(await page.locator('link[rel="icon"]').getAttribute("href"),/nox\/brand\.svg$/);
   const snapshot=()=>page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>/learning-observations|play-v|play-review/.test(k)).map(k=>[k,localStorage.getItem(k)])));
   const before=await snapshot(),fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"overflow at "+width+" "+id);
   await fit();
@@ -26,6 +28,8 @@ try{
   assert.equal(await check.locator(".course-check-feedback").count(),0);assert.ok(await check.locator("[data-course-check]").isDisabled());
   await check.locator('[data-check-choice="'+((q.correct+1)%3)+'"]').click();await check.locator("[data-course-check]").click();
   assert.equal(await check.locator(".course-check-feedback").getAttribute("data-correct"),"false");
+  assert.equal(await check.locator('[data-check-choice][data-result="incorrect"] .play-option-verdict').count(),1);
+  assert.equal(await check.locator('[data-check-choice][data-result="incorrect"]').getAttribute("aria-description"),"Réponse incorrecte");
   await root.locator(".course-page-nav").getByRole("button",{name:"← Précédent",exact:true}).click();
   await root.locator(".course-page-nav").getByRole("button",{name:"Suivant →",exact:true}).click();
   assert.equal(await check.locator(".course-check-feedback").getAttribute("data-correct"),"false");
@@ -36,6 +40,14 @@ try{
   await page.screenshot({path:"design-screenshots/checkpoint-v8-"+id+"-"+width+".png",fullPage:true});
   await root.getByRole("button",{name:"Observer et manipuler"}).click();assert.equal(await root.locator(".visual-lab").evaluate(e=>e.open),true);await fit();
   await root.locator("[data-course-continue]").click();assert.equal(await page.locator("#play-quiz").isVisible(),true);assert.deepEqual(await snapshot(),before);
+  assert.ok(await page.locator("#play-options .play-option-text").count()>1);
+  assert.equal(await page.locator("#play-options .play-option-verdict").count(),await page.locator("#play-options button").count());
+  const first=page.locator("#play-options button").first();await first.click();assert.equal(await first.getAttribute("aria-pressed"),"true");
+  assert.equal(await page.locator("#play-check").isEnabled(),true);
+  await fit();await page.screenshot({path:"design-screenshots/quiz-v9-"+id+"-"+width+".png",fullPage:true});
+  await page.locator("#play-check").click();assert.ok(await page.locator("#play-feedback").isVisible());
+  assert.equal(await page.locator("#play-options button[data-result=correct]").count(),1);
+  await fit();
   assert.deepEqual(errors,[]);await page.close();
  }
  console.log("PASS course reader: reasoning, wrong/right formative checks, retained response, new variant, visual labs, quiz transition, no progression across five languages and four widths");

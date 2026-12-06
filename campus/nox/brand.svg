@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="name">
+  <title id="name">Nox — Campus</title>
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="#182421" stroke="#38534a" stroke-width="2"/>
+  <path d="M12 31 12 11 27 20Q32 18 37 20L52 11 52 31Q57 48 45 54Q32 60 19 54Q7 48 12 31Z" fill="#323c3b" stroke="#8a9b95" stroke-width="1.5" stroke-linejoin="round"/>
+  <path d="m16 17 10 8-8 3Zm32 0-10 8 8 3Z" fill="#788781"/>
+  <path d="M15 33Q22 28 29 34L28 42Q20 46 15 40ZM49 33Q42 28 35 34L36 42Q44 46 49 40Z" fill="#9ce3b7" stroke="#0d1715" stroke-width="2"/>
+  <path d="M23 33v8m18-8v8" stroke="#172a23" stroke-width="3" stroke-linecap="round"/>
+  <path d="M29 36h6M13 34l-3-2m41 2 3-2" fill="none" stroke="#a5b4ae" stroke-width="2" stroke-linecap="round"/>
+  <path d="m29 46 3 2 3-2m-3 2v2m-5 1 5 2 5-2" fill="none" stroke="#b7c4be" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
