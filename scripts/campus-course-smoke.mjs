@@ -19,6 +19,10 @@ try{
   const snapshot=()=>page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>/learning-observations|play-v|play-review/.test(k)).map(k=>[k,localStorage.getItem(k)])));
   const before=await snapshot(),fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"overflow at "+width+" "+id);
   await fit();
+  assert.ok(await root.locator(".course-content").evaluate(e=>
+   Boolean(e.compareDocumentPosition(e.parentElement.querySelector(".course-outline"))&Node.DOCUMENT_POSITION_FOLLOWING)));
+  const action=await root.locator("[data-reader-primary=true]").boundingBox();
+  assert.ok(action&&action.y+action.height<850,"primary lesson action below the initial view at "+width+" "+id);
   const jump=async label=>{await outline.locator("summary").click();await outline.getByRole("button",{name:new RegExp(label)}).click();};
   await jump("Comment raisonner");
   assert.equal(await root.locator(".course-reasoning-method").count(),1);assert.equal(await root.locator(".course-reasoning-trap").count(),1);
