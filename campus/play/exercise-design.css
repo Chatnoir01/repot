@@ -77,3 +77,17 @@ body:has(.play-home) .campus-product-header .campus-product-nav a[aria-current]{
 /* Reset legacy step-chip typography now that each step has two semantic parts. */
 .play-home .play-arena .adventure-stage .stage-label{padding:0;background:transparent;color:inherit;border-radius:0;font-size:inherit}
 .play-home .play-arena .adventure-stage .stage-number{padding:0;font-size:.82rem}
+
+/* A mission lands on the explanation, not on the button that skips past it. */
+#play-quick :is(#play-question,.course-title,#play-feedback){scroll-margin-top:clamp(72px,12vh,104px)}
+#play-quick #play-feedback{min-height:64px}
+#play-quick #play-feedback strong{display:block;font-size:1.04rem;line-height:1.35}
+#play-quick #play-feedback p{margin:4px 0 0}
+#play-quick #play-feedback:focus-visible{outline:2px solid #c9afff;outline-offset:3px}
+#play-quiz[data-phase=result] #play-check{background:#d0baff;border-color:#d0baff;border-bottom-color:#9774d2;color:#29203a}
+#play-quiz[data-phase=result] :is(#play-transfer,#play-open){flex:1 1 175px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+@media(max-width:600px){
+ #play-quiz[data-phase=answer] .play-actions{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #play-quiz[data-phase=answer] #play-skip{min-width:76px}
+ #play-quiz[data-phase=result] :is(#play-transfer,#play-open){flex-basis:0;min-width:calc((100% - 9px)/2);line-height:1.25}
+}

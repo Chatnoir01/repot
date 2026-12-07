@@ -48,6 +48,18 @@ try{
   await page.locator("#play-check").click();assert.ok(await page.locator("#play-feedback").isVisible());
   assert.equal(await page.locator("#play-options button[data-result=correct]").count(),1);
   await fit();
+  const feedback=page.locator("#play-feedback");
+  assert.equal(await feedback.evaluate(e=>document.activeElement===e),true,"the explanation, not Next, receives focus");
+  assert.equal(await feedback.locator("strong").textContent().then(Boolean),true);
+  assert.equal(await page.locator("#play-quiz").getAttribute("data-phase"),"result");
+  const frame=await feedback.boundingBox();
+  assert.ok(frame.y>=0&&frame.y<600,"the verdict must start in the first phone viewport");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator("#play-check").evaluate(e=>document.activeElement===e),true,"Next follows the verdict in keyboard order");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("#play-quiz").getAttribute("data-phase"),"summary");
+  assert.equal(await page.locator("#play-question").evaluate(e=>document.activeElement===e),true);
+
   assert.deepEqual(errors,[]);await page.close();
  }
  console.log("PASS course reader: reasoning, wrong/right formative checks, retained response, new variant, visual labs, quiz transition, no progression across five languages and four widths");
