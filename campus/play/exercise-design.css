@@ -91,3 +91,8 @@ body:has(.play-home) .campus-product-header .campus-product-nav a[aria-current]{
  #play-quiz[data-phase=answer] #play-skip{min-width:76px}
  #play-quiz[data-phase=result] :is(#play-transfer,#play-open){flex-basis:0;min-width:calc((100% - 9px)/2);line-height:1.25}
 }
+
+/* The first program has one prominent action; the full course stays available. */
+.play-home #home-first-c[hidden]{display:none}
+.play-home #home-first-c:not([hidden]){background:#d9bdff;color:#281336;border-color:#d9bdff;text-decoration:none}
+.play-home #home-first-c:not([hidden])+#home-resume{background:transparent;color:var(--nox-text);border-color:transparent;text-decoration:underline;box-shadow:none;padding-inline:9px}

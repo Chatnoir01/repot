@@ -15,6 +15,7 @@ on:
       - 'scripts/campus-layout-smoke.mjs'
       - 'scripts/campus-exercise-smoke.mjs'
       - 'scripts/campus-course-smoke.mjs'
+      - 'scripts/first-c-smoke.mjs'
       - 'scripts/shared-learning-smoke.mjs'
       - 'scripts/application-graph-smoke.mjs'
       - 'scripts/verify-application-examples.mjs'
@@ -64,11 +65,6 @@ jobs:
       - run: node scripts/verify-reviewed-python.mjs
       - run: node scripts/application-graph-smoke.mjs
       - run: node scripts/essential-smoke.mjs
-      - uses: actions/upload-artifact@v4
-        with:
-          name: devlab-design-screenshots
-          path: design-screenshots/
-          if-no-files-found: error
       - name: Fetch and verify the C runtime
         run: |
           curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/compiler.wasm -o academy-v4/compiler.wasm
@@ -79,6 +75,12 @@ jobs:
           cp academy-v4/compiler.wasm academy/compiler.wasm
           cp academy-v4/assembler.wasm academy/assembler.wasm
       - run: node scripts/c-challenge-smoke.mjs
+      - run: node scripts/first-c-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: devlab-design-screenshots
+          path: design-screenshots/
+          if-no-files-found: error
       - run: node scripts/package-public-site.mjs
       - name: Verify C runtime in the packaged site
         run: |

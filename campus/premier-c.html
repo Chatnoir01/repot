@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton premier message en C | Campus</title>
+<meta name="description" content="Exécute ton premier programme C, change son message et vérifie le résultat avec Nox.">
+<link rel="icon" href="nox/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="play/first-c.css">
+<script type="module" src="play/first-c.mjs"></script>
+</head>
+<body>
+<header class="top">
+ <a href="./" class="brand"><img src="nox/brand.svg" width="32" height="32" alt="">Campus <small>DEV/LAB</small></a>
+ <a href="./">Quitter la leçon</a>
+</header>
+<main>
+ <section class="lesson" aria-labelledby="first-c-title">
+  <ol class="steps" aria-label="Progression de la leçon">
+   <li data-step="observe" aria-current="step">1 · Observer</li><li data-step="try">2 · Modifier</li><li data-step="done">3 · Réussir</li>
+  </ol>
+  <h1 id="first-c-title">Fais parler ton code.</h1>
+  <p class="lead" id="first-c-goal">Exécute ce programme C. <code>printf</code> envoie le texte entre guillemets au terminal.</p>
+  <div class="workbench">
+   <div class="editor">
+    <label for="first-c-code">main.c <span>LANGAGE C</span></label>
+    <textarea id="first-c-code" aria-describedby="first-c-goal" rows="5" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" maxlength="4000" wrap="off">#include &lt;stdio.h&gt;
+int main(void) {
+    printf("Bonjour !\n");
+    return 0;
+}</textarea>
+    <div class="actions">
+     <button id="first-c-run" class="primary" type="button" disabled><span aria-hidden="true">&#9654;&#65038;</span> Exécuter</button>
+     <button id="first-c-test" class="primary" type="button" hidden>Vérifier mon code</button>
+     <button id="first-c-stop" type="button" hidden>Arrêter</button>
+    </div>
+   </div>
+   <div class="console"><div class="console-heading">Terminal <span>C · exécution réelle</span></div>
+    <pre id="first-c-output" aria-label="Sortie du programme" aria-live="polite">La sortie s’affichera ici.</pre>
+   </div>
+  </div>
+  <div class="coach">
+   <img src="nox/brand.svg" width="38" height="38" alt="">
+   <div><strong>Nox</strong><p id="first-c-coach" role="status">Observe ce que le programme affiche, puis change le message.</p></div>
+  </div>
+  <div id="first-c-challenge" class="next" hidden><button class="primary" id="first-c-try" type="button">À moi de modifier →</button></div>
+  <div id="first-c-next" class="next" hidden><a class="primary" href="./?lesson=f02#play-arena">Continuer avec deux lignes →</a></div>
+  <details id="first-c-help">
+   <summary>Expliquer autrement</summary>
+   <p>Imagine un panneau qui ne montre que ce qu’on lui envoie : <code>printf</code> lui indique le message. Tout ce qui est entre les guillemets peut changer, mais garde les guillemets, les parenthèses et le point-virgule. <code>\n</code> termine la ligne.</p>
+  </details>
+  <a class="reader" href="./?lesson=f01#play-arena">Ouvrir le cours détaillé</a>
+  <noscript>Active JavaScript pour compiler ton programme directement dans le navigateur.</noscript>
+ </section>
+</main>
+</body>
+</html>
