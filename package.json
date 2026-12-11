@@ -1,0 +1,16 @@
+{
+  "name": "devlab-campus",
+  "version": "11.0.0",
+  "private": true,
+  "description": "Campus DEV/LAB : portfolio, parcours pedagogiques et ateliers verifies.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "syntax": "node scripts/check-syntax.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "verify": "node scripts/verify.mjs",
+    "check": "npm run syntax && npm test && npm run verify",
+    "build:editor": "npm --prefix editor-build run build"
+  }
+}

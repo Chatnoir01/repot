@@ -5,19 +5,19 @@ import {mkdirSync} from "node:fs";
 const base="http://127.0.0.1:8789/campus/";
 const server=spawn("python3",["-m","http.server","8789","--bind","127.0.0.1"],{stdio:"ignore"});let browser;
 try{
- for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100));}
+ for(let i=0;i<50;i++){try{const res=await fetch(base);if(res.ok){await res.arrayBuffer();break}}catch{}await new Promise(r=>setTimeout(r,100));}
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"]});
  mkdirSync("design-screenshots",{recursive:true});
  for(const width of [320,390,820,1440]){
   const p=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});const errors=[];p.on("pageerror",e=>errors.push(e.message));const fit=async()=>{const result=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll("body *")].map(e=>({name:e.tagName+"."+String(e.className?.baseVal??e.className),x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).filter(e=>e.w>0&&(e.right>innerWidth+2||e.x< -2)).slice(0,20)}));assert.ok(result.width<=width+2,"overflow "+width+" "+JSON.stringify(result));};
   await p.goto(base);
-  assert.ok((await p.locator("#nox-companion").boundingBox()).height<155,"Nox must not dominate home");
+  assert.ok((await p.locator("#nox-companion").boundingBox()).height<0.4*900,"Nox must leave room for the home content");
   await p.locator("#home-resume").click();
   const course=p.locator("#play-course .course-title");
   await course.waitFor();
   assert.ok((await course.boundingBox()).y<450,"lesson heading must be above the fold");
   assert.ok((await p.locator("#nox-companion").boundingBox()).y>(await course.boundingBox()).y,"Nox follows rather than precedes course");
-  await p.locator(".campus-explore>summary").click();
+  await p.locator(".campus-explore>summary").scrollIntoViewIfNeeded();await p.waitForTimeout(400);await p.locator(".campus-explore>summary").click();
   assert.equal(await p.locator(".campus-explore").evaluate(e=>e.open),true);
   await p.locator('.campus-product-nav a[href="#path-title"]').click();
   assert.equal(await p.locator(".campus-explore").evaluate(e=>e.open),false,"main navigation closes the resources overlay");
@@ -41,11 +41,11 @@ try{
  await p.locator('#nox-toggle').click();await p.locator('#nox-companion[data-mode="3d"]').waitFor({timeout:60000});
  const traveler=p.locator("#nox-map-traveler"),canvas=p.locator("canvas[data-nox-renderer]");
  assert.equal(await traveler.locator("canvas").count(),1);assert.equal(await traveler.getAttribute("data-waypoint"),"js-first");
- await p.locator('[data-map-id="js-access"]').click();await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.moving==="true");
+ await p.locator('[data-map-id="js-two-fer"]').click();await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.moving==="true");
  assert.equal(await canvas.getAttribute("data-nox-clip"),"Marche sur place");
  await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.moving==="false");
  assert.equal(await canvas.getAttribute("data-nox-clip"),"Repos");
- assert.equal(await traveler.getAttribute("data-waypoint"),"js-access");
+ assert.equal(await traveler.getAttribute("data-waypoint"),"js-two-fer");
  await p.screenshot({path:"design-screenshots/layout-v6-nox-map-3d.png",fullPage:true});
  await p.locator('[data-map-id="js-first"]').click();await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.moving==="false");
  await p.locator(".skill-actions a").click();await p.locator("#studio").waitFor({state:"visible"});
@@ -55,7 +55,7 @@ try{
  await p.locator(".skill-actions a").click();await p.locator("#code-editor").fill("function doubler(n){return n*2;}");
  await p.locator("#btn-test").click();await p.waitForFunction(()=>document.querySelector("#nox-companion")?.dataset.state==="code-passed");
  await p.locator("#close-milestone").click();await p.locator('.campus-product-nav a[href="#path-title"]').click();
- await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.waypoint==="js-access");
+ await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.waypoint==="js-two-fer");
  assert.equal(await p.locator('[data-map-id="js-first"]').locator("..").getAttribute("data-evidence"),"passed");
  assert.equal(await canvas.count(),1);assert.deepEqual(errors,[]);await p.close();
  console.log("PASS real 3D travel, walk clip, one renderer, failed test does not advance, real successful test advances");

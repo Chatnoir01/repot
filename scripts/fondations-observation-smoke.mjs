@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const server=spawn("python3",["-m","http.server","8767","--bind","127.0.0.1","--directory","."],{stdio:"ignore"});
 let browser;
 const errors=[],url="http://127.0.0.1:8767/campus/fondations/";
-async function ready(){for(let i=0;i<60;i++){try{if((await fetch(url)).ok)return;}catch{}await new Promise(r=>setTimeout(r,200));}throw Error("No server");}
+async function ready(){for(let i=0;i<60;i++){try{const res=await fetch(url);if(res.ok){await res.arrayBuffer();return;}}catch{}await new Promise(r=>setTimeout(r,200));}throw Error("No server");}
 async function waitText(p,id,t,ms=45000){await p.waitForFunction(({id,t})=>document.getElementById(id)?.textContent?.trim()===t,{id,t},{timeout:ms});}
 try{
  await ready();

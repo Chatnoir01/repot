@@ -7,7 +7,7 @@ import {mkdirSync} from "node:fs";
 const base="http://127.0.0.1:8799/campus/";
 const server=spawn("python3",["-m","http.server","8799","--bind","127.0.0.1"],{stdio:"ignore"});let browser;
 try{
- for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break}catch{}await new Promise(r=>setTimeout(r,100))}
+ for(let i=0;i<50;i++){try{const res=await fetch(base);if(res.ok){await res.arrayBuffer();break}}catch{}await new Promise(r=>setTimeout(r,100))}
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"]});
  mkdirSync("design-screenshots",{recursive:true});
  const q=missions.find(q=>q.id==="python-hello");

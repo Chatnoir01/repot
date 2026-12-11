@@ -1,6 +1,7 @@
 node_modules/
 .tools/
 .release/
+design-screenshots/
 
 # Build outputs — regenerate with: npm run --prefix editor-build build
 campus/labs/editor.bundle.mjs

@@ -6,7 +6,7 @@ import {directory} from "../campus/essentiel/directory.mjs";
 const base="http://127.0.0.1:8798/campus/",server=spawn("python3",["-m","http.server","8798","--bind","127.0.0.1"],{stdio:"ignore"});
 let browser;
 try{
- for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
+ for(let i=0;i<50;i++){try{const res=await fetch(base);if(res.ok){await res.arrayBuffer();break;}}catch{}await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  await mkdir("design-screenshots",{recursive:true});
  for(const width of [320,390,820,1440]){
@@ -20,8 +20,9 @@ try{
   assert.equal(await page.locator('#native-modes [data-mode=""] .mode-count').textContent(),String(directory().length));
   await page.locator("#native-skill").selectOption("loops");
   await page.locator("#native-level").selectOption("practice");
-  assert.deepEqual((await rows.evaluateAll(rs=>rs.map(r=>r.dataset.activity))).sort(),["f14","f15","f23","f24"]);
-  assert.equal(await page.locator('#native-modes [data-mode="code"] .mode-count').textContent(),"4");
+  const loopsPractice=directory().filter(x=>x.skill==="loops"&&x.level==="practice");
+  assert.deepEqual((await rows.evaluateAll(rs=>rs.map(r=>r.dataset.activity))).sort(),loopsPractice.map(x=>x.id).sort());
+  assert.equal(await page.locator('#native-modes [data-mode="code"] .mode-count').textContent(),String(loopsPractice.filter(x=>x.modes.includes("code")).length));
   await page.locator('#native-modes [data-mode="course"]').click();
   await fit();
   await page.screenshot({path:"design-screenshots/exercises-v7-"+width+".png",fullPage:true});

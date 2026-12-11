@@ -4,6 +4,8 @@ on:
     branches: [main]
   pull_request:
     paths:
+      - 'package.json'
+      - 'scripts/check-syntax.mjs'
       - 'campus/**'
       - 'scripts/verify-c-challenges.mjs'
       - 'scripts/c-challenge-smoke.mjs'
@@ -33,20 +35,26 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   browser:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - uses: actions/setup-python@v5
+          cache: 'npm'
+          cache-dependency-path: editor-build/package-lock.json
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - run: node scripts/check-syntax.mjs
       - run: npm install --no-save --no-audit --no-fund playwright@1.56.1
       - run: node --test tests/practice-schema.test.mjs tests/practice.test.mjs tests/practice-tutor.test.mjs tests/orchestrator.test.mjs tests/universal-applications.test.mjs
       - run: node --test tests/essential-directory.test.mjs tests/course-map.test.mjs
@@ -70,7 +78,7 @@ jobs:
       - run: node scripts/verify-reviewed-python.mjs
       - run: node scripts/application-graph-smoke.mjs
       - run: node scripts/essential-smoke.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: devlab-design-screenshots
           path: design-screenshots/
@@ -90,13 +98,13 @@ jobs:
         run: |
           cd .release
           node ../scripts/verify-packaged-runtime.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: devlab-tested-static-site
           path: .release/
           include-hidden-files: true
           if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: codemirror-browser-bundle
           path: |

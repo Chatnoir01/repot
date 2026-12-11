@@ -9,7 +9,7 @@ const errors=[];
 const uri="http://127.0.0.1:8766/campus/fondations/";
 async function ready(){
  for(let i=0;i<50;i++){
-  try{const r=await fetch(uri);if(r.ok)return;}catch{}
+  try{const r=await fetch(uri);if(r.ok){await r.arrayBuffer();return;}}catch{}
   await new Promise(resolve=>setTimeout(resolve,200));
  }
  throw Error("HTTP server unavailable");

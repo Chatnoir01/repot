@@ -7,7 +7,7 @@ const failures=[];
 const base="http://127.0.0.1:8765/campus/";
 async function ready(){
  for(let i=0;i<40;i++){
-  try{const res=await fetch(base);if(res.ok)return;}catch{}
+  try{const res=await fetch(base);if(res.ok){await res.arrayBuffer();return;}}catch{}
   await new Promise(r=>setTimeout(r,250));
  }
  throw Error("Local HTTP server failed to start");

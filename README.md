@@ -14,9 +14,12 @@ HTML sémantique, CSS et JavaScript minimal, sans dépendances de compilation. L
 
 ## Vérifier
 ```sh
-node --test tests/*.test.mjs
-node scripts/verify.mjs
+npm run check        # syntaxe, tests et liens
+npm run test         # suite de tests seule
+npm run verify       # liens, métadonnées et secrets connus
+npm run build:editor # reconstruit les bundles CodeMirror et Nox
 ```
+Les scénarios navigateur (`node scripts/*-smoke.mjs`) nécessitent Playwright et Chrome, comme dans GitHub Actions.
 
 ## Consulter localement
 Ouvrir `index.html` dans un navigateur ; certains navigateurs nécessitent un serveur HTTP pour tester tous les liens. Exemple : `python -m http.server 8000`.

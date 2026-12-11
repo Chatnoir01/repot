@@ -7,7 +7,7 @@ import {projectMap} from "../campus/catalog.mjs";
 import {lessons as academyLessons} from "../academy-v4/curriculum.mjs";
 const base="http://127.0.0.1:8789/campus/",server=spawn("python3",["-m","http.server","8789","--bind","127.0.0.1"],{stdio:"ignore"});let browser;
 try{
- for(let i=0;i<60;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
+ for(let i=0;i<60;i++){try{const res=await fetch(base);if(res.ok){await res.arrayBuffer();break;}}catch{}await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"}),errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.goto(base);await p.locator('.campus-product-nav a[href="#play-progress-title"]').click();await p.locator("#play-pilot").click();await p.locator("#adventure-course [data-course-continue]").click();await p.locator('[data-choice="1"]').click();await p.locator("#adventure-check").click();assert.equal(await p.locator("#play-xp").textContent(),"0 XP");await p.locator('[data-choice="0"]').click();await p.locator("#adventure-check").click();assert.equal(await p.locator("#play-xp").textContent(),"20 XP");await p.locator("#adventure-check").click();

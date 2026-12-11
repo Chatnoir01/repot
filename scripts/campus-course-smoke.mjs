@@ -6,7 +6,7 @@ import {formativeQuestion} from "../campus/play/formative-check.mjs";
 const base="http://127.0.0.1:8799/campus/",server=spawn("python3",["-m","http.server","8799","--bind","127.0.0.1"],{stdio:"ignore"});
 let browser;
 try{
- for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
+ for(let i=0;i<50;i++){try{const res=await fetch(base);if(res.ok){await res.arrayBuffer();break;}}catch{}await new Promise(r=>setTimeout(r,200));}
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  await mkdir("design-screenshots",{recursive:true});
  for(const [width,id] of [[320,"f14"],[390,"python-total"],[820,"sql-stock"],[1440,"web-cards"],[390,"js-first"]]){

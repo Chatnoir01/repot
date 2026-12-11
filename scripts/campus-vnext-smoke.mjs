@@ -7,7 +7,7 @@ const base="http://127.0.0.1:8795/campus/";
 const server=spawn("python3",["-m","http.server","8795","--bind","127.0.0.1"],{stdio:"ignore"});
 let browser;
 try{
- for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,100));}
+ for(let i=0;i<50;i++){try{const res=await fetch(base);if(res.ok){await res.arrayBuffer();break;}}catch{}await new Promise(r=>setTimeout(r,100));}
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  for(const width of [320,390,820,1440]){
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
