@@ -77,3 +77,67 @@ body:has(.play-home) .campus-product-header .campus-product-nav a[aria-current]{
 /* Reset legacy step-chip typography now that each step has two semantic parts. */
 .play-home .play-arena .adventure-stage .stage-label{padding:0;background:transparent;color:inherit;border-radius:0;font-size:inherit}
 .play-home .play-arena .adventure-stage .stage-number{padding:0;font-size:.82rem}
+
+/* Guided lesson and quiz: context first, work in the middle, controls after it. */
+.play-home[data-screen=mission]:has(#play-quick:not([hidden])) .play-top{
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0;border:0
+}
+.play-home[data-screen=mission]:has(#play-quick:not([hidden])) .play-shortcuts{margin-bottom:8px}
+.play-home[data-screen=mission]:has(#play-quick:not([hidden])) .play-shortcuts button{
+ flex:0 1 auto;background:#24212c;color:#e8e0f3;border-color:#554765;font-size:.77rem
+}
+.play-home[data-screen=mission]:has(#play-quick:not([hidden])) .play-shortcuts button:disabled{color:#bfb5cd;border-color:#44394f}
+.play-home[data-screen=mission]:has(#play-quick:not([hidden])) .play-shortcuts #play-focus[aria-pressed=true]{background:#34236c;color:white;border-color:#34236c}
+.play-home[data-screen=mission] .play-arena:has(#play-quick:not([hidden])){
+ --nox-action:#d4c2ff;--nox-action-ink:#291a45;--nox-text:#f6f1ff;--nox-subtle:#cec3dd;
+ background:#211b2c;border-color:#493c5b
+}
+#play-quick>.round-mode{margin:0 0 4px;font-size:.69rem}
+#play-quick>.play-arena-head{gap:4px 10px;flex-wrap:wrap}
+#play-quick:has(#play-course:not([hidden]))>#play-round-meter{display:none}
+#play-quick #play-course{margin-top:12px}
+#play-quick #play-course .course-top{padding:0;border:0;margin:0 0 10px;gap:4px}
+#play-quick #play-course .course-eyebrow{display:none}
+#play-quick #play-course .course-goal{margin:0;line-height:1.45}
+#play-quick #play-course .course-progress{
+ grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;margin:0 0 12px
+}
+#play-quick #play-course .course-active-method{margin:0;color:#d4c2ff;overflow-wrap:anywhere}
+#play-quick #play-course .course-page-status{margin:0}
+#play-quick #play-course .course-progress>.course-page-meter{grid-column:1/-1}
+#play-quick #play-course .course-content{max-width:none;gap:12px;margin:0 0 12px}
+#play-quick #play-course .course-block{
+ background:#2c233a;border-color:#524365;padding:clamp(12px,2.4vw,20px);margin:0
+}
+#play-quick #play-course .course-block h3{margin:0 0 6px}
+#play-quick #play-course .course-block pre,
+#play-quick #play-code{background:#17121f;border-color:#514265}
+#play-quick #play-course .course-page-nav{margin-bottom:4px}
+#play-quick #play-course .course-page-nav [data-reader-primary=true],
+#play-quick #play-quiz .play-actions>.play-primary:not(:disabled){background:#d4c2ff;color:#291a45;border:1px solid #d4c2ff}
+#play-quick #play-course .course-page-nav [data-course-continue][data-reader-primary=false]{min-height:44px}
+#play-quick #play-course .course-inline-help{margin:4px 0 0}
+#play-quick #play-course .course-footer{margin:10px 0 0;gap:4px}
+#play-quick #play-course .course-outline,
+#play-quick #play-course .course-settings{width:100%;margin:0;padding:0;border:0;border-top:1px solid #524365;border-radius:0;background:transparent}
+#play-quick #play-course .course-outline summary{padding-inline:0;color:#d9cfea}
+#play-quick #play-course .course-outline-link{background:#2c233a;color:#f6f1ff}
+#play-quick #play-course .course-outline-link[aria-current=step]{border-color:#d4c2ff}
+#play-quick #play-quiz .mission-objective{background:transparent;border-color:#917ab0;color:#cec3dd}
+#play-quick #play-quiz .play-option:not([data-result]),
+#play-quick #play-course .course-check-options .play-option:not([data-result]){background:#2d2539;border-color:#665479}
+#play-quick #play-quiz .play-option-letter,
+#play-quick #play-course .course-check-options .play-option-letter{background:#3c3050;border-color:#665479;color:#eee4fc}
+#play-quick #play-quiz .play-option[aria-pressed=true]:not([data-result]),
+#play-quick #play-course .course-check-options .play-option[aria-pressed=true]:not([data-result]){background:#403154;border-color:#d4c2ff}
+#play-quick .play-option[aria-pressed=true]:not([data-result]) .play-option-verdict{box-shadow:inset 0 0 0 4px #403154}
+#play-quick #play-quiz .play-actions>.play-primary:disabled{background:#3b3149;color:#b9adc8;border-color:#625474;opacity:1}
+#play-quick #play-quiz .play-actions:has(#play-skip:not([hidden]))>.play-primary{flex:1 1 11rem}
+#play-quick #play-quiz .play-actions>.play-quiet{color:#e0d4ef;border-color:#6d5982}
+#play-quick #play-quiz .play-tutor{border-color:#524365}
+#play-quick #play-quiz .tutor-play-actions button{background:#332840;color:#e9dff5;border-color:#665479}
+@media(max-width:540px){
+ #play-quick #play-question{font-size:clamp(1.25rem,5vw,1.45rem);margin:9px 0 10px}
+ #play-quick #play-quiz .play-option{min-height:50px}
+ #play-quick #play-course .course-title{font-size:clamp(1.35rem,5.5vw,1.6rem)}
+}
