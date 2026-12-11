@@ -12,7 +12,7 @@ export const skills=freezeRows([
  {id:"functions",label:"Fonctions",concepts:["function-call"]},
  {id:"collections",label:"Tableaux et chaînes",concepts:["array-traversal","string-traversal"]},
  {id:"memory",label:"Pointeurs et mémoire",concepts:["pointer-read","pointer-write"]},
- {id:"data",label:"Requêtes et données",concepts:["query-filter","query-aggregate"]},
+ {id:"data",label:"Requêtes et données",concepts:["query-filter","query-aggregate","query-pattern"]},
  {id:"interfaces",label:"Interfaces web",concepts:["web-structure","web-layout"]},
  {id:"integration",label:"Assemblage de projet",concepts:["stock-project"]}
 ]);

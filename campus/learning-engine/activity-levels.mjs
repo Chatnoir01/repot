@@ -8,7 +8,7 @@ export const levels=Object.freeze([
 ]);
 const groups={
  intro:["f01","f02","f03","f04","f05","f06","f07","f08","f09","c-hello","js-first","python-hello","python-total","python-two-fer","sql-stock","web-hero"],
- practice:["f10","f11","f12","f13","f14","f15","f16","f17","f18","f19","f20","f21","f22","f23","f24","f25","f26","f27","f28","f29","f30","c-functions","c-budget","c-arrays","js-access","js-cart","js-scores","python-stock","python-leap","sql-total","web-cards","web-profile"],
+ practice:["f10","f11","f12","f13","f14","f15","f16","f17","f18","f19","f20","f21","f22","f23","f24","f25","f26","f27","f28","f29","f30","c-functions","c-budget","c-arrays","js-access","js-cart","js-scores","js-two-fer","js-reverse-string","js-leap","js-rain-drops","js-high-scores","js-darts","js-hamming","js-diff-squares","js-resistor-color","js-resistor-color-duo","js-pangram","js-collatz","python-stock","python-leap","python-raindrops","python-collatz","python-isogram","python-pangram","python-rna-transcription","python-acronym","python-bob","python-triangle","python-sum-of-multiples","python-matching-brackets","python-perfect-numbers","python-armstrong","python-hamming","python-difference-of-squares","python-anagram","sql-top","sql-total","sql-max","sql-range","sql-average","sql-count-low","sql-like","sql-in","sql-min","sql-out-of-stock","sql-between","sql-case","web-cards","web-profile"],
  advanced:["f31","f32","f33","f35","f36","f37","f38","f39","web-dashboard"]
 };
 const byId=new Map();

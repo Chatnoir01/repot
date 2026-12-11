@@ -610,5 +610,499 @@ export const complement=Object.freeze([
   ],
   1,
   "return donne 4 au calcul, puis 4 × 3 = 12."
+ ],
+ [
+  "python-raindrops",
+  "rules",
+  "def convert(n):\n    return 'Pling' if n % 3 == 0 else str(n)\nprint(convert(15))",
+  "Que va afficher ce programme ?",
+  [
+   "Pling",
+   "15",
+   "PlingPlang"
+  ],
+  0,
+  "15 est divisible par 3 : le premier if renvoie Pling. Un second if indépendant ajouterait Plang pour les multiples de 5."
+ ],
+ [
+  "sql-top",
+  "limit",
+  "SELECT nom, quantite\nFROM stock\nORDER BY quantite DESC\nLIMIT 2;",
+  "Quelles lignes sont renvoyées ?",
+  [
+   "Clavier puis Souris",
+   "Souris puis Clavier",
+   "Les trois produits"
+  ],
+  0,
+  "Le tri décroissant place Clavier (12) avant Souris (3), et LIMIT 2 écarte Ecran."
+ ],
+ [
+  "js-two-fer",
+  "new-context",
+  "function salut(nom = \"ami\") {\n  return \"Bonjour \" + nom;\n}\nconsole.log(salut(\"Lina\"));",
+  "Quel texte est affiché ?",
+  [
+   "Lina",
+   "ami",
+   "Bonjour Lina"
+  ],
+  2,
+  "L’argument fourni remplace la valeur par défaut et le préfixe reste identique."
+ ],
+ [
+  "js-reverse-string",
+  "inverse",
+  "function inverser(texte) {\n  return texte.split(\"\").reverse().join(\"\");\n}\nconsole.log(inverser(\"abc\"));",
+  "Que va afficher ce programme ?",
+  [
+   "abc",
+   "cba",
+   "abcabc"
+  ],
+  1,
+  "split sépare les caractères, reverse les inverse et join les recolle dans le nouvel ordre."
+ ],
+ [
+  "python-isogram",
+  "letters",
+  "def est_isogramme(mot):\n    return len(set(mot.lower())) == len(mot)\nprint(est_isogramme('abc'))",
+  "Que va afficher ce programme ?",
+  [
+   "True",
+   "False",
+   "abc"
+  ],
+  0,
+  "Les trois lettres de abc sont distinctes : l’ensemble et le mot ont la même longueur."
+ ],
+ [
+  "python-pangram",
+  "alphabet",
+  "print(set('abcdefghijklmnopqrstuvwxyz') <= set('abcdefghijklmnopqrstuvwxyz'))",
+  "Quel booléen est affiché ?",
+  [
+   "False",
+   "True",
+   "26"
+  ],
+  1,
+  "Un ensemble est toujours inclus dans lui-même : le test renvoie True."
+ ],
+ [
+  "python-rna-transcription",
+  "codon",
+  "print(''.join({'A': 'U', 'C': 'G', 'G': 'C', 'T': 'A'}[base] for base in 'GAT'))",
+  "Quel texte est affiché ?",
+  [
+   "CUA",
+   "AUC",
+   "GAT"
+  ],
+  0,
+  "G devient C, A devient U et T devient A : le résultat est CUA."
+ ],
+ [
+  "python-collatz",
+  "steps",
+  "n = 6\netapes = 0\nwhile n != 1:\n    n = n // 2 if n % 2 == 0 else 3 * n + 1\n    etapes += 1\nprint(etapes)",
+  "Combien d’étapes sont affichées ?",
+  [
+   "6",
+   "8",
+   "3"
+  ],
+  1,
+  "6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 : huit transformations."
+ ],
+ [
+  "sql-max",
+  "maximum",
+  "-- quantités présentes : 5, 9, 2\nSELECT MAX(quantite) FROM stock;",
+  "Quelle valeur renvoie cette requête ?",
+  [
+   "2",
+   "9",
+   "16"
+  ],
+  1,
+  "MAX sélectionne la plus grande valeur de la colonne, soit 9."
+ ],
+ [
+  "python-acronym",
+  "initials",
+  "def abrege(phrase):\n    mots = phrase.replace('-', ' ').split()\n    return ''.join(mot[0].upper() for mot in mots)\nprint(abrege('First In, First Out'))",
+  "Quel sigle est affiché ?",
+  [
+   "FIFO",
+   "FIO",
+   "FIFO,"
+  ],
+  0,
+  "La virgule reste attachée au mot mais seule sa première lettre est retenue : FIFO."
+ ],
+ [
+  "python-bob",
+  "tone",
+  "def repondre(phrase):\n    if phrase.isupper():\n        return 'fort'\n    return 'calme'\nprint(repondre('STOP'))",
+  "Que va afficher ce programme ?",
+  [
+   "fort",
+   "calme",
+   "STOP"
+  ],
+  0,
+  "STOP ne contient que des majuscules : isupper() est vrai et la fonction renvoie fort."
+ ],
+ [
+  "js-leap",
+  "century",
+  "function leap(annee) {\n  return annee % 4 === 0;\n}\nconsole.log(leap(1900));",
+  "Quel booléen affiche ce programme, et est-il correct ?",
+  [
+   "true, mais la règle est incomplète",
+   "false, la règle est correcte",
+   "true, la règle est correcte"
+  ],
+  0,
+  "1900 est divisible par 4, donc la fonction renvoie true. Pourtant 1900 n’est pas bissextile : l’exception des siècles manque."
+ ],
+ [
+  "js-rain-drops",
+  "cumul",
+  "function convert(n) {\n  let texte = \"\";\n  if (n % 3 === 0) texte += \"Pling\";\n  if (n % 5 === 0) texte += \"Plang\";\n  return texte || String(n);\n}\nconsole.log(convert(15));",
+  "Quel texte est affiché ?",
+  [
+   "Pling",
+   "PlingPlang",
+   "15"
+  ],
+  1,
+  "15 est divisible par 3 et par 5 : les deux sons s’ajoutent dans l’ordre, donnant PlingPlang."
+ ],
+ [
+  "sql-range",
+  "amplitude",
+  "-- quantités présentes : 2, 7, 11\nSELECT MAX(quantite) - MIN(quantite) FROM stock;",
+  "Quel résultat renvoie cette requête ?",
+  [
+   "7",
+   "9",
+   "11"
+  ],
+  1,
+  "Le maximum vaut 11 et le minimum vaut 2 : l’écart est 11 - 2 = 9."
+ ],
+ [
+  "sql-average",
+  "average",
+  "-- quantités présentes : 2, 4, 9\nSELECT AVG(quantite) FROM stock;",
+  "Quelle valeur renvoie cette requête ?",
+  [
+   "5",
+   "4",
+   "15"
+  ],
+  0,
+  "La somme vaut 2 + 4 + 9 = 15 pour trois lignes : AVG renvoie 15 / 3 = 5."
+ ],
+ [
+  "sql-count-low",
+  "counted",
+  "SELECT COUNT(*) FROM stock\nWHERE quantite < 5;\n-- quantités présentes : 0, 3, 12",
+  "Combien de lignes sont comptées ?",
+  [
+   "1",
+   "2",
+   "3"
+  ],
+  1,
+  "0 et 3 sont inférieures à 5 alors que 12 ne l’est pas : le comptage renvoie 2."
+ ],
+ [
+  "sql-like",
+  "pattern",
+  "-- noms présents : Clavier, Souris, Ecran\nSELECT nom FROM stock\nWHERE nom LIKE '%a%';",
+  "Quels noms sont renvoyés ?",
+  [
+   "Clavier et Ecran",
+   "Souris et Ecran",
+   "Aucun"
+  ],
+  0,
+  "Le motif %a% accepte des caractères avant et après la lettre a : Clavier et Ecran correspondent."
+ ],
+ [
+  "sql-in",
+  "listed",
+  "SELECT nom FROM stock\nWHERE nom IN ('Souris', 'Ecran')\nORDER BY nom;",
+  "Quel nom est renvoyé en premier ?",
+  [
+   "Ecran",
+   "Souris",
+   "Clavier"
+  ],
+  0,
+  "La liste exclut Clavier et le tri par nom place Ecran avant Souris."
+ ],
+ [
+  "js-high-scores",
+  "podium",
+  "function highest(scores) {\n  return Math.max(...scores);\n}\nconsole.log(highest([3, 8, 5]));",
+  "Quelle valeur est affichée ?",
+  [
+   "3",
+   "8",
+   "5"
+  ],
+  1,
+  "Math.max renvoie la plus grande valeur, soit 8."
+ ],
+ [
+  "js-darts",
+  "ring",
+  "function ring(d) {\n  if (d <= 1) return 'centre';\n  if (d <= 5) return 'moyen';\n  return 'extérieur';\n}\nconsole.log(ring(5));",
+  "Que renvoie ring(5) ?",
+  [
+   "centre",
+   "moyen",
+   "extérieur"
+  ],
+  1,
+  "Le seuil 5 est inclus : ring(5) renvoie moyen."
+ ],
+ [
+  "js-hamming",
+  "one-difference",
+  "function hamming(a, b) {\n  let d = 0;\n  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) d++;\n  return d;\n}\nconsole.log(hamming('GAT', 'GCT'));",
+  "Quel nombre est affiché ?",
+  [
+   "0",
+   "1",
+   "3"
+  ],
+  1,
+  "Seul le deuxième caractère diffère : la distance vaut 1."
+ ],
+ [
+  "js-diff-squares",
+  "difference",
+  "function carre(n) {\n  return n * n;\n}\nconsole.log(carre(4) - carre(3));",
+  "Quel résultat est affiché ?",
+  [
+   "1",
+   "7",
+   "25"
+  ],
+  1,
+  "16 moins 9 donne 7 ; ce n’est pas le carré de la différence."
+ ],
+ [
+  "python-triangle",
+  "inequality",
+  "a, b, c = 4, 5, 9\nprint(a + b > c and a + c > b and b + c > a)",
+  "Que renvoie ce code ?",
+  [
+   "False",
+   "True",
+   "None"
+  ],
+  0,
+  "4 + 5 égale 9 : l’inégalité stricte échoue, le triangle aplati est refusé."
+ ],
+ [
+  "python-sum-of-multiples",
+  "doublon",
+  "total = 0\nfor n in range(1, 20):\n    if n % 3 == 0:\n        total += n\n    if n % 5 == 0:\n        total += n\nprint(total)",
+  "Quel total est affiché ?",
+  [
+   "78",
+   "93",
+   "108"
+  ],
+  1,
+  "Les deux ifs comptent 15 deux fois : 93 au lieu de 78."
+ ],
+ [
+  "python-matching-brackets",
+  "pile",
+  "def valide(texte):\n    pile = []\n    for c in texte:\n        if c in \"([{\":\n            pile.append(c)\n        elif c in \")]}\":\n            if not pile or pile.pop() != {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}[c]:\n                return False\n    return not pile\nprint(valide(\"([{}])\"))",
+  "Quel booléen est affiché ?",
+  [
+   "True",
+   "False",
+   "None"
+  ],
+  0,
+  "Chaque fermeture correspond au sommet de la pile et la pile finit vide : le texte est valide."
+ ],
+ [
+  "python-perfect-numbers",
+  "diviseurs",
+  "n = 8\ntotal = sum(d for d in range(1, n) if n % d == 0)\nprint(total)",
+  "Quelle somme de diviseurs propres est affichée ?",
+  [
+   "7",
+   "8",
+   "15"
+  ],
+  0,
+  "1 + 2 + 4 = 7 : 8 est déficient, car la somme reste inférieure au nombre."
+ ],
+ [
+  "sql-min",
+  "minimum",
+  "-- quantités présentes : 4, 0, 7\nSELECT MIN(quantite) FROM stock;",
+  "Quelle valeur renvoie cette requête ?",
+  [
+   "0",
+   "4",
+   "7"
+  ],
+  0,
+  "MIN retient la plus petite valeur de la colonne : 0 est bien une quantité réelle."
+ ],
+ [
+  "sql-out-of-stock",
+  "rupture",
+  "-- noms et quantités : Clavier 12, Souris 3, Ecran 0\nSELECT nom FROM stock\nWHERE quantite = 0;",
+  "Quel produit est renvoyé ?",
+  [
+   "Ecran",
+   "Souris",
+   "Clavier"
+  ],
+  0,
+  "L’égalité exacte ne retient que la ligne dont la quantité vaut 0 : Ecran."
+ ],
+ [
+  "sql-between",
+  "plage",
+  "-- quantités présentes : 0, 3, 12\nSELECT nom FROM stock\nWHERE quantite BETWEEN 1 AND 5;",
+  "Quel produit est renvoyé ?",
+  [
+   "Souris",
+   "Ecran",
+   "Clavier"
+  ],
+  0,
+  "La plage 1 à 5 inclut ses bornes : seule la quantité 3 est retenue."
+ ],
+ [
+  "sql-case",
+  "etiquette",
+  "-- quantité du produit : 3\nSELECT CASE WHEN quantite = 0 THEN 'rupture'\n            WHEN quantite < 5 THEN 'bas'\n            ELSE 'ok' END AS etat\nFROM stock;",
+  "Quelle étiquette est calculée ?",
+  [
+   "bas",
+   "rupture",
+   "ok"
+  ],
+  0,
+  "La quantité 3 n’est pas nulle mais reste sous 5 : la deuxième branche renvoie bas."
+ ],
+ [
+  "js-resistor-color",
+  "indices",
+  "const COULEURS = [\"noir\", \"marron\", \"rouge\", \"orange\", \"jaune\", \"vert\", \"bleu\", \"violet\", \"gris\", \"blanc\"];\nconsole.log(COULEURS.indexOf(\"bleu\"));",
+  "Quel indice est affiché ?",
+  [
+   "5",
+   "6",
+   "8"
+  ],
+  1,
+  "Le comptage part de noir en 0 : bleu occupe la sixième position, l’indice 6."
+ ],
+ [
+  "js-resistor-color-duo",
+  "dizaines",
+  "const COULEURS = [\"noir\", \"marron\", \"rouge\", \"orange\", \"jaune\", \"vert\", \"bleu\", \"violet\", \"gris\", \"blanc\"];\nfunction valeur(a, b) {\n  return COULEURS.indexOf(a) * 10 + COULEURS.indexOf(b);\n}\nconsole.log(valeur(\"jaune\", \"violet\"));",
+  "Quel nombre est affiché ?",
+  [
+   "47",
+   "74",
+   "11"
+  ],
+  0,
+  "Jaune vaut 4 et violet 7 : 10 × 4 + 7 = 47."
+ ],
+ [
+  "js-pangram",
+  "lettre-manquante",
+  "const texte = \"abcdefghijklmnopqrstuvwxy\";\nconsole.log([...\"abcdefghijklmnopqrstuvwxyz\"].every(c => texte.includes(c)));",
+  "Quel booléen est affiché ?",
+  [
+   "true",
+   "false",
+   "26"
+  ],
+  1,
+  "La lettre z manque à la fin de l’alphabet : la couverture échoue."
+ ],
+ [
+  "js-collatz",
+  "reduction",
+  "function etapes(n) {\n  let tours = 0;\n  while (n !== 1) {\n    n = n % 2 === 0 ? n / 2 : 3 * n + 1;\n    tours++;\n  }\n  return tours;\n}\nconsole.log(etapes(16));",
+  "Combien d’étapes sont comptées ?",
+  [
+   "3",
+   "4",
+   "16"
+  ],
+  1,
+  "16 → 8 → 4 → 2 → 1 : quatre transformations avant d’atteindre 1."
+ ],
+ [
+  "python-armstrong",
+  "puissance",
+  "n = 370\ntotal = sum(int(c) ** 3 for c in str(n))\nprint(total == n)",
+  "Quel booléen est affiché ?",
+  [
+   "True",
+   "False",
+   "370"
+  ],
+  0,
+  "27 + 343 + 0 = 370 : la somme des cubes égale le nombre."
+ ],
+ [
+  "python-hamming",
+  "positions",
+  "a, b = \"GAT\", \"GCT\"\nprint(sum(1 for x, y in zip(a, b) if x != y))",
+  "Quel nombre est affiché ?",
+  [
+   "1",
+   "3",
+   "0"
+  ],
+  0,
+  "Seule la deuxième position diffère : la distance vaut 1."
+ ],
+ [
+  "python-difference-of-squares",
+  "ecart",
+  "n = 3\nsomme = n * (n + 1) // 2\nprint(somme ** 2 - n * (n + 1) * (2 * n + 1) // 6)",
+  "Quel écart est affiché ?",
+  [
+   "22",
+   "36",
+   "14"
+  ],
+  0,
+  "Le carré de 1 + 2 + 3 vaut 36 et la somme des carrés vaut 14 : l’écart est 22."
+ ],
+ [
+  "python-anagram",
+  "lettres",
+  "mot, candidat = \"listen\", \"silent\"\nprint(sorted(mot) == sorted(candidat))",
+  "Quel booléen est affiché ?",
+  [
+   "True",
+   "False",
+   "None"
+  ],
+  0,
+  "Les deux mots partagent exactement les mêmes lettres triées."
  ]
 ].map(row=>Object.freeze(row)));

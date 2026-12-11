@@ -453,6 +453,16 @@ const rows=[
   "Définis une fonction qui ajoute des frais fixes, puis appelle-la avec trois montants."
  ],
  [
+  "js-two-fer",
+  [
+   "js-first"
+  ],
+  "Utiliser un paramètre avec valeur par défaut.",
+  "Construire une phrase à partir de ce paramètre.",
+  "Un argument fourni remplace la valeur par défaut ; le texte autour du nom reste identique.",
+  "Personnalise un message de commande pour deux clients, puis vérifie l’appel sans nom."
+ ],
+ [
   "js-access",
   [
    "js-first"
@@ -481,6 +491,16 @@ const rows=[
   "Vérifier toutes les frontières de classement.",
   "Une branche large placée avant une branche plus précise peut empêcher celle-ci d’être atteinte.",
   "Classe des températures en trois niveaux et teste les valeurs exactes des deux seuils."
+ ],
+ [
+  "js-reverse-string",
+  [
+   "js-cart"
+  ],
+  "Parcourir les caractères d’une chaîne.",
+  "Construire une nouvelle chaîne dans l’ordre inverse.",
+  "La chaîne vide doit rester vide ; inverser les caractères d’un texte n’est pas compter ses lettres.",
+  "Affiche un identifiant à l’envers dans un aperçu, puis compare un mot à son inversion."
  ],
  [
   "python-hello",
@@ -531,6 +551,66 @@ const rows=[
   "Conçois une table de cas pour 2028, 2100 et 2400 ; justifie chaque résultat avant d’écrire la condition."
  ],
  [
+  "python-raindrops",
+  [
+   "python-total"
+  ],
+  "Appliquer plusieurs règles de divisibilité dans un ordre fixe.",
+  "Construire un texte par concaténation progressive.",
+  "Chaque règle s’ajoute indépendamment : un nombre divisible par 3 et par 5 doit produire les deux sons, pas un seul.",
+  "Adapte les règles à des sons de 3, 5 et 7, puis prévois un nombre qui n’en déclenche aucun."
+ ],
+ [
+  "python-collatz",
+  [
+   "python-leap"
+  ],
+  "Répéter une transformation jusqu’à une condition d’arrêt.",
+  "Compter les itérations sans jamais bloquer la boucle.",
+  "Le cas 1 est déjà terminal : compter une étape de trop fausse tous les résultats.",
+  "Simule des réductions successives d’un nombre jusqu’à un seuil et compte chaque transformation."
+ ],
+ [
+  "python-isogram",
+  [
+   "python-raindrops"
+  ],
+  "Parcourir une chaîne caractère par caractère.",
+  "Mémoriser les lettres déjà vues pour détecter une répétition.",
+  "La casse et les traits d’union ne doivent pas créer de fausses répétitions.",
+  "Vérifie qu’un code court ne réutilise aucune lettre, puis compare deux mots proches."
+ ],
+ [
+  "python-pangram",
+  [
+   "python-isogram"
+  ],
+  "Comparer l’ensemble des lettres d’une phrase à un alphabet.",
+  "Décider si toutes les lettres requises sont présentes.",
+  "Une seule lettre absente suffit à rendre la phrase incomplète.",
+  "Contrôle qu’un texte d’entraînement contient toutes les voyelles, puis retire une lettre."
+ ],
+ [
+  "python-rna-transcription",
+  [
+   "python-isogram"
+  ],
+  "Associer chaque caractère à une valeur complémentaire.",
+  "Construire une nouvelle chaîne à partir d’un parcours.",
+  "Le sens de la correspondance compte : A devient U, mais U n’est pas une entrée du brin d’ADN.",
+  "Convertis une séquence de chiffres en lettres selon une table, puis vérifie la chaîne vide."
+ ],
+ [
+  "python-acronym",
+  [
+   "python-pangram"
+  ],
+  "Découper une phrase en mots selon plusieurs séparateurs.",
+  "Extraire et assembler les initiales de chaque mot.",
+  "Un trait d’union sépare deux mots, mais une apostrophe ne crée pas une nouvelle initiale.",
+  "Transforme le nom d’un projet en sigle, puis vérifie un titre ponctué et un titre avec tiret."
+ ],
+ [
   "sql-stock",
   [],
   "Identifier les colonnes d’une table et sélectionner des lignes.",
@@ -547,6 +627,106 @@ const rows=[
   "Produire une agrégation sur une table.",
   "COUNT(*) compte les lignes ; SUM additionne les valeurs non nulles et peut renvoyer NULL si aucune valeur non nulle n’existe.",
   "Dans une table de trois livraisons, compare le nombre de livraisons et le total des colis reçus."
+ ],
+ [
+  "sql-top",
+  [
+   "sql-total"
+  ],
+  "Trier des lignes selon une colonne numérique.",
+  "Limiter le nombre de lignes renvoyées.",
+  "Sans ORDER BY, LIMIT ne sélectionne pas les plus grandes valeurs : l’ordre doit être explicite avant la limite.",
+  "Dans une table de scores, extrais les deux meilleures notes avec leur nom, dans l’ordre décroissant."
+ ],
+ [
+  "sql-max",
+  [
+   "sql-total"
+  ],
+  "Réduire une colonne à sa plus grande valeur.",
+  "Distinguer un agrégat d’une sélection de ligne.",
+  "MAX renvoie une valeur, pas la ligne complète ni le nom du produit associé.",
+  "Dans une table de températures, trouve le relevé maximal, puis compare avec la ligne qui le contient."
+ ],
+ [
+  "python-bob",
+  [
+   "python-raindrops"
+  ],
+  "Classifier une phrase selon le silence, la question et les majuscules.",
+  "Ordonner les conditions pour distinguer une question calme d’une question hurlée.",
+  "Une phrase sans lettre minuscule déclenche le hurlement ; une question hurlée doit être traitée avant la question simple.",
+  "Écris les réponses d’un assistant pour un message vide, une question et un message en majuscules, puis vérifie l’ordre des règles."
+ ],
+ [
+  "js-leap",
+  [
+   "js-access"
+  ],
+  "Traduire une règle de calendrier en comparaisons de restes.",
+  "Vérifier les années de siècle avec une exception explicite.",
+  "La divisibilité par 4 seule accepte 1900 à tort : l’exception des multiples de 100 doit être écrite.",
+  "Teste 2028, 2100 et 2400 avant d’écrire la condition, puis explique chaque résultat."
+ ],
+ [
+  "js-rain-drops",
+  [
+   "js-leap"
+  ],
+  "Appliquer plusieurs règles de divisibilité dans un ordre fixe.",
+  "Construire une chaîne par concaténation progressive.",
+  "Chaque règle s’ajoute indépendamment : un nombre divisible par 3 et par 5 produit deux sons, pas un seul.",
+  "Compose les bips d’un appareil pour des multiples de 2, 5 et 7, puis vérifie un code qui ne déclenche aucun son."
+ ],
+ [
+  "sql-range",
+  [
+   "sql-max"
+  ],
+  "Combiner deux agrégats dans une même expression.",
+  "Distinguer un écart calculé d’une simple sélection de ligne.",
+  "MAX - MIN produit une valeur calculée ; MAX(quantite - MIN(quantite)) ne calcule pas le même résultat.",
+  "Dans une table de températures, mesure l’écart entre le relevé maximal et le relevé minimal, puis vérifie une série constante."
+ ],
+ [
+  "sql-average",
+  [
+   "sql-total"
+  ],
+  "Distinguer une moyenne d’une somme et d’un nombre de lignes.",
+  "Calculer une moyenne sur une colonne entière.",
+  "AVG divise par le nombre de valeurs non NULL, ce qui n’est pas la même chose que la somme divisée par toutes les lignes.",
+  "Dans une table de notes, calcule la moyenne de la classe, puis compare avec la somme et l’effectif."
+ ],
+ [
+  "sql-count-low",
+  [
+   "sql-total"
+  ],
+  "Filtrer puis compter les lignes restantes.",
+  "Placer la condition de filtre avant l’agrégat.",
+  "COUNT(*) après WHERE compte les lignes filtrées ; COUNT(quantite) ignore les valeurs NULL.",
+  "Dans une table de commandes, compte celles qui dépassent un seuil de montant."
+ ],
+ [
+  "sql-like",
+  [
+   "sql-stock"
+  ],
+  "Exprimer un motif de texte avec % et _.",
+  "Filtrer un catalogue selon une recherche partielle.",
+  "Sans %, LIKE compare le texte entier ; % remplace seulement une suite de caractères.",
+  "Dans un catalogue de films, retrouve les titres contenant un mot donné."
+ ],
+ [
+  "sql-in",
+  [
+   "sql-stock"
+  ],
+  "Comparer une valeur à une liste de choix.",
+  "Remplacer plusieurs comparaisons OR par une liste IN.",
+  "IN demande des guillemets pour chaque texte et ne s’utilise pas avec une liste vide.",
+  "Dans une table de villes, sélectionne celles de trois régions choisies."
  ],
  [
   "web-hero",
@@ -586,6 +766,206 @@ const rows=[
   "Construire un tableau de bord lisible sur différentes largeurs.",
   "La couleur seule ne suffit pas à identifier un indicateur ; une valeur sans unité est ambiguë.",
   "Présente trois mesures fictives clairement étiquetées, puis examine l’ordre de lecture et les espacements sur téléphone."
+ ],
+ [
+  "js-high-scores",
+  [
+   "js-cart"
+  ],
+  "Trier une copie d’un tableau et retenir les meilleures valeurs.",
+  "Lire le dernier élément et le maximum d’une collection.",
+  "Trié comme du texte, 10 passe avant 9 ; trier le tableau d’origine change l’ordre des données du jeu.",
+  "Classe les temps de trois coureurs et affiche le podium, puis vérifie un tableau réduit à une seule valeur."
+ ],
+ [
+  "js-darts",
+  [
+   "js-access"
+  ],
+  "Comparer une grandeur calculée à plusieurs seuils ordonnés.",
+  "Inclure ou exclure la valeur exacte d’une frontière.",
+  "Un seuil écrit avec < exclut la frontière ; tester une zone large avant une zone précise masque la seconde.",
+  "Classe la distance mesurée par un capteur en trois zones, puis teste les valeurs exactes des limites."
+ ],
+ [
+  "js-hamming",
+  [
+   "js-reverse-string"
+  ],
+  "Parcourir deux chaînes avec le même indice.",
+  "Compter les positions où deux caractères diffèrent.",
+  "Comparer les ensembles de lettres ignore l’ordre ; deux chaînes vides ont une distance de zéro, pas une erreur.",
+  "Compare deux codes de même longueur et affiche le nombre de caractères à corriger."
+ ],
+ [
+  "js-diff-squares",
+  [
+   "js-first"
+  ],
+  "Réutiliser une fonction de calcul dans une seconde formule.",
+  "Distinguer le carré d’une somme et la somme des carrés.",
+  "Le carré de la somme et la somme des carrés donnent des résultats différents dès n = 2 ; n = 1 produit un écart nul.",
+  "Calcule deux cumuls de dépenses puis affiche leur différence pour plusieurs nombres de jours."
+ ],
+ [
+  "python-triangle",
+  [
+   "python-leap"
+  ],
+  "Traduire l’inégalité triangulaire en trois comparaisons strictes.",
+  "Refuser les longueurs nulles ou négatives avant les sommes.",
+  "Une somme égale au troisième côté ne forme pas un triangle : l’égalité est refusée.",
+  "Vérifie trois longueurs de baguettes avant un assemblage, puis teste une baguette nulle."
+ ],
+ [
+  "python-sum-of-multiples",
+  [
+   "python-collatz"
+  ],
+  "Parcourir les entiers sous une limite exclusive.",
+  "Additionner sans compter deux fois un multiple commun.",
+  "Additionner séparément les multiples de 3 puis de 5 compte 15 deux fois : un seul parcours évite le doublon.",
+  "Calcule des échéances à deux pas différents sous un plafond, puis vérifie un plafond trop petit."
+ ],
+ [
+  "python-matching-brackets",
+  [
+   "python-isogram"
+  ],
+  "Parcourir un texte caractère par caractère avec une pile.",
+  "Vérifier que chaque fermeture correspond à la dernière ouverture.",
+  "Compter les symboles sans tenir compte de l’ordre accepte à tort « (] » ; la pile impose l’imbrication.",
+  "Valide des gabarits mêlant trois types de crochets, puis teste une fermeture orpheline."
+ ],
+ [
+  "python-perfect-numbers",
+  [
+   "python-collatz"
+  ],
+  "Trouver les diviseurs propres d’un entier.",
+  "Comparer leur somme au nombre pour le classer.",
+  "Le nombre lui-même n’est pas un diviseur propre ; oublier 1 ou ajouter n fausse la classification.",
+  "Classe une série d’entiers en parfait, abondant ou déficient, puis vérifie 1 et un nombre premier."
+ ],
+ [
+  "sql-min",
+  [
+   "sql-max"
+  ],
+  "Résumer une colonne par sa plus petite valeur.",
+  "Distinguer le minimum d’un filtre de lignes.",
+  "MIN produit une seule valeur ; WHERE quantite = 0 renvoie la ligne concernée. Un agrégat seul ne conserve pas le nom associé.",
+  "Dans une table de températures, trouve le relevé minimal, puis compare avec la ligne qui le porte."
+ ],
+ [
+  "sql-out-of-stock",
+  [
+   "sql-stock"
+  ],
+  "Comparer une quantité à zéro pour repérer une rupture.",
+  "Utiliser l’égalité exacte sans confondre zéro et une valeur absente.",
+  "quantite < 0 ne renvoie rien pour un stock nul ; NULL demanderait IS NULL et n’est jamais égal à 0.",
+  "Dans une table de commandes, isole les lignes dont le montant vaut exactement zéro."
+ ],
+ [
+  "sql-between",
+  [
+   "sql-stock"
+  ],
+  "Filtrer une colonne sur un intervalle borné.",
+  "Vérifier l’inclusion des deux bornes.",
+  "quantite > 1 AND quantite < 5 exclut 1 et 5 ; BETWEEN 1 AND 5 les inclut. Des bornes inversées ne renvoient aucune ligne.",
+  "Dans une table de notes, sélectionne celles comprises entre deux seuils, bornes incluses, puis teste les valeurs exactes."
+ ],
+ [
+  "sql-case",
+  [
+   "sql-stock"
+  ],
+  "Créer une valeur calculée ligne par ligne avec CASE.",
+  "Ordonner les branches conditionnelles et couvrir le reste avec ELSE.",
+  "Sans ELSE, une ligne hors de toutes les branches reçoit NULL ; tester un seuil bas avant la rupture étiquette à tort une quantité nulle.",
+  "Dans un back-office, affiche un badge de disponibilité calculé à partir de la quantité."
+ ],
+ [
+  "js-resistor-color",
+  [
+   "js-first"
+  ],
+  "Retrouver la position d’une valeur dans une liste ordonnée.",
+  "Distinguer l’indice zéro d’une valeur absente.",
+  "indexOf renvoie 0 pour le premier élément et -1 pour l’absence ; confondre les deux casse le premier rang.",
+  "Associe des étiquettes de statut à un rang de traitement, puis vérifie le premier et le dernier rang."
+ ],
+ [
+  "js-resistor-color-duo",
+  [
+   "js-resistor-color"
+  ],
+  "Combiner deux indices en un nombre à deux chiffres.",
+  "Réutiliser une correspondance dans un calcul composé.",
+  "Inverser les deux anneaux change le nombre ; une couleur inconnue donne -1 et fausse le calcul.",
+  "Compose un numéro à partir de deux mots d’une échelle, puis vérifie l’ordre inverse."
+ ],
+ [
+  "js-pangram",
+  [
+   "js-reverse-string"
+  ],
+  "Vérifier la présence de chaque lettre d’un alphabet.",
+  "Comparer la couverture plutôt que la longueur d’un texte.",
+  "Une phrase longue peut répéter les mêmes lettres ; sans minuscules, les majuscules échappent au contrôle.",
+  "Contrôle qu’un mot contient chaque voyelle demandée, puis teste un mot long mais incomplet."
+ ],
+ [
+  "js-collatz",
+  [
+   "js-high-scores"
+  ],
+  "Répéter une transformation jusqu’à une condition d’arrêt.",
+  "Compter les transformations sans compter l’état final.",
+  "1 est déjà terminal et demande zéro étape ; oublier la branche impaire laisse la boucle sans fin.",
+  "Compte les paliers d’une procédure de réduction, puis vérifie une valeur déjà stable."
+ ],
+ [
+  "python-armstrong",
+  [
+   "python-collatz"
+  ],
+  "Parcourir les chiffres d’un entier jusqu’à zéro.",
+  "Élever chaque chiffre à la puissance du nombre de chiffres.",
+  "10 a deux chiffres : 1² + 0² = 1, pas 10 ; une puissance fixe au carré rate 153.",
+  "Vérifie des codes à trois chiffres puis un nombre à quatre chiffres."
+ ],
+ [
+  "python-hamming",
+  [
+   "python-isogram"
+  ],
+  "Comparer deux chaînes position par position.",
+  "Compter les positions différentes sans confondre avec les lettres communes.",
+  "Deux chaînes vides ont une distance de zéro ; comparer les ensembles ignore l’ordre.",
+  "Compare deux numéros de série de même longueur et affiche les positions à corriger."
+ ],
+ [
+  "python-difference-of-squares",
+  [
+   "python-perfect-numbers"
+  ],
+  "Construire une fonction à partir d’une somme déjà écrite.",
+  "Distinguer le carré d’une somme de la somme des carrés.",
+  "Pour n = 1 les deux formules donnent 1 ; dès n = 2, 9 et 5 diffèrent.",
+  "Compare deux budgets cumulés sur plusieurs jours et affiche leur écart."
+ ],
+ [
+  "python-anagram",
+  [
+   "python-pangram"
+  ],
+  "Normaliser un mot avant de comparer ses lettres.",
+  "Filtrer une liste en conservant l’ordre des candidats.",
+  "Comparer des ensembles perd les répétitions : aab et abb ne sont pas anagrammes.",
+  "Regroupe des variantes d’un pseudonyme puis vérifie un mot sans variante."
  ]
 ];
 const byId=new Map(rows.map(([id,prerequisites,first,second,contrast,transfer])=>[id,Object.freeze({prerequisites:Object.freeze(prerequisites),objectives:Object.freeze([first,second]),contrast,transfer})]));

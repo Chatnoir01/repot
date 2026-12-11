@@ -254,6 +254,13 @@ const assignments={
     "js-structure",
     "js-functions"
   ],
+  "js-two-fer": [
+    "js-functions"
+  ],
+  "js-reverse-string": [
+    "js-data",
+    "js-functions"
+  ],
   "web-hero": [
     "html-core",
     "css-core"
@@ -289,10 +296,143 @@ const assignments={
     "py-functions",
     "py-vars"
   ],
+  "python-raindrops": [
+    "py-functions",
+    "py-tests"
+  ],
+  "python-collatz": [
+    "py-tests",
+    "py-loops"
+  ],
+  "python-isogram": [
+    "py-lists",
+    "py-loops",
+    "py-tests"
+  ],
+  "python-pangram": [
+    "py-lists",
+    "py-loops"
+  ],
+  "python-rna-transcription": [
+    "py-lists",
+    "py-loops"
+  ],
+  "python-acronym": [
+    "py-lists",
+    "py-loops",
+    "py-tests"
+  ],
+  "python-bob": [
+    "py-functions",
+    "py-tests"
+  ],
+  "python-triangle": [
+    "py-tests",
+    "py-vars"
+  ],
+  "python-sum-of-multiples": [
+    "py-loops",
+    "py-tests"
+  ],
+  "python-matching-brackets": [
+    "py-lists",
+    "py-loops"
+  ],
+  "python-perfect-numbers": [
+    "py-loops",
+    "py-tests"
+  ],
+  "python-armstrong": [
+    "py-loops",
+    "py-tests"
+  ],
+  "python-hamming": [
+    "py-lists",
+    "py-loops"
+  ],
+  "python-difference-of-squares": [
+    "py-functions",
+    "py-tests"
+  ],
+  "python-anagram": [
+    "py-lists",
+    "py-loops"
+  ],
+  "js-leap": [
+    "js-functions"
+  ],
+  "js-rain-drops": [
+    "js-data",
+    "js-functions"
+  ],
+  "js-high-scores": [
+    "js-data",
+    "js-functions"
+  ],
+  "js-darts": [
+    "js-structure",
+    "js-functions"
+  ],
+  "js-hamming": [
+    "js-data",
+    "js-functions"
+  ],
+  "js-diff-squares": [
+    "js-functions"
+  ],
+  "js-resistor-color": [
+    "js-data",
+    "js-functions"
+  ],
+  "js-resistor-color-duo": [
+    "js-data",
+    "js-functions"
+  ],
+  "js-pangram": [
+    "js-data",
+    "js-functions"
+  ],
+  "js-collatz": [
+    "js-functions",
+    "js-data"
+  ],
+  "sql-max": [
+    "sql-dml"
+  ],
+  "sql-range": [
+    "sql-dml"
+  ],
+  "sql-average": [
+    "sql-dml"
+  ],
+  "sql-count-low": [
+    "sql-dml"
+  ],
+  "sql-like": [
+    "sql-dml"
+  ],
+  "sql-in": [
+    "sql-dml"
+  ],
   "sql-stock": [
     "sql-dml"
   ],
   "sql-total": [
+    "sql-dml"
+  ],
+  "sql-top": [
+    "sql-dml"
+  ],
+  "sql-min": [
+    "sql-dml"
+  ],
+  "sql-out-of-stock": [
+    "sql-dml"
+  ],
+  "sql-between": [
+    "sql-dml"
+  ],
+  "sql-case": [
     "sql-dml"
   ]
 };

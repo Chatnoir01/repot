@@ -13,6 +13,12 @@ test("Nox is the shared Campus identity and favicon on all five entry points",()
   assert.doesNotMatch(html,/campus-product-mark[^>]*>&lt;\/&gt;/);
  }
 });
+test("Atelier metadata names every runnable language",()=>{
+ const html=read("campus/labs/index.html");
+ assert.match(html,/<title>Atelier Python, SQL et JavaScript · DEV\/LAB<\/title>/);
+ assert.match(html,/<meta name="description" content="[^"]*Python[^"]*SQL[^"]*JavaScript[^"]*">/);
+ for(const [id,label] of [["python","Python"],["sql","SQL"],["js","JavaScript"]])assert.match(html,new RegExp('id="'+id+'"[^>]*>'+label+'<'));
+});
 test("exercise choice states are shared across quiz, adventure, formative check",()=>{
  for(const path of ["app","adventure","course-ui"]){
   const js=read("campus/play/"+path+".mjs");

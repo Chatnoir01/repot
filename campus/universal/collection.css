@@ -1,0 +1,15 @@
+.library-main #exercise-list{grid-template-columns:minmax(0,1fr);gap:10px}
+.library-main #exercise-list .collection-group{display:block;background:#fff;border:1px solid #dce5d8;border-radius:12px;box-shadow:none;padding:0 16px}
+.library-main #exercise-list .collection-summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;min-height:44px;padding:14px 0;cursor:pointer;font-weight:650}
+.library-main #exercise-list .collection-summary strong{font-size:1.05rem}
+.library-main #exercise-list .collection-summary span{font-size:.85rem;color:#526455;font-weight:500}
+.library-main #exercise-list .collection-exercises{display:block;list-style:decimal outside;padding-left:2.1em;margin:0 0 12px}
+.library-main #exercise-list .collection-exercises li{display:list-item;background:transparent;border:0;border-top:1px solid #edf1ea;border-radius:0;box-shadow:none;padding:9px 0;font-size:.95rem;min-width:0}
+.library-main #exercise-list .collection-exercise{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.library-main #exercise-list .collection-exercise strong{font-weight:600;font-size:.95rem}
+.library-main #exercise-list .collection-meta{font-size:.8rem;color:#5b6c5f;white-space:nowrap}
+.library-main #exercise-list .collection-links{display:flex;flex-wrap:wrap;gap:2px 14px;margin-left:auto;font-size:.82rem}
+.library-main #exercise-list .collection-links a{margin:0;padding:0}
+.library-main #exercise-list .collection-practice{color:#1e5b3f;font-weight:700}
+#exercise-legend{font-size:.9rem;color:#526455}
+@media(max-width:600px){.library-main #exercise-list .collection-links{margin-left:0}.library-main #exercise-list .collection-meta{white-space:normal}}

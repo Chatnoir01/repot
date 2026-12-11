@@ -24,15 +24,15 @@ test("guided progress uses recent independent evidence, never historical XP alon
  assert.deepEqual(ids(guided("python",[tested("python-hello"),tested("python-hello",false)],["python-hello"])),["python-hello"]);
 });
 test("guided picks available practice without blocking free exploration",()=>{
- assert.deepEqual(ids(guided("sql",[tested("sql-stock")])),["sql-total"]);
+ assert.deepEqual(ids(guided("sql",[tested("sql-stock")])),["sql-total","sql-like","sql-in"]);
  assert.deepEqual(ids(guided("web",[{activity:"web-hero",kind:"manual"}])),["web-cards","web-profile"]);
  assert.equal(guided("invalid").length,0);
- assert.equal(chooseRound("sql",null).length,2);
+ assert.equal(chooseRound("sql",null).length,3);
  assert.equal(missions.length,directory().length);
 });
 test("the complete directory has editorial difficulty and combines it with native filters",()=>{
  const rows=directory();
- assert.equal(rows.length,57);
+ assert.equal(rows.length,95);
  for(const row of rows)assert.ok(["intro","practice","advanced"].includes(row.level),row.id);
  assert.equal(rows.find(r=>r.id==="f01").level,"intro");
  assert.equal(rows.find(r=>r.id==="f39").level,"advanced");
@@ -62,7 +62,7 @@ test("every prerequisite exists and the whole graph is acyclic; all roots are in
   completed.add(id);
  };
  rows.forEach(r=>visit(r.id));
- assert.equal(completed.size,57);
+ assert.equal(completed.size,95);
  for(const level of levels)assert.ok(rows.some(r=>r.level===level.id));
  for(const l of languages)assert.ok(guided(l.id).length);
 });

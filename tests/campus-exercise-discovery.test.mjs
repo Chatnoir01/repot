@@ -5,11 +5,11 @@ import {filterNative} from "../campus/universal/native-library.mjs";
 const rows=directory();
 test("skill filters select only activities teaching that skill",()=>{
  const found=filterNative(rows,()=> "new",{skill:"loops"});
- assert.deepEqual(found.map(r=>r.id),["f14","f15","f23","f24"]);
+ assert.deepEqual(found.map(r=>r.id),["f14","f15","f23","f24","python-collatz","python-sum-of-multiples","js-collatz","python-armstrong"]);
 });
 test("adventure mode excludes manual web and code mode includes only executable tests",()=>{
  assert.equal(filterNative(rows,()=> "new",{mode:"adventure",language:"web"}).length,0);
- assert.equal(filterNative(rows,()=> "new",{mode:"code"}).length,53);
+ assert.equal(filterNative(rows,()=> "new",{mode:"code"}).length,91);
 });
 test("project mode is editorially scoped, not every small coding task",()=>{
  assert.deepEqual(filterNative(rows,()=> "new",{mode:"project",language:"c"}).map(r=>r.id),["f18","f35","f36","f37","f38","f39","c-budget"]);
@@ -18,7 +18,7 @@ import {activities,activityState} from "../campus/learning-engine/orchestrator.m
 import {courseFor} from "../campus/play/course.mjs";
 import {adventureById} from "../campus/play/adventure-catalog.mjs";
 import {discoveryFor,discoveryHref,learningEntry,modeCounts,skills} from "../campus/learning-engine/activity-discovery.mjs";
-test("all 57 canonical activities have a real course, correct modes and valid prerequisites",()=>{
+test("all 61 canonical activities have a real course, correct modes and valid prerequisites",()=>{
  assert.equal(rows.length,activities().length);
  for(const r of rows){
   assert.ok(skills.some(s=>s.id===r.skill),r.id);
@@ -43,9 +43,9 @@ test("facets count matching rows without multiplying activities or modifying pro
  const history=[{activity:"f14",kind:"test",passed:true,assisted:false}],before=structuredClone(history);
  const stateFor=id=>activityState(history,id).status;
  const base=filterNative(rows,stateFor,{skill:"loops",level:"practice"});
- assert.equal(modeCounts(base).course,4);
- assert.equal(modeCounts(base).adventure,4);
- assert.equal(modeCounts(base).code,4);
+ assert.equal(modeCounts(base).course,8);
+ assert.equal(modeCounts(base).adventure,8);
+ assert.equal(modeCounts(base).code,8);
  assert.equal(modeCounts(base).visual,0);
  assert.deepEqual(filterNative(rows,stateFor,{skill:"loops",status:"passed",mode:"course"}).map(r=>r.id),["f14"]);
  assert.deepEqual(history,before);

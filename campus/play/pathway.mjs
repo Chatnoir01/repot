@@ -121,25 +121,82 @@ const routes={
    "Données et décisions",
    [
     "python-stock",
-    "python-leap"
+    "python-leap",
+    "python-triangle",
+    "python-raindrops",
+    "python-collatz"
+   ]
+  ],
+  [
+   "text",
+   "Texte et correspondances",
+   [
+    "python-isogram",
+    "python-pangram",
+    "python-rna-transcription",
+    "python-acronym",
+    "python-bob",
+    "python-matching-brackets"
+   ]
+  ],
+  [
+   "numbers",
+   "Nombres et diviseurs",
+   [
+    "python-perfect-numbers",
+    "python-sum-of-multiples",
+    "python-armstrong",
+    "python-difference-of-squares"
+   ]
+  ],
+  [
+   "compare",
+   "Comparer et filtrer",
+   [
+    "python-hamming",
+    "python-anagram"
    ]
   ]
  ],
  "js": [
   [
    "functions",
-   "Fonctions et décisions",
+   "Fonctions et retours",
    [
     "js-first",
-    "js-access"
+    "js-two-fer",
+    "js-diff-squares",
+    "js-resistor-color"
+   ]
+  ],
+  [
+   "decisions",
+   "Décider selon les règles",
+   [
+    "js-access",
+    "js-darts",
+    "js-leap",
+    "js-rain-drops"
    ]
   ],
   [
    "data",
-   "Données et classement",
+   "Données et texte",
    [
     "js-cart",
-    "js-scores"
+    "js-scores",
+    "js-high-scores",
+    "js-reverse-string",
+    "js-hamming"
+   ]
+  ],
+  [
+   "advanced",
+   "Textes et boucles",
+   [
+    "js-pangram",
+    "js-collatz",
+    "js-resistor-color-duo"
    ]
   ]
  ],
@@ -149,7 +206,30 @@ const routes={
    "Interroger les données",
    [
     "sql-stock",
-    "sql-total"
+    "sql-total",
+    "sql-top",
+    "sql-max",
+    "sql-range",
+    "sql-min"
+   ]
+  ],
+  [
+   "patterns",
+   "Analyser et filtrer",
+   [
+    "sql-average",
+    "sql-count-low",
+    "sql-like",
+    "sql-in",
+    "sql-between"
+   ]
+  ],
+  [
+   "expressions",
+   "Étiqueter les résultats",
+   [
+    "sql-out-of-stock",
+    "sql-case"
    ]
   ]
  ],
@@ -175,6 +255,7 @@ const routes={
 const counts=new Map();
 for(const variant of practiceVariants)counts.set(variant.activityId,(counts.get(variant.activityId)||0)+1);
 const accomplished=r=>r.status==="passed"||r.status==="practised";
+export const chapterDone=group=>group.items.length>0&&group.completed===group.items.length;
 export function pathModel(history=[],solved=[],language="c",dueIds=[]){
  const wins=new Set(solved),groups=[],states=new Map(),predictionFor=quizEvidence(history);let number=0;
  for(const [id,title,ids] of (Object.hasOwn(routes,language)?routes[language]:[])){

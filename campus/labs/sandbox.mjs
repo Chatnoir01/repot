@@ -6,7 +6,7 @@ export function frameDocument(){
 }
 export function runLab(frame,language,code,{signal,onPhase=()=>{},timeout=90000}={}){
  const fail=error=>({ok:false,error,output:""});
- if(!["python","sql"].includes(language)||typeof code!=="string"||code.length>MAX_SOURCE||frame?.getAttribute("sandbox")!=="allow-scripts")return Promise.resolve(fail("Configuration invalide."));
+ if(!["python","sql","javascript"].includes(language)||typeof code!=="string"||code.length>MAX_SOURCE||frame?.getAttribute("sandbox")!=="allow-scripts")return Promise.resolve(fail("Configuration invalide."));
  return new Promise(resolve=>{
   const token=Array.from(crypto.getRandomValues(new Uint32Array(4)),x=>x.toString(16)).join("-");
   let done=false,started=false,timer;
