@@ -1,8 +1,9 @@
 name: Academy real C compiler checks
 on:
   push:
-    branches: ['codex/academy-real-c-compiler-v3-20261119']
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

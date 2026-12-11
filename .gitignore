@@ -1,0 +1,9 @@
+node_modules/
+.tools/
+.release/
+
+# Build outputs — regenerate with: npm run --prefix editor-build build
+campus/labs/editor.bundle.mjs
+campus/labs/editor.bundle.mjs.LEGAL.txt
+campus/nox/viewer.bundle.mjs
+campus/nox/viewer.bundle.mjs.LEGAL.txt

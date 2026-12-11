@@ -2,7 +2,8 @@ name: Fondations runtime observation checks
 on:
   pull_request:
   push:
-    branches: ['codex/fondations-real-trace-diagnostics-20261120', 'devlab/learning-engine-v01']
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

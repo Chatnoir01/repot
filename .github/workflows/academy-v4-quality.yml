@@ -1,8 +1,9 @@
 name: V4 Academy quality
 on:
   push:
-    branches: ['codex/devlab-v4-practice-workspace-20261120']
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

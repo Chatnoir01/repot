@@ -1,7 +1,8 @@
 name: Campus checks
 on:
   push:
-    branches: ['codex/devlab-campus-foundation-20261120', 'codex/campus-guided-learning-ux-20261120']
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

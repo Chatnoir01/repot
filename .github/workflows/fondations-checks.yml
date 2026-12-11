@@ -1,7 +1,8 @@
 name: Fondations C — pedagogical and compiler tests
 on:
   push:
-    branches: ['codex/fondations-c-18-experience-20261120']
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

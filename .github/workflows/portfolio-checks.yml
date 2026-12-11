@@ -1,8 +1,9 @@
 name: Portfolio checks
 on:
   push:
-    branches: ['codex/portfolio-developpeur-v1-20261119']
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

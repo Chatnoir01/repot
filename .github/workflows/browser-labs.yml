@@ -1,5 +1,7 @@
-name: Browser Python and SQL labs
+name: Browser Python, SQL and JavaScript labs
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
       - 'campus/**'
@@ -28,6 +30,7 @@ on:
       - '.github/workflows/browser-labs.yml'
       - '.github/workflows/pages.yml'
       - 'scripts/verify-packaged-runtime.mjs'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
