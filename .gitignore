@@ -7,3 +7,9 @@ campus/labs/editor.bundle.mjs
 campus/labs/editor.bundle.mjs.LEGAL.txt
 campus/nox/viewer.bundle.mjs
 campus/nox/viewer.bundle.mjs.LEGAL.txt
+
+# C runtimes — fetched and SHA-256 verified by CI (pages.yml, *-checks.yml)
+academy/compiler.wasm
+academy/assembler.wasm
+academy-v4/compiler.wasm
+academy-v4/assembler.wasm
