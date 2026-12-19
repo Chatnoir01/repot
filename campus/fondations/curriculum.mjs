@@ -31,26 +31,26 @@ export const lessons=[
     "id": "f01",
     "module": "discover",
     "title": "Ton premier message",
-    "goal": "Comprendre comment un vrai programme C écrit une ligne dans la console.",
-    "concept": "Un programme est une suite d'instructions. En C, la fonction main indique où commence l'exécution. printf permet d'envoyer un message vers le terminal. Tu écris le texte, le compilateur vérifie le programme et le navigateur exécute le résultat.",
-    "analogy": "Imagine une machine à écrire commandée par des instructions : printf lui dit précisément quelle phrase doit apparaître sur la feuille, ici le terminal.",
+    "goal": "Modifier un message et voir ton programme C l’afficher dans le terminal.",
+    "concept": "Commence par une seule ligne : printf affiche le texte entre guillemets. Le terminal, sous l’éditeur, montre le texte produit par ton programme. Pour ce premier exercice, change uniquement le message.",
+    "analogy": "Imagine un panneau vide. Écrire printf(\"Salut !\");, c’est lui demander d’afficher Salut !. Les guillemets délimitent le message, comme les bords d’une étiquette : ils restent dans le code.",
     "steps": [
       {
         "title": "Observe",
-        "instruction": "Repère les guillemets après printf : ils entourent les caractères qui seront affichés, sans apparaître eux-mêmes."
+        "instruction": "Clique sur Exécuter. Le programme de départ affiche Bonjour ! dans le terminal."
       },
       {
         "title": "Essaie",
-        "instruction": "Change le texte, clique sur Exécuter et compare ce qui apparaît avec ce que tu avais prévu."
+        "instruction": "Dans l’éditeur, ajoute DEVLAB entre Bonjour et le point d’exclamation. Garde les guillemets et le \\n."
       },
       {
         "title": "Résous",
-        "instruction": "Fais afficher exactement Bonjour DEVLAB ! puis utilise Tester pour valider ton premier programme."
+        "instruction": "Affiche Bonjour DEVLAB ! et clique sur Vérifier le message. Le test compare la phrase affichée à la phrase demandée."
       }
     ],
     "trace": [
       {
-        "caption": "Le programme démarre dans main.",
+        "caption": "Le programme arrive dans main. Le terminal est encore vide.",
         "vars": {
           "phase": "main",
           "sortie": "(vide)"
@@ -58,23 +58,23 @@ export const lessons=[
         "focus": "main"
       },
       {
-        "caption": "printf envoie la chaîne au terminal.",
+        "caption": "printf affiche Bonjour !. Le \\n fait revenir le curseur à la ligne.",
         "vars": {
           "instruction": "printf",
-          "sortie": "Bonjour DEVLAB !"
+          "sortie": "Bonjour !"
         },
         "focus": "printf"
       }
     ],
     "prediction": {
-      "question": "Dans quel endroit apparaît le texte envoyé par printf ?",
+      "question": "Que s’affiche-t-il si on remplace Bonjour par Salut dans le programme de départ ?",
       "options": [
-        "Dans le terminal du programme",
-        "Dans un fichier créé automatiquement",
-        "Dans la liste des variables"
+        "Salut !",
+        "Bonjour !",
+        "Les guillemets autour de Salut !"
       ],
       "correct": 0,
-      "explanation": "printf écrit dans la sortie standard. Dans notre atelier, cette sortie est affichée dans le terminal sous l'éditeur."
+      "explanation": "printf affiche le nouveau texte Salut ! dans le terminal. Les guillemets servent à délimiter le message dans le code. Le \\n ajoute un saut de ligne."
     },
     "starter": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Bonjour !\\n\");\n    return 0;\n}\n",
     "solution": "#include <stdio.h>\n\nint main(void) {\n    printf(\"Bonjour DEVLAB !\\n\");\n    return 0;\n}\n",
@@ -85,9 +85,9 @@ export const lessons=[
       }
     ],
     "mistake": "Un guillemet oublié ou un point-virgule manquant empêche le programme de compiler.",
-    "tip": "Le texte entre guillemets peut changer ; garde printf, les parenthèses et le point-virgule.",
-    "mission": "Fais afficher exactement Bonjour DEVLAB ! puis utilise Tester pour valider ton premier programme.",
-    "recap": "Tu viens d'exécuter une vraie instruction C et de lire sa sortie."
+    "tip": "Sur la ligne printf, cherche Bonjour ! entre les guillemets. Ajoute DEVLAB à cet endroit, puis compare les deux phrases dans le résultat.",
+    "mission": "Fais afficher Bonjour DEVLAB ! en modifiant le texte de la ligne printf. Puis lance la vérification pour comparer les deux phrases.",
+    "recap": "Tu as modifié le texte passé à printf et vérifié la phrase produite. La prochaine mission t’apprend à la répartir sur deux lignes."
   },
   {
     "id": "f02",

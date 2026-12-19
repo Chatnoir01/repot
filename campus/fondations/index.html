@@ -98,10 +98,10 @@
     <section class="workshop" data-campus-workspace="light" aria-labelledby="code-title">
      <div class="workshop-top"><span class="workshop-tag">Ton atelier</span><span class="workshop-ready"><i></i> C · en direct</span></div>
      <div class="workshop-intro"><h3 id="code-title" tabindex="-1">À toi de coder</h3><p id="mission-text"></p></div>
-     <details class="task-steps"><summary>Besoin d’un guide ?</summary><div class="action-steps" id="lesson-steps" aria-label="Étapes proposées"></div></details>
+     <details class="task-steps" id="task-steps"><summary>Les étapes de l’exercice</summary><div class="action-steps" id="lesson-steps" aria-label="Étapes proposées"></div></details>
      <div class="code-window" data-workspace-panel="editor">
       <div class="editor-top"><div class="editor-tab"><span class="c-icon">C</span><strong id="code-file">main.c</strong><span class="tab-dot">●</span></div><div class="editor-top-tools"><span>FICHIER SOURCE</span><button type="button" id="download-code" title="Exporter le code en fichier .c">↓ Exporter</button></div></div>
-      <div class="editor-inner"><div id="editor-line-numbers" aria-hidden="true">1</div><label for="code-editor" class="sr-only">Éditeur de code C</label><textarea id="code-editor" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code source du programme C" aria-describedby="editor-keyboard-help"></textarea></div>
+      <div class="editor-inner"><pre id="editor-line-numbers" aria-hidden="true">1</pre><textarea id="code-editor" rows="14" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Code source du programme C" aria-describedby="editor-keyboard-help"></textarea></div>
       <div class="editor-footer"><span id="editor-keyboard-help">Ctrl + Entrée : exécuter. Tab : indenter. Échap puis Tab : quitter.</span><span id="editor-position" aria-live="off">L1:C1</span><button type="button" id="goto-line" class="goto-line" title="Aller à une ligne">Aller à la ligne</button><span id="save-indicator">SAUVEGARDÉ LOCALEMENT</span></div>
      </div>
      <div class="editor-buttons">
@@ -114,6 +114,7 @@
       <button type="button" id="validate-code" data-workspace-action="check" class="validate-button">✓ Tester ma solution</button>
      </div>
      <p id="hint-content" class="hint-content" hidden></p>
+     <div id="lesson-correction"></div>
      <div class="terminal" data-workspace-panel="output">
       <div class="terminal-heading"><strong>⌁ TERMINAL</strong><span id="runtime-status">PRÊT</span></div>
       <pre id="result-console" aria-live="polite">Ton programme attend ses premières instructions…</pre>
@@ -122,6 +123,7 @@
        <p id="diagnostic-detail"></p>
        <ol id="diagnostic-checks"></ol>
        <button id="diagnostic-jump" type="button" hidden>Voir la ligne dans l'éditeur →</button>
+       <div id="diagnostic-reminder"></div>
       </div>
      </div>
      <div class="test-area" data-workspace-panel="verification">

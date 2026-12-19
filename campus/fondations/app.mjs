@@ -9,7 +9,10 @@ import {instrumentCase,extractExecutionTrace,sameExecutionOutput} from "./live-t
 import {explainCompilationFailure,explainTestFailure} from "./coaching.mjs";
 import {recordObservation as recordAdaptiveObservation,showAdaptiveAdvice} from "./adaptive.mjs";
 import {observeExplanation,hideExplanation} from "./alternative-explanation.mjs";
-import {bindTextareaIndent} from "../editor-keyboard.mjs";
+import {bindTextareaIndent,selectCodeLine} from "../editor-keyboard.mjs";
+import {cCorrection,mountCorrection} from "../exercise-correction.mjs";
+import {diagnosticReminder,mountDiagnosticReminder} from "./diagnostic-reminder.mjs";
+let referenceSeen=false;
 function recordObservation(id,event){observeShared(browserStorage(),id,event);try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
 const $=id=>document.getElementById(id);
 const write=(id,value)=>{$(id).textContent=String(value);};
@@ -65,14 +68,7 @@ function updateCursorPosition(){
  write("editor-position","L"+lines.length+":C"+(lines.at(-1).length+1));
 }
 function gotoEditorLine(line){
- if(!Number.isInteger(line)||line<1)return;
- const input=$("code-editor"),lines=input.value.split("\n");
- if(line>lines.length)return;
- let position=0;
- for(let n=0;n<line-1;n++)position+=lines[n].length+1;
- input.focus();input.setSelectionRange(position,position+lines[line-1].length);
- updateCursorPosition();
- input.scrollIntoView({block:"center",behavior:"auto"});
+ if(selectCodeLine($("code-editor"),line))updateCursorPosition();
 }
 
 function progress(){
@@ -152,6 +148,7 @@ function resetDiagnostic(){
  $("diagnostic-checks").replaceChildren();
  write("diagnostic-title","");
  write("diagnostic-detail","");
+ $("diagnostic-reminder").replaceChildren();
 }
 function showDiagnostic(diagnostic){
  if(!diagnostic)return;
@@ -165,6 +162,15 @@ function showDiagnostic(diagnostic){
  diagnosticLine=Number.isSafeInteger(diagnostic.line)?diagnostic.line:null;
  $("diagnostic-jump").hidden=diagnosticLine===null||diagnosticLine>code().split("\n").length;
  $("diagnostic-jump").textContent=diagnosticLine===null?"Voir le code":"Voir la ligne "+diagnosticLine+" dans l'éditeur →";
+ mountDiagnosticReminder($("diagnostic-reminder"),diagnosticReminder(current(),diagnostic),()=>{referenceSeen=true;});
+}
+function showRunFailure(error){
+ if(error.phase==="compile"){showDiagnostic(explainCompilationFailure(error.stderr));return;}
+ showDiagnostic({
+  title:"L’exécution s’est interrompue",
+  explanation:"Le programme n’a pas produit un résultat complet. Lis le détail dans le terminal, puis vérifie la dernière partie du code que tu as modifiée.",
+  checks:[],line:null
+ });
 }
 function showPrediction(){
  const lesson=current(),container=$("prediction-options");
@@ -224,6 +230,13 @@ function renderLesson(){
  for(const id of ["analogy-details","application-details","guided-details","observed-details","prediction-details"]){const d=$(id);if(d)d.open=false;}
  hideExplanation();
  const lesson=current(),module=modules.find(m=>m.id===lesson.module);
+ const firstMessage=lesson.id==="f01";
+ const hasVariables=!firstMessage&&lesson.id!=="f02";
+ $("observe-code").hidden=!hasVariables;
+ $("observed-details").hidden=!hasVariables;
+ $("task-steps").open=firstMessage;
+ const checkLabel=firstMessage?"Vérifier le message":"Tester ma solution";
+ write("validate-code","✓ "+checkLabel);
  write("lesson-chapter",module.title.toUpperCase());
  write("lesson-number","MISSION "+String(index+1).padStart(2,"0"));
  write("lesson-chip",lesson.module==="practice"?"DÉFI "+(index-baseLessons.length+1)+" / "+trainingLessons.length:"MISSION "+String(index+1).padStart(2,"0")+" / "+baseLessons.length);
@@ -241,13 +254,15 @@ function renderLesson(){
  write("lesson-recap",lesson.recap);
  write("code-file",lesson.tests.some(t=>t.expression)?"fonction.c":"main.c");
  setCode(typeof state.code[lesson.id]==="string"?state.code[lesson.id]:lesson.starter);
- hintClicks=0;$("hint-content").hidden=true;
+ hintClicks=0;$("hint-content").hidden=true;referenceSeen=false;
+ const correction=$("lesson-correction");correction.replaceChildren();
+ mountCorrection(correction,cCorrection(lesson),()=>{referenceSeen=true;});
  traceIndex=0;selectedPrediction=null;showTrace();showPrediction();showSteps();
  resetMeasuredTrace();resetDiagnostic();
  write("runtime-status","PRÊT");
  write("result-console","Le code de la mission attend que tu l'exécutes…");
  write("test-counter","—");
- $("test-cases").replaceChildren(element("li","","Clique sur « Tester ma solution » pour vérifier les résultats."));
+ $("test-cases").replaceChildren(element("li","","Clique sur « "+checkLabel+" » pour comparer le résultat à ce qui est demandé."));
  $("test-explanation").hidden=true;$("test-explanation").textContent="";
  $("resume-button").disabled=index>=lessons.length-1;
  $("previous-lesson").disabled=index===0;
@@ -302,7 +317,7 @@ function explainFailure(stderr,isCompile){
 function showCompletion(){
  const lesson=current();
  write("complete-title",lesson.module==="practice"?"Défi réussi !":"Mission réussie !");
- write("complete-description","Ton code a réellement passé les tests de « "+lesson.title+" ». Tu peux choisir un autre exercice.");
+ write("complete-description",lesson.id==="f01"?lesson.recap:"Ton code a passé les tests de « "+lesson.title+" ». Tu peux choisir un autre exercice.");
  $("continue-lesson").disabled=index>=lessons.length-1;
  const dialog=$("completion-dialog");
  if(typeof dialog.showModal==="function"&&!dialog.open)dialog.showModal();
@@ -310,7 +325,7 @@ function showCompletion(){
 function startRun(mode="run"){
  if(isRunning)return;
  const lesson=current(),source=code(),revision=codeRevision;
- const assisted=hintClicks>0;
+ const assisted=hintClicks>0||referenceSeen;
  if(!source.trim()){write("result-console","Écris d'abord ton programme C.");return;}
  if(source.length>12000){write("result-console","Limite de 12 000 caractères atteinte.");return;}
  storeCode();
@@ -366,16 +381,17 @@ function startRun(mode="run"){
    const validated=showTestResults(rows,allCases);
    if(error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
    else if(!error&&rows.length===allCases.length&&rows.every(r=>r?.ok&&r.exitCode===0))recordObservation(lesson.id,{kind:"test",passed:validated,assisted});
-   const message=validated?"Bravo ! Tous les cas demandés ont été vérifiés.":explainFailure(error?.stderr,!!error&&error.phase==="compile");
+   const noCompleteResult=!error&&(rows.length!==allCases.length||rows.some(row=>row?.exitCode!==0));
+   const message=validated?"Bravo ! Tous les cas demandés ont été vérifiés.":noCompleteResult?"Le test n’a pas reçu de résultat complet. Relance la vérification.":explainFailure(error?.stderr,!!error&&error.phase==="compile");
    if(!validated){
-    if(error){showDiagnostic(explainCompilationFailure(error.stderr));}
+    if(error){showRunFailure(error);}
     else {
      const failedIndex=allCases.findIndex((tc,i)=>{
       const row=rows[i];return !row?.ok||row.exitCode!==0||String(row.stdout||"").replace(/\r\n?/g,"\n").trim()!==String(tc.expected).replace(/\r\n?/g,"\n").trim();
      });
-     if(failedIndex>=0){const tc=allCases[failedIndex],row=rows[failedIndex];
+     if(failedIndex>=0&&!(lesson.id==="f01"&&noCompleteResult)){const tc=allCases[failedIndex],row=rows[failedIndex];
       const diagnostic=explainTestFailure(lesson,{name:tc.name,expected:tc.expected,actual:row?.stdout||""});
-      if(row?.ok&&row.exitCode===0)diagnostic.explanation=explainBehavior(compareBehavior(String(tc.expected),String(row.stdout||"")));
+      if(lesson.id!=="f01"&&row?.ok&&row.exitCode===0)diagnostic.explanation=explainBehavior(compareBehavior(String(tc.expected),String(row.stdout||"")));
       showDiagnostic(diagnostic);
      }
     }
@@ -392,7 +408,7 @@ function startRun(mode="run"){
   }else{
    $("test-cases").replaceChildren(element("li","","Exécution libre terminée. Tu peux maintenant vérifier ton code sur tous les cas."));
    write("test-counter","—");
-   if(error){$("test-explanation").hidden=false;write("test-explanation",explainFailure(error.stderr,error.phase==="compile"));showDiagnostic(explainCompilationFailure(error.stderr));}
+   if(error){$("test-explanation").hidden=false;write("test-explanation",explainFailure(error.stderr,error.phase==="compile"));showRunFailure(error);}
   }
  };
  worker.onerror=error=>{
