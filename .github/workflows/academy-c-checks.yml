@@ -13,18 +13,10 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: ./.github/actions/common-setup
+      - uses: ./.github/actions/download-c-compiler
         with:
-          node-version: '22'
-      - name: Download real C WebAssembly compiler
-        run: |
-          curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/compiler.wasm -o academy/compiler.wasm
-          curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/assembler.wasm -o academy/assembler.wasm
-          printf '%s\n' '5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49  academy/compiler.wasm' '6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef  academy/assembler.wasm' | sha256sum -c -
+          dest: academy
       - name: Prove actual compilation and execution of C curriculum solutions
         run: node scripts/verify-actual-c-compiler.mjs
-      - name: Run existing and curriculum tests
-        run: node --test tests/*.test.mjs
-      - name: Verify static site files
-        run: node scripts/verify.mjs
+      - uses: ./.github/actions/check-verify

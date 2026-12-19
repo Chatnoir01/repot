@@ -17,27 +17,16 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: ./.github/actions/common-setup
+      - uses: ./.github/actions/check-verify
+      - uses: ./.github/actions/download-c-compiler
         with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: editor-build/package-lock.json
-      - run: node scripts/check-syntax.mjs
-      - run: node --test tests/*.test.mjs
-      - run: node scripts/verify.mjs
-      - name: Fetch Academy C compiler binaries
-        run: |
-          curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/compiler.wasm -o academy/compiler.wasm
-          curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/assembler.wasm -o academy/assembler.wasm
-          printf '%s\n' '5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49  academy/compiler.wasm' '6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef  academy/assembler.wasm' | sha256sum -c -
+          dest: academy
       - name: Verify actual C programs compile and execute
         run: node scripts/verify-actual-c-compiler.mjs
-      - name: Download pinned C compiler for Academy V4
-        run: |
-          curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/compiler.wasm -o academy-v4/compiler.wasm
-          curl -fLsS --retry 3 https://divsmith.github.io/c2wasm/assembler.wasm -o academy-v4/assembler.wasm
-          printf '%s\n' '5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49  academy-v4/compiler.wasm' '6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef  academy-v4/assembler.wasm' | sha256sum -c -
+      - uses: ./.github/actions/download-c-compiler
+        with:
+          dest: academy-v4
       - name: Verify Academy V4 C compilation
         run: node scripts/verify-v4-c-compiler.mjs
       - name: Verify all 18 Fondations C lessons by actual compilation

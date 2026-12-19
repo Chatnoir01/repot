@@ -1,0 +1,9 @@
+name: 'Check, tests et verify'
+description: 'Vérifie la syntaxe, exécute la suite de tests et vérifie les pages/métadonnées (suppose Node déjà installé)'
+inputs: {}
+runs:
+  using: composite
+  steps:
+    - run: node scripts/check-syntax.mjs
+    - run: node --test tests/*.test.mjs
+    - run: node scripts/verify.mjs
