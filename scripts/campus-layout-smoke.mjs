@@ -13,7 +13,7 @@ try{
   await p.goto(base);
   assert.ok((await p.locator("#nox-companion").boundingBox()).height<0.4*900,"Nox must leave room for the home content");
   await p.locator("#home-resume").click();
-  const course=p.locator("#play-course .course-title");
+  const course=p.locator("#adventure-course .course-title");
   await course.waitFor();
   assert.ok((await course.boundingBox()).y<450,"lesson heading must be above the fold");
   assert.ok((await p.locator("#nox-companion").boundingBox()).y>(await course.boundingBox()).y,"Nox follows rather than precedes course");
@@ -36,9 +36,23 @@ try{
   assert.deepEqual(errors,[]);await p.close();
  }
  console.log("PASS layout, reduced motion, map navigation and unchanged evidence at 320/390/820/1440");
+ for(const width of [390,927]){
+  const web=await browser.newPage({viewport:{width,height:678},reducedMotion:"reduce"});
+  await web.goto(base+"#path-title");
+  await web.locator('#play-worlds [data-world="web"]').click();
+  const map=web.locator('#play-path[data-world="web"] [data-skill-map]');
+  assert.equal(await map.locator(".skill-route-chapter:visible").count(),2);
+  assert.equal(await map.locator(".skill-node:visible").count(),4);
+  await map.locator(".skill-node").last().click();
+  assert.ok(await map.locator(".skill-project-outcome").isVisible());
+  assert.ok(await map.getByRole("link",{name:"Ouvrir le projet",exact:true}).isVisible());
+  assert.ok(await web.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"Web route overflow at "+width);
+  await web.close();
+ }
+ console.log("PASS complete Web map and accessible project at 390 and 927 px");
  const p=await browser.newPage({viewport:{width:820,height:900},reducedMotion:"no-preference"});const errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.goto(base+"#path-title");await p.locator('#play-worlds [data-world="js"]').click();
- await p.locator('#nox-toggle').click();await p.locator('#nox-companion[data-mode="3d"]').waitFor({timeout:60000});
+ await p.locator('.nox-avatar').scrollIntoViewIfNeeded();await p.locator('#nox-companion[data-mode="3d"]').waitFor({timeout:60000});
  const traveler=p.locator("#nox-map-traveler"),canvas=p.locator("canvas[data-nox-renderer]");
  assert.equal(await traveler.locator("canvas").count(),1);assert.equal(await traveler.getAttribute("data-waypoint"),"js-first");
  await p.locator('[data-map-id="js-two-fer"]').click();await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.moving==="true");

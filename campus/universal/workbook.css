@@ -1,0 +1,34 @@
+:root{color-scheme:light;--surface:#fffefa;--ink:#172620;--muted:#4e6258;--line:#d7e1d7;--accent:#18583f;--editor:#14241f;font:16px/1.6 system-ui,sans-serif}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:#eff3ea}
+main,.workbook-header{max-width:90rem;margin:auto;padding:1.25rem clamp(1rem,4vw,3rem)}
+.workbook-header,.actions,.step-nav,.file-toolbar{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.workbook-header,.step-nav{justify-content:space-between}
+.workbook-header{border-bottom:1px solid var(--line);font-weight:750}
+.exercise-title{padding:.75rem 0 1.5rem}
+.exercise-title p{margin:0;color:var(--accent);font-weight:700}
+h1,h2{line-height:1.16;margin:.35rem 0 .75rem}
+h1{font-size:clamp(2rem,4vw,3.8rem);letter-spacing:-.045em;overflow-wrap:anywhere}
+h2{font-size:1.35rem}
+.exercise-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:1rem;align-items:start}
+.brief,.work-area,footer{background:var(--surface);border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,2.4vw,1.8rem);min-width:0}
+.brief{overflow-wrap:anywhere}
+.brief li{margin-block:.35rem}
+.muted{color:var(--muted);font-size:.94rem}
+.file-toolbar{margin-block:1rem .5rem}
+.file-toolbar label,summary{font-weight:650}
+button,select{font:inherit;border:1px solid #81958a;border-radius:.5rem;padding:.4rem .65rem;background:var(--surface);color:var(--ink);max-width:100%}
+button,summary{cursor:pointer}
+#export,#run{background:var(--accent);color:white;border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.6;cursor:default}
+a{color:var(--accent);font-weight:650}
+:focus-visible{outline:3px solid #4386df;outline-offset:3px}
+#editor,pre,code{font:.92rem/1.55 ui-monospace,Consolas,monospace}
+#editor{display:block;width:100%;min-height:clamp(16rem,48vh,34rem);resize:vertical;tab-size:4;padding:1rem;border:1px solid #324a3e;border-radius:.65rem;background:var(--editor);color:#e8f5e9;white-space:pre;overflow:auto}
+pre{overflow:auto;background:#edf3ed;padding:.75rem;border-radius:.5rem}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;max-height:22rem}
+details{margin-top:1rem;border-top:1px solid var(--line);padding-top:.75rem}
+footer{margin-top:1rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:54rem){.exercise-grid{grid-template-columns:minmax(0,1fr)}}

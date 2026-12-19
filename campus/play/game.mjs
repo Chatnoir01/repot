@@ -13,7 +13,7 @@ const originals=[
  {id:"python-stock",kind:"Chasse au bug",code:"for q in [2, 5, 8]:\n    if q <= 5:\n        print(q)",question:"Comment afficher seulement les valeurs strictement inférieures à 5 ?",options:["if q < 5:","if q == 5:","if q > 5:"],correct:0,explanation:"< exclut la valeur 5, contrairement à <=."},
  {id:"sql-stock",kind:"Chasse au bug",code:"SELECT nom FROM stock\nWHERE quantite > 5;",question:"Quelle condition sélectionne les stocks inférieurs à 5 ?",options:["quantite = 5","quantite < 5","quantite >= 5"],correct:1,explanation:"WHERE filtre les lignes ; < sélectionne uniquement les valeurs inférieures au seuil."},
  {id:"sql-total",kind:"Compléter le code",code:"SELECT _____(quantite)\nFROM stock;",question:"Quelle fonction additionne les quantités ?",options:["COUNT","MAX","SUM"],correct:2,explanation:"SUM additionne les valeurs, COUNT compte les lignes et MAX sélectionne la plus grande."},
- {id:"js-first",kind:"Sortie du code",code:"function double(n) {\n  return n * 2;\n}\nconsole.log(double(6));",question:"Que va afficher la console ?",options:["6","12","8"],correct:1,explanation:"La fonction reçoit 6 et retourne 6 × 2."},
+ {id:"js-first",kind:"Sortie du code",code:"function doubler(n) {\n  return n * 2;\n}\nconsole.log(doubler(6));",question:"Que va afficher la console ?",options:["6","12","8"],correct:1,explanation:"La fonction reçoit 6 et retourne 6 × 2."},
  {id:"web-hero",kind:"Compléter le code",code:"<h1>Bonjour</h1>\n<p>Mon premier site</p>",question:"Quelle balise contient le titre principal ?",options:["<p>","<h1>","<body>"],correct:1,explanation:"h1 représente le titre principal ; p représente un paragraphe."}
 ];
 originals.push(

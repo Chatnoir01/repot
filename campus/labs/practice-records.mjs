@@ -1,5 +1,6 @@
 // Reviewed local exercise records. Each entry supplies execution, provenance and pedagogy.
 import {buildPracticeCatalog} from "./practice-schema.mjs";
+import {lineTotalCheck} from "./python-order-line.mjs";
 export const records=buildPracticeCatalog([
   {
     "version": 1,
@@ -111,11 +112,11 @@ export const records=buildPracticeCatalog([
     "language": "python",
     "title": "Ta première fonction",
     "concept": "Retourner une valeur",
-    "mission": "Modifie hello() pour qu’elle renvoie exactement Hello, World! Ne confonds pas return et print.",
+    "mission": "Change le texte entre guillemets pour que hello() renvoie exactement « Hello, World! ». Garde def et return. Le test appelle ta fonction, puis affiche ce qu’elle lui renvoie.",
     "starter": "def hello():\n    return 'Goodbye, Mars!'\n",
     "hints": [
-      "Une fonction peut produire une valeur sans l’afficher. Ici, utilise return.",
-      "Remplace uniquement le texte placé après return."
+      "Lis la deuxième ligne. Le mot return remet le texte à la personne ou au programme qui appelle hello().",
+      "Remplace uniquement Goodbye, Mars! par Hello, World! à l’intérieur des guillemets. Garde la majuscule, la virgule, l’espace et le point d’exclamation."
     ],
     "check": {
       "kind": "python-output",
@@ -133,9 +134,9 @@ export const records=buildPracticeCatalog([
     "learning": {
       "concept": "function-call",
       "explanations": {
-        "trace": "Suis la valeur renvoyée par hello() jusqu’à l’appel qui l’affiche.",
-        "boundary": "Compare une chaîne vide et une chaîne non vide. La casse et la ponctuation comptent.",
-        "application": "Une application peut retourner un message de bienvenue pour le réutiliser dans plusieurs écrans."
+        "trace": "Fais le trajet à la main : hello() démarre la fonction, return remet le texte à l’appelant et le test utilise print pour l’afficher. Le même trajet servira quand une fonction renverra un prix.",
+        "boundary": "Compare Hello, World! et hello, World!. À l’écran, on comprend les deux. Pour le test, le H majuscule fait partie du texte attendu.",
+        "application": "Imagine une application qui souhaite la bienvenue. Si la fonction renvoie le message, l’application peut l’afficher sur la page, l’insérer dans un courriel ou le mettre de côté pour plus tard."
       },
       "application": {
         "topic": "diagnostics",
@@ -206,28 +207,24 @@ export const records=buildPracticeCatalog([
     "language": "python",
     "title": "Calculer un panier",
     "concept": "Fonctions et paramètres",
-    "mission": "Complète total(prix, quantite) pour renvoyer le montant d’un panier. Le test utilise trois paniers différents.",
+    "mission": "Construis le calcul d’une ligne de commande. Pour 3 articles à 4 € chacun, total(4, 3) doit renvoyer 12. Remplace la valeur après return par un calcul qui marche aussi avec d’autres prix et quantités.",
     "starter": "def total(prix, quantite):\n    return 0\n",
     "hints": [
-      "prix et quantite sont les deux paramètres. Ils changent à chaque appel.",
-      "Le résultat est le produit des deux paramètres."
+      "Dans total(4, 3), prix vaut 4 et quantite vaut 3. Écris l’opération avec les deux noms pour que Python utilise les valeurs de chaque appel.",
+      "En Python, * sert à multiplier : prix * quantite donne le prix de tous les exemplaires."
     ],
-    "check": {
-      "kind": "python-output",
-      "suffix": "\nfor p, q in [(4, 3), (9, 0), (7, 2)]:\n    print(total(p, q))\n",
-      "expected": "12\n0\n14\n"
-    },
+    "check": lineTotalCheck,
     "learning": {
       "concept": "function-call",
       "explanations": {
-        "trace": "Pour chaque appel, note les deux paramètres puis le résultat renvoyé. Ne confonds pas les valeurs des différents appels.",
-        "boundary": "Compare un panier vide et un panier contenant plusieurs articles. Que doit produire chaque appel ?",
-        "application": "Le calcul du prix d’une ligne de commande utilise ces deux paramètres."
+        "trace": "Suis les paramètres avec total(7, 2) : Python donne la valeur 7 à prix et la valeur 2 à quantite. Il calcule ensuite l’expression après return et remet 14 au test.",
+        "boundary": "Compare total(9, 0) et total(9, 1). Avec zéro article, tu paies 0 €. Avec un article, tu paies son prix, 9 €. Le même calcul doit gérer ces deux cas.",
+        "application": "Sur un ticket, imagine un carnet à 4 € répété trois fois. Additionne 4 + 4 + 4, puis transforme cette addition en une multiplication réutilisable."
       },
       "application": {
         "topic": "calcul",
         "title": "Montant d’une ligne de facture",
-        "description": "Calculer une ligne en centimes sans utiliser de nombres décimaux.",
+        "description": "Une fois ton exercice réussi, reprends la même règle en centimes : trois articles à 250 centimes donnent 750 centimes, soit 7,50 €. Essaie ensuite avec quatre articles.",
         "source": "def montant(prix_centimes, quantite):\n    return prix_centimes * quantite\n\nprint(montant(250, 3))\n",
         "expected": "750\n"
       },

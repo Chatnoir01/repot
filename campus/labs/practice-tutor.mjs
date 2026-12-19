@@ -3,6 +3,7 @@ import {diagnose} from "../learning-engine/error-dna.mjs";
 import {chooseExplanation,cleanPreferences,ratePreference} from "../learning-engine/explanation-preferences.mjs";
 import {assess} from "../learning-engine/learning-dna.mjs";
 import {practiceById} from "./practice.mjs";
+import {lineTotalCalls} from "./python-order-line.mjs";
 export const PROGRESS_KEY="devlab-practice-observations-v1";
 export const PREFERENCES_KEY="devlab-practice-explanations-v1";
 export function evidenceFor(exercise,report){
@@ -11,7 +12,9 @@ export function evidenceFor(exercise,report){
  if(exercise.check.kind==="python-output"){
   const diff=compareBehavior(report.expected,report.actual,{strict:true});
   if(diff.status!=="mismatch")return null;
-  return {family:diagnosis.family,message:explainBehavior(diff),position:diff.line,observation:nextBehaviorCheck(diff).kind,cause:null};
+  const call=exercise.id==="python-total"?lineTotalCalls[diff.line-1]:null;
+  const message=(call?"Le test attend le résultat de "+call+" à cette ligne. ":"")+explainBehavior(diff);
+  return {family:diagnosis.family,message,position:diff.line,observation:nextBehaviorCheck(diff).kind,cause:null};
  }
  if(exercise.check.kind==="sql-rows"){
   const diff=compareRows(report.expected,report.actual);const message=explainRows(diff);

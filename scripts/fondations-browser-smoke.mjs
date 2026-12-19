@@ -17,6 +17,20 @@ async function ready(){
 async function expectText(page,id,text,ms=26000){
  await page.waitForFunction(({id,text})=>document.getElementById(id)?.textContent?.trim()===text,{id,text},{timeout:ms});
 }
+async function verifyEditorLayout(page){
+ const layout=await page.locator(".editor-inner").evaluate(grid=>{
+  const numbers=grid.querySelector("#editor-line-numbers");
+  const editor=grid.querySelector("#code-editor");
+  const bounds=grid.getBoundingClientRect();
+  const gutter=numbers.getBoundingClientRect();
+  const field=editor.getBoundingClientRect();
+  return {gridWidth:bounds.width,gridRight:bounds.right,gutterRight:gutter.right,gutterTop:gutter.top,fieldLeft:field.left,fieldRight:field.right,fieldTop:field.top,fieldWidth:field.width,whiteSpace:getComputedStyle(numbers).whiteSpace};
+ });
+ assert.ok(Math.abs(layout.fieldTop-layout.gutterTop)<2,"Code and line numbers must start on the same row");
+ assert.ok(Math.abs(layout.fieldLeft-layout.gutterRight)<2,"The editor must sit right next to the gutter");
+ assert.ok(Math.abs(layout.fieldRight-layout.gridRight)<2&&layout.fieldWidth>layout.gridWidth*0.8,"The editor must fill the remaining width");
+ assert.equal(layout.whiteSpace,"pre","Line numbers must stay on separate lines");
+}
 try{
  await ready();
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
@@ -28,7 +42,11 @@ try{
  assert.equal(await page.locator("#lesson-nav .nav-lesson").count(),lessons.length+trainingLessons.length);
  assert.equal(await page.locator("#lesson-progress").textContent(),"0 / "+lessons.length);
  assert.match(await page.title(),/Fondations C/);
- console.log("PASS all core lessons and optional challenges are accessible in the real browser");
+ await verifyEditorLayout(page);
+ await page.setViewportSize({width:927,height:678});
+ await verifyEditorLayout(page);
+ await page.setViewportSize({width:1440,height:900});
+ console.log("PASS lessons and optional challenges are accessible, and the editor fills its column at 1440 and 927 px");
  assert.equal(await page.locator("#guided-details").evaluate(n=>n.open),false);
  await page.locator("#guided-details > summary").click();
  await expectText(page,"trace-counter","1 / 2");
@@ -75,6 +93,7 @@ try{
  mobile.on("pageerror",e=>errors.push("Mobile: "+e.message));
  const mr=await mobile.goto(uri,{waitUntil:"load"});
  assert.equal(mr.status(),200);
+ await verifyEditorLayout(mobile);
  await mobile.locator("#lesson-library > summary").click();
  await mobile.locator("#lesson-nav .nav-lesson").first().waitFor();
  await mobile.locator("#lesson-library > summary").click();

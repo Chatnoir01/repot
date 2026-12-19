@@ -64,3 +64,42 @@ test("Campus code execution is real, sandboxed, and fails closed",()=>{
  assert.match(runner,/new Worker/);
  assert.match(runner,/\.terminate\(\)/);
 });
+
+test("the portable web preview keeps its embedded CSS and escapes the document title",()=>{
+ const html=webDocument({"index.html":"<h1>Atelier</h1>","style.css":"h1 {color:red}"},"Atelier < vélo & amis");
+ assert.match(html,/^<!doctype html>/);
+ assert.match(html,/<title>Atelier &lt; vélo &amp; amis<\/title>/);
+ assert.match(html,/<style>h1 \{color:red\}<\/style>/);
+ assert.match(html,/<body><h1>Atelier<\/h1><\/body>/);
+});
+
+import {htmlSuggestions} from "../campus/html-assist.mjs";
+
+test("HTML completion inserts paired and void tags and avoids editing existing names",()=>{
+ const value="<main>\n  <h\n</main>",start=value.indexOf("<h")+2;
+ const [h1,h2]=htmlSuggestions(value,start,start);
+ assert.deepEqual([h1.tag,h2.tag],["h1","h2"]);
+ assert.equal(value.slice(0,h1.start)+h1.text+value.slice(h1.end),"<main>\n  <h1></h1>\n</main>");
+ assert.equal(h1.caret,h1.start+4);
+ const [img]=htmlSuggestions("<im",3,3);
+ assert.equal(img.text,"<img>");
+ assert.deepEqual(htmlSuggestions("<h1>",2,2),[]);
+ assert.deepEqual(htmlSuggestions("<h",1,2),[]);
+ assert.deepEqual(htmlSuggestions("titre",5,5),[]);
+});
+
+import {announcementSteps,announcementSelection,validAnnouncementStep} from "../campus/announcement-guide.mjs";
+
+test("the guided announcement selects editable text and keeps HTML tags and CSS syntax around it",()=>{
+ const files=projectMap["web-hero"].files;
+ const selected=announcementSteps.map(step=>{
+  const source=files[step.file],answer=announcementSelection(step,source);
+  return source.slice(answer.start,answer.end);
+ });
+ assert.deepEqual(selected,["Atelier de réparation vélo","Samedi à 10 h, à l’atelier du quartier.","#edf0e6"]);
+ assert.equal(announcementSelection(announcementSteps[1],"<p>Sans bloc</p>"),null);
+ assert.equal(validAnnouncementStep(3),true);
+ assert.equal(validAnnouncementStep(4),false);
+ const restored=normalizeState({workspaces:{"web-hero":{files,announcementStep:2}}},projectMap);
+ assert.equal(restored.workspaces["web-hero"].announcementStep,2);
+});

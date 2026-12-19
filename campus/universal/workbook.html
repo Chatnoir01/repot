@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier Exercism · Campus DEV/LAB</title>
+<link rel="icon" href="../nox/brand.svg"><link rel="stylesheet" href="workbook.css"><script type="module" src="workbook-ui.mjs"></script></head>
+<body><header class="workbook-header"><a id="library" href="./index.html#external-collection">← Bibliothèque Campus</a><span>DEV/LAB</span></header>
+<main><p id="status" role="status">Ouverture de l’exercice…</p>
+<div id="workbook" hidden>
+  <header class="exercise-title"><p id="track"></p><h1 id="title"></h1></header>
+  <div class="exercise-grid">
+    <section class="brief" aria-labelledby="brief-title">
+      <h2 id="brief-title">Comprendre l’exercice</h2><p class="muted">L’énoncé officiel est en anglais.</p>
+      <div id="instructions" lang="en"></div>
+      <details id="help-panel" hidden><summary>Un indice</summary><div id="help" lang="en"></div></details>
+      <details id="answer-panel" hidden><summary>Voir la solution de référence</summary>
+        <p class="muted">Compare les étapes de cette solution avec les tiennes.</p><div id="answers"></div>
+      </details>
+    </section>
+    <section class="work-area" aria-labelledby="work-title">
+      <h2 id="work-title">À toi de coder</h2><p id="mode" class="muted"></p>
+      <div class="file-toolbar"><label for="file">Fichier</label><select id="file"></select>
+        <button type="button" id="reset">Réinitialiser ce fichier</button></div>
+      <label class="sr-only" for="editor">Code source du fichier sélectionné</label>
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <p class="muted" id="draft" role="status"></p>
+      <div class="actions"><button type="button" id="run" hidden>Vérifier mes tests</button>
+        <button type="button" id="stop" hidden>Arrêter</button>
+        <button type="button" id="export">Exporter le dossier ZIP</button><a id="guided" hidden>Faire la leçon guidée</a>
+      </div>
+      <pre id="result" hidden role="status"></pre>
+      <iframe id="runtime" title="Moteur de test isolé" sandbox="allow-scripts" hidden></iframe>
+      <details id="verification"><summary>Vérifier avec les outils de la piste</summary>
+        <p>Extrais le ZIP puis ouvre le dossier dans ton terminal. Installe les outils de la piste si nécessaire.</p>
+        <pre id="command"></pre><p><a id="track-help" target="_blank" rel="noopener noreferrer">Configuration et aide officielles</a></p>
+      </details>
+    </section>
+  </div>
+  <footer>
+    <nav class="step-nav" aria-label="Ordre de la piste"><a id="previous" hidden>← Exercice précédent</a><a id="next" hidden>Exercice suivant →</a></nav>
+    <details><summary>Crédits et licence MIT</summary><p id="authors"></p><a id="upstream" target="_blank" rel="noopener noreferrer">Dossier source à la révision importée</a><pre id="license"></pre></details>
+  </footer>
+</div></main></body></html>

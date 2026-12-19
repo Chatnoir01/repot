@@ -77,3 +77,31 @@ body:has(.play-home) .campus-product-header .campus-product-nav a[aria-current]{
 /* Reset legacy step-chip typography now that each step has two semantic parts. */
 .play-home .play-arena .adventure-stage .stage-label{padding:0;background:transparent;color:inherit;border-radius:0;font-size:inherit}
 .play-home .play-arena .adventure-stage .stage-number{padding:0;font-size:.82rem}
+
+.play-code-keys{display:none}
+@media(max-width:700px),(pointer:coarse){
+ .play-code-keys:not([hidden]){
+  display:grid;
+  grid-template-columns:repeat(4,minmax(44px,1fr));
+  gap:4px;
+  margin-block:8px 12px;
+ }
+ .play-code-keys button{
+  min-width:44px;
+  min-height:44px;
+  padding:0;
+  border:1px solid #3c5749;
+  border-radius:9px;
+  background:#1b2b22;
+  color:var(--campus-app-text);
+  font:700 .95rem/1 var(--campus-mono);
+  touch-action:manipulation;
+ }
+ .play-code-keys button:active{
+  background:var(--v11-mint);
+  color:#0c2417;
+ }
+}
+@media(min-width:560px){
+ .play-code-keys:not([hidden]){grid-template-columns:repeat(8,minmax(44px,1fr))}
+}

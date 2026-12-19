@@ -50,5 +50,31 @@ try{
   await fit();
   assert.deepEqual(errors,[]);await page.close();
  }
+
+ for(const correctFirst of [true,false]){
+  const guided=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  await guided.goto(base+"#path-title");
+  await guided.locator('#play-worlds [data-world="c"]').click();
+  await guided.locator("#play-world-start").click();
+  const flow=guided.locator(".learning-flow");
+  await flow.getByRole("button",{name:"Manipuler l’exemple →"}).click();
+  assert.ok(await flow.locator("[data-learning-exercise]").isDisabled());
+  await flow.locator('[data-basic-parameter="first"]').fill("Salut");
+  await flow.locator("[data-learning-exercise]").click();
+  const q=formativeQuestion("f01",0,0);
+  await flow.locator(".play-option").nth(correctFirst?q.correct:(q.correct+1)%q.options.length).click();
+  await flow.getByRole("button",{name:"Vérifier",exact:true}).click();
+  if(correctFirst){
+   assert.ok(await flow.getByRole("button",{name:"Continuer →",exact:true}).isVisible());
+   assert.equal(await flow.locator("[data-learning-retry]").count(),0);
+  }else{
+   assert.ok(await flow.locator("[data-learning-retry]").isDisabled());
+   await flow.getByRole("button",{name:"Expliquer autrement"}).click();
+   await flow.locator("[data-learning-retry]").click();
+   assert.match(await flow.locator(".learning-flow-method").textContent(),/Exercice 2/);
+  }
+  await guided.close();
+ }
+ console.log("PASS guided learning requires manipulation and adapts the number of exercises");
  console.log("PASS course reader: reasoning, wrong/right formative checks, retained response, new variant, visual labs, quiz transition, no progression across five languages and four widths");
 }finally{await browser?.close();server.kill();}

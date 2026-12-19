@@ -4,6 +4,8 @@ import {fileURLToPath} from "node:url";
 import vm from "node:vm";
 import {lessons,makeCases} from "../campus/fondations/curriculum.mjs";
 import {trainingLessons} from "../campus/fondations/training.mjs";
+import {explainCompilationFailure} from "../campus/fondations/coaching.mjs";
+import {diagnosticReminder} from "../campus/fondations/diagnostic-reminder.mjs";
 const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
 const wasm1=readFileSync(resolve(root,"academy-v4/compiler.wasm"));
 const wasm2=readFileSync(resolve(root,"academy-v4/assembler.wasm"));
@@ -75,5 +77,16 @@ for(const l of trainingLessons.filter(x=>["f31","f32","f33","f35","f36","f37","f
 console.log("PASS optional challenges: "+trainingLessons.length+" red starters and "+challengeCases+" green cases in actual WASM compiler");
 const badSource="#include <stdio.h>\nint main(void) { printf(\"oops\" return 0; }\n";
 try{await compileRun(badSource);throw new Error("Malformed code unexpectedly compiled.");}
-catch(e){if(e.message==="Malformed code unexpectedly compiled.")throw e;console.log("PASS C compiler rejects syntactically invalid code");}
+catch(e){
+ const issue=explainCompilationFailure(e.message);
+ if(issue.line!==2||!issue.evidence.includes("error:"))throw e;
+ console.log("PASS C compiler reports the genuine diagnostic on line "+issue.line);
+}
 console.log("PASS Fondations C: "+lessons.length+" lessons and "+total+" true compiled C cases");
+
+for(const [id,variables,expected] of [["f14","int i;","0\n1\n2"],["f15","int n = 4;","4\n2"]]){
+ const example=diagnosticReminder({id}).methods.find(method=>method.code).code;
+ const out=await compileRun("#include <stdio.h>\nint main(void) {\n"+variables+"\n"+example+"\nreturn 0;\n}");
+ if(out.code!==0||out.stdout!==expected)throw new Error(id+" diagnostic reminder output: "+out.stdout);
+}
+console.log("PASS loop reminder examples compiled and produced the documented values");

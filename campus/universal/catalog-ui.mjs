@@ -2,7 +2,8 @@ import {skills,skillLabel,studyModes,modeCounts,discoveryHref} from "../learning
 import {levels,levelLabel} from "../learning-engine/activity-levels.mjs";
 import {objectiveFor} from "../play/mission-objectives.mjs";
 import {searchLanguages,language} from "./languages.mjs";
-import {destinationFor,upstreamURL} from "./catalog-routing.mjs";
+import {destinationFor} from "./catalog-routing.mjs";
+import {indexReferences,referenceGroups,referenceActions,referenceFiltersFromURL,referenceFilterURL,REFERENCE_PAGE_SIZE} from "./exercism-library.mjs";
 import {directory as nativeDirectory, languages as nativeLanguages} from "../essentiel/directory.mjs";
 import {filterNative,nativePage,PAGE_SIZE,orderNative} from "./native-library.mjs";
 import {practiceList} from "../labs/practice.mjs";
@@ -13,63 +14,81 @@ let showAll=false;
 function render(){const query=$("query").value.trim();const rows=searchLanguages(query).filter(x=>showAll||query||destinationFor(x.id));$("count").textContent=rows.length+" références";$("languages").replaceChildren();for(const x of rows){const li=el("li"),name=el("strong",x.name),family=el("span",x.family),dest=destinationFor(x.id);li.append(name,family);if(dest){const a=el("a",dest.label);a.href=dest.href;li.append(a);if(dest.experimental)li.append(el("span","Environnement expérimental"));}else li.append(el("span","Référencé · non disponible"));$("languages").append(li);}}
 $("query").addEventListener("input",render);$("toggle-languages").addEventListener("click",()=>{showAll=!showAll;$("toggle-languages").setAttribute("aria-pressed",String(showAll));$("toggle-languages").textContent=showAll?"Langages disponibles":"Tous les langages";render();});render();
 const localBySource=new Map(practiceList().filter(e=>e.source).map(e=>[e.source.repository+"/tree/"+e.source.commit+"/"+e.source.path,e.id]));
-let records=[],trackOrder=[];
-const orderIndex=new Map();
+let records=[];
+const referenceControls={language:$("exercise-language"),query:$("exercise-query"),kind:$("exercise-kind"),access:$("exercise-access")};
 const format=new Intl.NumberFormat("fr-FR");
 function trackOf(record){return record.source.repository.slice(record.source.repository.lastIndexOf("/")+1);}
-function prepare(data){
- records=data.records.filter(r=>r&&typeof r.title==="string"&&typeof r.slug==="string"&&r.status==="discovered"&&upstreamURL(r)&&language(r.language));
- trackOrder=[];const counters=new Map();
- for(const r of records){
-  if(!trackOrder.includes(r.language))trackOrder.push(r.language);
-  const next=(counters.get(r.language)||0)+1;counters.set(r.language,next);orderIndex.set(r.id,next);
- }
-}
 function exerciseRow(record){
- const item=el("li");item.value=orderIndex.get(record.id)||1;
+ const item=el("li");item.value=record.number;
  const body=el("div");body.className="collection-exercise";
  const meta=el("span",(record.kind==="concept"?"Concept":"Pratique")+(Number.isInteger(record.difficulty)?" · niveau "+record.difficulty+"/10":""));
  meta.className="collection-meta";
  const links=el("div");links.className="collection-links";
- const local=localBySource.get(upstreamURL(record));
- if(local){const link=el("a","Pratiquer ici");link.href="../labs/index.html?exercise="+local;link.className="collection-practice";links.append(link);}
+ for(const action of referenceActions(record)){const link=el("a",action.label);link.href=action.href;link.className="collection-practice";links.append(link);}
  const page=el("a","Exercism");page.href="https://exercism.org/tracks/"+trackOf(record)+"/exercises/"+encodeURIComponent(record.slug);page.target="_blank";page.rel="noopener noreferrer";links.append(page);
- const source=el("a","Source MIT");source.href=upstreamURL(record);source.target="_blank";source.rel="noopener noreferrer";links.append(source);
+ const source=el("a","Source MIT");source.href=record.href;source.target="_blank";source.rel="noopener noreferrer";links.append(source);
  body.append(el("strong",record.title),meta,links);item.append(body);return item;
 }
 function groupFor(id,rows,open){
  const group=el("li");group.className="collection-group";
- const details=document.createElement("details");details.id="collection-"+id;details.open=open;
- const summary=document.createElement("summary");summary.className="collection-summary";
- const playable=rows.filter(r=>localBySource.has(upstreamURL(r))).length;
- summary.append(el("strong",language(id)?.name||id),el("span",format.format(rows.length)+" exercices"+(playable?" · "+playable+" praticable"+(playable>1?"s":"")+" ici":" · consultation externe")));
- const list=document.createElement("ol");list.className="collection-exercises";
- for(const record of rows)list.append(exerciseRow(record));
- details.append(summary,list);group.append(details);return group;
+ const details=el("details");details.id="collection-"+id;details.open=open;
+ const summary=el("summary");summary.className="collection-summary";
+ const playable=rows.filter(record=>record.localId).length;
+ summary.append(el("strong",language(id)?.name||id),el("span",format.format(rows.length)+" ateliers"+(playable?" · "+playable+" leçons guidées":"")));
+ const list=el("ol");list.className="collection-exercises";
+ const more=el("button");more.type="button";more.className="collection-more";
+ let shown=0;
+ function addPage(jump=false){
+  const next=rows.slice(shown,shown+REFERENCE_PAGE_SIZE);
+  for(const record of next)list.append(exerciseRow(record));
+  shown+=next.length;
+  more.hidden=shown>=rows.length;
+  more.textContent="Afficher "+Math.min(REFERENCE_PAGE_SIZE,rows.length-shown)+" exercices de plus";
+  if(jump){const firstNew=list.children[shown-next.length];firstNew.querySelector("a")?.focus({preventScroll:true});firstNew.scrollIntoView({block:"nearest",behavior:"auto"});}
+ }
+ more.addEventListener("click",()=>addPage(true));
+ details.addEventListener("toggle",()=>{if(details.open&&!shown)addPage();});
+ details.append(summary,list,more);more.hidden=true;
+ if(open)addPage();
+ group.append(details);return group;
 }
-function renderReferences(){
- const lang=$("exercise-language").value,query=$("exercise-query").value.trim().toLowerCase();
- const matches=records.filter(r=>(!lang||r.language===lang)&&(!query||(r.title+" "+r.slug).toLowerCase().includes(query)));
- const groups=new Map();for(const r of matches){if(!groups.has(r.language))groups.set(r.language,[]);groups.get(r.language).push(r);}
- const root=$("exercise-list");root.replaceChildren();
- for(const [id,rows] of groups)root.append(groupFor(id,rows,!!(query||lang)));
+function renderReferences(syncURL=false){
+ const search=Object.fromEntries(Object.entries(referenceControls).map(([field,node])=>[field,node.value]));
+ if(syncURL)window.history.replaceState(window.history.state,"",referenceFilterURL(location.href,search));
+ const groups=referenceGroups(records,search),matches=[...groups.values()].flat();
+ const root=$("exercise-list");
+ const opened=new Set([...root.querySelectorAll("details[open]")].map(node=>node.id));
+ root.replaceChildren();
+ for(const [id,rows] of groups)root.append(groupFor(id,rows,Boolean(search.language||search.query.trim()||search.access==="local"||opened.has("collection-"+id))));
  if(!records.length)return;
- const playable=matches.filter(r=>localBySource.has(upstreamURL(r))).length;
- $("exercise-count").textContent=format.format(matches.length)+" exercices affichés sur "+format.format(records.length)+(playable?" · "+playable+" praticable"+(playable>1?"s":"")+" ici":"")+".";
+ const playable=matches.filter(r=>r.localId).length;
+ $("exercise-count").textContent=matches.length
+  ?format.format(matches.length)+" exercices trouvés sur "+format.format(records.length)+" · "+playable+" leçons guidées."
+  :"Aucun exercice ne correspond à ces filtres.";
 }
 function loadCatalogue(){
- const button=$("load-exercises");button.disabled=true;$("exercise-count").textContent="Chargement…";
+ const button=$("load-exercises");if(button.hidden||button.disabled)return;
+ button.disabled=true;$("exercise-count").textContent="Chargement…";
  return fetch("./exercism-snapshot.json").then(res=>{if(!res.ok)throw Error("HTTP "+res.status);return res.json();}).then(data=>{
   if(data.version!==1||!Array.isArray(data.records)||data.records.length>20000)throw Error("Catalogue invalide");
-  prepare(data);
-  for(const id of trackOrder){const option=el("option",language(id)?.name||id);option.value=id;$("exercise-language").append(option);}
+  records=indexReferences(data.records,localBySource);
+  for(const id of referenceGroups(records).keys()){const option=el("option",language(id)?.name||id);option.value=id;$("exercise-language").append(option);}
+  const filters=referenceFiltersFromURL(new URL(location.href));
+  for(const [field,node] of Object.entries(referenceControls))node.value=node.tagName==="SELECT"&&![...node.options].some(option=>option.value===filters[field])?"":filters[field];
   $("exercise-filters").hidden=false;$("exercise-legend").hidden=false;button.hidden=true;renderReferences();
  }).catch(()=>{$("exercise-count").textContent="Catalogue indisponible. Réessaie.";}).finally(()=>{button.disabled=false;});
 }
 $("load-exercises").addEventListener("click",loadCatalogue);
 let searchTimer=0;
-$("exercise-query").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderReferences,140);});
-$("exercise-language").addEventListener("change",renderReferences);
+$("exercise-query").addEventListener("input",()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>renderReferences(true),140);});
+for(const control of [referenceControls.language,referenceControls.kind,referenceControls.access])control.addEventListener("change",()=>renderReferences(true));
+$("exercise-clear").addEventListener("click",()=>{
+ clearTimeout(searchTimer);
+ for(const control of Object.values(referenceControls))control.value="";
+ renderReferences(true);
+ referenceControls.query.focus();
+});
+if(location.hash==="#external-collection"||Object.values(referenceFiltersFromURL(new URL(location.href))).some(Boolean))loadCatalogue();
 
 const nativeRows=orderNative(nativeDirectory()),storage=browserStorage();
 let history=readHistory(storage),nativeLimit=PAGE_SIZE;

@@ -133,20 +133,20 @@ export const lessons={
   challenge:"Ajoute une catégorie au-dessus de 18 pour explorer comment ordonner quatre conditions sans casser les précédentes."
  },
  "web-hero":{
-  story:"Une page d'accueil réussie explique en quelques secondes ce que tu proposes et à qui tu t'adresses. Ici, tu vas apprendre à distinguer la structure HTML de la présentation CSS.",
-  analogy:"HTML est le plan d'une maison : il définit les pièces. CSS représente la décoration, la lumière et la disposition des éléments.",
+  story:"Une personne découvre ton annonce sur son téléphone. Elle doit reconnaître l’événement, puis trouver l’heure et le lieu en un clic. Tu vas lui donner ces trois réponses avec une vraie page HTML et CSS.",
+  analogy:"Pense à une affiche dans la rue. Le titre annonce l’activité, puis un rabat porte la mention « Infos pratiques ». Le HTML range ces informations et permet d’ouvrir le rabat. Le CSS les rend faciles à repérer et à lire.",
   walkthrough:[
-   {code:"<h1>Une idée prend forme.</h1>",explain:"h1 est le titre principal de la page. Il indique aussi la hiérarchie du contenu, et pas seulement sa taille visuelle."},
-   {code:".hero { min-height: 70vh; }",explain:"La classe hero est un espace de présentation. 70vh représente environ 70 % de la hauteur de la fenêtre."},
-   {code:"background: #edf0e6;",explain:"background définit la couleur de fond. Une petite modification CSS peut transformer l'ambiance visuelle de toute la page."}
+   {code:"<h1>Atelier de réparation vélo</h1>",explain:"Change seulement les mots entre les deux balises. Après un clic sur Aperçu, le nouveau titre doit se voir immédiatement."},
+   {code:"<summary>Voir le lieu et l’heure</summary>",explain:"Cette ligne donne le libellé à cliquer. Place-la au début de <details>, puis écris les infos à déplier à la suite."},
+   {code:"background: #e8f1ff;",explain:"Dans la règle body de style.css, cette valeur donne un fond bleu clair. Le texte et la façon d’ouvrir les infos restent les mêmes."}
   ],
   stages:[
-   {title:"Observer",instruction:"Ouvre index.html et trouve le titre principal. Passe ensuite à style.css et repère les couleurs."},
-   {title:"Expérimenter",instruction:"Change le titre et une couleur de fond. Clique sur Aperçu pour voir immédiatement l'effet visuel."},
-   {title:"Créer",instruction:"Transforme la page pour présenter une idée personnelle, puis vérifie la lisibilité avant de marquer l'atelier pratiqué."}
+   {title:"Repérer",instruction:"Dans index.html, repère le titre principal et le texte du bouton « Voir le lieu et l’heure ». Dans style.css, cherche background dans la règle body."},
+   {title:"Personnaliser",instruction:"Change le titre et actualise l’aperçu. Complète ensuite le lieu et l’heure, puis modifie le fond. Après chaque geste, vérifie ce qui a changé dans l’aperçu."},
+   {title:"Vérifier",instruction:"Ouvre les infos pratiques et retrouve le lieu et l’heure. Sur écran étroit, vérifie que le texte reste lisible. Tu peux ensuite marquer le projet comme pratiqué."}
   ],
-  question:{prompt:"Quelle technologie définit principalement l'apparence d'un élément ?",options:["HTML","CSS","Le nom du fichier"],correct:1,explanation:"HTML décrit la structure et le sens des éléments. CSS définit les propriétés visuelles telles que les couleurs, les espacements ou l'alignement."},
-  challenge:"Essaie deux palettes différentes : laquelle crée le meilleur contraste entre le titre, le fond et le bouton ?"
+  question:{prompt:"Quel élément contient le texte sur lequel on clique pour ouvrir les infos ?",options:["<h1>","<summary>","<p>"],correct:1,explanation:"Dans <details>, <summary> contient le libellé à cliquer. Les paragraphes placés après ce libellé se déplient quand tu ouvres le bloc."},
+  challenge:"Remplace la ligne « À apporter » par une consigne utile à ton événement. Demande à quelqu’un de trouver l’heure et l’objet à emporter en utilisant ton aperçu."
  },
  "web-cards":{
   story:"Les portfolios et les vitrines de produits utilisent souvent des cartes. Une grille responsive doit répartir ces cartes harmonieusement sur écran large puis les réorganiser sur téléphone.",

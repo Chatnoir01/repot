@@ -21,7 +21,7 @@ test("Nox scope and event values are independent and constrained",()=>{
  emitNox("studio","arbitrary");emitNox("unknown","quiz-correct");
  assert.equal(lastNox("studio"),"code-running");assert.equal(lastNox("unknown"),undefined);
 });
-test("3D can animate only when explicitly enabled, visible, foreground, motion allowed and not running user code",()=>{
+test("3D animates only when enabled, visible, foreground, motion allowed and not running user code",()=>{
  const ok={enabled:true,visible:true,foreground:true,reducedMotion:false,busy:false};
  assert.equal(motionAllowed(ok),true);
  for(const k of ["enabled","visible","foreground"])assert.equal(motionAllowed({...ok,[k]:false}),false);
@@ -39,10 +39,12 @@ test("Nox production asset is self-contained GLB, retains 8 clips and reduces dr
  assert.ok(b.length<5800000);
  const poster=readFileSync("campus/nox/nox-v35.webp");assert.equal(poster.toString("ascii",8,12),"WEBP");assert.ok(poster.length<30000);
 });
-test("Nox loads a poster by default and imports the viewer only in response to activation",()=>{
+test("Nox starts 3D without a manual button once visible and eligible",()=>{
  const h=readFileSync("campus/index.html","utf8"),js=readFileSync("campus/nox/companion.mjs","utf8");
  assert.match(h,/id="nox-companion"[^>]*data-mode="image"/);
  assert.doesNotMatch(h,/<(?:script|link)[^>]+(?:viewer\.bundle|nox-v35\.glb)/);
  assert.match(js,/await import\("\.\/viewer\.bundle\.mjs"\)/);
- assert.match(js,/toggle\.addEventListener\("click"/);
+ assert.doesNotMatch(h,/id="nox-toggle"/);
+ assert.match(js,/if\(allowed&&!enabled&&!failed\)enable3D\(\)/);
+ assert.match(js,/entries\[0\]\.isIntersecting;syncMotion\(\)/);
 });

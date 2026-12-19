@@ -13,7 +13,7 @@ try{
   const page=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),"overflow at "+width);
-  const route=async()=>{await page.locator('.campus-product-nav a[href="#path-title"]').click();await page.locator('#play-worlds [data-world="python"]').click();await page.locator("#play-world-start").click();};
+  const route=async()=>{await page.locator('.campus-product-nav a[href="#path-title"]').click();await page.locator('#play-worlds [data-world="python"]').click();await page.locator('.campus-product-nav a[href="#journey-title"]').click();await page.locator("#play-world-quiz").click();};
   const title=()=>page.locator("#play-course .course-title").textContent();
   await page.goto(base);
   await page.locator("#play-worlds [data-world=python]").waitFor({state:"attached"});

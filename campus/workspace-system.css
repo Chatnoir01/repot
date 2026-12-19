@@ -49,3 +49,51 @@
 @media(prefers-reduced-motion:reduce){
  [data-campus-workspace] button[data-workspace-action]{transition:none}
 }
+
+.exercise-correction{
+ margin-block:12px;
+ border:1px solid color-mix(in srgb,currentColor 25%,transparent);
+ border-radius:12px;
+ padding-inline:12px;
+}
+.exercise-correction summary{
+ min-height:44px;
+ padding-block:10px;
+ cursor:pointer;
+ font-weight:700;
+}
+.exercise-correction pre{
+ max-width:100%;
+ overflow:auto;
+ padding:12px;
+ border-radius:8px;
+ background:color-mix(in srgb,currentColor 8%,transparent);
+ color:inherit;
+ white-space:pre;
+}
+.exercise-correction p{margin-block:8px 12px}
+#studio-correction:not(:empty){padding-inline:clamp(10px,2vw,20px)}
+
+.diagnostic-reminder{
+ margin-top:12px;
+ padding:0 12px 12px;
+ border:1px solid color-mix(in srgb,currentColor 28%,transparent);
+ border-radius:10px;
+}
+.diagnostic-reminder:not([open]){padding-bottom:0}
+.diagnostic-reminder summary{
+ min-height:44px;
+ padding-block:10px;
+ cursor:pointer;
+ font-weight:700;
+}
+.diagnostic-reminder pre{
+ margin-block:8px;
+ padding:10px;
+ overflow:auto;
+ border-radius:8px;
+ background:color-mix(in srgb,currentColor 12%,transparent);
+ color:inherit;
+ white-space:pre;
+}
+.diagnostic-reminder button{min-height:44px}

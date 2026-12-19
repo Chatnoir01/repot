@@ -1,5 +1,6 @@
 /** Local-first workspace persistence: no accounts, secrets, network or telemetry. */
 export const STORAGE_KEY="devlab-campus-v1";
+import {validAnnouncementStep} from "./announcement-guide.mjs";
 const MAX_FILE=24000,MAX_ITEMS=40;
 const safeFilename=/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,59}$/;
 export function defaultWorkspace(project){
@@ -32,7 +33,7 @@ export function normalizeState(raw,projectMap={}){
    const names=Object.keys(files);
    if(!names.length)continue;
    const track=projectMap[id]?.track||fresh.custom.find(x=>x.id===id)?.track;
-   fresh.workspaces[id]={id,track,title:String(item.title||projectMap[id]?.title||"Projet").slice(0,80),files,activeFile:names.includes(item.activeFile)?item.activeFile:names[0],updated:Number.isFinite(item.updated)?item.updated:0};
+   fresh.workspaces[id]={id,track,title:String(item.title||projectMap[id]?.title||"Projet").slice(0,80),files,activeFile:names.includes(item.activeFile)?item.activeFile:names[0],updated:Number.isFinite(item.updated)?item.updated:0,...(id==="web-hero"&&validAnnouncementStep(item.announcementStep)?{announcementStep:item.announcementStep}:{})};
   }
  }
  if(typeof raw.active==="string"&&allIds.has(raw.active))fresh.active=raw.active;

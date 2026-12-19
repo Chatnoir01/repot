@@ -4,6 +4,7 @@ import {readFileSync} from "node:fs";
 import {lessons,makeCases} from "../campus/fondations/curriculum.mjs";
 import {instrumentCase,extractExecutionTrace} from "../campus/fondations/live-trace.mjs";
 import {explainCompilationFailure,explainTestFailure} from "../campus/fondations/coaching.mjs";
+import {diagnosticReminder} from "../campus/fondations/diagnostic-reminder.mjs";
 test("instrumenter uses actual C printf probes, no invented trace values",()=>{
  const source=makeCases(lessons.find(l=>l.id==="f08"),lessons.find(l=>l.id==="f08").solution)[0].source;
  const probe=instrumentCase(source,"a1b2c3d4e5f6");
@@ -38,6 +39,8 @@ test("logical feedback includes actual test observation and lesson-specific coac
  assert.match(result.explanation,/Bonjour DEVLAB/);
  assert.match(result.explanation,/Bonjour !/);
  assert.ok(result.advice.length>=20);
+ assert.match(result.checks[0],/printf/);
+ assert.match(explainTestFailure(l,{expected:"Bonjour DEVLAB !",actual:""}).explanation,/terminal est vide/);
 });
 test("Fondations real trace, coach and editor command are interactive",()=>{
  const html=readFileSync("campus/fondations/index.html","utf8");
@@ -49,4 +52,17 @@ test("Fondations real trace, coach and editor command are interactive",()=>{
  assert.match(app,/new Worker/);
  assert.match(app,/\.terminate\(\)/);
  assert.doesNotMatch(app,/innerHTML\s*=/);
+});
+
+test("the coach offers distinct lookups for loops and an actual missing-block diagnostic",()=>{
+ const forLoop=diagnosticReminder({id:"f23",parent:"f14"});
+ const whileLoop=diagnosticReminder({id:"f15"});
+ for(const reminder of [forLoop,whileLoop]){
+  assert.equal(new Set(reminder.methods.map(x=>x.text)).size,3);
+  assert.ok(reminder.methods.some(x=>x.code));
+ }
+ const reported=explainCompilationFailure("9:1: error: expected '}'");
+ assert.equal(reported.line,9);
+ assert.equal(diagnosticReminder({id:"f14"},reported).title,"Rappel · les blocs et les accolades");
+ assert.equal(diagnosticReminder({id:"f01"},explainCompilationFailure("2:10: unexpected token")),null);
 });

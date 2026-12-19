@@ -44,17 +44,18 @@ export function runJavaScript(frame,code,checks=[],deadlineMs=3500,signal){
   frame.srcdoc=sandboxDocument();
  });
 }
-export function webDocument(files){
+export function webDocument(files,title="Aperçu HTML/CSS"){
+ const pageTitle=String(title).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
  const html=String(files?.["index.html"]||"").slice(0,24000);
  const css=String(files?.["style.css"]||"").slice(0,24000).replace(/<\/style/gi,"<\\/style");
  return '<!doctype html><html lang="fr"><head><meta charset="utf-8">'+
  '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:; connect-src \'none\'; form-action \'none\'; base-uri \'none\'">'+
- '<meta name="viewport" content="width=device-width,initial-scale=1">'+
+ '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+pageTitle+'</title>'+
  '<style>'+css+'</style></head><body>'+html+'</body></html>';
 }
-export function previewWeb(frame,files){
+export function previewWeb(frame,files,title){
  if(frame?.getAttribute("sandbox")!=="")throw new Error("Aperçu non isolé.");
- frame.srcdoc=webDocument(files);
+ frame.srcdoc=webDocument(files,title);
 }
 export function runCWorker(cases,deadlineMs=28000,signal){
  if(!Array.isArray(cases)||cases.length===0||cases.length>5)return Promise.resolve({ok:false,error:"Cas C invalides.",results:[]});

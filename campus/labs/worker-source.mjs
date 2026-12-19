@@ -5,10 +5,11 @@ self.onmessage=async({data})=>{
  let output="",truncated=false;
  const emit=(s)=>{s=String(s)+"\\n";const remaining=12000-output.length;if(s.length>remaining)truncated=true;output+=s.slice(0,Math.max(0,remaining));};
  try{
-  if(typeof data.code!=="string"||data.code.length>16000)throw Error("Code trop long");
-  if(data.language==="python"){
+  if(typeof data.code!=="string"||data.code.length>(data.language==="python-tests"?256000:16000))throw Error("Code trop long");
+  if(data.language==="python"||data.language==="python-tests"){
    importScripts(PY+"pyodide.js");
    const py=await loadPyodide({indexURL:PY,stdout:emit,stderr:emit,stdin:()=>null});
+   if(data.language==="python-tests")await py.loadPackage("pytest");
    self.postMessage({kind:"running"});
    const value=await py.runPythonAsync(data.code);if(value&&typeof value.destroy==="function")value.destroy();
    self.postMessage({kind:"done",ok:true,output,truncated});
