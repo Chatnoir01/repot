@@ -24,7 +24,7 @@ body:has(.play-home) .campus-product-header .campus-product-nav a[aria-current]{
  body:has(.play-home) .campus-product-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;bottom:0;left:0;right:0;padding:5px 5px calc(5px + env(safe-area-inset-bottom));background:#191e25;border-top:1px solid var(--campus-app-stroke);z-index:40;gap:2px;align-items:stretch}
  body:has(.play-home) .campus-product-nav>a{display:flex;flex-direction:column;min-width:0;min-height:58px;padding:6px 1px;gap:4px;font-size:clamp(.57rem,2.4vw,.72rem);white-space:nowrap;overflow-wrap:normal;}
  body:has(.play-home) .campus-product-nav>a>svg{width:20px;height:20px}
- body:has(.play-home) .campus-explore{position:fixed;top:12px;right:12px;z-index:45}
+ body:has(.play-home) .campus-explore{position:relative;margin-inline-start:auto}
  body:has(.play-home) .campus-explore>summary{padding:8px 10px;font-size:.78rem;background:#252c36}
  body:has(.play-home) .campus-explore-menu{right:0}
 }
