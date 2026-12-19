@@ -9,18 +9,42 @@ import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage,stateLabel} from "./learning-engine/orchestrator.mjs";
 import {mountApplication} from "./learning-engine/universal-applications.mjs";
 import {practiceList} from "./labs/practice.mjs";
-import {bindTextareaIndent} from "./editor-keyboard.mjs";
+import {bindTextareaIndent,selectCodeLine} from "./editor-keyboard.mjs";
+import {explainCompilationFailure} from "./fondations/coaching.mjs";
+import {diagnosticReminder,mountDiagnosticReminder} from "./fondations/diagnostic-reminder.mjs";
+import {mountCorrection} from "./exercise-correction.mjs";
+import {mountHtmlAssist} from "./html-assist.mjs";
+import {announcementSteps,announcementSelection} from "./announcement-guide.mjs";
+import {mountCartReferences} from "./cart-references.mjs";
 const $=id=>document.getElementById(id);
 const put=(id,value)=>{$(id).textContent=String(value)};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
 for(const language of ["python","sql"]){const label=document.querySelector("."+language+"-feature .feature-type");if(label)label.textContent=practiceList(language).length+" exercices · Atelier libre";}
 const state=readState(localStorage,projectMap);
 let libraryFilter="all", sidebarFilter="all",working=false,request=0,abortRun=null,hintLevel=0;
-let learningStep=0,selectedAnswer=null,quizChecked=false;
-const sharedStorage=browserStorage();let codeRevision=0,helpIndex=0,coachUsed=false;
-function hideCoach(){ $("studio-coach").hidden=true;helpIndex=0; }
+let learningStep=0,selectedAnswer=null,quizChecked=false,htmlAssist=null,guidePreview=false;
+const sharedStorage=browserStorage();let codeRevision=0,helpIndex=0,coachUsed=false,diagnosticLine=null;
+function hideCoach(){
+ $("studio-coach").hidden=true;
+ $("studio-diagnostic").hidden=true;
+ diagnosticLine=null;
+ helpIndex=0;
+}
+function showCompilerDiagnostic(project,source,stderr){
+ const diagnostic=explainCompilationFailure(stderr);
+ put("studio-diagnostic-title",diagnostic.title);
+ put("studio-diagnostic-detail",diagnostic.explanation);
+ $("studio-diagnostic-checks").replaceChildren(...diagnostic.checks.map(text=>el("li","",text)));
+ diagnosticLine=Number.isSafeInteger(diagnostic.line)&&diagnostic.line<=source.split("\n").length?diagnostic.line:null;
+ const jump=$("studio-diagnostic-jump");
+ jump.hidden=diagnosticLine===null;
+ if(diagnosticLine!==null)jump.textContent="↖ Ligne "+diagnosticLine+" · "+project.entry;
+ $("studio-diagnostic-lesson").hidden=!getGuidedLesson(project.id);
+ mountDiagnosticReminder($("studio-diagnostic-reminder"),diagnosticReminder(project,diagnostic),()=>{coachUsed=true;});
+ $("studio-diagnostic").hidden=false;
+}
 function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" test(s) évalué(s) conservé(s)":"");}
-function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);helpIndex=0;renderCoachHelp();}
+function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);helpIndex=0;renderCoachHelp();mountDiagnosticReminder($("studio-test-reminder"),diagnosticReminder(project),()=>{coachUsed=true;});}
 function renderCoachHelp(){emitNox("studio","help");const m=alternativeHelp(currentProject(),helpIndex++);if(!m)return;put("studio-method",m.title);put("studio-explanation",m.prompt);coachUsed=true;}
 
 const tracksById=Object.fromEntries(tracks.map(t=>[t.id,t]));
@@ -76,6 +100,7 @@ function updateEditor(){
  const names=Object.keys(w.files);
  if(!names.includes(w.activeFile))w.activeFile=names[0];
  $("code-editor").value=w.files[w.activeFile]||"";
+ htmlAssist?.setActive(w.track==="web"&&/\.html?$/i.test(w.activeFile));
  put("active-file-name",w.activeFile||"aucun fichier");
  refreshLines();
  renderTabs();
@@ -145,8 +170,27 @@ function renderGuide(){
  put("guide-concept",p.guide.concept);
  put("guide-pitfall",p.guide.pitfall);
  put("guide-review",p.guide.review);
+ $("studio-project-steps").open=Object.hasOwn(projectMap,p.id);
+ $("open-announcement-guide").hidden=p.id!=="web-hero";
+ const sources=$("studio-project-sources");sources.replaceChildren();
+ if(p.id==="js-cart")mountCartReferences(sources);
  const steps=$("guide-steps");steps.replaceChildren();
- p.guide.steps.forEach(step=>steps.append(el("li","",step)));
+ const correction=$("studio-correction");correction.replaceChildren();
+ mountCorrection(correction,p.correction,()=>{coachUsed=true;});
+ p.guide.steps.forEach((step,index)=>{
+  const item=el("li","",step),file=p.stepFiles?.[index];
+  if(file&&Object.hasOwn(workspace().files,file)){
+   const jump=el("button","studio-step-file","Ouvrir "+file);
+   jump.type="button";
+   jump.addEventListener("click",()=>{
+    if(working)return;
+    openFile(file);
+    $("editor-title").focus();
+   });
+   item.append(jump);
+  }
+  steps.append(item);
+ });
  hintLevel=0;$("hint-output").hidden=true;$("hint-output").textContent="";
 }
 function renderLearning(){
@@ -249,6 +293,8 @@ function renderProject(){
  put("mission-objective",p.guide.mission);
  $("stdin-row").hidden=p.track!=="c";
  $("preview-panel").hidden=p.track!=="web";
+ $("studio-web-switch").hidden=p.track!=="web";
+ setWebPane("code");
  $("btn-test").hidden=p.track==="web";
  $("btn-run").textContent=p.track==="web"?"↻ Aperçu":"▶ Exécuter";
  $("btn-stop").disabled=true;
@@ -261,6 +307,7 @@ function renderProject(){
  put("editor-help",(p.track==="web"?"L’aperçu HTML/CSS n’exécute aucun script.":"Ctrl + Entrée : exécuter · Ctrl + Maj + Entrée : tester.")+" Tab : indenter · Échap puis Tab : quitter.");
  updateEditor();
  renderNavigation();renderGuide();renderLearning();progress();
+ renderAnnouncement();
  if(p.track==="web")updateWebPreview();
  else $("preview-frame").srcdoc="";
  persist();
@@ -302,12 +349,100 @@ document.addEventListener("click",event=>{
  const link=event.target.closest?.("a[href]");
  if(!link?.closest(".skill-actions,.path-node-actions,.path-recommendation-actions")||event.defaultPrevented||event.button!==0||event.ctrlKey||event.shiftKey||event.altKey||event.metaKey||link.target||link.hasAttribute("download"))return;
  const url=new URL(link.href,location.href),local=new URL("index.html",location.href),id=url.searchParams.get("project");
- if(url.origin!==local.origin||url.pathname!==local.pathname||url.hash!=="#studio"||!Object.hasOwn(projectMap,id))return;
+ if(url.origin!==local.origin||url.pathname!==local.pathname||url.hash!=="#studio"||url.searchParams.has("mode")||!Object.hasOwn(projectMap,id))return;
  event.preventDefault();selectProject(id,true);
 });
-function updateWebPreview(){
+function inAnnouncementGuide(){
+ return currentProject().id==="web-hero"&&params.get("mode")==="guide";
+}
+function syncAnnouncementCheck(){
+ $("announcement-next").disabled=!guidePreview;
+}
+function renderAnnouncement(){
+ const visible=inAnnouncementGuide();
+ $("announcement-guide").hidden=!visible;
+ $("studio").classList.toggle("studio-announcement",visible);
+ const slot=$("nox-studio-slot");
+ if(visible)$("announcement-nox").append(slot);
+ else if(slot.parentElement===$("announcement-nox"))$("studio").querySelector(".studio-shell").before(slot);
+ $("announcement-check").hidden=!visible;
+ if(!visible)return;
+ const index=workspace().announcementStep??0,step=announcementSteps[index];
+ guidePreview=false;
+ syncAnnouncementCheck();
+ $("announcement-actions").hidden=!step;
+ $("announcement-help").hidden=!step;
+ $("announcement-check").hidden=!step;
+ $("announcement-back").hidden=index===0;
+ $("announcement-download").hidden=!!step;
+ put("announcement-status","");
+ put("announcement-progress",step?"TON ANNONCE · "+(index+1)+" / "+announcementSteps.length:"ANNONCE · GUIDE TERMINÉ");
+ put("announcement-step-title",step?.title||"Ton annonce est prête à être relue");
+ if(step)emitNox("studio","lesson",{title:"À toi de jouer",body:step.action+" "+step.reason});
+ else emitNox("studio","summary",{title:"Ton annonce est prête",body:"Demande à quelqu’un de trouver l’heure et le lieu. Tu peux ensuite télécharger la page ou continuer à la modifier."});
+ put("announcement-check-text",step?.check||"");
+ put("announcement-next",index===announcementSteps.length-1?"J’ai vérifié, terminer":"J’ai vérifié, continuer");
+ setWebPane("code");
+}
+function bindAnnouncement(){
+ $("announcement-edit").addEventListener("click",()=>{
+  const step=announcementSteps[workspace().announcementStep??0];
+  if(!step||!Object.hasOwn(workspace().files,step.file))return;
+  setWebPane("code");
+  if(workspace().activeFile!==step.file)openFile(step.file);
+  const editor=$("code-editor"),selection=announcementSelection(step,editor.value);
+  if(selection){
+   selectCodeLine(editor,selection.line);
+   editor.setSelectionRange(selection.start,selection.end);
+  }else{
+   editor.focus();
+   put("announcement-status","Le repère a changé dans ton fichier. Cherche le morceau décrit dans la consigne.");
+  }
+ });
+ $("announcement-preview").addEventListener("click",()=>updateWebPreview(true));
+ $("announcement-help").addEventListener("click",()=>{
+  const step=announcementSteps[workspace().announcementStep??0];
+  if(!step)return;
+  emitNox("studio","help",{title:"Essaie de le voir comme ça",body:step.example});
+  $("announcement-nox").scrollIntoView({block:"nearest",behavior:"auto"});
+ });
+ $("announcement-next").addEventListener("click",()=>{
+  if(!guidePreview)return;
+  workspace().announcementStep=(workspace().announcementStep??0)+1;
+  persist();
+  renderAnnouncement();
+  $("announcement-step-title").focus();
+ });
+ $("announcement-back").addEventListener("click",()=>{
+  workspace().announcementStep=Math.max(0,(workspace().announcementStep??0)-1);
+  persist();
+  renderAnnouncement();
+  $("announcement-step-title").focus();
+ });
+ $("announcement-download").addEventListener("click",()=>{
+  updateWebPreview(true);
+  $("btn-download-preview").click();
+ });
+}
+function setPreviewStale(stale){
+ if(stale&&inAnnouncementGuide()){guidePreview=false;syncAnnouncementCheck();}
+ if(stale&&!$("btn-refresh-preview").hidden)return;
+ $("btn-practised").disabled=stale;
+ $("btn-download-preview").disabled=stale;
+ $("btn-refresh-preview").hidden=!stale;
+ put("preview-status",stale?"Le code a changé. Actualise l’aperçu pour vérifier ou télécharger cette version.":projectDone(state,currentProject().id)?"Tu as déjà marqué ce projet comme pratiqué. Tu peux examiner cette version dans l’aperçu.":"Vérifie les étapes du projet dans l’aperçu, puis marque-le comme pratiqué.");
+ if(stale)put("runtime-status","APERÇU À ACTUALISER");
+}
+function setWebPane(pane){
+ $("studio-web-switch").parentElement.dataset.webPane=pane;
+ $("studio-web-code").setAttribute("aria-pressed",String(pane==="code"));
+ $("studio-web-preview").setAttribute("aria-pressed",String(pane==="preview"));
+}
+function updateWebPreview(reveal=false){
  const p=currentProject();if(p.track!=="web")return;
- saveEditor();previewWeb($("preview-frame"),workspace().files);
+ saveEditor();previewWeb($("preview-frame"),workspace().files,p.title);
+ setPreviewStale(false);
+ if(reveal){setWebPane("preview");$("preview-title").focus();if(inAnnouncementGuide()){guidePreview=true;syncAnnouncementCheck();const step=announcementSteps[workspace().announcementStep??0];if(step)emitNox("studio","code-finished",{title:"Regarde ce que tu as changé",body:step.check});}}
  put("runtime-status","APERÇU ACTUALISÉ");
  showNotice("Aperçu isolé actualisé. Aucune ressource externe n'est chargée.");
 }
@@ -349,7 +484,7 @@ async function execute(mode="run"){
  if(working)return;
  saveEditor();
  const p=currentProject(),w=workspace();
- if(p.track==="web"){updateWebPreview();emitNox("studio","code-finished");return;}
+ if(p.track==="web"){updateWebPreview(true);if(!inAnnouncementGuide())emitNox("studio","code-finished");return;}
  if(!Object.hasOwn(w.files,p.entry)){
   showNotice("Le fichier d'entrée "+p.entry+" manque.",true);return;
  }
@@ -384,7 +519,7 @@ async function execute(mode="run"){
      return {label:test.name,ok:!!r?.ok&&r.exitCode===0&&normalized(r.stdout)===normalized(test.expected),expected:normalized(test.expected),got:normalized(r?.stdout||"")};
     });
    }
-   if(firstError){put("runtime-status","ERREUR C");showNotice("Le programme ne compile pas ou ne s'exécute pas. Consulte le terminal.",true);}
+   if(firstError){if(firstError.phase==="compile"&&codeRevision===revision)showCompilerDiagnostic(p,code,firstError.stderr);put("runtime-status","ERREUR C");showNotice("Le programme ne compile pas ou ne s'exécute pas. Consulte le terminal.",true);}
    else put("runtime-status","COMPILATION RÉUSSIE");
   }else{
    const testMode=mode==="test"&&!!p.checks?.length;
@@ -457,9 +592,10 @@ function importProject(file){
  }).catch(error=>showNotice("Import impossible : "+error.message,true));
 }
 function initEditor(){
- $("code-editor").addEventListener("input",()=>{codeRevision++;hideCoach();saveEditor();refreshLines();if(currentProject().track==="web")put("runtime-status","MODIFICATIONS EN ATTENTE");});
+ $("code-editor").addEventListener("input",()=>{codeRevision++;hideCoach();saveEditor();refreshLines();if(currentProject().track==="web")setPreviewStale(true);});
  $("code-editor").addEventListener("scroll",()=>{$("line-numbers").scrollTop=$("code-editor").scrollTop;});
  bindTextareaIndent($("code-editor"),"  ");
+ htmlAssist=mountHtmlAssist($("code-editor"),$("html-suggestions"));
 }
 $("learn-tabs").querySelectorAll("[data-learn-step]").forEach(button=>{
  button.addEventListener("click",()=>setLearningStep(Number(button.dataset.learnStep)));
@@ -509,13 +645,35 @@ $("track-filter").addEventListener("change",()=>{
  sidebarFilter=$("track-filter").value;renderNavigation();
 });
 $("studio-next-help").addEventListener("click",renderCoachHelp);
+$("studio-diagnostic-jump").addEventListener("click",()=>{
+ if(working||diagnosticLine===null)return;
+ const entry=currentProject().entry;
+ if(workspace().activeFile!==entry)openFile(entry);
+ selectCodeLine($("code-editor"),diagnosticLine);
+});
+$("studio-diagnostic-lesson").addEventListener("click",()=>{
+ const lesson=$("studio-guided");
+ lesson.open=true;
+ lesson.querySelector("summary").focus();
+});
 $("btn-run").addEventListener("click",()=>execute("run"));
 $("btn-test").addEventListener("click",()=>execute("test"));
 $("btn-stop").addEventListener("click",()=>{stopExecution();showNotice("Exécution interrompue par l'utilisateur.");});
+bindAnnouncement();
+$("studio-web-code").addEventListener("click",()=>{setWebPane("code");$("editor-title").focus();});
+$("studio-web-preview").addEventListener("click",()=>updateWebPreview(true));
+$("btn-refresh-preview").addEventListener("click",()=>updateWebPreview(true));
+$("btn-download-preview").addEventListener("click",()=>{
+ const p=currentProject(),documentHtml=$("preview-frame").srcdoc;
+ if(p.track!=="web"||$("btn-download-preview").disabled||!documentHtml)return;
+ download(p.id+".html",documentHtml,"text/html;charset=utf-8");
+ showNotice("Page HTML prête à télécharger avec ses styles. Ouvre le fichier dans ton navigateur.");
+});
 $("btn-practised").addEventListener("click",()=>{
- if(currentProject().track!=="web")return;
+ if(currentProject().track!=="web"||$("btn-practised").disabled)return;
  observe(sharedStorage,currentProject().id,{kind:"manual"});refreshSharedHistory();
  markVerified(true);
+ put("preview-status","Projet marqué comme pratiqué après ta vérification de l’aperçu.");
  put("checks-count","PRATIQUÉ");
  $("check-results").replaceChildren(el("li","pass","✓ Projet marqué comme pratiqué, sans vérification automatique du rendu."));
  showNotice("Projet HTML/CSS marqué comme pratiqué (déclaration personnelle, pas une certification).");
@@ -526,13 +684,13 @@ $("btn-reset").addEventListener("click",()=>{
  const initial=p.files?.[w.activeFile];
  if(typeof initial!=="string"){showNotice("Aucun modèle initial pour ce fichier.",true);return;}
  if(!window.confirm("Revenir au code de départ pour ce fichier ? Tes modifications seront remplacées."))return;
- w.files[w.activeFile]=initial;codeRevision++;hideCoach();persist();updateEditor();showNotice("Code de départ restauré.");
+ w.files[w.activeFile]=initial;codeRevision++;hideCoach();persist();updateEditor();if(p.track==="web")setPreviewStale(true);showNotice("Code de départ restauré.");
 });
 $("btn-add-file").addEventListener("click",()=>{
  if(working)return;
  const name=window.prompt("Nom du nouveau fichier (ex. notes.txt) :","notes.txt");
  if(name===null)return;
- try{saveEditor();addFile(workspace(),name.trim(),"");persist();updateEditor();showNotice("Fichier ajouté. Seul le fichier principal est exécuté en C/JS ; les fichiers Web sont index.html et style.css.");}
+ try{const file=name.trim();saveEditor();addFile(workspace(),file,"");persist();updateEditor();if(currentProject().track==="web"&&["index.html","style.css"].includes(file))setPreviewStale(true);showNotice("Fichier ajouté. Seul le fichier principal est exécuté en C/JS ; les fichiers Web sont index.html et style.css.");}
  catch(error){showNotice(error.message,true);}
 });
 $("btn-new").addEventListener("click",makePersonal);

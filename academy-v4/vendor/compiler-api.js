@@ -78,7 +78,10 @@ var CompilerAPI = (function () {
     } catch (e) {
       if (!ctx.isExit(e)) throw e;
       if (ctx.exitCode !== 0) {
-        throw new Error(ctx.stderr || 'Compiler exited with code ' + ctx.exitCode);
+        // The reference compiler writes its diagnostics to stdout in binary mode.
+        var rawDiagnostic = rawMode && !ctx.stderr ? new TextDecoder().decode(ctx.stdoutBytes.subarray(0, 7000)) : '';
+        var diagnostic = /(?:^|\n)(?:\d+:\d+:\s*)?(?:fatal )?error:/i.test(rawDiagnostic) ? rawDiagnostic.trim() : '';
+        throw new Error(ctx.stderr || diagnostic || 'Compiler exited with code ' + ctx.exitCode);
       }
     }
 
