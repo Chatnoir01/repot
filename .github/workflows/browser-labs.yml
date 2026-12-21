@@ -60,11 +60,11 @@ jobs:
       - run: node --test tests/essential-directory.test.mjs tests/course-map.test.mjs
       - run: node --test tests/mini-lessons.test.mjs
       - run: node scripts/verify-mini-lessons.mjs
-      - run: node scripts/labs-smoke.mjs
-      - run: node scripts/play-lab-adventure-smoke.mjs
       - run: npm install --prefix editor-build --ignore-scripts --no-audit --no-fund
       - run: npm ls --prefix editor-build @codemirror/state
       - run: npm run --prefix editor-build build
+      - run: node scripts/labs-smoke.mjs
+      - run: node scripts/play-lab-adventure-smoke.mjs
       - run: node scripts/editor-smoke.mjs
       - run: node scripts/practice-smoke.mjs
       - run: node scripts/campus-layout-smoke.mjs
