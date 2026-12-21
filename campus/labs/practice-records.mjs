@@ -729,7 +729,7 @@ export const records=buildPracticeCatalog([
         "title": "Base complémentaire",
         "description": "Retrouver la base ARN associée à une base d’ADN.",
         "source": "def base_complementaire(base):\n    return {'A': 'U', 'U': 'A', 'C': 'G', 'G': 'C'}[base]\n\nprint(base_complementaire('A'))\nprint(base_complementaire('G'))\n",
-        "expected": "U\nG\n"
+        "expected": "U\nC\n"
       },
       "lesson": {
         "summary": "Un dictionnaire associe une clé à une valeur. On peut parcourir une chaîne et remplacer chaque caractère en consultant ce dictionnaire.",
