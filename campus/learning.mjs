@@ -137,12 +137,12 @@ export const lessons={
   analogy:"Pense à une affiche dans la rue. Le titre annonce l’activité, puis un rabat porte la mention « Infos pratiques ». Le HTML range ces informations et permet d’ouvrir le rabat. Le CSS les rend faciles à repérer et à lire.",
   walkthrough:[
    {code:"<h1>Atelier de réparation vélo</h1>",explain:"Change seulement les mots entre les deux balises. Après un clic sur Aperçu, le nouveau titre doit se voir immédiatement."},
-   {code:"<summary>Voir le lieu et l’heure</summary>",explain:"Cette ligne donne le libellé à cliquer. Place-la au début de <details>, puis écris les infos à déplier à la suite."},
+   {code:"<summary>Voir le lieu et l’heure</summary>",explain:"Cette ligne donne le libellé à cliquer. Place-la au début de <details>, puis personnalise les paragraphes d’infos qui suivent pour ton événement."},
    {code:"background: #e8f1ff;",explain:"Dans la règle body de style.css, cette valeur donne un fond bleu clair. Le texte et la façon d’ouvrir les infos restent les mêmes."}
   ],
   stages:[
    {title:"Repérer",instruction:"Dans index.html, repère le titre principal et le texte du bouton « Voir le lieu et l’heure ». Dans style.css, cherche background dans la règle body."},
-   {title:"Personnaliser",instruction:"Change le titre et actualise l’aperçu. Complète ensuite le lieu et l’heure, puis modifie le fond. Après chaque geste, vérifie ce qui a changé dans l’aperçu."},
+   {title:"Personnaliser",instruction:"Change le titre et actualise l’aperçu. Personnalise ensuite le lieu et l’heure, puis modifie le fond. Après chaque geste, vérifie ce qui a changé dans l’aperçu."},
    {title:"Vérifier",instruction:"Ouvre les infos pratiques et retrouve le lieu et l’heure. Sur écran étroit, vérifie que le texte reste lisible. Tu peux ensuite marquer le projet comme pratiqué."}
   ],
   question:{prompt:"Quel élément contient le texte sur lequel on clique pour ouvrir les infos ?",options:["<h1>","<summary>","<p>"],correct:1,explanation:"Dans <details>, <summary> contient le libellé à cliquer. Les paragraphes placés après ce libellé se déplient quand tu ouvres le bloc."},

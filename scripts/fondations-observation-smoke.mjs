@@ -69,7 +69,7 @@ try{
  console.log("PASS unsupported source has no fake trace");
  const m=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  m.on("pageerror",e=>errors.push("Mobile "+e.message));
- await m.goto(url,{waitUntil:"load"});
+ await m.goto(url+"?lesson=f08#lesson-main",{waitUntil:"load"});
  await m.locator("#observe-code").waitFor();
  const widths=await m.evaluate(()=>({view:innerWidth,body:document.documentElement.scrollWidth}));
  assert.ok(widths.body<=widths.view+3,"Overflow "+JSON.stringify(widths));

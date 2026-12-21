@@ -16,6 +16,16 @@ async function ready(){
 async function expectText(page,id,expected,ms=20000){
  await page.waitForFunction(({id,expected})=>document.getElementById(id)?.textContent?.trim()===expected,{id,expected},{timeout:ms});
 }
+// html{scroll-behavior:smooth}: focus() can animate the page while Playwright computes click coordinates.
+async function settledScroll(page,ms=150){
+ let previous=null;
+ for(let i=0;i<60;i++){
+  const y=await page.evaluate(()=>window.scrollY);
+  if(y===previous)return y;
+  previous=y;await page.waitForTimeout(ms);
+ }
+ return previous;
+}
 try{
  await ready();
  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
@@ -99,6 +109,7 @@ try{
  assert.equal(await page.locator("#btn-practised").isEnabled(),true);
  assert.equal(await page.locator("#preview-title").evaluate(node=>node===document.activeElement),true);
  await preview.getByRole("heading",{name:"Atelier de réparation numérique"}).waitFor();
+ await settledScroll(page);
  const details=preview.locator("#suite");
  assert.equal(await details.getAttribute("open"),null);
  await details.locator("summary").click();

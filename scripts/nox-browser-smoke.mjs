@@ -52,7 +52,7 @@ try{
  await adventurePage.locator("#adventure-check").click();await adventureState("summary");assert.equal(await adventurePage.locator("#play-xp").textContent(),"60 XP");assert.deepEqual(errors,[]);await adventurePage.close();console.log("PASS real JS adventure, assisted prediction, failed/passed tests and completion");
  for(const width of [390,1440]){
   const p=await browser.newPage({viewport:{width,height:900}});const errors=[],heavy=[];p.on("pageerror",e=>errors.push(e.message));p.on("request",r=>{if(/nox-v35\.glb|viewer\.bundle/.test(r.url()))heavy.push(r.url())});
-  await p.goto(base);await p.locator(".nox-avatar").scrollIntoViewIfNeeded();assert.equal(await p.locator("#nox-toggle").count(),0);
+  await p.goto(base);await p.locator("#nox-companion").scrollIntoViewIfNeeded();assert.equal(await p.locator("#nox-toggle").count(),0);
   await p.locator('#nox-companion[data-mode="3d"]').waitFor({timeout:60000});assert.equal(heavy.filter(u=>u.endsWith(".glb")).length,1);assert.equal(await p.locator("canvas[data-nox-renderer]").count(),1);
   assert.ok(await p.locator(".nox-avatar img").isHidden());await p.screenshot({path:"design-screenshots/nox-3d-"+width+".png"});
   await p.locator("#home-resume").click();assert.equal(await p.locator("#nox-companion").evaluate(e=>e.parentElement.id),"nox-mission-slot");assert.equal(await p.locator("canvas[data-nox-renderer]").count(),1);
@@ -61,6 +61,6 @@ try{
  }
  const cancelled=await browser.newPage();await cancelled.route("**/nox-v35.glb",async r=>{await new Promise(resolve=>setTimeout(resolve,700));try{await r.continue()}catch{}});
  const request=cancelled.waitForRequest("**/nox-v35.glb");await cancelled.goto(base);await cancelled.locator(".nox-avatar").scrollIntoViewIfNeeded();await request;await cancelled.emulateMedia({reducedMotion:"reduce"});await cancelled.waitForTimeout(1000);assert.equal(await cancelled.locator("#nox-companion").getAttribute("data-mode"),"image");assert.equal(await cancelled.locator("canvas[data-nox-renderer]").count(),0);await cancelled.close();console.log("PASS cancellation does not resurrect 3D");
- const p=await browser.newPage();await p.route("**/nox-v35.glb",r=>r.abort());await p.goto(base);await p.locator(".nox-avatar").scrollIntoViewIfNeeded();
+ const p=await browser.newPage();await p.route("**/nox-v35.glb",r=>r.abort());await p.goto(base);await p.locator("#nox-companion").scrollIntoViewIfNeeded();
  await p.locator('#nox-companion[data-mode="image"] #nox-status:not([hidden])').waitFor({timeout:60000});assert.match(await p.locator("#nox-status").textContent(),/indisponible/);assert.ok(await p.locator(".nox-avatar img").isVisible());await p.locator("#home-resume").click();assert.ok(await p.locator("#play-arena").isVisible());await p.close();console.log("PASS unavailable GLB fallback and lesson still usable");
 }finally{await browser?.close();server.kill()}

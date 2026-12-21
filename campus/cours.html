@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <meta name="referrer" content="no-referrer">
+ <meta name="theme-color" content="#f5f3ea">
+ <meta name="description" content="Tous les cours guidés DEV/LAB Campus : des leçons pas à pas en C, JavaScript et HTML/CSS, avec résumé, nombre d’étapes, difficulté indicative et accès direct au studio.">
+ <title>Tous les cours guidés — DEV/LAB Campus</title>
+ <link rel="icon" type="image/svg+xml" href="nox/brand.svg">
+ <link rel="stylesheet" href="design-system.css">
+ <link rel="stylesheet" href="product-shell.css">
+ <link rel="stylesheet" href="design-v11-shared.css">
+ <link rel="stylesheet" href="cours.css">
+ <script type="module" src="cours.mjs"></script>
+</head>
+<body class="dl-shell cours-index">
+<a class="cours-skip" href="#cours-list">Aller à la liste des cours</a>
+<header class="campus-product-header">
+ <div class="campus-product-bar">
+  <a class="campus-product-brand" href="index.html#campus-home"><span class="campus-product-mark" aria-hidden="true"><img src="nox/brand.svg" alt="" width="40" height="40"></span><span class="campus-product-name">Campus<small>DEV/LAB</small></span></a>
+  <nav class="campus-product-nav" aria-label="Navigation du Campus">
+   <a href="index.html#campus-home">Accueil</a>
+   <a href="index.html#path-title">Apprendre</a>
+   <a href="index.html#studio">Studio</a>
+   <details class="campus-explore">
+    <summary>Explorer</summary>
+    <div class="campus-explore-menu">
+     <a href="index.html#journey-title">Aventures</a>
+     <a href="index.html#project-library">Projets</a>
+     <a href="essentiel/index.html">Cours</a>
+     <a href="cours.html" aria-current="page">Tous les cours</a>
+     <a href="universal/index.html">Bibliothèque</a>
+     <a href="labs/index.html">Atelier</a>
+    </div>
+   </details>
+   <a href="index.html#play-progress-title">Progression</a>
+  </nav>
+ </div>
+</header>
+<main id="contenu" class="cours-main">
+ <section class="cours-hero" aria-labelledby="cours-title">
+  <div class="cours-hero-copy">
+   <p class="cours-hero-kicker">COURS GUIDÉS · C · JAVASCRIPT · HTML/CSS</p>
+   <h1 id="cours-title">Tous les cours guidés.</h1>
+   <p class="cours-hero-lead">Toutes les leçons pas à pas du Campus réunies au même endroit : choisis un langage, ouvre une carte et suis le cours dans le Studio, avec ton code et ses tests.</p>
+   <div class="cours-hero-actions">
+    <a class="cours-cta" id="cours-start" href="index.html?project=c-hello#studio"><span id="cours-start-label">Commencer : Le premier programme</span> <span aria-hidden="true">→</span></a>
+    <a class="cours-hero-link" href="#cours-list">Voir les <span id="hero-total">12</span> leçons ↓</a>
+   </div>
+  </div>
+  <div class="cours-hero-stats" role="group" aria-label="Contenu des cours guidés">
+   <div><strong id="stat-lecons">12</strong><span>leçons guidées</span></div>
+   <div><strong id="stat-langages">3</strong><span>langages</span></div>
+   <div><strong id="stat-etapes">36</strong><span>étapes pas à pas</span></div>
+  </div>
+ </section>
+
+ <section class="cours-howto" aria-labelledby="howto-title">
+  <div class="cours-howto-head">
+   <p class="cours-kicker">MODE D’EMPLOI</p>
+   <h2 id="howto-title">Une leçon, trois temps</h2>
+   <p>Chaque carte ouvre la mission dans le Studio. Le cours guidé t’y attend dans le panneau « Besoin d’aide ? Explication pas à pas ».</p>
+  </div>
+  <ol class="howto-steps">
+   <li><span class="howto-num" aria-hidden="true">01</span><div><h3>Comprendre</h3><p>Mise en situation, analogie et code décrypté ligne par ligne.</p></div></li>
+   <li><span class="howto-num" aria-hidden="true">02</span><div><h3>Expérimenter</h3><p>Modifie le code dans le Studio, exécute-le ou prévisualise ta page.</p></div></li>
+   <li><span class="howto-num" aria-hidden="true">03</span><div><h3>Vérifier</h3><p>Question éclair, puis vrais tests en C et JavaScript ; pratique déclarée pour le web.</p></div></li>
+  </ol>
+ </section>
+
+ <section class="cours-browse" aria-label="Rechercher et parcourir les cours">
+  <div class="cours-toolbar">
+   <div class="cours-search">
+    <label for="cours-query">Rechercher un cours</label>
+    <div class="cours-search-row">
+     <input id="cours-query" type="search" placeholder="Fonction, tableau, grille, dashboard…" maxlength="120" autocomplete="off" spellcheck="false">
+     <button type="button" id="cours-reset" hidden>Effacer</button>
+    </div>
+   </div>
+   <nav class="cours-jumps" id="cours-jumps" aria-label="Aller à un langage"></nav>
+  </div>
+  <div class="cours-result-head">
+   <p class="cours-status" id="cours-count" role="status" aria-live="polite"></p>
+   <p class="cours-legend">Difficulté indicative : N1 Découverte · N2 Application · N3 Approfondissement</p>
+  </div>
+ </section>
+
+ <div id="cours-list" class="cours-list"></div>
+
+ <div id="cours-empty" class="cours-empty" hidden>
+  <p>Aucun cours ne correspond à ta recherche.</p>
+  <button type="button" id="cours-empty-reset">Effacer la recherche et revoir tous les cours</button>
+ </div>
+
+ <section class="cours-more" aria-labelledby="cours-more-title">
+  <p class="cours-kicker">ET AUSSI SUR LE CAMPUS</p>
+  <h2 id="cours-more-title">Au-delà des cours guidés</h2>
+  <p>Les 12 cours guidés sont une porte d’entrée. Pour approfondir ou s’entraîner autrement, le Campus propose aussi des chapitres de référence, des laboratoires, des aventures et une bibliothèque d’exercices.</p>
+  <div class="cours-more-links">
+   <a href="essentiel/index.html">Toutes les activités et les chapitres de référence <small>Répertoire complet, filtres par langage, difficulté et compétence.</small></a>
+   <a href="labs/index.html">L’Atelier : laboratoires interactifs <small>Python, SQL et JavaScript exécutés dans le navigateur.</small></a>
+   <a href="index.html#journey-title">Les aventures <small>Défis progressifs et missions guidées dans le Campus.</small></a>
+   <a href="universal/index.html">La bibliothèque d’exercices <small>Exercices et références par langage, hors parcours guidé.</small></a>
+  </div>
+ </section>
+
+ <noscript>
+  <div class="cours-noscript">
+   <h2>Les 12 cours guidés</h2>
+   <p>Active JavaScript pour filtrer les cours. En attendant, chaque leçon s’ouvre directement dans le Studio :</p>
+   <ul>
+    <li><a href="index.html?project=c-hello#studio">Le premier programme — Langage C</a></li>
+    <li><a href="index.html?project=c-functions#studio">Ta première fonction — Langage C</a></li>
+    <li><a href="index.html?project=c-budget#studio">Le panier intelligent — Langage C</a></li>
+    <li><a href="index.html?project=c-arrays#studio">Calculer avec des tableaux — Langage C</a></li>
+    <li><a href="index.html?project=js-first#studio">Ta première fonction JavaScript — JavaScript</a></li>
+    <li><a href="index.html?project=js-access#studio">Créer un contrôle d’accès — JavaScript</a></li>
+    <li><a href="index.html?project=js-cart#studio">Un vrai total de panier — JavaScript</a></li>
+    <li><a href="index.html?project=js-scores#studio">Analyser des scores — JavaScript</a></li>
+    <li><a href="index.html?project=web-hero#studio">Ton premier écran d’accueil — HTML &amp; CSS</a></li>
+    <li><a href="index.html?project=web-cards#studio">Une grille de projets — HTML &amp; CSS</a></li>
+    <li><a href="index.html?project=web-profile#studio">Une page personnelle — HTML &amp; CSS</a></li>
+    <li><a href="index.html?project=web-dashboard#studio">Mini-dashboard responsive — HTML &amp; CSS</a></li>
+   </ul>
+  </div>
+ </noscript>
+
+ <footer class="cours-footer">
+  <p>Ton code et ta progression restent sur cet appareil. Les tests C et JavaScript sont réels ; le HTML/CSS repose sur une pratique déclarée, sans certification.</p>
+  <nav aria-label="Liens utiles du Campus">
+   <a href="index.html#studio">Ouvrir le Studio</a>
+   <a href="essentiel/index.html">Toutes les activités</a>
+   <a href="universal/index.html">Bibliothèque</a>
+   <a href="labs/index.html">Atelier</a>
+  </nav>
+ </footer>
+</main>
+</body>
+</html>

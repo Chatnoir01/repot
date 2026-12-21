@@ -919,12 +919,12 @@ body:has(.play-home) .play-home .skill-actions>.path-play:hover{
  background:linear-gradient(160deg,#358058,#1f5c41);border-color:#0f3120;box-shadow:0 4px 0 #0b2617
 }
 body:has(.play-home) .play-home .skill-actions>.path-play:active{box-shadow:0 1px 0 #0b2617}
-body:has(.play-home) .play-home .skill-actions>.path-play::before{content:"▶";font-size:.66rem;opacity:.9}
+body:has(.play-home) .play-home .skill-actions>.path-play::before{content:"▶" / "";font-size:.66rem;opacity:.9}
 body:has(.play-home) .play-home .skill-actions>button.path-practice::before{
- content:"✦";font-size:.72rem;color:var(--v11-green)
+ content:"✦" / "";font-size:.72rem;color:var(--v11-green)
 }
 body:has(.play-home) .play-home .skill-actions>a.path-practice::before{
- content:"→";font-size:.85rem;color:var(--v11-green)
+ content:"→" / "";font-size:.85rem;color:var(--v11-green)
 }
 @media(max-width:760px){
  body:has(.play-home) .play-home .skill-route::before{left:19px}

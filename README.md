@@ -21,8 +21,43 @@ npm run build:editor # reconstruit les bundles CodeMirror et Nox
 ```
 Les scénarios navigateur (`node scripts/*-smoke.mjs`) nécessitent Playwright et Chrome, comme dans GitHub Actions.
 
+## Qualité & CI
+
+Neuf workflows GitHub s'exécutent sur `main` et les pull requests. Quatre **composite actions** partagées factorisent les étapes répétées (checkout + Node, syntaxe + tests + verify, téléchargement du compilateur C WebAssembly, installation de Playwright) dans `.github/actions/` :
+
+- `common-setup` : checkout du dépôt et installation de Node 22
+- `check-verify` : vérification de syntaxe, suite de tests et vérification des pages/métadonnées
+- `download-c-compiler` : téléchargement et vérification (SHA-256) de `compiler.wasm` + `assembler.wasm`
+- `install-playwright` : installation de Playwright 1.56.1 et vérification du navigateur
+
+### Commandes de vérification locale
+
+```sh
+npm run check        # syntaxe, tests et liens (équivalent CI)
+npm run test         # suite de tests seule (304 tests)
+npm run verify       # liens, métadonnées et secrets connus
+npm run build:editor # reconstruit les bundles CodeMirror et Nox
+npm run syntax       # garde-fou syntaxe JS/JSON seul
+```
+
+### Workflows
+
+| Workflow | Événement | Rôle |
+|----------|-----------|------|
+| `campus-checks.yml` | push main | Tests, syntaxe, verify, compilateur C, smoke navigateur Campus |
+| `browser-labs.yml` | push main / PR | 14 smoke tests navigateur (dont cours, design, labs, Nox), build editor, vérifications Python/SQL/C |
+| `pages.yml` | push main | Déploiement GitHub Pages du site public |
+| `portfolio-checks.yml` | push main / PR | Syntaxe, tests, verify du portfolio |
+| `academy-c-checks.yml` | push main / PR | Compilateur C réel, curriculum, tests |
+| `academy-v4-quality.yml` | push main / PR | V4 Academy : tests, compilateur WebAssembly, verify |
+| `fondations-checks.yml` | push main | Tests Fondations C, compilateur, smoke navigateur |
+| `fondations-observation-checks.yml` | push main / PR | Traces runtime, tests, Fondations C, smoke navigateur |
+| `universal-exercises.yml` | push main / PR | Import exercices universels (Python, SQL, JS, Go, Rust) |
+
 ## Consulter localement
 Ouvrir `index.html` dans un navigateur ; certains navigateurs nécessitent un serveur HTTP pour tester tous les liens. Exemple : `python -m http.server 8000`.
+
+Le Campus se trouve dans `campus/index.html` (parcours, studio, défis) ; l'index des cours guidés est dans `campus/cours.html` et le répertoire des activités dans `campus/essentiel/index.html`.
 
 ## Publier (après validation)
 1. Relire toutes les informations affichées ; confirmer le pseudonyme (Chatnoir01) et l'URL GitHub Pages attribuée.
