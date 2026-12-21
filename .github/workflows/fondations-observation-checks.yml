@@ -13,6 +13,9 @@ jobs:
   verify:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/common-setup
       - name: New runtime-trace unit tests
         run: node --test tests/fondations-real-trace.test.mjs

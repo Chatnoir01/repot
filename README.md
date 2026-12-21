@@ -23,12 +23,14 @@ Les scénarios navigateur (`node scripts/*-smoke.mjs`) nécessitent Playwright e
 
 ## Qualité & CI
 
-Neuf workflows GitHub s'exécutent sur `main` et les pull requests. Quatre **composite actions** partagées factorisent les étapes répétées (checkout + Node, syntaxe + tests + verify, téléchargement du compilateur C WebAssembly, installation de Playwright) dans `.github/actions/` :
+Neuf workflows GitHub couvrent les pushes sur `main`, les pull requests ciblées et le déploiement GitHub Pages. Quatre **composite actions** partagées factorisent les étapes répétées (installation de Node, syntaxe + tests + verify, téléchargement du compilateur C WebAssembly, installation de Playwright) dans `.github/actions/` :
 
-- `common-setup` : checkout du dépôt et installation de Node 22
+- `common-setup` : installation de Node 22 (cache npm optionnel lorsqu'un fichier de verrouillage est fourni)
 - `check-verify` : vérification de syntaxe, suite de tests et vérification des pages/métadonnées
 - `download-c-compiler` : téléchargement et vérification (SHA-256) de `compiler.wasm` + `assembler.wasm`
 - `install-playwright` : installation de Playwright 1.56.1 et vérification du navigateur
+
+Chaque workflow commence par `actions/checkout@v5` : une action locale (`./.github/actions/...`) ne peut être chargée qu'après le checkout du dépôt. Les étapes `run` des actions composites déclarent explicitement `shell: bash`.
 
 ### Commandes de vérification locale
 
@@ -52,7 +54,7 @@ npm run syntax       # garde-fou syntaxe JS/JSON seul
 | `academy-v4-quality.yml` | push main / PR | V4 Academy : tests, compilateur WebAssembly, verify |
 | `fondations-checks.yml` | push main | Tests Fondations C, compilateur, smoke navigateur |
 | `fondations-observation-checks.yml` | push main / PR | Traces runtime, tests, Fondations C, smoke navigateur |
-| `universal-exercises.yml` | push main / PR | Import exercices universels (Python, SQL, JS, Go, Rust) |
+| `universal-exercises.yml` | PR ciblées / manuel | Import exercices universels (Python, SQL, JS, Go, Rust) |
 
 ## Consulter localement
 Ouvrir `index.html` dans un navigateur ; certains navigateurs nécessitent un serveur HTTP pour tester tous les liens. Exemple : `python -m http.server 8000`.

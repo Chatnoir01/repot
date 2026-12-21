@@ -5,5 +5,8 @@ runs:
   using: composite
   steps:
     - run: node scripts/check-syntax.mjs
+      shell: bash
     - run: node --test tests/*.test.mjs
+      shell: bash
     - run: node scripts/verify.mjs
+      shell: bash

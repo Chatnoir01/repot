@@ -17,6 +17,9 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/common-setup
       - uses: ./.github/actions/check-verify
       - uses: ./.github/actions/download-c-compiler

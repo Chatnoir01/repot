@@ -1,8 +1,10 @@
 name: 'Install Playwright'
-description: 'Installe Playwright 1.56.1 et vérifie la présence d'un navigateur'
+description: 'Installe Playwright 1.56.1 et vérifie la présence d’un navigateur'
 inputs: {}
 runs:
   using: composite
   steps:
     - run: npm install --no-save --no-audit --no-fund playwright@1.56.1
+      shell: bash
     - run: which google-chrome || which chromium
+      shell: bash

@@ -1,5 +1,5 @@
 name: 'Common setup'
-description: 'Checkout du dépôt et installation de Node 22'
+description: 'Installation de Node 22 (le checkout du dépôt reste une étape explicite avant toute action locale)'
 inputs:
   cache-dependency-path:
     description: 'Chemin du fichier de verrouillage pour le cache npm'
@@ -8,8 +8,12 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/checkout@v5
     - uses: actions/setup-node@v5
+      if: ${{ inputs.cache-dependency-path == '' }}
+      with:
+        node-version: '22'
+    - uses: actions/setup-node@v5
+      if: ${{ inputs.cache-dependency-path != '' }}
       with:
         node-version: '22'
         cache: 'npm'

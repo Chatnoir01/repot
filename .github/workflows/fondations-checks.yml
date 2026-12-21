@@ -12,6 +12,9 @@ jobs:
   red-green:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/common-setup
       - run: node --test tests/fondations.test.mjs
       - run: node --test tests/*.test.mjs
