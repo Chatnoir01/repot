@@ -5,7 +5,7 @@
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="referrer" content="no-referrer">
  <meta name="theme-color" content="#f5f3ea">
- <meta name="description" content="Tous les cours guidés DEV/LAB Campus : des leçons pas à pas en C, JavaScript et HTML/CSS, avec résumé, nombre d’étapes, difficulté indicative et accès direct au studio.">
+ <meta name="description" content="Tous les cours guidés DEV/LAB Campus : 12 leçons pas à pas en C, JavaScript et HTML/CSS dans le Studio, et 45 pratiques guidées Python, SQL et JavaScript dans l’Atelier, avec résumé, nombre d’étapes et accès direct.">
  <title>Tous les cours guidés — DEV/LAB Campus</title>
  <link rel="icon" type="image/svg+xml" href="nox/brand.svg">
  <link rel="stylesheet" href="design-system.css">
@@ -41,17 +41,18 @@
 <main id="contenu" class="cours-main">
  <section class="cours-hero" aria-labelledby="cours-title">
   <div class="cours-hero-copy">
-   <p class="cours-hero-kicker">COURS GUIDÉS · C · JAVASCRIPT · HTML/CSS</p>
+   <p class="cours-hero-kicker">COURS GUIDÉS · C · JAVASCRIPT · HTML/CSS · PYTHON · SQL</p>
    <h1 id="cours-title">Tous les cours guidés.</h1>
-   <p class="cours-hero-lead">Toutes les leçons pas à pas du Campus réunies au même endroit : choisis un langage, ouvre une carte et suis le cours dans le Studio, avec ton code et ses tests.</p>
+   <p class="cours-hero-lead">Tous les cours guidés du Campus et les pratiques guidées de l’Atelier réunis au même endroit : choisis un langage, ouvre une carte et suis la leçon pas à pas, avec ton code et ses tests.</p>
    <div class="cours-hero-actions">
     <a class="cours-cta" id="cours-start" href="index.html?project=c-hello#studio"><span id="cours-start-label">Commencer : Le premier programme</span> <span aria-hidden="true">→</span></a>
     <a class="cours-hero-link" href="#cours-list">Voir les <span id="hero-total">12</span> leçons ↓</a>
+    <a class="cours-hero-link" href="#practice-title">Voir les <span id="hero-practices">45</span> pratiques de l’Atelier ↓</a>
    </div>
   </div>
   <div class="cours-hero-stats" role="group" aria-label="Contenu des cours guidés">
    <div><strong id="stat-lecons">12</strong><span>leçons guidées</span></div>
-   <div><strong id="stat-langages">3</strong><span>langages</span></div>
+   <div><strong id="stat-langages">3</strong><span>langages du Studio</span></div>
    <div><strong id="stat-etapes">36</strong><span>étapes pas à pas</span></div>
   </div>
  </section>
@@ -60,12 +61,12 @@
   <div class="cours-howto-head">
    <p class="cours-kicker">MODE D’EMPLOI</p>
    <h2 id="howto-title">Une leçon, trois temps</h2>
-   <p>Chaque carte ouvre la mission dans le Studio. Le cours guidé t’y attend dans le panneau « Besoin d’aide ? Explication pas à pas ».</p>
+   <p>Chaque carte ouvre la mission dans le Studio (C, JavaScript, HTML/CSS) ou dans l’Atelier (Python, SQL, JavaScript). Le cours guidé ou la mini-leçon « Comprendre avant de coder » t’y attend.</p>
   </div>
   <ol class="howto-steps">
-   <li><span class="howto-num" aria-hidden="true">01</span><div><h3>Comprendre</h3><p>Mise en situation, analogie et code décrypté ligne par ligne.</p></div></li>
-   <li><span class="howto-num" aria-hidden="true">02</span><div><h3>Expérimenter</h3><p>Modifie le code dans le Studio, exécute-le ou prévisualise ta page.</p></div></li>
-   <li><span class="howto-num" aria-hidden="true">03</span><div><h3>Vérifier</h3><p>Question éclair, puis vrais tests en C et JavaScript ; pratique déclarée pour le web.</p></div></li>
+   <li><span class="howto-num" aria-hidden="true">01</span><div><h3>Comprendre</h3><p>Mise en situation, analogie et code décrypté ligne par ligne dans le Studio ; résumé, exemple expliqué et piège à éviter dans l’Atelier.</p></div></li>
+   <li><span class="howto-num" aria-hidden="true">02</span><div><h3>Expérimenter</h3><p>Modifie le code dans le Studio ou l’Atelier, exécute-le ou prévisualise ta page.</p></div></li>
+   <li><span class="howto-num" aria-hidden="true">03</span><div><h3>Vérifier</h3><p>Question éclair, puis vrais tests en C, JavaScript, Python et SQL ; pratique déclarée pour le web.</p></div></li>
   </ol>
  </section>
 
@@ -74,7 +75,7 @@
    <div class="cours-search">
     <label for="cours-query">Rechercher un cours</label>
     <div class="cours-search-row">
-     <input id="cours-query" type="search" placeholder="Fonction, tableau, grille, dashboard…" maxlength="120" autocomplete="off" spellcheck="false">
+     <input id="cours-query" type="search" placeholder="Fonction, tableau, grille, requête, boucle…" maxlength="120" autocomplete="off" spellcheck="false">
      <button type="button" id="cours-reset" hidden>Effacer</button>
     </div>
    </div>
@@ -88,15 +89,25 @@
 
  <div id="cours-list" class="cours-list"></div>
 
+ <section class="cours-practice" id="atelier" aria-labelledby="practice-title">
+  <header class="cours-practice-head">
+   <p class="cours-kicker">ATELIER · PYTHON · SQL · JAVASCRIPT</p>
+   <h2 id="practice-title">Pratiques guidées dans l’Atelier</h2>
+   <p>45 exercices avec leur mini-leçon « Comprendre avant de coder » : résumé, étapes, exemple expliqué et piège à éviter. Le code s’exécute dans le navigateur et se confronte à de vrais tests.</p>
+   <nav class="cours-jumps" id="practice-jumps" aria-label="Aller à un langage de l’Atelier"></nav>
+  </header>
+  <div id="practice-list" class="cours-list"></div>
+ </section>
+
  <div id="cours-empty" class="cours-empty" hidden>
-  <p>Aucun cours ne correspond à ta recherche.</p>
+  <p>Aucun cours ni aucune pratique ne correspond à ta recherche.</p>
   <button type="button" id="cours-empty-reset">Effacer la recherche et revoir tous les cours</button>
  </div>
 
  <section class="cours-more" aria-labelledby="cours-more-title">
   <p class="cours-kicker">ET AUSSI SUR LE CAMPUS</p>
   <h2 id="cours-more-title">Au-delà des cours guidés</h2>
-  <p>Les 12 cours guidés sont une porte d’entrée. Pour approfondir ou s’entraîner autrement, le Campus propose aussi des chapitres de référence, des laboratoires, des aventures et une bibliothèque d’exercices.</p>
+  <p>Les 12 cours guidés et les 45 pratiques guidées sont une porte d’entrée. Pour approfondir ou s’entraîner autrement, le Campus propose aussi des chapitres de référence, des laboratoires, des aventures et une bibliothèque d’exercices.</p>
   <div class="cours-more-links">
    <a href="essentiel/index.html">Toutes les activités et les chapitres de référence <small>Répertoire complet, filtres par langage, difficulté et compétence.</small></a>
    <a href="labs/index.html">L’Atelier : laboratoires interactifs <small>Python, SQL et JavaScript exécutés dans le navigateur.</small></a>
@@ -122,6 +133,13 @@
     <li><a href="index.html?project=web-cards#studio">Une grille de projets — HTML &amp; CSS</a></li>
     <li><a href="index.html?project=web-profile#studio">Une page personnelle — HTML &amp; CSS</a></li>
     <li><a href="index.html?project=web-dashboard#studio">Mini-dashboard responsive — HTML &amp; CSS</a></li>
+   </ul>
+   <h2>Les 45 pratiques guidées de l’Atelier</h2>
+   <p>Active JavaScript pour filtrer les 45 pratiques. En attendant, ouvre l’Atelier par langage :</p>
+   <ul>
+    <li><a href="labs/index.html?lang=python">Python — 20 exercices guidés</a></li>
+    <li><a href="labs/index.html?lang=sql">SQL — 13 exercices guidés</a></li>
+    <li><a href="labs/index.html?lang=js">JavaScript — 12 exercices guidés</a></li>
    </ul>
   </div>
  </noscript>

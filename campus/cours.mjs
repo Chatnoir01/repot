@@ -5,6 +5,7 @@
  */
 import {lessons} from "./learning.mjs";
 import {projectMap} from "./catalog.mjs";
+import {practiceList} from "./labs/practice.mjs";
 import {levelFor, levelLabel} from "./learning-engine/activity-levels.mjs";
 import {browserStorage, readHistory, activityState, stateLabel} from "./learning-engine/orchestrator.mjs";
 
@@ -23,6 +24,24 @@ export const LANGUAGES = Object.freeze([
     id: "web", prefix: "web-", name: "HTML & CSS", mark: "</>",
     tagline: "Prévisualisé dans le navigateur",
     intro: "Structure, grilles et responsive : tu construis de vraies pages et tu les vérifies dans l’aperçu."
+  })
+]);
+
+export const PRACTICE_LANGUAGES = Object.freeze([
+  Object.freeze({
+    id: "python", name: "Python", mark: "PY",
+    tagline: "Exécuté dans l’Atelier",
+    intro: "Conditions, boucles, chaînes et dictionnaires : des exercices guidés exécutés pas à pas dans l’Atelier."
+  }),
+  Object.freeze({
+    id: "sql", name: "SQL", mark: "SQL",
+    tagline: "Requêtes sur une base d’exemple",
+    intro: "Trier, filtrer, agréger : des requêtes SQL exécutées sur une vraie base dans l’Atelier."
+  }),
+  Object.freeze({
+    id: "js", name: "JavaScript", mark: "JS",
+    tagline: "Exécuté dans l’Atelier",
+    intro: "Des exercices JavaScript pour s’entraîner sur les chaînes, les nombres et les tableaux."
   })
 ]);
 
@@ -78,6 +97,7 @@ export function lessonCards() {
     const languageId = language?.id || "autre";
     return {
       id,
+      kind: "guided",
       order: index,
       language,
       languageId,
@@ -105,6 +125,57 @@ export function lessonGroups(cards = lessonCards()) {
     groups.push({
       id: "autre", name: "Autres leçons", mark: "…", tagline: "Cours guidés",
       intro: "D’autres leçons guidées du catalogue Campus.", lessons: others
+    });
+  }
+  return groups.filter(group => group.lessons.length);
+}
+
+export function practiceLanguageOf(language) {
+  return PRACTICE_LANGUAGES.find(item => item.id === language) || null;
+}
+
+/** Les 45 pratiques guidées de l’Atelier : chacune possède déjà sa mini-leçon « Comprendre avant de coder ». */
+export function practiceCards() {
+  return practiceList().map((exercise, index) => {
+    const language = practiceLanguageOf(exercise.language);
+    const lesson = exercise.learning?.lesson || {};
+    const difficulty = difficultyOf(exercise.id, null);
+    const summary = summaryOf(lesson.summary || exercise.mission);
+    const steps = Array.isArray(lesson.steps) ? lesson.steps.length : 0;
+    const concept = String(exercise.concept || "").trim();
+    const snippet = String(lesson.code || exercise.starter || "").split("\n").map(line => line.trim()).find(Boolean) || "";
+    const languageId = language?.id || "autre";
+    return {
+      id: exercise.id,
+      kind: "practice",
+      order: index,
+      language,
+      languageId,
+      title: exercise.title,
+      summary,
+      concept,
+      stages: 0,
+      steps,
+      difficulty,
+      minutes: null,
+      skills: concept ? [concept] : [],
+      snippet,
+      href: "labs/index.html?lang=" + encodeURIComponent(exercise.language) + "&exercise=" + encodeURIComponent(exercise.id),
+      search: normalizeText([exercise.title, summary, exercise.id, language?.name || "", concept, difficulty.label].join(" "))
+    };
+  });
+}
+
+export function practiceGroups(cards = practiceCards()) {
+  const groups = PRACTICE_LANGUAGES.map(language => ({
+    ...language,
+    lessons: cards.filter(card => card.languageId === language.id)
+  }));
+  const others = cards.filter(card => !PRACTICE_LANGUAGES.some(language => language.id === card.languageId));
+  if (others.length) {
+    groups.push({
+      id: "autre", name: "Autres pratiques", mark: "…", tagline: "Atelier",
+      intro: "D’autres exercices guidés de l’Atelier.", lessons: others
     });
   }
   return groups.filter(group => group.lessons.length);
@@ -150,8 +221,10 @@ function paintStatus(node, id, statusFor) {
 }
 
 function buildCard(card, statusFor) {
+  const practice = card.kind === "practice";
   const item = el("li", "lesson-item");
   item.dataset.lesson = card.id;
+  item.dataset.kind = card.kind || "guided";
 
   const link = el("a", "lesson-card");
   link.href = card.href;
@@ -164,7 +237,9 @@ function buildCard(card, statusFor) {
   const difficulty = el("span", "lesson-badge lesson-difficulty", "N" + card.difficulty.rank + " · " + card.difficulty.label);
   difficulty.dataset.level = card.difficulty.id;
   difficulty.title = "Difficulté indicative : " + card.difficulty.label;
-  badges.append(difficulty, el("span", "lesson-badge", card.stages + (card.stages > 1 ? " étapes" : " étape")));
+  badges.append(difficulty);
+  const stepCount = practice ? card.steps : card.stages;
+  if (stepCount) badges.append(el("span", "lesson-badge", stepCount + (stepCount > 1 ? " étapes" : " étape")));
   if (card.minutes) badges.append(el("span", "lesson-badge lesson-minutes", card.minutes + " min"));
   top.append(mark, badges);
 
@@ -181,10 +256,11 @@ function buildCard(card, statusFor) {
 
   const foot = el("div", "lesson-foot");
   const meta = el("div", "lesson-meta");
-  if (card.skills.length) meta.append(el("span", "lesson-skills", card.skills.slice(0, 3).join(" · ")));
+  const skillText = practice && card.concept ? "Notion : " + card.concept : card.skills.slice(0, 3).join(" · ");
+  if (skillText) meta.append(el("span", "lesson-skills", skillText));
   meta.append(status);
 
-  const open = el("span", "lesson-open", "Ouvrir dans le studio ");
+  const open = el("span", "lesson-open", practice ? "Ouvrir dans l’Atelier " : "Ouvrir dans le studio ");
   const arrow = el("span", "", "→");
   arrow.setAttribute("aria-hidden", "true");
   open.append(arrow);
@@ -199,6 +275,8 @@ function buildCard(card, statusFor) {
 function init() {
   const cards = lessonCards();
   const groups = lessonGroups(cards);
+  const practice = practiceCards();
+  const practiceGroupsList = practiceGroups(practice);
   let statusFor = readStatuses();
 
   const setText = (id, value) => {
@@ -209,6 +287,7 @@ function init() {
   setText("stat-langages", groups.filter(group => group.id !== "autre").length);
   setText("stat-etapes", cards.reduce((total, card) => total + card.stages, 0));
   setText("hero-total", cards.length);
+  setText("hero-practices", practice.length);
   const start = $("cours-start");
   if (start && cards[0]) {
     start.href = cards[0].href;
@@ -217,15 +296,19 @@ function init() {
 
   const jumps = $("cours-jumps");
   const list = $("cours-list");
+  const practiceJumps = $("practice-jumps");
+  const practiceListRoot = $("practice-list");
+  const practiceSection = $("atelier");
   const query = $("cours-query");
   const reset = $("cours-reset");
   const empty = $("cours-empty");
   const count = $("cours-count");
   const sections = [];
+  const practiceSections = [];
 
-  for (const group of groups) {
+  function buildGroup(group, prefix, jumpsRoot, container, target, noun) {
     const section = el("section", "cours-group");
-    section.id = "cours-" + group.id;
+    section.id = prefix + group.id;
     section.dataset.language = group.id;
     const titleId = section.id + "-title";
     section.setAttribute("aria-labelledby", titleId);
@@ -239,7 +322,7 @@ function init() {
     heading.id = titleId;
     copy.append(heading, el("p", "cours-group-intro", group.intro));
     const minutes = group.lessons.reduce((total, card) => total + (card.minutes || 0), 0);
-    const meta = [group.lessons.length + (group.lessons.length > 1 ? " leçons" : " leçon")];
+    const meta = [group.lessons.length + " " + noun + (group.lessons.length > 1 ? "s" : "")];
     if (minutes) meta.push(formatMinutes(minutes));
     head.append(mark, copy, el("span", "cours-group-count", meta.join(" · ")));
 
@@ -249,7 +332,7 @@ function init() {
     const jumpMark = el("span", "cours-jump-mark", group.mark);
     jumpMark.setAttribute("aria-hidden", "true");
     jump.append(jumpMark, el("span", "", group.name), el("span", "cours-jump-count", String(group.lessons.length)));
-    jumps.append(jump);
+    jumpsRoot.append(jump);
 
     const grid = el("ol", "lesson-grid");
     const records = group.lessons.map(card => {
@@ -258,14 +341,16 @@ function init() {
       return record;
     });
     section.append(head, grid);
-    list.append(section);
-    sections.push({section, jump, records});
+    container.append(section);
+    target.push({section, jump, records});
   }
 
-  function applyFilter() {
-    const terms = normalizeText(query.value).split(/\s+/).filter(Boolean);
+  for (const group of groups) buildGroup(group, "cours-", jumps, list, sections, "leçon");
+  for (const group of practiceGroupsList) buildGroup(group, "atelier-", practiceJumps, practiceListRoot, practiceSections, "exercice");
+
+  function filterSections(entries, terms) {
     let visible = 0;
-    for (const entry of sections) {
+    for (const entry of entries) {
       let shown = 0;
       for (const record of entry.records) {
         const match = terms.every(term => record.search.includes(term));
@@ -276,12 +361,32 @@ function init() {
       entry.jump.hidden = shown === 0;
       visible += shown;
     }
-    const total = cards.length;
-    const recorded = cards.filter(card => statusFor(card.id) !== "new").length;
-    let text = visible === total ? total + " cours guidés" : visible + " cours affiché" + (visible > 1 ? "s" : "") + " sur " + total;
-    if (recorded) text += " · " + recorded + " cours avec un état enregistré sur cet appareil";
+    return visible;
+  }
+
+  function applyFilter() {
+    const searching = query.value.trim().length > 0;
+    const terms = normalizeText(query.value).split(/\s+/).filter(Boolean);
+    const visibleGuided = filterSections(sections, terms);
+    const visiblePractice = filterSections(practiceSections, terms);
+    if (practiceSection) practiceSection.hidden = visiblePractice === 0;
+
+    let text;
+    if (!searching) {
+      text = cards.length + " cours guidés · " + practice.length + " pratiques guidées dans l’Atelier";
+    } else {
+      const guidedLabel = visibleGuided === 0
+        ? "aucun cours affiché"
+        : visibleGuided + " cours affiché" + (visibleGuided > 1 ? "s" : "") + " sur " + cards.length;
+      const practiceLabel = visiblePractice === 0
+        ? "aucune pratique affichée"
+        : visiblePractice + " pratique" + (visiblePractice > 1 ? "s" : "") + " affichée" + (visiblePractice > 1 ? "s" : "") + " sur " + practice.length;
+      text = guidedLabel + " · " + practiceLabel;
+    }
+    const recorded = [...cards, ...practice].filter(card => statusFor(card.id) !== "new").length;
+    if (recorded) text += " · " + recorded + " activité" + (recorded > 1 ? "s" : "") + " avec un état enregistré sur cet appareil";
     count.textContent = text;
-    empty.hidden = visible !== 0;
+    empty.hidden = visibleGuided + visiblePractice !== 0;
     reset.hidden = !query.value.trim();
   }
 
@@ -296,7 +401,7 @@ function init() {
   $("cours-empty-reset").addEventListener("click", clearSearch);
   window.addEventListener("pageshow", () => {
     statusFor = readStatuses();
-    for (const entry of sections) {
+    for (const entry of [...sections, ...practiceSections]) {
       for (const record of entry.records) paintStatus(record.status, record.id, statusFor);
     }
     applyFilter();

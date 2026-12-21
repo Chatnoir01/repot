@@ -36,7 +36,7 @@ Chaque workflow commence par `actions/checkout@v5` : une action locale (`./.gith
 
 ```sh
 npm run check        # syntaxe, tests et liens (équivalent CI)
-npm run test         # suite de tests seule (304 tests)
+npm run test         # suite de tests seule (305 tests)
 npm run verify       # liens, métadonnées et secrets connus
 npm run build:editor # reconstruit les bundles CodeMirror et Nox
 npm run syntax       # garde-fou syntaxe JS/JSON seul
@@ -59,7 +59,7 @@ npm run syntax       # garde-fou syntaxe JS/JSON seul
 ## Consulter localement
 Ouvrir `index.html` dans un navigateur ; certains navigateurs nécessitent un serveur HTTP pour tester tous les liens. Exemple : `python -m http.server 8000`.
 
-Le Campus se trouve dans `campus/index.html` (parcours, studio, défis) ; l'index des cours guidés est dans `campus/cours.html` et le répertoire des activités dans `campus/essentiel/index.html`.
+Le Campus se trouve dans `campus/index.html` (parcours, studio, défis) ; l'index des cours guidés est dans `campus/cours.html` (12 cours guidés du Studio et 45 pratiques guidées de l'Atelier, avec recherche et progression locale) et le répertoire des activités dans `campus/essentiel/index.html`.
 
 ## Publier (après validation)
 1. Relire toutes les informations affichées ; confirmer le pseudonyme (Chatnoir01) et l'URL GitHub Pages attribuée.

@@ -61,6 +61,15 @@ body.cours-index .cours-jump:hover{border-color:var(--v11s-green);color:var(--v1
 .cours-index .cours-jump[data-language=js] .cours-jump-mark,.cours-index .cours-group[data-language=js] .cours-group-mark,.cours-index .lesson-mark[data-language=js]{background:#f7ecc4;border-color:#e4d28d;color:#4a3a0d}
 .cours-index .cours-jump[data-language=web] .cours-jump-mark,.cours-index .cours-group[data-language=web] .cours-group-mark,.cours-index .lesson-mark[data-language=web]{background:#173f2e;border-color:#0f2a1e;color:#d8f2e2}
 .cours-index .cours-jump[data-language=autre] .cours-jump-mark,.cours-index .cours-group[data-language=autre] .cours-group-mark,.cours-index .lesson-mark[data-language=autre]{background:var(--v11s-green-soft);border-color:#c9dccd;color:var(--v11s-green-deep)}
+.cours-index .cours-jump[data-language=python] .cours-jump-mark,.cours-index .cours-group[data-language=python] .cours-group-mark,.cours-index .lesson-mark[data-language=python]{background:#e3eefc;border-color:#c5d8f2;color:#1f4776}
+.cours-index .cours-jump[data-language=sql] .cours-jump-mark,.cours-index .cours-group[data-language=sql] .cours-group-mark,.cours-index .lesson-mark[data-language=sql]{background:#f7e7d8;border-color:#ead0b4;color:#6d3f1b}
+
+/* Pratiques guidées de l’Atelier */
+.cours-practice{margin-top:44px;padding-top:30px;border-top:1.5px solid var(--v11s-line);scroll-margin-top:18px}
+.cours-practice-head{margin-bottom:6px}
+body.cours-index .cours-practice-head h2{margin:3px 0 8px;font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.08;font-weight:800;letter-spacing:-.035em;color:var(--v11s-ink)}
+.cours-practice-head>p:not(.cours-kicker){margin:0;max-width:720px;color:var(--v11s-muted);font-size:.9rem;line-height:1.6}
+.cours-practice-head .cours-jumps{margin-top:16px}
 
 /* Groupes par langage */
 .cours-list{margin-top:6px}
@@ -113,7 +122,6 @@ body.cours-index .cours-noscript h2{margin:0 0 8px;font-size:1.2rem;color:var(--
 .cours-footer nav{display:flex;flex-wrap:wrap;gap:8px 16px}
 body.cours-index .cours-footer a{color:var(--v11s-green-deep);font-weight:650}
 
-/* Focus lisible sur papier et sur le héros vert */
 /* Et aussi : autres ressources du Campus */
 .cours-more{margin-top:36px;padding:clamp(18px,3vw,26px);border:1.5px solid var(--v11s-line);border-radius:18px;background:var(--v11s-surface);box-shadow:0 3px 0 #e0d8bf}
 body.cours-index .cours-more h2{margin:0 0 6px;font-size:clamp(1.2rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.03em;color:var(--v11s-ink)}
