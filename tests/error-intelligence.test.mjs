@@ -4,6 +4,7 @@ import {observe,readHistory,guidance,activities,normalizeObservation} from "../c
 import {evidenceFor,readPreferences,saveRating} from "../campus/labs/practice-tutor.mjs";
 import {practiceList,practiceById,evaluatePractice} from "../campus/labs/practice.mjs";
 import {remediationPlan,nextRemediation,adviceLabel,assessmentLabel} from "../campus/learning-engine/remediation.mjs";
+import {recordCodeReview,recordReview,readReview,DAY} from "../campus/play/review.mjs";
 import {PREFERENCES_KEY} from "../campus/learning-engine/explanation-preferences.mjs";
 import {preferences,PREF_KEY,savePreference} from "../campus/play/adaptive-tutor.mjs";
 const store=()=>{const m=new Map();return {getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v))};};
@@ -164,4 +165,35 @@ test("next remediation prioritizes observed failures, then due reviews, then his
  assert.equal(nextRemediation([],{history}),null);
  assert.equal(nextRemediation(["unknown"],{history}),null);
  assert.equal(nextRemediation("invalid",{history}),null);
+});
+
+test("remediation plan schedules a spaced code retest distinct from quiz review",()=>{
+ const s=store(),t=1000000;
+ recordCodeReview(s,"python-total",true,t,false);
+ const history=[{activity:"python-total",concept:"function-call",kind:"test",passed:true,assisted:false}];
+ const early=remediationPlan("python-total",{history,review:readReview(s),from:"subpage",now:t});
+ assert.equal(early.focus,"none");assert.deepEqual(early.steps,[]);
+ assert.equal(early.review.mode,"code");assert.equal(early.review.due,false);
+ const due=remediationPlan("python-total",{history,review:readReview(s),from:"subpage",now:t+DAY});
+ assert.equal(due.focus,"review-due");assert.deepEqual(due.steps.map(x=>x.kind),["review"]);
+ assert.equal(due.steps[0].mode,"code");assert.equal(due.steps[0].due,true);assert.equal(due.steps[0].dueAt,t+DAY);
+ assert.equal(due.steps[0].title,"Réévaluer avec les tests d'origine");
+ assert.match(due.steps[0].href,/^\.\.\/labs\/index\.html\?exercise=python-total$/);
+ assert.equal(due.review.mode,"code");assert.equal(due.review.due,true);
+ const pick=nextRemediation(["python-total","js-first"],{history,review:readReview(s),now:t+DAY});
+ assert.equal(pick.activityId,"python-total");assert.equal(pick.focus,"review-due");
+ const s2=store();recordCodeReview(s2,"python-total",false,t,false);
+ const onlyCode=remediationPlan("python-total",{history,review:readReview(s2),now:t});
+ assert.equal(onlyCode.focus,"review-due");assert.deepEqual(onlyCode.steps.map(x=>x.mode),["code"]);
+ recordReview(s2,readReview(s2),"python-total",false,t+1);
+ const both=remediationPlan("python-total",{history,review:readReview(s2),now:t+1});
+ assert.equal(both.focus,"review-due");
+ assert.deepEqual(both.steps.map(x=>x.mode).sort(),["code","quiz"]);
+ assert.equal(both.steps.find(x=>x.mode==="code").due,true);
+ assert.equal(both.steps.find(x=>x.mode==="quiz").due,true);
+ const failing=[{activity:"python-total",concept:"function-call",kind:"test",passed:false,assisted:false}];
+ const retry=remediationPlan("python-total",{history:failing,review:readReview(s2),now:t+1});
+ assert.equal(retry.focus,"test-failure");
+ assert.equal(retry.steps.filter(x=>x.kind==="retest").length,1);
+ assert.equal(retry.steps.some(x=>x.kind==="review"&&x.mode==="code"),false);
 });

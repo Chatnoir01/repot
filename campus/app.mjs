@@ -8,6 +8,7 @@ import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 
 import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage,stateLabel} from "./learning-engine/orchestrator.mjs";
 import {adviceLabel,assessmentLabel} from "./learning-engine/advice.mjs";
+import {recordCodeReview} from "./play/review.mjs";
 import {mountApplication} from "./learning-engine/universal-applications.mjs";
 import {practiceList} from "./labs/practice.mjs";
 import {bindTextareaIndent,selectCodeLine} from "./editor-keyboard.mjs";
@@ -540,7 +541,7 @@ async function execute(mode="run"){
     showTests(checks);
     const report=checkSuite(p.track,result,checks,p.checks?.length||0);
     if(revision!==codeRevision){showNotice("Code modifié pendant le test : résultat antérieur, aucune validation.",true);emitNox("studio","code-unverified");return;}
-    if(report.status==="passed"||report.status==="failed"){const saved=observe(sharedStorage,p.id,{kind:"test",passed:report.status==="passed",assisted,observation:report.observation});refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");if(saved)window.dispatchEvent(new Event("campus-play-progress"));}
+    if(report.status==="passed"||report.status==="failed"){const passed=report.status==="passed",saved=observe(sharedStorage,p.id,{kind:"test",passed,assisted,observation:report.observation}),reviewed=recordCodeReview(sharedStorage,p.id,passed,Date.now(),assisted);refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");else if(saved&&!reviewed.saved)put("studio-history","Révision espacée non sauvegardée sur cet appareil.");if(saved)window.dispatchEvent(new Event("campus-play-progress"));}
     if(report.status==="passed"){markVerified();showNotice("✓ Tous les tests réels ont réussi. Projet validé.");}
     else if(report.status==="failed"){showCoach(p,report);showNotice("Certains tests échouent. Observe les résultats et corrige le code.",true);}
     else showNotice("Test incomplet ou erreur d’exécution : aucune validation.",true);

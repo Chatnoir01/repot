@@ -6,6 +6,7 @@ import {objectiveFor} from "../play/mission-objectives.mjs";
 import {activityHref} from "./universal-applications.mjs";
 import {alternate} from "../play/adaptive-tutor.mjs";
 import {directory} from "../essentiel/directory.mjs";
+import {CODE_PREFIX} from "../play/review.mjs";
 export {adviceLabel,assessmentLabel};
 const titles=new Map(directory().map(row=>[row.id,row.title]));
 const isResult=event=>["test","manual","legacy-completed"].includes(event.kind);
@@ -28,8 +29,10 @@ export function remediationPlan(id,context={}){
  if(supplied&&(supplied.kind==="compile-error"||supplied.kind==="technical-error"||supplied.passed===false))event=supplied;
  if(!event&&state.status==="retry")event=[...events].reverse().find(e=>e.kind==="test"&&e.passed===false)||{kind:"test",passed:false};
  if(!event&&pendingPrediction)event={kind:"prediction",passed:false,concept:a.concept};
- const item=review&&Object.hasOwn(review,id)?review[id]:null;
- const due=Boolean(item&&typeof item.due==="number"&&item.due<=now);
+ const quizItem=review&&Object.hasOwn(review,id)?review[id]:null;
+ const codeItem=review&&Object.hasOwn(review,CODE_PREFIX+id)?review[CODE_PREFIX+id]:null;
+ const isDue=item=>Boolean(item&&typeof item.due==="number"&&item.due<=now);
+ const quizDue=isDue(quizItem),codeDue=isDue(codeItem),due=quizDue||codeDue;
  let focus="none";
  if(event)focus=event.kind==="prediction"?"prediction-failure":event.kind==="compile-error"||event.kind==="technical-error"?"compile-failure":"test-failure";
  else if(state.status==="previous")focus="historical";
@@ -60,16 +63,24 @@ export function remediationPlan(id,context={}){
   if(focus!=="prediction-failure")steps.push({id:"retest:"+id,kind:"retest",activityId:id,title:"Réévaluer avec les tests d'origine",reason:"Seul un test réussi de l'activité d'origine compte comme preuve de pratique.",href:activityHref(id,from)});
  }
  if(focus==="historical")steps.push({id:"retest:"+id,kind:"retest",activityId:id,title:"Réévaluer avec les tests d'origine",reason:"Ce résultat historique n'est pas un test actuel : vérifie-le à nouveau.",href:activityHref(id,from)});
- if(due||focus==="prediction-failure")steps.push({
-  id:"review:"+id,kind:"review",activityId:id,title:"Révision espacée",
-  reason:due?"Révision arrivée à échéance selon tes réponses précédentes.":"Une prédiction incorrecte rend la révision immédiate utile.",
-  due,dueAt:item&&typeof item.due==="number"?item.due:null,href:arenaHref(prefix)
+ // A due code review is a real retest; on a current failure the retest step already covers it.
+ if(codeDue&&focus!=="test-failure"&&focus!=="compile-failure"&&focus!=="historical")steps.push({
+  id:"review:code:"+id,kind:"review",mode:"code",activityId:id,title:"Réévaluer avec les tests d'origine",
+  reason:"Réévaluation espacée arrivée à échéance selon tes résultats précédents.",
+  due:true,dueAt:codeItem.due,href:activityHref(id,from)
  });
+ if(quizDue||focus==="prediction-failure")steps.push({
+  id:"review:"+id,kind:"review",mode:"quiz",activityId:id,title:"Révision espacée",
+  reason:quizDue?"Révision arrivée à échéance selon tes réponses précédentes.":"Une prédiction incorrecte rend la révision immédiate utile.",
+  due:quizDue,dueAt:quizItem&&typeof quizItem.due==="number"?quizItem.due:null,href:arenaHref(prefix)
+ });
+ const reviewItem=codeDue?codeItem:quizDue?quizItem:codeItem??quizItem;
+ const reviewMode=reviewItem===codeItem?"code":reviewItem?"quiz":null;
  return {
   activityId:id,concept:a.concept,title:titles.get(id)||id,
   state:state.status,assessment:advice?advice.assessment:"unknown",focus,
   diagnosis,prerequisites:prerequisiteRows,
-  review:item?{due,dueAt:typeof item.due==="number"?item.due:null,level:item.level,correct:item.correct,assisted:item.assisted===true}:null,
+  review:reviewItem?{due:isDue(reviewItem),dueAt:typeof reviewItem.due==="number"?reviewItem.due:null,level:reviewItem.level,correct:reviewItem.correct,assisted:reviewItem.assisted===true,mode:reviewMode}:null,
   steps,mastery:false
  };
 }

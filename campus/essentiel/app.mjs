@@ -21,15 +21,17 @@ function renderRemediation(){
  const plan=nextRemediation(rows.map(r=>r.id),{history,review:readReview(storage),practiceRecords:readPractice(storage),now:Date.now()});
  if(!plan){section.hidden=true;root.replaceChildren();focus.textContent="";return;}
  section.hidden=false;section.dataset.remediationFocus=plan.focus;section.dataset.remediationActivity=plan.activityId;
- focus.textContent=(focusLabels[plan.focus]||"Étape à reprendre")+" · "+plan.title;
+ const codeReview=plan.steps.some(s=>s.kind==="review"&&s.mode==="code");
+ const focusLabel=plan.focus==="review-due"&&codeReview?"Réévaluation espacée à faire":focusLabels[plan.focus]||"Étape à reprendre";
+ focus.textContent=focusLabel+" · "+plan.title;
  const meta=el("p",[plan.diagnosis?"Symptôme observé : "+plan.diagnosis.label:"",assessmentLabel(plan.assessment)].filter(Boolean).join(" · "),"remediation-meta");
  const list=el("ol",undefined,"remediation-steps");
  for(const step of plan.steps){
-  const li=el("li",undefined,"remediation-step");li.dataset.step=step.kind;
+  const li=el("li",undefined,"remediation-step");li.dataset.step=step.kind;if(step.mode)li.dataset.mode=step.mode;
   const copy=el("div",undefined,"remediation-copy");copy.append(el("strong",step.title),el("p",step.reason));
   const actions=el("div",undefined,"remediation-actions");
   if(step.kind==="prerequisite"&&step.lessonHref){const lesson=el("a","Revoir la notion");lesson.href=step.lessonHref;actions.append(lesson);}
-  const label=step.kind==="review"?"Faire la révision":step.kind==="retest"?"Réévaluer":step.kind==="prerequisite"?"Ouvrir le code":"Ouvrir";
+  const label=step.kind==="review"?(step.mode==="code"?"Réévaluer":"Faire la révision"):step.kind==="retest"?"Réévaluer":step.kind==="prerequisite"?"Ouvrir le code":"Ouvrir";
   const link=el("a",label);link.href=step.href;actions.append(link);
   li.append(copy,actions);list.append(li);
  }

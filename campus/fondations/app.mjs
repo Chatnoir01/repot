@@ -1,4 +1,5 @@
 import {observe as observeShared,browserStorage} from "../learning-engine/orchestrator.mjs";
+import {recordCodeReview} from "../play/review.mjs";
 import {mountApplication} from "../learning-engine/universal-applications.mjs";
 import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
 import {lessons as baseLessons,modules as baseModules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
@@ -13,7 +14,7 @@ import {bindTextareaIndent,selectCodeLine} from "../editor-keyboard.mjs";
 import {cCorrection,mountCorrection} from "../exercise-correction.mjs";
 import {diagnosticReminder,mountDiagnosticReminder} from "./diagnostic-reminder.mjs";
 let referenceSeen=false;
-function recordObservation(id,event){observeShared(browserStorage(),id,event);try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
+function recordObservation(id,event){const storage=browserStorage();observeShared(storage,id,event);if(event?.kind==="test"&&typeof event.passed==="boolean")recordCodeReview(storage,id,event.passed,Date.now(),event.assisted===true);try{recordAdaptiveObservation(id,event);}catch{}try{observeExplanation(id,event);}catch{}}
 const $=id=>document.getElementById(id);
 const write=(id,value)=>{$(id).textContent=String(value);};
 const element=(tag,className,text)=>{
