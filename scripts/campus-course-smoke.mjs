@@ -64,11 +64,16 @@ try{
   const q=formativeQuestion("f01",0,0);
   await flow.locator(".play-option").nth(correctFirst?q.correct:(q.correct+1)%q.options.length).click();
   await flow.getByRole("button",{name:"Vérifier",exact:true}).click();
+  // On a phone the correction and the next action must be readable together, above the navigation bar.
+  assert.ok(await flow.locator(".quai-exercice").evaluate(e=>{
+   const seen=[...e.querySelectorAll(".learning-flow-feedback,.play-primary:not([hidden])")].map(n=>n.getBoundingClientRect()),nav=document.querySelector(".campus-product-nav").getBoundingClientRect();
+   return seen.length===2&&seen.every(r=>r.height>0&&r.top>=0&&r.bottom<=nav.top+1);
+  }),"feedback and next action visible together");
   if(correctFirst){
    assert.ok(await flow.getByRole("button",{name:"Continuer →",exact:true}).isVisible());
    assert.equal(await flow.locator("[data-learning-retry]").count(),0);
   }else{
-   assert.ok(await flow.locator("[data-learning-retry]").isDisabled());
+   assert.equal(await flow.locator("[data-learning-retry]").isVisible(),false,"a locked action is not shown");
    await flow.getByRole("button",{name:"Expliquer autrement"}).click();
    await flow.locator("[data-learning-retry]").click();
    assert.match(await flow.locator(".learning-flow-method").textContent(),/Exercice 2/);

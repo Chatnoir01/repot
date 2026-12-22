@@ -23,6 +23,8 @@ button,select,input,textarea{font-family:inherit}
 button{cursor:pointer}button:disabled{cursor:default}
 h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
 :focus-visible{outline:3px solid var(--n-action);outline-offset:2px}
+/* Un titre reçoit le focus pour les lecteurs d'écran, pas pour être encadré. */
+:is(body,#ui#ui) :is(h1,h2,h3,h4,.play-feedback,.course-check-feedback)[tabindex="-1"]:focus-visible{outline:0;box-shadow:none}
 .principal,.discret{min-height:48px;padding:10px 20px;border-radius:var(--n-r);font-weight:750;font-size:1rem;line-height:1.25}
 .principal{background:var(--n-action);border:2px solid var(--n-action);color:#fff}
 @media(hover:hover){.principal:hover:enabled{background:var(--n-action-fort);border-color:var(--n-action-fort)}}
@@ -270,6 +272,35 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .play-arena .adventure-stage[data-stage=active]{background:var(--n-encre)}
  .play-arena .adventure-stage[data-stage=active] *{color:#fff}
  .play-arena .learning-flow-tracker [aria-current]{font-weight:800;border-color:var(--n-action)}
+ /* Quai d'exercice : la correction et l'action ensemble, toujours à portée. */
+ .play-arena .quai-exercice{position:sticky;bottom:0;z-index:6;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:16px 0 0;padding:12px 0;background:var(--n-surface);border-top:1px solid var(--n-trait)}
+ .play-arena .quai-exercice .play-feedback{flex:1 0 100%;box-sizing:border-box;margin:0;max-height:34dvh;overflow:auto;font-size:1rem;line-height:1.5;white-space:pre-line}
+ .play-arena .quai-exercice .play-feedback p{margin:2px 0 0}
+ .play-arena .play-feedback::before{content:none}
+ .play-arena .play-feedback::after{content:none}
+ .play-arena #play-question::before{content:none}
+ .play-arena #play-question{padding-left:0}
+ .play-arena .play-suite{display:flex;flex-wrap:wrap;gap:8px 12px;margin:12px 0 0}
+ .play-arena .play-suite:not(:has(>:not([hidden]))){display:none}
+ .play-arena #adventure-body>p{font-size:1rem;line-height:1.55}
+ .play-arena .stage-number{background:var(--n-fond);color:var(--n-encre)}
+ .play-arena .adventure-stage[data-stage=active] .stage-number{background:var(--n-surface);color:var(--n-encre)}
+ .play-arena .stage-label{white-space:nowrap}
+ .play-arena .rappel-notion{margin:14px 0 0;color:var(--n-doux)}
+ .play-arena .rappel-notion summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+ .play-arena .rappel-notion summary::before{content:"+";width:1.2em}
+ .play-arena .rappel-notion[open] summary::before{content:"−"}
+ .play-arena .rappel-notion p{margin:0;font-size:1rem;line-height:1.55;color:var(--n-encre)}
+ .play-arena :is(.stage-label,.learning-flow-tracker li){font-size:.85rem}
+ .play-arena .quai-exercice .play-actions{position:static;flex:1 0 100%;display:flex;flex-wrap:wrap;gap:8px 12px;padding:0;margin:0;border:0;background:none}
+ .play-arena .quai-exercice .play-primary{min-width:min(100%,260px);margin:0}
+ .play-arena .adventure-head button{color:var(--n-doux);font-weight:700}
+ .play-arena .adventure-head>span{font:650 .9rem var(--n-texte);letter-spacing:0;color:var(--n-doux)}
+ .play-arena .learning-flow-content{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+ .play-arena .learning-flow-content>:is(p,pre,h3,small){margin:0}
+ .play-arena .learning-flow-content>.play-quiet{justify-self:start}
+ .play-arena .learning-flow-content>.quai-exercice{margin:0;width:100%}
+ .play-arena .learning-flow-content .learning-flow-other{border-left:4px solid var(--n-change);padding-left:14px}
  #nox-mission-slot .nox-companion,#nox-studio-slot .nox-companion{--nox-ink:var(--n-encre);--nox-muted:var(--n-doux);background:none;border:0;border-top:1px solid var(--n-trait)}
  #nox-mission-slot .nox-title{color:var(--n-encre);font-size:1rem}
  #nox-mission-slot .nox-body{color:var(--n-doux);font-size:.92rem}
@@ -371,8 +402,11 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
   .play-arena .play-arena-head{margin-bottom:6px}
   .play-arena :is(.course-top,.course-progress){margin-bottom:8px;padding-bottom:0;border:0}
   .play-arena .course-outcome{display:none}
-  .play-arena :is(.play-actions,.course-page-nav){position:sticky;bottom:calc(63px + env(safe-area-inset-bottom));z-index:6;background:var(--n-surface);padding:10px 0;margin:0;border-top:1px solid var(--n-trait)}
-  .play-arena .play-actions .play-primary{flex:1}
+  .play-arena :is(.quai-exercice,.course-page-nav){position:sticky;bottom:calc(63px + env(safe-area-inset-bottom));z-index:6;background:var(--n-surface);padding:10px 0;margin:0;border-top:1px solid var(--n-trait)}
+  .play-arena .quai-exercice .play-primary{flex:1 1 auto}
+  .play-arena :is(.stage-label,.learning-flow-tracker li){font-size:.78rem}
+  .play-arena .adventure-stage{padding-inline:4px;gap:5px}
+  .play-arena .quai-exercice .play-actions .play-quiet{padding-inline:12px}
   .studio-section{padding:10px 0 0}
   .studio-section-head{padding:0 14px;margin-bottom:8px}
   .studio-section-head{flex-wrap:wrap}
@@ -417,6 +451,66 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
   .lesson-card :is(.lesson-top,.lesson-foot){margin:0;padding:0;border:0;min-height:0}
   .cours-howto{display:none}
  }
+ /* Bibliothèque : une liste à parcourir, la ligne entière s'ouvre. */
+ #local-exercises li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;min-height:0;padding:14px 16px;border:2px solid transparent;border-radius:var(--n-r);background:var(--n-surface);box-shadow:none}
+ #local-exercises li:is(:hover,:focus-within){border-color:var(--n-encre)}
+ #local-exercises li>*{grid-column:1;margin:0;padding:0;border:0}
+ #local-exercises li .native-goal{color:var(--n-doux);font-size:.95rem}
+ #local-exercises li :is(.native-proof,.native-prereq){color:var(--n-doux);font-size:.85rem;font-weight:500}
+ #local-exercises li .native-proof{display:none}
+ #local-exercises li>a{grid-column:2;grid-row:1/9;align-self:center;min-height:44px;display:inline-flex;align-items:center;background:none;color:var(--n-action);padding:0 4px;font-size:.92rem;font-weight:750}
+ #local-exercises li>a:hover{background:none;text-decoration:underline;text-underline-offset:4px}
+ #local-exercises li>a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+ #local-exercises li .practice-mark{background:var(--n-fond)}
+ .native-badges :is(.native-level,.practice-observation){background:none;border:0;padding:0;color:var(--n-doux);font-size:.85rem;font-weight:600}
+
+ /* Atelier : l'objectif d'abord, le choix d'un autre exercice ensuite. */
+ .lab-main .workspace>.practice-picker{display:flex;flex-direction:column}
+ .lab-main .lesson-content{order:0;background:none;display:flex;flex-direction:column}
+ .lab-main .lesson-content>*{order:2;min-width:0}
+ .lab-main .lesson-content>:is(#lesson-heading,#practice-mission){order:1}
+ .lab-main .lesson-content>:is(#python-chapter,#practice-adventure,#practice-history){order:3}
+ .lab-main .lesson-content>#practice-concept{align-self:flex-start}
+ .lab-main .lesson-head{order:1;background:none;border:0;border-top:1px solid var(--n-trait)}
+ .lab-main .workspace>*{border-radius:var(--n-r-grand)}
+ .lab-main .lab-intro :is(.dl-overline){display:none}
+ .lab-main .lab-intro h1{font-size:clamp(1.6rem,1.3rem + 1.4vw,2.3rem)}
+ .lab-main .lesson-content p{font-size:1rem}
+ .lab-main .editor .actions #run{flex:1 1 auto;white-space:nowrap}
+ @media(min-width:1080px){.lab-main{max-width:1500px}.lab-main .workspace{grid-template-columns:minmax(300px,.8fr) minmax(0,1.35fr) minmax(280px,.85fr)}.lab-main .workspace>.result{grid-column:auto}.lab-main .workspace>.practice-picker{grid-row:auto}}
+ @media(max-width:700px){
+  .lab-main{padding-top:10px}
+  .lab-main .lab-intro{margin:0;padding:0;gap:0}
+  .lab-main .lab-intro :is(#activity-subtitle){display:none}
+  .lab-main .switch{margin:6px 0 10px}
+  .lab-main .workspace{display:flex;flex-direction:column;align-items:stretch}
+  .lab-main .workspace>.practice-picker{display:contents}
+  .lab-main .lesson-content{order:0;padding:0}
+  .lab-main .workspace>.editor{order:1;overflow:visible}
+  .lab-main .workspace>.result{order:2}
+  .lab-main .lesson-head{order:3;padding:16px 0}
+  .lab-main .editor .actions{position:sticky;bottom:calc(63px + env(safe-area-inset-bottom));z-index:6;background:var(--n-surface);padding:10px 0;margin:0;border-top:1px solid var(--n-trait)}
+  .lab-main .editor .actions #run{flex:1 1 150px;min-width:0;order:3;white-space:nowrap}
+  .lab-main .editor .actions #stop:disabled{display:none}
+  .lab-main .editor .actions :is(#stop,#reset){padding-inline:10px}
+  #local-exercises li{padding:12px 14px;grid-template-columns:minmax(0,1fr)}
+  #local-exercises li>a{grid-column:1;grid-row:auto;justify-self:start;padding:0}
+ }
+ @media(max-width:360px){.play-arena .adventure-stage[data-stage=active] .stage-number{display:none}.play-arena .quai-exercice .play-feedback{max-height:30dvh}}
+ /* Au doigt : 44 px de haut partout où l'on appuie, y compris hors du chemin principal. */
+ @media(max-width:700px),(pointer:coarse){
+  summary{min-height:44px;align-content:center}
+  .back-library,.start-links a,footer a,main :is(article,.section-title,#languages li) a:not(p a),main :is(p,li,div,nav)>a:only-child,a.text-link{display:inline-flex;align-items:center;min-height:44px}
+  input:not([type=checkbox],[type=radio],[type=range],[type=hidden]){min-height:44px}
+  label:has(>:is([type=checkbox],[type=radio])){min-height:44px;display:flex;align-items:center;gap:8px}
+  input[type=range]{min-height:44px}
+ }
+ /* Clavier virtuel ouvert : la hauteur manque, la navigation s'efface devant le code. */
+ @media(max-width:700px) and (max-height:480px){
+  &:has(:is(textarea,.cm-content):focus)>.campus-product-header .campus-product-nav{display:none}
+  &:has(:is(textarea,.cm-content):focus) :is(.quai-exercice,.editor-runbar,.editor .actions){bottom:0}
+ }
+
  .application :is(h1,h2,h3){color:var(--n-encre)}
  .application :is(#challenge-progress,.nav-lesson-num,.sidebar-note p,.nav-module-subtitle,.step-text p,.test-area small,.test-area li:not(.passed,.failed),.trace-warning){color:var(--n-doux)}
  .application :is(.step-number,#test-counter,.sidebar-note>span,.nav-module-heading span){color:var(--n-action)}

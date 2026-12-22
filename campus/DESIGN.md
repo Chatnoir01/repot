@@ -35,6 +35,11 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - Une erreur n'est nommée que si la sortie réelle la reconnaît (`diagnostic`). Sinon on montre l'écart, sans supposer.
 - Une question ratée revient une fois avant la fin. Le premier résultat n'est jamais réécrit : le bilan compte les réussites du premier coup, sans aide.
 
+## Exercices
+
+- Quai d'exercice (`.quai-exercice`) : la correction et l'action suivante sont toujours ensemble, collées en bas de l'écran. Une seule action pleine à la fois ; une action verrouillée n'est pas affichée. Les prolongements (« Vérifier sur un autre exemple », « Pratiquer cette notion ») viennent après le quai.
+- Au doigt, tout ce qui s'appuie fait au moins 44 px de haut.
+
 ## Limites
 
 - Tailles d'écran émulées dans un navigateur de bureau. Aucun essai sur téléphone physique, ni avec un lecteur d'écran.
