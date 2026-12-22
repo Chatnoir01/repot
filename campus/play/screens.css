@@ -49,7 +49,7 @@
 .play-home .home-feature-copy>p:not(.home-overline){font-size:.96rem;line-height:1.65;color:var(--campus-night-muted);margin:0 0 22px}
 .play-home .home-resume{min-height:48px;display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:12px 19px;border:1px solid var(--campus-accent);background:var(--campus-accent);color:#fff;border-radius:var(--campus-radius-control);font-size:.95rem;font-weight:730;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .play-home .home-resume:hover{background:var(--campus-accent-dark)}
-.play-home .home-code-mark{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px 12px;align-items:center;padding:22px 0 22px 24px;border-left:1px solid #454956;font-family:var(--campus-mono);font-size:clamp(.72rem,1.7vw,1.1rem);color:#a898ef}
+.play-home .home-code-mark{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px 12px;align-items:center;padding:22px 0 22px 24px;border-left:1px solid #454956;font-family:var(--campus-mono);font-size:clamp(.72rem,1.7vw,1.1rem);color:#2cba7c}
 .play-home .home-code-mark span{color:#8f95a8;font-size:.7rem}
 .play-home .home-code-mark code{color:#e5e6ed;background:transparent;overflow-wrap:anywhere}
 .play-home .home-secondary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;background:var(--campus-surface);border:1px solid var(--campus-border);border-radius:var(--campus-radius-panel);padding:22px}
@@ -64,14 +64,14 @@
 @media(max-width:600px){.play-home .home-feature{grid-template-columns:minmax(0,1fr);gap:0}.play-home .home-code-mark{display:none}.play-home .home-resume{width:100%}.play-home .home-secondary{grid-template-columns:1fr;gap:14px;padding:17px}.play-home .home-evidence{border-left:0;border-top:1px solid var(--campus-border);padding:14px 0 0}.play-home .home-explore{display:grid;gap:4px}.play-home .campus-welcome{gap:16px}}
 
 /* Dark home, with restrained blue actions and neutral secondary information. */
-.play-home[data-screen=home],.play-home[data-screen=home] .play-top,.play-home[data-screen=home] .play-grid{background:#101214;color:#f8f8fb;border-color:#292e35;box-shadow:none}
-.play-home[data-screen=home] .play-top :is(h1,h2,p){color:#f8f8fb}
+.play-home[data-screen=home],.play-home[data-screen=home] .play-top,.play-home[data-screen=home] .play-grid{background:#101214;color:#f5f9f7;border-color:#292e35;box-shadow:none}
+.play-home[data-screen=home] .play-top :is(h1,h2,p){color:#f5f9f7}
 .play-home[data-screen=home] .home-feature{background:#191c20;border-color:#292e35}
 .play-home[data-screen=home] .home-resume{background:#79a9ff;color:#101214;border-color:#79a9ff}
 .play-home[data-screen=home] .home-resume:hover{background:#a4c5ff;color:#101214}
 .play-home[data-screen=home] .home-secondary{background:transparent;border:0;border-radius:0;padding:8px 0}
 .play-home[data-screen=home] .home-evidence,.play-home[data-screen=home] .home-explore{border-color:#292e35}
-.play-home[data-screen=home] :is(.home-secondary,.home-explore) h3{color:#f8f8fb}
+.play-home[data-screen=home] :is(.home-secondary,.home-explore) h3{color:#f5f9f7}
 .play-home[data-screen=home] :is(.home-secondary,.home-explore) p{color:#bfc6d1}
 .play-home[data-screen=home] :is(.home-secondary,.home-explore) :is(a,button){color:#79a9ff}
 .play-home[data-screen=home] .home-code-mark{color:#79a9ff;border-color:#292e35}
@@ -86,7 +86,7 @@
 .play-home[data-screen=home] .home-evidence{border:0;border-top:1px solid #292e35;padding:0 4px}
 .play-home[data-screen=home] .home-evidence summary{cursor:pointer;min-height:44px;padding:12px 0;color:#bfc6d1;font-weight:650}
 .play-home[data-screen=home] .home-explore{display:flex;flex-direction:column;align-items:stretch;gap:0;border:0;padding:0}
-.play-home[data-screen=home] .home-explore a{display:flex;justify-content:space-between;border-top:1px solid #292e35;padding:12px 4px;color:#f8f8fb;text-decoration:none}
+.play-home[data-screen=home] .home-explore a{display:flex;justify-content:space-between;border-top:1px solid #292e35;padding:12px 4px;color:#f5f9f7;text-decoration:none}
 
 /* VNext: distinguish the learning mode and evidence, not only the XP. */
 .play-home .round-mode{margin:0 0 10px;color:var(--cp-muted-on-dark);font-size:.72rem;font-weight:750;letter-spacing:.07em;line-height:1.45}
