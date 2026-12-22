@@ -15,6 +15,7 @@ on:
       - 'tests/essential-directory.test.mjs'
       - 'tests/course-map.test.mjs'
       - 'tests/practice-schema.test.mjs'
+      - 'scripts/lecon-smoke.mjs'
       - 'scripts/design-smoke.mjs'
       - 'scripts/campus-layout-smoke.mjs'
       - 'scripts/campus-exercise-smoke.mjs'
@@ -71,6 +72,7 @@ jobs:
       - run: node scripts/campus-exercise-smoke.mjs
       - run: node scripts/campus-course-smoke.mjs
       - run: node scripts/cours-index-smoke.mjs
+      - run: node scripts/lecon-smoke.mjs
       - run: node scripts/design-smoke.mjs
       - run: node scripts/nox-browser-smoke.mjs
       - run: node scripts/shared-learning-smoke.mjs
