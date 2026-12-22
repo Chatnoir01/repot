@@ -35,9 +35,10 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - Une erreur n'est nommée que si la sortie réelle la reconnaît (`diagnostic`). Sinon on montre l'écart, sans supposer.
 - Une question ratée revient une fois avant la fin. Le premier résultat n'est jamais réécrit : le bilan compte les réussites du premier coup, sans aide.
 
-## Exercices
+## Exercices et compétences
 
 - Quai d'exercice (`.quai-exercice`) : la correction et l'action suivante sont toujours ensemble, collées en bas de l'écran. Une seule action pleine à la fois ; une action verrouillée n'est pas affichée. Les prolongements (« Vérifier sur un autre exemple », « Pratiquer cette notion ») viennent après le quai.
+- Progression (`play/competences.mjs`) : une case par activité. Seul un test de code réussi vaut « Validé » ; un quiz, une aide ou une pratique déclarée restent « En cours » ; un dernier échec repasse en « À reprendre ». Les XP restent affichés, au second plan.
 - Au doigt, tout ce qui s'appuie fait au moins 44 px de haut.
 
 ## Limites
