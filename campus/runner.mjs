@@ -61,7 +61,7 @@ export function runCWorker(cases,deadlineMs=28000,signal){
  if(!Array.isArray(cases)||cases.length===0||cases.length>5)return Promise.resolve({ok:false,error:"Cas C invalides.",results:[]});
  return new Promise(resolve=>{
   let done=false;
-  const worker=new Worker("../academy-v4/compile-worker.js");
+  const worker=new Worker(new URL("../academy-v4/compile-worker.js",import.meta.url));
   const requestId=1;
   let timer=null;
   const finish=result=>{if(done)return;done=true;clearTimeout(timer);signal?.removeEventListener("abort",onAbort);worker.terminate();resolve(result);};
