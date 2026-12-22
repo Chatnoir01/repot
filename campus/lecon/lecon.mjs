@@ -1,5 +1,7 @@
 import {lecons,nomsLangages,languesDe,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic,ordreJuste} from "./lecons.mjs";
 import {creerSeance,lireEntrainement,ecrireEntrainement,competences,marquerJour,semaine,retour as prochainRetour} from "./entrainement.mjs";
+import {projets,nouveauProjet,lireProjets,ecrireProjets,projetApres,pageComplete,codeJeu} from "./projets.mjs";
+import {jeuDocument} from "./jeu-etoiles.mjs";
 import {executer,expliquerErreur} from "./moteurs.mjs";
 import {webDocument} from "../runner.mjs";
 import {colonnes} from "./lecons-donnees.mjs";
@@ -12,15 +14,17 @@ const parametres=new URLSearchParams(location.search),demande=parametres.get("l"
 // Une séance d’entraînement emprunte le même écran qu’une leçon ; ses questions sont créées à la volée.
 const enSeance=parametres.has("s"),cible=parametres.get("s"),terminees=Object.keys(donnees.lecons).filter(x=>donnees.lecons[x].termine);
 const seance=enSeance?creerSeance({etat:entrainement,lecon:Object.hasOwn(lecons,cible)?cible:null,finies:terminees,graine:Number(parametres.get("g"))||Date.now()}):null;
-const id=Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=seance?{titre:"Entraînement",scenes:[]}:lecons[id];
-let etat=seance?{file:seance.file,position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(!etat||etat.termine)etat=nouvelEtat(id);
-const langues=languesDe(lecon);let langage=[parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
+// Un mini-projet aussi : mêmes scènes, mais le code de l’élève est gardé et réutilisé d’une étape à l’autre.
+const etatsProjets=lireProjets(stockage),projet=Object.hasOwn(projets,parametres.get("p"))?projets[parametres.get("p")]:null;
+const id=projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=projet||(seance?{titre:"Entraînement",scenes:[]}:lecons[id]);
+let etat=seance?{file:seance.file,position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
+const langues=languesDe(lecon);let langage=[projet&&etat.position>0?etat.langue:null,parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
 document.title=lecon.titre+" · Campus";
 
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const bouton=(texte,cls,action)=>{const b=el("button",cls,texte);b.type="button";b.addEventListener("click",action);return b;};
 const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
-function sauver(){if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
+function sauver(){if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
 const mots=/("(?:[^"\\]|\\.)*"|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
@@ -53,18 +57,20 @@ function dire(ton,titre,texte,extra){
 function taire(){retour.hidden=true;retour.replaceChildren();}
 function suite(){avancer(etat);sauver();rendre(true);}
 passer.addEventListener("click",()=>{const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
+let dernierCode="";
 function consigner(s,reussi){if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
 function deroule(pas){const l=el("ol","deroule");for(const p of pas)l.append(el("li","",p));return l;}
 function corriger(s,valeur){const juste=String(valeur).trim()===s.reponse;juger(s,juste,juste?"":[s.pourquoi(valeur),"La réponse est "+s.reponse+"."].filter(Boolean).join(" "));}
 function juger(s,reussi,texte){
- const variante=consigner(s,reussi),reviendra=!reussi&&!seance&&etat.file.slice(etat.position+1).includes(s.id);sauver();
+ const variante=consigner(s,reussi),reviendra=!reussi&&!seance&&etat.file.slice(etat.position+1).includes(s.id);if(projet&&reussi)etat.codes[s.id]=dernierCode;sauver();
  const serie=reussi&&seance&&seance.enchaine>2?" "+seance.enchaine+" d’affilée !":"";
  dire(reussi?"juste":"faux",reussi?"C’est ça."+serie:"Pas encore.",texte+(reviendra?" Cette question reviendra à la fin.":variante?" Tu en auras une autre du même genre à la fin.":""),!reussi&&s.pas?.length?deroule(s.pas):null);
  quai("Continuer",suite);valider.focus({preventScroll:true});
 }
 const brouillons=new Map();
-function garderBrouillon(s,zone){const cle=s.id+":"+langage;if(brouillons.has(cle))zone.champ.value=brouillons.get(cle);zone.champ.addEventListener("input",()=>brouillons.set(cle,zone.champ.value));}
-const courante=()=>seance?seance.question(etat.position):lecon.scenes.find(s=>s.id===etat.file[etat.position]);
+function garderBrouillon(s,zone){if(projet){if(s.id in etat.brouillons)zone.champ.value=etat.brouillons[s.id];zone.champ.addEventListener("input",()=>{etat.brouillons[s.id]=zone.champ.value;sauver();});return;}const cle=s.id+":"+langage;if(brouillons.has(cle))zone.champ.value=brouillons.get(cle);zone.champ.addEventListener("input",()=>brouillons.set(cle,zone.champ.value));}
+const habiller=s=>s?.selon?{...s,...s.selon(etat.codes,langage)}:s;
+const courante=()=>seance?seance.question(etat.position):habiller(lecon.scenes.find(s=>s.id===etat.file[etat.position]));
 
 /* ---- Scènes ---- */
 const types={
@@ -148,6 +154,42 @@ const types={
   corps.append(entete,liste);
   quai("Vérifier",()=>{let ok=true;for(const [i,li] of [...liste.children].entries()){const bon=s.vrai(s.lignes[i]);li.firstChild.disabled=true;if(bon!==choisies.has(i))ok=false;if(bon)li.dataset.verdict="juste";else if(choisies.has(i))li.dataset.verdict="faux";}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});
  },
+ plan(s,corps){
+  const l=el("ol","plan");for(const t of s.etapes)l.append(el("li","",t));corps.append(l);
+  quai("C’est parti",()=>{etat.langue=langage;suite();});
+ },
+ // Une règle du jeu : vérifiée par le vrai moteur, puis jouée tout de suite.
+ regle(s,corps){
+  const zone=editeur("",s.symboles),ecran=el("pre","ecran"),terrain=el("div","terrain"),vue=el("div","deux atelier-jeu"),gauche=el("div","pile"),rang=lecon.scenes.findIndex(x=>x.id===s.id),avant=rang>1?codeJeu(etat.codes,lecon.scenes[rang-1].id):"";
+  ecran.hidden=true;ecran.setAttribute("role","status");garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";
+  if(avant)gauche.append(dejaEcrit("Ton jeu jusqu’ici",avant));
+  gauche.append(zone.bloc,...aides(s),ecran);vue.append(gauche,terrain);corps.append(vue);if(avant)monterJeu(terrain,avant);else terrain.hidden=true;
+  async function tester(){
+   const code=zone.champ.value,tout=avant?avant+"\n\n"+code:code,r=await tourner([tout+"\n;"+s.essais.map(e=>"console.log(JSON.stringify("+e+")??\"undefined\");").join("")],ecran,tester);if(!r)return;ecran.hidden=false;const x=r.resultats[0];
+   if(!x.ok){ecran.textContent=x.erreur;consigner(s,false);sauver();dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));quai("Essayer à nouveau",tester,{passe:true});return;}
+   const lus=x.sortie.split("\n").slice(-s.essais.length),valeurs=lus.map(v=>{try{return JSON.parse(v);}catch{return null;}}).map(v=>typeof v==="number"?v:null),souci=s.juge(valeurs);
+   ecran.replaceChildren();for(const [i,e] of s.essais.entries()){const bon=!souci||Boolean(s.prevus&&valeurs[i]===s.prevus[i]),p=el("span","cas",(s.prevus||!souci?bon?"✓ ":"✗ ":"")+e+" → "+lus[i]+(s.prevus&&!bon?"   attendu : "+s.prevus[i]:""));p.dataset.verdict=bon?"juste":"faux";ecran.append(p);}
+   if(souci){consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",souci);quai("Essayer à nouveau",tester,{passe:true});return;}
+   dernierCode=code;juger(s,true,s.bravo);monterJeu(terrain,tout);vue.dataset.joue="true";scene.scrollTop=0;
+  }
+  const pret=()=>{taire();delete vue.dataset.joue;quai("Essayer ma règle",tester,{actif:Boolean(zone.champ.value.trim()),passe:true});};zone.champ.addEventListener("input",pret);pret();
+ },
+ libre(s,corps){
+  const zone=editeur(s.depart,s.symboles),ecran=el("pre","ecran"),terrain=el("div","terrain"),vue=el("div","deux atelier-jeu"),gauche=el("div","pile");ecran.hidden=true;ecran.setAttribute("role","status");garderBrouillon(s,zone);
+  gauche.append(zone.bloc,bouton("Revenir à mes règles de départ","discret",()=>{zone.champ.value=s.depart;zone.champ.dispatchEvent(new Event("input"));}),ecran);vue.append(terrain,gauche);corps.append(vue);monterJeu(terrain,zone.champ.value);
+  async function essayer(){
+   const r=await tourner([zone.champ.value],ecran,essayer);if(!r)return;const x=r.resultats[0];ecran.hidden=x.ok;
+   if(!x.ok){ecran.textContent=x.erreur;dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));quai("Essayer à nouveau",essayer);return;}
+   monterJeu(terrain,zone.champ.value);scene.scrollTop=0;dire("juste","Ton jeu est à jour.","Lance une partie pour sentir la différence.");quai("Terminer le projet",suite);
+  }
+  zone.champ.addEventListener("input",()=>{taire();quai("Essayer mes changements",essayer);});quai("Terminer le projet",suite);
+ },
+ vitrine(s,corps){
+  const apercu=pagePreview();apercu.hote.classList.add("grand");corps.append(apercu.hote);apercu.montrer(s);
+  corps.append(bouton("Télécharger ma page","discret",()=>{const u=URL.createObjectURL(new Blob([pageComplete(s.html,s.css)],{type:"text/html"})),a=el("a");a.href=u;a.download="ma-page.html";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);dire("juste","Ta page est téléchargée.","Cherche ma-page.html dans tes téléchargements. Elle s’ouvre dans n’importe quel navigateur.");}));
+  if(etat.termine)corps.append(bouton("Modifier ma page","discret",()=>{etat.position=1;sauver();rendre(true);}));
+  quai("Terminer le projet",suite);
+ },
  essai:(s,corps)=>atelierPage(s,corps,false),
  page:(s,corps)=>atelierPage(s,corps,true),
  regler(s,corps){
@@ -223,7 +265,7 @@ const types={
    const source=zone.champ.value,r=await tourner([(s.avant||"")+source],ecran,lancer);if(!r)return;const x=r.resultats[0];lance=true;
    ecran.textContent=x.ok?(x.sortie||"(rien ne s’est affiché)"):x.erreur;ecran.dataset.ton=x.ok?"juste":"faux";
    if(!x.ok)dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));
-   else if(x.sortie===s.attendu)dire("juste","Le vrai moteur dit "+enPhrase(x.sortie)+".","Ta prévision et l’exécution sont d’accord.");
+   else if(x.sortie===s.attendu)dire("juste","Le vrai moteur dit "+enPhrase(x.sortie)+".",""+(s.bravo||"Ta prévision et l’exécution sont d’accord."));
    else dire("info","Le vrai moteur dit "+(enPhrase(x.sortie)||"rien")+".","Tu as changé le programme, donc le résultat change. Est-ce celui que tu avais prévu ?");
    quai("Continuer",suite);
   };
@@ -246,12 +288,14 @@ const types={
  ecrire(s,corps){
   const [avant,apres]=s.assemble(langage,s.cas[0],"\u0000").split("\u0000"),zone=editeur(s.depart[langage],s.symboles),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");
   const gabarit=el("div","gabarit"),fixe=t=>{const p=el("pre","fixe");colorer(p,t.replace(/^\n|\n$/g,""));return p;};
-  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";if(avant.trim()&&!s.nu)gabarit.append(fixe(avant));gabarit.append(zone.bloc);if(apres.trim())gabarit.append(fixe(apres));
-  const indice=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();texteIndice.hidden=false;indice.hidden=true;}),texteIndice=el("p","indice",s.indice[langage]);texteIndice.hidden=true;texteIndice.setAttribute("role","status");
-  corps.append(gabarit,indice,texteIndice,ecran);
+  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";// Seules les variables utiles à l’étape restent affichées ; les autres rejoignent le code replié.
+  const inutile=l=>{const m=l.match(/(\w+)(\[\d*\])? = /);return Boolean(m&&s.utiles&&!s.utiles.includes(m[1]));},lignes=(s.deja?avant.replace(s.deja+"\n",""):avant).split("\n"),debut=lignes.filter(l=>!inutile(l)).join("\n"),replie=[...lignes.filter(inutile),...(s.deja?[s.deja]:[])].join("\n");
+  if(debut.trim()&&!s.nu)gabarit.append(fixe(debut));gabarit.append(zone.bloc);if(apres.trim())gabarit.append(fixe(apres));if(replie)corps.append(dejaEcrit(s.deja?"Ton programme jusqu’ici":"Le reste du programme",replie));
+  const indice=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();texteIndice.hidden=false;indice.hidden=true;voirSolution.hidden=!s.exemple;}),texteIndice=el("p","indice",s.indice[langage]);texteIndice.hidden=true;texteIndice.setAttribute("role","status");
+  const voirSolution=solution(s);corps.append(gabarit,indice,texteIndice,voirSolution,ecran);
   async function tester(){
    const r=await tourner(s.cas.map(v=>s.assemble(langage,v,zone.champ.value)),ecran,tester);if(!r)return;ecran.hidden=false;
-   conclure(s,r,ecran,tester,()=>"Ton programme donne le bon résultat avec "+s.cas.length+" jeux de données différents. Il ne récite pas une réponse, il calcule.",(v,x)=>x.ok?diagnostic(s,v,x.sortie):expliquerErreur(x.erreur));
+   dernierCode=zone.champ.value;conclure(s,r,ecran,tester,()=>"Ton programme donne le bon résultat avec "+s.cas.length+" jeux de données différents. Il ne récite pas une réponse, il calcule.",(v,x)=>x.ok?diagnostic(s,v,x.sortie):expliquerErreur(x.erreur));
   }
   const pret=()=>{taire();quai("Tester mon programme",tester,{actif:Boolean(zone.champ.value.trim()),passe:true});};zone.champ.addEventListener("input",pret);pret();
  }
@@ -279,23 +323,30 @@ function pagePreview(){
   if(cadrePage)cadrePage.replaceWith(f);else hote.append(f);cadrePage=f;
  })};
 }
+// Dans un projet, l’indice ouvre ensuite une solution construite à partir du code déjà écrit.
+function solution(s){const d=el("details","deja solution");d.hidden=true;if(!s.exemple)return d;const p=el("pre","fixe");colorer(p,s.exemple(etat.codes,langage));d.append(el("summary","","Voir une solution"),p);return d;}
+function aides(s){const t=el("p","indice",s.indice),v=solution(s),b=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();t.hidden=false;v.hidden=false;b.hidden=true;});t.hidden=true;t.setAttribute("role","status");return [b,t,v];}
+// Le code des étapes passées reste à portée, replié : l’éditeur doit être visible sans défiler.
+function dejaEcrit(titre,code){const d=el("details","deja"),p=el("pre","fixe");colorer(p,code);d.append(el("summary","",titre),p);return d;}
+function monterJeu(hote,code){const f=el("iframe");f.setAttribute("sandbox","allow-scripts");f.title="Ton jeu";f.srcdoc=jeuDocument(code);hote.hidden=false;hote.replaceChildren(f);}
 function atelierPage(s,corps,note){
  const zone=editeur(s.depart,s.symboles),apercu=pagePreview(),liste=el("ul","criteres"),vue=el("div","deux"),gauche=el("div","pile");garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";zone.champ.setAttribute("aria-label",s.partie==="css"?"Ton CSS":"Ton HTML");
  liste.setAttribute("aria-label","Ce que la page doit contenir");for(const c of s.criteres)liste.append(el("li","",c.texte));
- if(s.partie==="css"){const fixe=el("pre","fixe");colorer(fixe,s.html);const g=el("div","gabarit");g.append(fixe,zone.bloc);gauche.append(g);}else gauche.append(zone.bloc);
+ if(projet&&s.partie==="css")gauche.append(dejaEcrit("Le HTML de ta page",s.html),zone.bloc);
+ else if(s.partie==="css"){const fixe=el("pre","fixe");colorer(fixe,s.html);const g=el("div","gabarit");g.append(fixe,zone.bloc);gauche.append(g);}else gauche.append(zone.bloc);
  vue.append(gauche,apercu.hote);corps.append(vue,liste);
- let tour=0;const page=()=>s.partie==="css"?{html:s.html,css:zone.champ.value}:{html:zone.champ.value,css:""};
+ let tour=0;const page=()=>s.partie==="css"?{html:s.html,css:zone.champ.value}:{html:zone.champ.value,css:""};if(projet&&!(s.id in etat.brouillons)&&etat.codes[s.id])zone.champ.value=etat.codes[s.id];
  async function lire(){const mien=++tour,f=await apercu.montrer(page());if(mien!==tour||!f.isConnected||!f.contentDocument)return null;const r=s.criteres.map(c=>{try{return Boolean(c.ok(f.contentDocument,f.contentWindow));}catch{return false;}});for(const [i,li] of [...liste.children].entries())if(!note||r[i])li.dataset.verdict=r[i]?"juste":"";else delete li.dataset.verdict;return r;}
  let attente=0;
  async function suivre(){clearTimeout(attente);const r=await lire();if(!r)return;if(!note)quai("Continuer",suite,{actif:r.every(Boolean),passe:true});}
  async function verifier(){
   clearTimeout(attente);const r=await lire();if(!r)return;for(const [i,li] of [...liste.children].entries())li.dataset.verdict=r[i]?"juste":"faux";
-  const rate=r.indexOf(false);if(rate<0){zone.champ.disabled=true;juger(s,true,"La page affichée respecte les "+r.length+" demandes.");return;}
+  const rate=r.indexOf(false);if(rate<0){dernierCode=zone.champ.value;zone.champ.disabled=true;juger(s,true,"La page affichée respecte les "+r.length+" demandes.");return;}
   consigner(s,false);sauver();dire("faux","Presque. "+s.criteres[rate].texte+" : pas encore.",s.criteres[rate].aide);
  }
  const pret=()=>{if(note){taire();quai("Vérifier ma page",verifier,{actif:Boolean(zone.champ.value.trim()),passe:true});}clearTimeout(attente);attente=setTimeout(suivre,250);};
  zone.champ.addEventListener("input",pret);
- if(s.indice){const t=el("p","indice",s.indice),b=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();t.hidden=false;b.hidden=true;});t.hidden=true;t.setAttribute("role","status");corps.append(b,t);}
+ if(s.indice){const t=el("p","indice",s.indice),b=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();t.hidden=false;b.hidden=true;v.hidden=!s.exemple;}),v=solution(s);t.hidden=true;t.setAttribute("role","status");corps.append(b,t,v);}
  quai(note?"Vérifier ma page":"Continuer",note?verifier:suite,{actif:note&&Boolean(zone.champ.value.trim()),passe:true});suivre();
 }
 function schemaMachine(entree,nom,sortie){const m=el("div","machine");m.setAttribute("role","img");m.setAttribute("aria-label",entree+" entre dans "+nom+", "+sortie+" sort");m.append(el("span","valeur",String(entree)),el("span","fleche","→"),el("span","corps-machine",nom),el("span","fleche","→"),el("span","valeur",String(sortie)));return m;}
@@ -321,7 +372,8 @@ function rendre(focus=false){
  arret?.abort();arret=null;taire();scene.replaceChildren();scene.scrollTop=0;
  $("avancement").max=etat.file.length;$("avancement").value=etat.position;
  const s=courante();if(seance)langage=s?.langue||choixLangage.value;document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2||Boolean(s.langue);
- if(!s){if(seance)finSeance();else fin();return;}
+ if(projet)choixLangage.parentElement.hidden=!s||langues.length<2||etat.position>0;
+ if(!s){if(projet)finProjet();else if(seance)finSeance();else fin();return;}
  const revient=s.variante||etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
  const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));
  const corps=el("div","corps");scene.append(tete,corps);if(s.table)corps.append(grille(s.table));if(s.apercu){const p=pagePreview();corps.append(p.hote);p.montrer(s.apercu);}types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
@@ -334,12 +386,21 @@ function fin(){
  corps.append(nox,el("h2","","Ce que tu as travaillé"),liste);
  if(b.aRevoir.length){const d=el("details");d.append(el("summary","","À consolider ("+b.aRevoir.length+")"));const u=el("ul");for(const t of b.aRevoir)u.append(el("li","",t));d.append(u);corps.append(d);}
  if(lecon.suite)corps.append(lien("Passer à la leçon suivante","?l="+lecon.suite));
+ if(projetApres(id))corps.append(lien("Faire le projet : "+projets[projetApres(id)].titre,"?p="+projetApres(id)));
  corps.append(bouton("Refaire la leçon","discret",()=>{etat=nouvelEtat(id);sauver();rendre(true);}));
  scene.append(tete,corps);passer.hidden=true;
  quai("S’entraîner sur cette leçon",()=>{location.href="?s="+id;});titre.focus({preventScroll:true});
 }
 function lien(texte,href){const a=el("a","discret lien",texte);a.href=href;return a;}
 function pastilles(force){const p=el("span","pastilles");p.setAttribute("role","img");p.setAttribute("aria-label","Mémoire : "+force+" sur 5");for(let i=0;i<5;i++){const x=el("i");if(i<force)x.dataset.plein="true";p.append(x);}return p;}
+function finProjet(){
+ etat.termine=true;sauver();const notees=lecon.scenes.filter(s=>s.exemple),seul=notees.filter(s=>etat.premiers[s.id]!==undefined&&!etat.aides.includes(s.id)&&!etat.passes.includes(s.id)),tete=el("div","tete"),titre=el("h1","","Projet terminé !"),corps=el("div","corps bilan"),nox=el("img","nox-fin"),liste=el("ul","acquis");titre.tabIndex=-1;
+ tete.append(titre,el("p","consigne","Tu as construit « "+lecon.titre+" »."+(seul.length?" "+seul.length+" étape"+(seul.length>1?"s":"")+" sur "+notees.length+" sans aucun indice.":"")));nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
+ for(const t of lecon.scenes[0].etapes)liste.append(el("li","",t));corps.append(nox,el("h2","","Ce que tu as fait"),liste);
+ corps.append(bouton("Revoir et modifier mon projet","discret",()=>{etat.position=etat.file.length-1;sauver();rendre(true);}));
+ const suivante=Object.keys(lecons).find(x=>!donnees.lecons[x]?.termine);scene.append(tete,corps);passer.hidden=true;
+ quai(suivante?"Leçon suivante : "+lecons[suivante].titre:"Voir mon chemin",()=>{location.href=suivante?"?l="+suivante:"../index.html#campus-home";});titre.focus({preventScroll:true});
+}
 function finSeance(){
  marquerJour(entrainement);sauver();
  const b=seance.bilan(),tete=el("div","tete"),titre=el("h1","",b.justes===b.total?"Sans faute !":"Entraînement terminé"),corps=el("div","corps bilan"),nox=el("img","nox-fin");titre.tabIndex=-1;
@@ -350,9 +411,14 @@ function finSeance(){
  const suivante=Object.keys(lecons).find(x=>!donnees.lecons[x]?.termine),encore="?s="+(Object.hasOwn(lecons,cible)?cible:"jour");
  if(suivante)corps.append(lien("Encore 8 questions",encore));
  scene.append(tete,corps);passer.hidden=true;
- quai(suivante?"Leçon suivante : "+lecons[suivante].titre:"Encore 8 questions",()=>{location.href=suivante?"?l="+suivante:encore;});titre.focus({preventScroll:true});
+ // La suite naturelle : leçon, entraînement, puis projet qui réunit le tout.
+ const p=terminees.includes(cible)?projetApres(cible):null,projetSuivant=p&&!etatsProjets[p]?.termine?p:null;
+ if(projetSuivant&&suivante)corps.append(lien("Passer à la leçon suivante","?l="+suivante));
+ if(projetSuivant)quai("Projet : "+projets[projetSuivant].titre,()=>{location.href="?p="+projetSuivant;});
+ else quai(suivante?"Leçon suivante : "+lecons[suivante].titre:"Encore 8 questions",()=>{location.href=suivante?"?l="+suivante:encore;});titre.focus({preventScroll:true});
 }
 for(const v of langues){const o=el("option","",nomsLangages[v]);o.value=v;choixLangage.append(o);}
+if(projet)document.querySelector(".fermer").setAttribute("aria-label","Quitter le projet, ton code est gardé");
 if(seance){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’entraînement, tes réponses sont gardées");$("avancement").setAttribute("aria-label","Avancement de l’entraînement");}
 choixLangage.value=langage;choixLangage.addEventListener("change",()=>{langage=choixLangage.value;sauver();rendre();});
 document.addEventListener("keydown",e=>{if(e.target.matches("textarea")){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!valider.disabled){e.preventDefault();actionPrincipale();}return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select"))return;

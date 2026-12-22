@@ -51,6 +51,16 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - `construire` : du code assemblé au doigt, jugé par le vrai moteur sur deux jeux de données. En C, l'enveloppe (`main`) est cachée à l'écran mais bien exécutée.
 - Pas de vies, pas de série perdue, pas de verrou : la semaine montre les jours faits, sans reproche.
 
+## Mini-projets (`lecon/projets.mjs`, `?p=<projet>`)
+
+- Trois projets, après boucles (cagnotte), fonctions (jeu des étoiles) et web (page à télécharger). Ils sont ouverts à tous, sans verrou, et n'emploient que des notions déjà présentées.
+- Un seul programme grandit : le code de l'élève est repris tel quel à l'étape suivante. Une étape passée est remplie par l'exemple.
+- Code et brouillons sont gardés dans le navigateur (`devlab-projets-v1`). Le langage se choisit au départ et ne change plus en route.
+- L'élève choisit des valeurs et du contenu : une règle du jeu est jugée sur ce qu'elle doit garantir, pas sur un nombre imposé.
+- Jeu (`jeu-etoiles.mjs`) : l'écran est fourni, les règles viennent de l'élève. Son code tourne dans un worker, dans un cadre `allow-scripts` seul, sans réseau. Une règle qui ne répond pas est arrêtée et nommée.
+- L'indice vient d'abord ; la solution ne s'ouvre qu'après. Le bilan compte les étapes réussies sans indice.
+- Le code déjà écrit est replié : l'éditeur reste visible sans défiler sur un téléphone.
+
 ## Exercices et compétences
 
 - Quai d'exercice (`.quai-exercice`) : la correction et l'action suivante sont toujours ensemble, collées en bas de l'écran. Une seule action pleine à la fois ; une action verrouillée n'est pas affichée. Les prolongements (« Vérifier sur un autre exemple », « Pratiquer cette notion ») viennent après le quai.

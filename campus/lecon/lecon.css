@@ -182,6 +182,19 @@
 .lien{display:inline-flex;align-items:center}
 .corps>.lien{justify-self:start}
 
+/* Projets */
+.plan{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;gap:10px}
+.plan li{counter-increment:p;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;font-size:1.05rem;font-weight:650}
+.plan li::before{content:counter(p);display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--n-fond);font-weight:800}
+.plan li:last-child::before{background:var(--n-change)}
+.pile{display:grid;gap:12px;align-content:start}.pile>*{min-width:0}.pile>.discret{justify-self:start}
+.deja[hidden],.terrain[hidden]{display:none}
+.deja>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700}
+.deja>summary::before{content:"▸";color:var(--n-doux)}.deja[open]>summary::before{content:"▾"}
+.deja .fixe{background:var(--n-nuit);color:var(--n-nuit-encre);border-radius:var(--n-r);font-family:var(--n-code);font-size:.88rem;line-height:1.55;max-height:240px;overflow:auto}
+.terrain iframe{display:block;width:100%;height:306px;border:0;border-radius:var(--n-r-grand);background:var(--n-nuit)}
+.apercu.grand iframe{pointer-events:auto}
+
 /* Éditeur */
 .editeur{overflow:hidden}
 .editeur textarea{display:block;width:100%;box-sizing:border-box;padding:14px 16px;border:0;background:transparent;color:inherit;font:inherit;font-size:max(16px,1em);resize:vertical;white-space:pre;overflow-x:auto;caret-color:var(--n-nox)}
@@ -225,6 +238,8 @@ body[data-clavier=true] .consigne{font-size:.95rem}
 }
 .deux{display:grid;gap:16px}.deux>*{min-width:0}
 @media(max-width:759px){
+ /* Règle réussie : le jeu prend la place de l’éditeur. */
+ .atelier-jeu[data-joue] .terrain{order:-1}.atelier-jeu[data-joue] .pile>:not(.ecran){display:none}
  /* Petit écran : le code, la mémoire et la phrase restent visibles ensemble. */
  .tete{margin-bottom:12px}.corps{gap:12px}.trace-vue,.memoire{gap:10px}
  .reglages{order:5}.trace-note{min-height:0}

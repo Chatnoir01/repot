@@ -2,6 +2,7 @@
 // LECON_LANGAGES=js,c,python (python télécharge son moteur depuis le CDN versionné).
 import {chromium} from "playwright";import {spawn} from "node:child_process";import {mkdir} from "node:fs/promises";import assert from "node:assert/strict";
 import {lecons} from "../campus/lecon/lecons.mjs";
+import {projetApres} from "../campus/lecon/projets.mjs";
 const base="http://127.0.0.1:8803/campus/",server=spawn("python3",["-m","http.server","8803","--bind","127.0.0.1"],{stdio:"ignore"});let browser;
 const solutions={
  "seul-prix":{js:"const total = prix * quantite;",python:"total = prix * quantite",c:"  int total = prix * quantite;"},
@@ -51,7 +52,8 @@ async function jouer(choisi,largeur,hauteur,complet){
   assert.equal(await p.locator("body").getAttribute("data-type"),"fin");await controle(nom+" fin");await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+id+"-bilan.png"});
   assert.equal(vues.size,lecon.scenes.length);if(id==="premiers-pas")assert.ok(essaiFaux);
   assert.equal(await valider.textContent(),"S’entraîner sur cette leçon");
-  if(lecon.suite){await clic(p.locator(".lien"));await p.waitForURL(u=>u.search==="?l="+lecon.suite);await p.locator("#scene h1").waitFor();}else await p.goto(base);
+  {const projet=projetApres(id);assert.equal(await p.locator('.lien[href^="?p="]').count(),projet?1:0,"le projet est proposé après sa leçon");}
+ if(lecon.suite){await clic(p.locator('.lien[href^="?l="]'));await p.waitForURL(u=>u.search==="?l="+lecon.suite);await p.locator("#scene h1").waitFor();}else await p.goto(base);
  }
  if(!complet)await p.goto(base);langage=choisi;
  await p.locator("#home-resume").waitFor();if(complet)assert.doesNotMatch(await p.locator("#home-activity-title").textContent(),new RegExp(Object.values(lecons).map(l=>l.titre).join("|")),"l’accueil propose la suite");

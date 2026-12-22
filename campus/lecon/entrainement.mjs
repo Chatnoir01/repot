@@ -7,7 +7,7 @@ export const cleEntrainement="devlab-entrainement-v1",LONGUEUR=8,JOUR=86400000;
 const intervalles=[0,1,3,7,14,30];
 
 /* ---------- Un programme, trois langages ---------- */
-const cree=(n,x)=>({t:"cree",n,x}),met=(n,x)=>({t:"met",n,x}),tableau=(n,v)=>({t:"tableau",n,v}),affiche=x=>({t:"affiche",x});
+export const cree=(n,x)=>({t:"cree",n,x}),met=(n,x)=>({t:"met",n,x}),tableau=(n,v)=>({t:"tableau",n,v}),affiche=x=>({t:"affiche",x});
 const si=(c,oui,non)=>({t:"si",c,oui,non}),pour=(n,corps,de=0)=>({t:"pour",n,de,corps}),tantQue=(c,corps)=>({t:"tq",c,corps}),fonction=(n,p,x)=>({t:"fonction",n,p,corps:[{t:"brut",x:"return "+x}]}),brut=x=>({t:"brut",x});
 export function rendreProgramme(prog,lang){
  const py=lang==="python",c=lang==="c",fin=py?"":";",sortie=[];
@@ -15,6 +15,8 @@ export function rendreProgramme(prog,lang){
  const bloc=(liste,p)=>{const d=" ".repeat(p),pas=py?4:2;for(const i of liste){
   if(i.t==="cree")sortie.push(d+(py?"":c?"int ":"let ")+i.n+" = "+i.x+fin);
   else if(i.t==="met")sortie.push(d+i.n+" = "+i.x+fin);
+  else if(i.t==="texte")sortie.push(...i.x.split("\n"));
+  else if(i.t==="entier"){if(c)sortie.push(d+"int "+i.n+";");}
   else if(i.t==="brut")sortie.push(d+i.x+fin);
   else if(i.t==="tableau")sortie.push(d+(c?`int ${i.n}[${i.v.length}] = {${i.v.join(", ")}}`:(py?"":"const ")+`${i.n} = [${i.v.join(", ")}]`)+fin);
   else if(i.t==="affiche")sortie.push(d+(py?`print(${i.x})`:c?`printf("%d\\n", ${i.x});`:`console.log(${i.x});`));

@@ -17,6 +17,8 @@ on:
       - 'tests/practice-schema.test.mjs'
       - 'scripts/lecon-smoke.mjs'
       - 'scripts/entrainement-smoke.mjs'
+      - 'scripts/projets-smoke.mjs'
+      - 'tests/projets.test.mjs'
       - 'tests/entrainement.test.mjs'
       - 'scripts/design-smoke.mjs'
       - 'scripts/campus-layout-smoke.mjs'
@@ -97,6 +99,7 @@ jobs:
       # Les leçons compilent du vrai C : après le téléchargement du compilateur.
       - run: node scripts/lecon-smoke.mjs
       - run: node scripts/entrainement-smoke.mjs
+      - run: node scripts/projets-smoke.mjs
       - run: node scripts/c-challenge-smoke.mjs
       - run: node scripts/package-public-site.mjs
       - name: Verify C runtime in the packaged site
