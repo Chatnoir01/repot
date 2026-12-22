@@ -95,6 +95,21 @@
 .pot.bouge{animation:pot .3s ease}@keyframes pot{40%{transform:scale(1.06)}}
 .cagnotte+.trace-note{text-align:center;font-family:var(--n-code);min-height:1.5em}
 
+/* Tri, décision et machine */
+.tri{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tri li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
+.tri li>strong{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.portes{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:460px}
+.portes .reponse{font-size:.98rem;min-height:52px;padding:8px}
+.question{margin:0;font-size:1.2rem;font-weight:750}
+.machine{display:flex;align-items:center;gap:10px;font-family:var(--n-code)}
+.machine .valeur{display:grid;place-items:center;min-width:58px;min-height:58px;box-sizing:border-box;padding:0 8px;border:2px solid var(--n-encre);border-radius:var(--n-r);font-size:1.3rem;font-weight:800}
+.machine .valeur:last-child{background:var(--n-change)}
+.machine .corps-machine{padding:20px 18px;background:var(--n-encre);color:#fff;border-radius:var(--n-r);font-weight:700}
+.corps>.jetons{justify-content:flex-start}
+.machine .fleche{color:var(--n-doux);font-size:1.3rem}
+.essais{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;font-family:var(--n-code);font-size:1.05rem;min-height:1.6em}
+
 /* Ordre et trous */
 .zone{list-style:none;margin:0;padding:8px;background:var(--n-nuit);border-radius:var(--n-r-grand);display:grid;gap:4px}
 .zone li{border-radius:var(--n-r);min-height:44px}

@@ -1,6 +1,8 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import vm from "node:vm";
-import {lecons,langages,traceBillets,traceTotal,programmeTotal,diagnostic,nouvelEtat,etatValide,noter,avancer,bilan,lireLecons,ecrireLecons,prochaineLecon,cleLecons,reessayables} from "../campus/lecon/lecons.mjs";
-import {groupePython,lireGroupePython,expliquerErreur} from "../campus/lecon/moteurs.mjs";
+import {lecons,langages,traceBillets,traceTotal,programmeTotal,diagnostic,nouvelEtat,etatValide,noter,avancer,bilan,lireLecons,ecrireLecons,prochaineLecon,cleLecons,reessayables,ordreJuste,leconsDuChapitre} from "../campus/lecon/lecons.mjs";
+import {traceTarif,traceEpargne,traceTriple} from "../campus/lecon/lecons-suite.mjs";
+import {pathModel} from "../campus/play/pathway.mjs";
+import {groupePython,lireGroupePython,expliquerErreur,sansFin} from "../campus/lecon/moteurs.mjs";
 import {homeModel} from "../campus/play/home-model.mjs";
 const js=source=>{const sorties=[];vm.runInNewContext(source,{console:{log:v=>sorties.push(String(v))}});return sorties.join("\n");};
 const scene=id=>Object.values(lecons).flatMap(l=>l.scenes).find(s=>s.id===id);
@@ -16,11 +18,13 @@ test("traces are computed from the learner's values and agree with real executio
 });
 
 test("every question's expected answer matches the program shown",()=>{
- for(const id of ["retrait"]){const s=scene(id);assert.equal(js(s.code("js").map(l=>l.texte).join("\n")),s.choix[s.bonne]);}
+ for(const id of ["retrait","quinze-ans","sinon","deux-semaines","deja-riche","deux-appels"]){const s=scene(id);assert.equal(js(s.code("js").map(l=>l.texte).join("\n")),s.choix[s.bonne]);}
  assert.equal(js(scene("ordre").code("js").map(l=>l.texte).join("\n")).split("\n")[1],scene("ordre").choix[scene("ordre").bonne]);
  assert.equal(scene("case").valeurs[scene("case").bonne],8);
- for(const id of ["vrai-billets","vraie-boucle"])assert.equal(js(scene(id).code("js").map(l=>l.texte).join("\n")),scene(id).attendu);
+ for(const id of ["vrai-billets","vraie-boucle","vrai-tarif","vraie-epargne","vrai-triple"])assert.equal(js(scene(id).code("js").map(l=>l.texte).join("\n")),scene(id).attendu);
  assert.throws(()=>js(scene("nom").code("js").map(l=>l.texte).join("\n")),/scor is not defined/);
+ assert.equal(js(scene("limite").code("js").map(l=>l.texte).join("\n")),"refus");assert.equal(js(scene("oubli-retour").code("js").map(l=>l.texte).join("\n")),"undefined");
+ assert.deepEqual(scene("tri-tarif").valeurs.map(scene("tri-tarif").vrai),[true,false,false,false]);assert.equal(String(scene("machine").regle(7)),scene("deviner").choix[scene("deviner").bonne]);
  assert.equal(js(scene("trop-loin").code("js").map(l=>l.texte).join("\n")),"NaN");
 });
 
@@ -35,6 +39,38 @@ test("every scene is complete in all three languages",()=>{
    if(s.type==="expliquer")assert.ok(s.facons.length>=3,"several distinct explanations");
   }
  }
+});
+
+test("condition, while and function traces agree with real execution",()=>{
+ for(const [id,trace,series] of [["suivre-tarif",traceTarif,[[8],[11],[12],[20],[0]]],["suivre-epargne",traceEpargne,[[2,6],[2,2],[19,20],[20,2]]],["suivre-triple",traceTriple,[[4],[0],[20]]]])for(const v of series){
+  const attendu=js(scene(id).code("js")(v).map(l=>l.texte).join("\n"));
+  for(const [lang] of langages){const t=trace(v,lang),cles=new Set(scene(id).code(lang)(v).map(l=>l.cle));assert.equal(t.at(-1).sortie,attendu,id+v);for(const p of t)assert.ok(cles.has(p.cle),id+lang+p.cle);}
+ }
+ assert.equal(traceTarif([12]).some(p=>p.cle==="reduc"),false,"a skipped line is never shown as executed");
+});
+
+test("model answers pass every case, wrong tokens and hard-coded answers fail",()=>{
+ for(const l of Object.values(lecons))for(const s of l.scenes){
+  if(s.solution&&s.type==="ecrire")for(const v of s.cas)assert.equal(js(s.assemble("js",v,s.solution.js)),s.attendu(v),s.id+v);
+  if(s.type==="completer"){const remplir=c=>s.gabarit.js.map(p=>typeof p==="string"?p:s.jetons[c[p]]).join("");for(const v of s.cas)assert.equal(js(s.assemble("js",v,remplir(s.solution))),s.attendu(v),s.id+v);assert.ok(s.cas.some(v=>js(s.assemble("js",v,remplir([1,s.solution[1]])))!==s.attendu(v)),s.id);}
+ }
+});
+
+test("independent lines may be swapped, dependent ones may not",()=>{
+ const s=scene("ranger-epargne"),bon=[...s.cles];assert.ok(ordreJuste(s,bon).every(Boolean));
+ assert.ok(ordreJuste(s,["semaines","argent","test","compte","ajout","sortie"]).every(Boolean));assert.equal(ordreJuste(s,["argent","test","semaines","ajout","compte","sortie"]).every(Boolean),false);
+ for(const l of Object.values(lecons))for(const o of l.scenes.filter(x=>x.libres))for(const g of o.libres){const i=g.map(c=>o.cles.indexOf(c)).sort((a,b)=>a-b);assert.ok(i[0]>=0&&i.at(-1)-i[0]===i.length-1,"a free group is contiguous");}
+});
+
+test("an endless program is explained as a program problem, a missing engine is not",()=>{
+ assert.equal(sansFin({ok:false,error:"Temps limite atteint : compilation ou boucle interrompue."}),true);assert.equal(sansFin({ok:false,error:"Temps d’exécution dépassé."}),true);assert.equal(sansFin({ok:false,error:"Chargement du moteur trop long."}),false);assert.equal(sansFin({ok:true}),false);
+ assert.match(expliquerErreur("Temps limite atteint"),/ne jamais s’arrêter/);assert.match(diagnostic(scene("seul-livraison"),[50],"5"),/>=/);assert.match(diagnostic(scene("seul-perimetre"),[3,4],"None"),/return/);assert.match(diagnostic(scene("seul-perimetre"),[3,4],"12"),/aire/);
+});
+
+test("route chapters link only to existing chapters and lessons",()=>{
+ const reels=l=>pathModel([],[],l).groups.map(g=>g.id);let liens=0;
+ for(const l of ["c","python","js"])for(const g of reels(l))for(const x of leconsDuChapitre(l,g)){liens++;assert.ok(lecons[x.id]);assert.match(x.href,new RegExp("lang="+l));}
+ assert.equal(liens,14,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","queries"),[]);
 });
 
 test("a recognised mistake is named from the real output, an unknown one is not invented",()=>{
@@ -66,9 +102,9 @@ test("home proposes the first lesson to beginners and leaves experienced learner
  const vide=prochaineLecon({lecons:{}}),mission={title:"Boucles",language:"c"};
  const debut=homeModel({mission,lecon:vide});assert.equal(debut.mode,"lecon");assert.equal(debut.id,"premiers-pas");assert.match(debut.label,/sans rien connaître/);
  assert.equal(homeModel({mission,lecon:vide,solved:4}).mode,"resume","existing progress wins over the beginner lesson");
- const fini={...nouvelEtat("premiers-pas"),termine:true},suite=prochaineLecon({lecons:{"premiers-pas":fini}});assert.equal(suite.id,"boucles");assert.equal(homeModel({mission,lecon:suite,solved:4}).mode,"lecon");
+ const fini={...nouvelEtat("premiers-pas"),termine:true},suite=prochaineLecon({lecons:{"premiers-pas":fini}});assert.equal(suite.id,"conditions","if is taught before the loop that uses it");assert.equal(homeModel({mission,lecon:suite,solved:4}).mode,"lecon");
  assert.equal(homeModel({mission,lecon:suite,adventure:{title:"Stock"}}).title,"Stock");
- assert.equal(prochaineLecon({lecons:{"premiers-pas":fini,boucles:{...nouvelEtat("boucles"),termine:true}}}),null);
+ assert.equal(prochaineLecon({lecons:Object.fromEntries(Object.keys(lecons).map(id=>[id,{...nouvelEtat(id),termine:true}]))}),null);
 });
 
 test("Python batch output is split per case and partial output is refused",()=>{

@@ -12,6 +12,9 @@ export function lireGroupePython(texte,nombre){
  if(parts.length!==nombre)return null;
  return parts.map(p=>{const i=p.indexOf(faute);return i<0?{ok:true,sortie:normalized(p),erreur:""}:{ok:false,sortie:normalized(p.slice(0,i)),erreur:normalized(p.slice(i+faute.length))};});
 }
+// Un programme qui dépasse le temps est l’erreur de l’élève, pas une panne du moteur.
+export const sansFin=r=>!r.ok&&/^Temps/.test(String(r.error));
+const tousArretes=(sources,erreur)=>({ok:true,resultats:sources.map(()=>({ok:false,sortie:"",erreur}))});
 export async function executer(cadre,langage,sources,{signal,surPhase=()=>{}}={}){
  if(langage==="js"){
   const resultats=[];
@@ -24,10 +27,12 @@ export async function executer(cadre,langage,sources,{signal,surPhase=()=>{}}={}
  }
  if(langage==="c"){
   const r=await runCWorker(sources.map((source,i)=>({name:"cas "+(i+1),source:source+"\n",stdin:""})),30000,signal);
+  if(sansFin(r))return tousArretes(sources,r.error);
   return r.ok?{ok:true,resultats:r.results.map(x=>({ok:x.ok,sortie:normalized(x.stdout),erreur:x.ok?"":String(x.stderr||"Erreur du compilateur.").split("\n").slice(0,3).join("\n")}))}:{ok:false,resultats:[],erreur:r.error};
  }
  surPhase("Python démarre. Le premier lancement télécharge le moteur, cela peut prendre une minute.");
  const r=await runLab(cadre,"python",groupePython(sources),{signal,onPhase:()=>surPhase("Ton programme tourne…")});
+ if(sansFin(r))return tousArretes(sources,r.error);
  const resultats=r.ok&&!r.truncated?lireGroupePython(r.output,sources.length):null;
  return resultats?{ok:true,resultats}:{ok:false,resultats:[],erreur:r.error||"Le moteur Python n’a pas rendu un résultat complet."};
 }
@@ -36,11 +41,13 @@ export function expliquerErreur(erreur){
  const e=String(erreur);
  let m=e.match(/ReferenceError: ([\w$]+) is not defined/)||e.match(/NameError: name '(\w+)' is not defined/);
  if(m)return `Le nom « ${m[1]} » n’existe pas à cet endroit. Vérifie son orthographe et qu’il est créé avant d’être utilisé.`;
- if(/IndentationError/.test(e))return "Il y a un problème de décalage. En Python, les lignes qui sont dans la boucle commencent par 4 espaces.";
+ if(/IndentationError/.test(e))return "Il y a un problème de décalage. En Python, les lignes à l’intérieur d’un bloc (condition, boucle, fonction) commencent par 4 espaces.";
  if(/IndexError/.test(e))return "Le programme demande une case qui n’existe pas. La dernière case porte le numéro taille moins 1.";
+ if(/RecursionError|call stack|stack overflow/i.test(e))return "La fonction s’appelle elle-même sans jamais s’arrêter. Vérifie quelle fonction tu appelles.";
+ if(/is not a function|not callable/.test(e))return "Tu utilises des parenthèses après quelque chose qui n’est pas une fonction.";
  if(/Assignment to constant/.test(e))return "Tu essaies de changer une valeur créée avec const. Utilise let pour une valeur qui change.";
  if(/has already been declared/.test(e))return "Ce nom existe déjà. Pour changer sa valeur, n’écris pas let une deuxième fois.";
  if(/SyntaxError|expected|parse|syntax/i.test(e))return "L’ordinateur n’arrive pas à lire une ligne. Cherche une parenthèse, une accolade ou un signe oublié.";
- if(/Temps/.test(e))return "Le programme ne s’arrêtait pas. Vérifie que i augmente et que la condition finit par devenir fausse.";
+ if(/Temps/.test(e))return "Le programme semble ne jamais s’arrêter. Vérifie que la valeur testée change à chaque tour et que la condition finit par devenir fausse.";
  return "Le programme s’est arrêté avant la fin. Lis le message, puis regarde la ligne concernée.";
 }

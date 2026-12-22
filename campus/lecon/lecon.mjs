@@ -1,14 +1,14 @@
-import {lecons,langages,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic} from "./lecons.mjs";
+import {lecons,langages,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic,ordreJuste} from "./lecons.mjs";
 import {executer,expliquerErreur} from "./moteurs.mjs";
 import {bindTextareaIndent} from "../editor-keyboard.mjs";
 
 const $=id=>document.getElementById(id);
 const scene=$("scene"),retour=$("retour"),valider=$("valider"),passer=$("passer"),choixLangage=$("langage"),cadre=$("moteur");
 let stockage=null;try{stockage=window.localStorage;}catch{}
-const demande=new URLSearchParams(location.search).get("l"),id=Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=lecons[id];
+const parametres=new URLSearchParams(location.search),demande=parametres.get("l"),id=Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=lecons[id];
 const donnees=lireLecons(stockage);
 let etat=donnees.lecons[id];if(!etat||etat.termine)etat=nouvelEtat(id);
-let langage=donnees.langage,arret=null;
+let langage=langages.some(l=>l[0]===parametres.get("lang"))?parametres.get("lang"):donnees.langage,arret=null;
 document.title=lecon.titre+" · Campus";
 
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
@@ -17,7 +17,7 @@ const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
 function sauver(){donnees.lecons[id]=etat;donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
-const mots=/("(?:[^"\\]|\\.)*"|#include[^\n]*)|\b(let|const|for|if|int|return|in|def|void)\b|\b(\d+)\b/g;
+const mots=/("(?:[^"\\]|\\.)*"|#include[^\n]*)|\b(let|const|for|while|if|else|int|return|in|def|function|void)\b|\b(\d+)\b/g;
 function colorer(hote,texte){let fin=0;for(const m of texte.matchAll(mots)){hote.append(texte.slice(fin,m.index));hote.append(el("span",m[1]?"t-texte":m[2]?"t-mot":"t-nombre",m[0]));fin=m.index+m[0].length;}hote.append(texte.slice(fin));}
 function blocCode(lignes,surLigne){
  const liste=el("ol","code");liste.setAttribute("aria-label","Programme en "+langages.find(l=>l[0]===langage)[1]);
@@ -59,7 +59,7 @@ const courante=()=>lecon.scenes.find(s=>s.id===etat.file[etat.position]);
 /* ---- Scènes ---- */
 const types={
  choix(s,corps){
-  let choisi=-1;corps.append(blocCode(s.code(langage)));
+  let choisi=-1;if(s.code)corps.append(blocCode(s.code(langage)));
   const g=el("div","choix");g.setAttribute("role","group");g.setAttribute("aria-label","Réponses");
   for(const [i,t] of s.choix.entries()){const b=bouton(t,"reponse",()=>{choisi=i;for(const x of g.children)x.setAttribute("aria-pressed",String(x===b));valider.disabled=false;});b.setAttribute("aria-pressed","false");g.append(b);}
   corps.append(g);
@@ -79,6 +79,7 @@ const types={
  expliquer(s,corps){
   let f=0;
   if(s.visuel.tableau)corps.append(rangee(s.visuel.tableau,"dons"));
+  else if(s.visuel.machine)corps.append(schemaMachine(...s.visuel.machine));
   else{const v=el("div","boites");v.append(boite(s.visuel.nom,s.visuel.valeur));corps.append(v);}
   const nom=el("h2","facon"),p=el("p","explication"),autre=bouton("Expliquer autrement","discret",()=>{f=(f+1)%s.facons.length;montrer();});p.setAttribute("aria-live","polite");
   function montrer(){nom.textContent=s.facons[f][0];p.textContent=s.facons[f][1];}
@@ -88,6 +89,29 @@ const types={
   let total=0,reste=s.valeurs.length;const jeu=el("div","cagnotte"),r=el("div","jetons"),pot=el("output","pot","0 €"),fait=el("p","trace-note","La cagnotte est vide : 0 €.");fait.setAttribute("role","status");
   for(const v of s.valeurs){const b=bouton(v+" €","jeton",()=>{const avant=total;total+=v;reste--;b.disabled=true;pot.textContent=total+" €";pot.classList.remove("bouge");void pot.offsetWidth;pot.classList.add("bouge");fait.textContent=`${avant} + ${v} = ${total}`;if(!reste){dire("info","Tu viens de faire une boucle.",s.fin);quai("Continuer",suite);valider.focus({preventScroll:true});}});r.append(b);}
   jeu.append(r,pot);corps.append(jeu,fait);quai("Continuer",suite,{actif:false,passe:true});
+ },
+ tri(s,corps){
+  const choisis=s.valeurs.map(()=>null),liste=el("ul","tri");
+  for(const [i,v] of s.valeurs.entries()){
+   const li=el("li"),g=el("div","portes");g.setAttribute("role","group");g.setAttribute("aria-label",v+s.unite);
+   for(const [p,nom] of s.portes.entries()){const b=bouton(nom,"reponse",()=>{choisis[i]=p===0;for(const x of g.children)x.setAttribute("aria-pressed",String(x===b));valider.disabled=choisis.includes(null);});b.setAttribute("aria-pressed","false");g.append(b);}
+   li.append(el("strong","",v+s.unite),g);liste.append(li);
+  }
+  corps.append(liste);
+  quai("Vérifier",()=>{let ok=true;for(const [i,li] of [...liste.children].entries()){const bon=s.vrai(s.valeurs[i]);if(choisis[i]!==bon)ok=false;for(const [p,b] of [...li.lastChild.children].entries()){b.disabled=true;if((p===0)===bon)b.dataset.verdict="juste";else if((p===0)===choisis[i])b.dataset.verdict="faux";}}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});
+ },
+ tantque(s,corps){
+  let argent=s.depart,semaines=0;const vue=el("div","boites"),question=el("p","question"),g=el("div","choix"),note=el("p","trace-note","À toi de décider.");note.setAttribute("role","status");
+  const dessiner=(change=false)=>{const a=boite("argent",argent+" €"),b=boite("semaines",semaines);if(change)a.dataset.change=b.dataset.change="true";vue.replaceChildren(a,b);question.textContent="As-tu moins de "+s.but+" € ?";};
+  const oui=bouton("Oui, j’attends encore","reponse",()=>{if(argent>=s.but){note.textContent=argent+" € suffisent déjà : la réponse est non.";return;}const avant=argent;argent+=s.ajout;semaines++;note.textContent=avant+" + "+s.ajout+" = "+argent+" €. On repose la question.";dessiner(true);});
+  const non=bouton("Non, j’achète","reponse",()=>{if(argent<s.but){note.textContent="Avec "+argent+" €, il en manque encore. Tu as bien moins de "+s.but+" €.";return;}oui.disabled=non.disabled=true;note.textContent="Tu as attendu "+semaines+" semaines.";dire("info","Tu viens de faire une boucle « tant que ».",s.fin);quai("Continuer",suite);valider.focus({preventScroll:true});});
+  g.append(oui,non);corps.append(vue,question,g,note);dessiner();quai("Continuer",suite,{actif:false,passe:true});
+ },
+ machine(s,corps){
+  const essais=new Set(),g=el("div","jetons"),schema=el("div"),liste=el("ul","essais"),consigne=el("p","trace-note","La machine attend un nombre.");consigne.setAttribute("role","status");liste.setAttribute("aria-label","Résultats obtenus");schema.append(schemaMachine("?","machine","?"));
+  for(const n of s.entrees)g.append(bouton(String(n),"jeton",()=>{const r=s.regle(n);schema.replaceChildren(schemaMachine(n,"machine",r));if(!essais.has(n)){essais.add(n);liste.append(el("li","",n+" → "+r));}
+   const reste=3-essais.size;consigne.textContent=n+" entre, "+r+" sort."+(reste>0?" Essaie encore "+reste+" nombre"+(reste>1?"s":"")+".":" Vois-tu la règle ?");if(essais.size===3){dire("info","Toujours la même règle.",s.fin);quai("Continuer",suite);}}));
+  corps.append(g,schema,consigne,liste);quai("Continuer",suite,{actif:false,passe:true});
  },
  trace(s,corps){
   const valeurs=[...s.valeurs];let pas=0,cadres=s.trace(valeurs,langage);
@@ -113,7 +137,7 @@ const types={
   vue.append(gauche,droite);corps.append(reglages,vue,note,pied);dessiner();
  },
  ordre(s,corps){
-  const lignes=s.code(langage).filter(l=>s.cles.includes(l.cle)),bon=s.cles.map(k=>lignes.find(l=>l.cle===k));
+  const lignes=s.code(langage).filter(l=>s.cles.includes(l.cle)),bon=s.cles.map(k=>lignes.find(l=>l.cle===k)),retrait=l=>l.texte.search(/\S/),marge=Math.min(...bon.map(retrait));
   const melange=[...bon.keys()].sort((a,b)=>((a*7+3)%bon.length)-((b*7+3)%bon.length));if(melange.every((v,i)=>v===i))melange.reverse();
   const place=[],zone=el("ol","zone"),reserve=el("div","reserve");zone.setAttribute("aria-label","Ton programme");reserve.setAttribute("aria-label","Lignes à placer");reserve.setAttribute("role","group");
   // Toucher suffit ; glisser une ligne vers le programme fait la même chose.
@@ -123,16 +147,16 @@ const types={
   const etiquette=t=>t.replace(/\s*\{$/," {").trim();
   function dessiner(focus=false){
    zone.replaceChildren();reserve.replaceChildren();
-   for(const [rang,i] of place.entries()){const li=el("li");li.dataset.rang=rang;const b=bouton("","ligne-posee",()=>{place.splice(rang,1);dessiner();});colorer(b,etiquette(bon[i].texte));b.setAttribute("aria-label","Retirer : "+etiquette(bon[i].texte));if(bon[i].cle==="ajout")b.classList.add("decalee");li.append(b);zone.append(li);}
+   for(const [rang,i] of place.entries()){const li=el("li");li.dataset.rang=rang;const b=bouton("","ligne-posee",()=>{place.splice(rang,1);dessiner();});colorer(b,etiquette(bon[i].texte));b.setAttribute("aria-label","Retirer : "+etiquette(bon[i].texte));if(retrait(bon[i])>marge)b.classList.add("decalee");li.append(b);zone.append(li);}
    for(let k=place.length;k<bon.length;k++)zone.append(el("li","vide",k===place.length?"Touche la ligne suivante":""));
    for(const i of melange)if(!place.includes(i)){const b=el("button","ligne-libre");b.type="button";colorer(b,etiquette(bon[i].texte));glisser(b,i);reserve.append(b);}
    valider.disabled=place.length!==bon.length;if(focus)(reserve.firstElementChild||valider).focus({preventScroll:true});
   }
   corps.append(zone,reserve);
-  quai("Vérifier",()=>{const ok=place.every((v,i)=>v===i);for(const [rang,li] of [...zone.children].entries()){li.firstChild.disabled=true;li.dataset.verdict=place[rang]===rang?"juste":"faux";}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});dessiner();
+  quai("Vérifier",()=>{const rangs=ordreJuste(s,place.map(i=>bon[i].cle)),ok=rangs.every(Boolean);for(const [rang,li] of [...zone.children].entries()){li.firstChild.disabled=true;li.dataset.verdict=rangs[rang]?"juste":"faux";}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});dessiner();
  },
  executer(s,corps){
-  const zone=editeur(s.code(langage).map(l=>l.texte).join("\n"),["=","+","[","]","(",")",";"]),ecran=el("pre","ecran","Ton programme n’a pas encore tourné.");ecran.setAttribute("role","status");let lance=false;garderBrouillon(s,zone);
+  const zone=editeur(s.code(langage).map(l=>l.texte).join("\n"),["=","+","<",">","(",")",";"]),ecran=el("pre","ecran","Ton programme n’a pas encore tourné.");ecran.setAttribute("role","status");let lance=false;garderBrouillon(s,zone);
   const deux=el("div","deux");deux.append(zone.bloc,ecran);corps.append(deux);
   const lancer=async()=>{
    const source=zone.champ.value,r=await tourner([source],ecran,lancer);if(!r)return;const x=r.resultats[0];lance=true;
@@ -161,7 +185,7 @@ const types={
  ecrire(s,corps){
   const [avant,apres]=s.assemble(langage,s.cas[0],"\u0000").split("\u0000"),zone=editeur(s.depart[langage],s.symboles),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");
   const gabarit=el("div","gabarit"),fixe=t=>{const p=el("pre","fixe");colorer(p,t.replace(/^\n|\n$/g,""));return p;};
-  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";gabarit.append(fixe(avant),zone.bloc,fixe(apres));
+  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";if(avant.trim())gabarit.append(fixe(avant));gabarit.append(zone.bloc,fixe(apres));
   const indice=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();texteIndice.hidden=false;indice.hidden=true;}),texteIndice=el("p","indice",s.indice[langage]);texteIndice.hidden=true;texteIndice.setAttribute("role","status");
   corps.append(gabarit,indice,texteIndice,ecran);
   async function tester(){
@@ -177,6 +201,7 @@ function conclure(s,r,ecran,tester,bon,mauvais){
  if(rate<0){juger(s,true,bon());return;}
  noter(etat,s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
 }
+function schemaMachine(entree,nom,sortie){const m=el("div","machine");m.setAttribute("role","img");m.setAttribute("aria-label",entree+" entre dans "+nom+", "+sortie+" sort");m.append(el("span","valeur",String(entree)),el("span","fleche","→"),el("span","corps-machine",nom),el("span","fleche","→"),el("span","valeur",String(sortie)));return m;}
 function boite(nom,valeur){const b=el("div","boite");b.append(el("small","",nom),el("strong","",String(valeur)));return b;}
 function editeur(texte,symboles){
  const bloc=el("div","editeur"),champ=el("textarea");champ.value=texte;champ.rows=Math.max(4,texte.split("\n").length);champ.spellcheck=false;champ.setAttribute("autocapitalize","off");champ.setAttribute("autocomplete","off");champ.setAttribute("autocorrect","off");champ.setAttribute("aria-label","Ton code");bindTextareaIndent(champ);

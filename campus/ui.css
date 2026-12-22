@@ -249,6 +249,9 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .play-home .lecons-suivies li:first-child{border:0}
  .play-home .lecons-suivies a{color:var(--n-action);font-weight:750;min-height:44px;display:inline-flex;align-items:center}
 
+ .play-home .chapitre-lecons{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 14px;padding:8px 16px;background:var(--n-juste-clair);border-radius:var(--n-r)}
+ .play-home .chapitre-lecons p{margin:0;color:var(--n-encre)}
+ .play-home .chapitre-lecons a{display:inline-flex;align-items:center;min-height:44px;font-weight:750;color:var(--n-action)}
  .play-home .competences{grid-column:1/-1;order:-2}
  .play-home .comp-tete h2{font-size:1.4rem}
  .play-home .comp-vide{max-width:56ch;margin:0}

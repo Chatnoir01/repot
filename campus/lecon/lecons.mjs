@@ -1,12 +1,10 @@
 // Leçons jouables : données et logique pures, sans DOM. Les traces sont calculées à partir
 // des valeurs choisies par l'élève ; seules les scènes « executer », « completer » et
 // « ecrire » passent par les vrais moteurs et peuvent affirmer un résultat d'exécution.
+import {L,debutC,finC} from "./outils.mjs";
+import {conditions,tantQue,fonctions} from "./lecons-suite.mjs";
 export const langages=Object.freeze([["js","JavaScript"],["python","Python"],["c","C"]]);
 export const cleLecons="devlab-lecon-v1";
-
-const L=(cle,texte)=>({cle,texte});
-const debutC=[L("","#include <stdio.h>"),L("","int main(void) {")];
-const finC=[L("","  return 0;"),L("","}")];
 
 /* ---------- Leçon 1 : instructions et variables ---------- */
 const afficher={js:m=>`console.log("${m}");`,python:m=>`print("${m}")`,c:m=>`  printf("${m}\\n");`};
@@ -84,12 +82,13 @@ export function diagnostic(scene,valeurs,obtenu){
   if(n===somme(valeurs.map((_,i)=>i)))return "Tu additionnes les numéros des cases. Pour lire la valeur, écris notes[i].";
  }
  if(scene.id==="seul-prix"&&n===valeurs[0]+valeurs[1])return "Tu as additionné le prix et la quantité. Pour payer plusieurs fois le même prix, on multiplie avec *.";
+ const ecart=scene.ecart?.(valeurs,n,t);if(ecart)return ecart;
  return "Compare les deux valeurs, puis suis ton programme ligne par ligne avec ces données.";
 }
 
 export const lecons=Object.freeze({
  "premiers-pas":{
-  titre:"Donner des ordres à un ordinateur",resume:"Lire un programme, suivre une variable, écrire ta première ligne.",duree:6,suite:"boucles",
+  titre:"Donner des ordres à un ordinateur",resume:"Lire un programme, suivre une variable, écrire ta première ligne.",duree:6,suite:"conditions",
   acquis:["Lire un programme dans l’ordre","Suivre la valeur d’une variable","Repérer un nom mal écrit","Écrire un calcul qui marche avec d’autres données"],
   scenes:[
    {id:"ordre",type:"choix",titre:"Quel mot s’affiche en deuxième ?",texte:"Un programme est une liste d’ordres. L’ordinateur les suit de haut en bas, un par un.",code:troisMots,
@@ -104,8 +103,9 @@ export const lecons=Object.freeze({
    {id:"seul-prix",type:"ecrire",titre:"À toi, sans aide",texte:"Crée une variable total qui contient le prix multiplié par la quantité.",depart:{js:"",python:"",c:"  "},assemble:assemblePrix,cas:[[12,3],[7,5]],attendu:([p,q])=>String(p*q),symboles:["=","*","+","(",")",";"],
     indice:{js:"Commence par let total = puis écris le calcul avec *.",python:"Commence par total = puis écris le calcul avec *.",c:"Commence par int total = puis écris le calcul avec *, et termine par ;"}}
   ]},
+ conditions,
  boucles:{
-  titre:"Boucles et tableaux",resume:"Répéter un geste sans recopier le code, et comprendre chaque tour.",duree:12,suite:null,
+  titre:"Boucles et tableaux",resume:"Répéter un geste sans recopier le code, et comprendre chaque tour.",duree:12,suite:"tant-que",
   acquis:["Lire une case d’un tableau par son numéro","Prévoir la valeur de total à chaque tour","Expliquer pourquoi la boucle s’arrête","Corriger une boucle qui va trop loin","Écrire une boucle sur de nouvelles données"],
   scenes:[
    {id:"main",type:"cagnotte",titre:"Compte la cagnotte à la main",texte:"Quatre amis ont donné de l’argent. Touche chaque don pour l’ajouter.",valeurs:[12,5,8,3],fin:"Tu as fait quatre fois le même geste : prendre le don suivant, l’ajouter au total. C’est exactement ce qu’est une boucle."},
@@ -119,19 +119,28 @@ export const lecons=Object.freeze({
    {id:"trop-loin",type:"bug",titre:"Touche la ligne qui va trop loin",texte:"Ce programme essaie de lire une case qui n’existe pas.",cle:"test",code:lang=>programmeTotal(lang,[12,5,8,3],{signe:"<="}),
     juste:{js:"Oui : i <= 4 autorise i = 4. Or les cases vont de 0 à 3 : dons[4] donne undefined et le total devient NaN.",python:"Oui : range(5) fournit aussi le numéro 4. Or les cases vont de 0 à 3 : Python s’arrête avec IndexError.",c:"Oui : i <= 4 autorise i = 4. Or les cases vont de 0 à 3 : le C lit une zone mémoire étrangère au tableau, sans forcément prévenir."},
     faux:"Regarde la ligne qui décide du nombre de tours. Elle laisse i atteindre 4, alors que la dernière case est dons[3]."},
-   {id:"ranger-boucle",type:"ordre",titre:"Reconstruis la boucle",texte:"Le programme doit afficher le total des dons.",cles:["tableau","depart","test","ajout","sortie"],code:lang=>programmeTotal(lang,[12,5,8,3]),juste:"Tout est là : les données, le départ à 0, la répétition, l’ajout, puis l’affichage.",faux:"total doit valoir 0 avant la boucle, l’ajout se fait dans la boucle, et l’affichage vient après le dernier tour."},
+   {id:"ranger-boucle",type:"ordre",titre:"Reconstruis la boucle",texte:"Le programme doit afficher le total des dons.",cles:["tableau","depart","test","ajout","sortie"],libres:[["tableau","depart"]],code:lang=>programmeTotal(lang,[12,5,8,3]),juste:"Tout est là : les données, le départ à 0, la répétition, l’ajout, puis l’affichage.",faux:"total doit valoir 0 avant la boucle, l’ajout se fait dans la boucle, et l’affichage vient après le dernier tour."},
    {id:"seul-total",type:"ecrire",titre:"À toi, sans aide",texte:"Écris la boucle qui additionne toutes les notes dans total. Il y a 5 notes.",depart:{js:"",python:"",c:"  "},assemble:assembleTotal,cas:[[4,9,7,2,6],[10,0,3,8,1]],attendu:v=>String(somme(v)),symboles:["(",")","[","]","{","}","=","+","<",";",":"],
     indice:{js:"La structure est for (let i = 0; i < 5; i++) { … }. Dans les accolades, ajoute notes[i] à total.",python:"La structure est for i in range(5): puis une ligne décalée de 4 espaces qui ajoute notes[i] à total.",c:"La structure est for (i = 0; i < 5; i++) { … }. Dans les accolades, ajoute notes[i] à total."}},
    {id:"record",type:"completer",titre:"Même boucle, nouveau problème",texte:"Cette fois, on cherche le plus gros don. Remplis les deux trous.",assemble:assembleRecord,cas:[[12,5,28,3],[4,9,7,31]],attendu:v=>String(Math.max(...v)),
     gabarit:{js:["for (let i = 0; i < 4; i++) {\n  if (",0,") {\n    record = ",1,";\n  }\n}"],python:["for i in range(4):\n    if ",0,":\n        record = ",1],c:["  for (i = 0; i < 4; i++) {\n    if (",0,") {\n      record = ",1,";\n    }\n  }"]},
-    jetons:["dons[i] > record","dons[i] < record","dons[i]","i"],
+    jetons:["dons[i] > record","dons[i] < record","dons[i]","i"],solution:[0,2],
     juste:"La boucle est la même que pour la cagnotte. Seul le geste change : au lieu d’ajouter, on compare et on garde le plus grand.",
     faux:"Pour garder le plus gros don, on remplace record seulement quand la case lue est plus grande. Et on range la valeur de la case, pas son numéro."}
-  ]}
+  ]},
+ "tant-que":tantQue,
+ fonctions
 });
 
+// Les chapitres du parcours qui ont une leçon pas à pas, par langage.
+const parChapitre={c:{first:["premiers-pas"],logic:["conditions"],repeat:["boucles","tant-que"],functions:["fonctions"]},python:{functions:["premiers-pas","fonctions"],logic:["conditions","boucles"]},js:{functions:["premiers-pas","fonctions"],decisions:["conditions"],advanced:["boucles","tant-que"]}};
+export const leconsDuChapitre=(langage,chapitre)=>(parChapitre[langage]?.[chapitre]||[]).map(id=>({id,titre:lecons[id].titre,href:"lecon/index.html?l="+id+"&lang="+langage}));
+
+// Deux lignes indépendantes peuvent s’échanger : ne jamais refuser un programme correct.
+export const ordreJuste=(scene,places)=>scene.cles.map((cle,i)=>places[i]===cle||Boolean(scene.libres?.some(g=>g.includes(cle)&&g.includes(places[i]))));
+
 /* ---------- Déroulé : une scène à la fois, les erreurs reviennent avant la fin ---------- */
-export const reessayables=new Set(["choix","case","bug","ordre"]);
+export const reessayables=new Set(["choix","case","bug","ordre","tri"]);
 export function nouvelEtat(id){return {file:lecons[id].scenes.map(s=>s.id),position:0,premiers:{},revus:[],aides:[],passes:[],termine:false};}
 export function etatValide(id,brut){
  const ids=new Set(lecons[id].scenes.map(s=>s.id)),garder=v=>Array.isArray(v)?v.filter(x=>ids.has(x)):[];
@@ -144,7 +153,7 @@ export function noter(etat,scene,reussi){
  if(!reussi&&reessayables.has(scene.type)&&!etat.revus.includes(scene.id)){etat.revus.push(scene.id);etat.file.push(scene.id);}
 }
 export function avancer(etat){etat.position=Math.min(etat.file.length,etat.position+1);if(etat.position===etat.file.length)etat.termine=true;}
-const sansNote=new Set(["expliquer","trace","cagnotte","executer"]);
+const sansNote=new Set(["expliquer","trace","cagnotte","executer","tantque","machine"]);
 export function bilan(id,etat){
  const notes=lecons[id].scenes.filter(s=>!sansNote.has(s.type));
  const seul=notes.filter(s=>etat.premiers[s.id]===true&&!etat.aides.includes(s.id)&&!etat.passes.includes(s.id));
