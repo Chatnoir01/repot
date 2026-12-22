@@ -1,6 +1,7 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import vm from "node:vm";
-import {lecons,langages,traceBillets,traceTotal,programmeTotal,diagnostic,nouvelEtat,etatValide,noter,avancer,bilan,lireLecons,ecrireLecons,prochaineLecon,cleLecons,reessayables,ordreJuste,leconsDuChapitre} from "../campus/lecon/lecons.mjs";
+import {lecons,langages,traceBillets,traceTotal,programmeTotal,diagnostic,nouvelEtat,etatValide,noter,avancer,bilan,lireLecons,ecrireLecons,prochaineLecon,cleLecons,reessayables,ordreJuste,leconsDuChapitre,languesDe} from "../campus/lecon/lecons.mjs";
 import {traceTarif,traceEpargne,traceTriple} from "../campus/lecon/lecons-suite.mjs";
+import {traceRequete,formaterTable,stockA,stockB} from "../campus/lecon/lecons-donnees.mjs";
 import {pathModel} from "../campus/play/pathway.mjs";
 import {groupePython,lireGroupePython,expliquerErreur,sansFin} from "../campus/lecon/moteurs.mjs";
 import {homeModel} from "../campus/play/home-model.mjs";
@@ -28,10 +29,10 @@ test("every question's expected answer matches the program shown",()=>{
  assert.equal(js(scene("trop-loin").code("js").map(l=>l.texte).join("\n")),"NaN");
 });
 
-test("every scene is complete in all three languages",()=>{
+test("every scene is complete in all its languages",()=>{
  for(const [id,l] of Object.entries(lecons)){
   assert.equal(new Set(l.scenes.map(s=>s.id)).size,l.scenes.length);assert.ok(l.suite===null||lecons[l.suite],id);
-  for(const s of l.scenes)for(const [lang] of langages){
+  for(const s of l.scenes)for(const lang of languesDe(l)){
    if(s.type==="bug")assert.equal(s.code(lang).filter(x=>x.cle===(s.cle||"bug")).length,1,s.id+lang);
    if(s.type==="ordre")for(const c of s.cles)assert.equal(s.code(lang).filter(x=>x.cle===c).length,1);
    if(s.type==="ecrire"){assert.ok(s.indice[lang]);assert.ok(s.cas.length>=2,"a hard-coded answer must fail");assert.notEqual(s.attendu(s.cas[0]),s.attendu(s.cas[1]));}
@@ -51,8 +52,8 @@ test("condition, while and function traces agree with real execution",()=>{
 
 test("model answers pass every case, wrong tokens and hard-coded answers fail",()=>{
  for(const l of Object.values(lecons))for(const s of l.scenes){
-  if(s.solution&&s.type==="ecrire")for(const v of s.cas)assert.equal(js(s.assemble("js",v,s.solution.js)),s.attendu(v),s.id+v);
-  if(s.type==="completer"){const remplir=c=>s.gabarit.js.map(p=>typeof p==="string"?p:s.jetons[c[p]]).join("");for(const v of s.cas)assert.equal(js(s.assemble("js",v,remplir(s.solution))),s.attendu(v),s.id+v);assert.ok(s.cas.some(v=>js(s.assemble("js",v,remplir([1,s.solution[1]])))!==s.attendu(v)),s.id);}
+  if(s.solution&&s.type==="ecrire"&&!l.langues)for(const v of s.cas)assert.equal(js(s.assemble("js",v,s.solution.js)),s.attendu(v),s.id+v);
+  if(s.type==="completer"&&!l.langues){const remplir=c=>s.gabarit.js.map(p=>typeof p==="string"?p:s.jetons[c[p]]).join("");for(const v of s.cas)assert.equal(js(s.assemble("js",v,remplir(s.solution))),s.attendu(v),s.id+v);assert.ok(s.cas.some(v=>js(s.assemble("js",v,remplir([1,s.solution[1]])))!==s.attendu(v)),s.id);}
  }
 });
 
@@ -67,10 +68,22 @@ test("an endless program is explained as a program problem, a missing engine is 
  assert.match(expliquerErreur("Temps limite atteint"),/ne jamais s’arrêter/);assert.match(diagnostic(scene("seul-livraison"),[50],"5"),/>=/);assert.match(diagnostic(scene("seul-perimetre"),[3,4],"None"),/return/);assert.match(diagnostic(scene("seul-perimetre"),[3,4],"12"),/aire/);
 });
 
+test("the SQL trace filters the table it shows and names its usual mistakes",()=>{
+ for(const seuil of [0,3,5,15]){const t=traceRequete([seuil]),fin=t.at(-1);assert.deepEqual(fin.sortie.split("\n").filter(Boolean),stockA.filter(([,q])=>q<seuil).map(([n])=>n));assert.equal(fin.table.gardees.length+fin.table.ecartees.length,stockA.length);}
+ const s=scene("seul-requete"),bon=s.attendu(stockA);assert.equal(bon,"Ecran | 0\nWebcam | 2\nSouris | 3");
+ assert.match(diagnostic(s,stockA,"Ecran\nWebcam\nSouris"),/une seule colonne/);assert.match(diagnostic(s,stockA,"Souris | 3\nEcran | 0\nWebcam | 2"),/ORDER BY/);assert.match(diagnostic(s,stockA,formaterTable({values:stockA})),/WHERE/);assert.match(diagnostic(s,stockA,""),/aucune ligne/);
+ assert.notEqual(scene("compter").attendu(stockA),scene("compter").attendu(stockB));assert.match(expliquerErreur("no such column: prix"),/« prix »/);assert.match(expliquerErreur('near "FORM": syntax error'),/« FORM »/);
+});
+
+test("a single-language lesson never replaces the learner's language",()=>{
+ assert.deepEqual(languesDe(lecons.sql),["sql"]);assert.deepEqual(languesDe(lecons.boucles),["js","python","c"]);const source=readFileSync("campus/lecon/lecon.mjs","utf8");assert.match(source,/if\(!lecon\.langues\)donnees\.langage=langage/);
+ assert.match(source,/setAttribute\("sandbox","allow-same-origin"\)/);assert.doesNotMatch(source,/allow-same-origin[^"]*allow-scripts|allow-scripts[^"]*allow-same-origin/,"a readable page may never run scripts");
+});
+
 test("route chapters link only to existing chapters and lessons",()=>{
  const reels=l=>pathModel([],[],l).groups.map(g=>g.id);let liens=0;
- for(const l of ["c","python","js"])for(const g of reels(l))for(const x of leconsDuChapitre(l,g)){liens++;assert.ok(lecons[x.id]);assert.match(x.href,new RegExp("lang="+l));}
- assert.equal(liens,14,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","queries"),[]);
+ for(const l of ["c","python","js","sql","web"])for(const g of reels(l))for(const x of leconsDuChapitre(l,g)){liens++;assert.ok(lecons[x.id]);assert.match(x.href,new RegExp("lang="+l));}
+ assert.equal(liens,16,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","patterns"),[]);
 });
 
 test("a recognised mistake is named from the real output, an unknown one is not invented",()=>{

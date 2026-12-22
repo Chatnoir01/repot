@@ -1,5 +1,7 @@
-import {lecons,langages,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic,ordreJuste} from "./lecons.mjs";
+import {lecons,nomsLangages,languesDe,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic,ordreJuste} from "./lecons.mjs";
 import {executer,expliquerErreur} from "./moteurs.mjs";
+import {webDocument} from "../runner.mjs";
+import {colonnes} from "./lecons-donnees.mjs";
 import {bindTextareaIndent} from "../editor-keyboard.mjs";
 
 const $=id=>document.getElementById(id);
@@ -8,19 +10,19 @@ let stockage=null;try{stockage=window.localStorage;}catch{}
 const parametres=new URLSearchParams(location.search),demande=parametres.get("l"),id=Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=lecons[id];
 const donnees=lireLecons(stockage);
 let etat=donnees.lecons[id];if(!etat||etat.termine)etat=nouvelEtat(id);
-let langage=langages.some(l=>l[0]===parametres.get("lang"))?parametres.get("lang"):donnees.langage,arret=null;
+const langues=languesDe(lecon);let langage=[parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
 document.title=lecon.titre+" · Campus";
 
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const bouton=(texte,cls,action)=>{const b=el("button",cls,texte);b.type="button";b.addEventListener("click",action);return b;};
 const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
-function sauver(){donnees.lecons[id]=etat;donnees.langage=langage;return ecrireLecons(stockage,donnees);}
+function sauver(){donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
-const mots=/("(?:[^"\\]|\\.)*"|#include[^\n]*)|\b(let|const|for|while|if|else|int|return|in|def|function|void)\b|\b(\d+)\b/g;
+const mots=/("(?:[^"\\]|\\.)*"|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
 function colorer(hote,texte){let fin=0;for(const m of texte.matchAll(mots)){hote.append(texte.slice(fin,m.index));hote.append(el("span",m[1]?"t-texte":m[2]?"t-mot":"t-nombre",m[0]));fin=m.index+m[0].length;}hote.append(texte.slice(fin));}
 function blocCode(lignes,surLigne){
- const liste=el("ol","code");liste.setAttribute("aria-label","Programme en "+langages.find(l=>l[0]===langage)[1]);
+ const liste=el("ol","code");liste.setAttribute("aria-label","Programme en "+nomsLangages[langage]);
  for(const [i,l] of lignes.entries()){
   const li=el("li"),hote=surLigne?el("button","ligne"):el("span","ligne");li.dataset.cle=l.cle;
   if(surLigne){hote.type="button";hote.setAttribute("aria-label","Ligne "+(i+1)+" : "+l.texte.trim());hote.setAttribute("aria-pressed","false");hote.addEventListener("click",()=>surLigne(l,hote));}
@@ -79,6 +81,8 @@ const types={
  expliquer(s,corps){
   let f=0;
   if(s.visuel.tableau)corps.append(rangee(s.visuel.tableau,"dons"));
+  else if(s.visuel.table)corps.append(grille(s.visuel.table));
+  else if(s.visuel.code)corps.append(blocCode([{cle:"",texte:s.visuel.code}]));
   else if(s.visuel.machine)corps.append(schemaMachine(...s.visuel.machine));
   else{const v=el("div","boites");v.append(boite(s.visuel.nom,s.visuel.valeur));corps.append(v);}
   const nom=el("h2","facon"),p=el("p","explication"),autre=bouton("Expliquer autrement","discret",()=>{f=(f+1)%s.facons.length;montrer();});p.setAttribute("aria-live","polite");
@@ -99,6 +103,24 @@ const types={
   }
   corps.append(liste);
   quai("Vérifier",()=>{let ok=true;for(const [i,li] of [...liste.children].entries()){const bon=s.vrai(s.valeurs[i]);if(choisis[i]!==bon)ok=false;for(const [p,b] of [...li.lastChild.children].entries()){b.disabled=true;if((p===0)===bon)b.dataset.verdict="juste";else if((p===0)===choisis[i])b.dataset.verdict="faux";}}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});
+ },
+ lignes(s,corps){
+  const choisies=new Set(),liste=el("ul","lignes-table"),entete=el("div","entete-table");entete.setAttribute("aria-hidden","true");for(const c of colonnes)entete.append(el("span","",c));
+  for(const [i,l] of s.lignes.entries()){const li=el("li"),b=bouton("","",()=>{const mis=!choisies.has(i);if(mis)choisies.add(i);else choisies.delete(i);b.setAttribute("aria-pressed",String(mis));valider.disabled=!choisies.size;});b.setAttribute("aria-pressed","false");b.setAttribute("aria-label",l[0]+", quantité "+l[1]);b.append(el("span","",l[0]),el("span","",String(l[1])));li.append(b);liste.append(li);}
+  corps.append(entete,liste);
+  quai("Vérifier",()=>{let ok=true;for(const [i,li] of [...liste.children].entries()){const bon=s.vrai(s.lignes[i]);li.firstChild.disabled=true;if(bon!==choisies.has(i))ok=false;if(bon)li.dataset.verdict="juste";else if(choisies.has(i))li.dataset.verdict="faux";}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});
+ },
+ essai:(s,corps)=>atelierPage(s,corps,false),
+ page:(s,corps)=>atelierPage(s,corps,true),
+ regler(s,corps){
+  const valeurs=[...s.valeurs],apercu=pagePreview(),reglages=el("div","reglages"),code=el("div"),note=el("p","trace-note","Appuie sur + ou − pour changer une valeur.");note.setAttribute("role","status");
+  const dessiner=(i=-1)=>{const lignes=s.code(valeurs),l=blocCode(lignes);if(i>=0)for(const li of l.children)if(li.dataset.cle===String(i))li.dataset.actif="true";code.replaceChildren(l);apercu.montrer({html:s.html,css:lignes.map(x=>x.texte).join("\n")});};
+  for(const [i,t] of s.etiquettes.entries()){
+   const [min,max,pas]=s.bornes[i],g=el("div","reglage"),sortie=el("output","",String(valeurs[i]));g.setAttribute("role","group");g.setAttribute("aria-label",t);
+   const changer=d=>{valeurs[i]=Math.max(min,Math.min(max,valeurs[i]+d));sortie.textContent=String(valeurs[i]);note.textContent=s.notes[i];dessiner(i);quai("Continuer",suite);};
+   const moins=bouton("−","rond",()=>changer(-pas)),plus=bouton("+","rond",()=>changer(pas));moins.setAttribute("aria-label","Diminuer "+t);plus.setAttribute("aria-label","Augmenter "+t);g.append(el("small","",t),moins,sortie,plus);reglages.append(g);
+  }
+  const vue=el("div","trace-vue");vue.append(code,apercu.hote);corps.append(vue,note,reglages);dessiner();quai("Continuer",suite,{actif:false,passe:true});
  },
  tantque(s,corps){
   let argent=s.depart,semaines=0;const vue=el("div","boites"),question=el("p","question"),g=el("div","choix"),note=el("p","trace-note","À toi de décider.");note.setAttribute("role","status");
@@ -127,7 +149,8 @@ const types={
    const c=cadres[pas],liste=blocCode(code(valeurs));for(const li of liste.children)if(li.dataset.cle===c.cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
    gauche.replaceChildren(liste);droite.replaceChildren();
    if(s.tableau){const r=rangee(valeurs,s.tableau);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
-   const b=el("div","boites");for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
+   if(s.grille)droite.append(grille(s.grille,c.table));
+   const b=el("div","boites");b.hidden=Boolean(s.grille);for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
    if(c.sortie!==undefined){const e=el("p","ecran",c.sortie);e.setAttribute("aria-label","Affiché : "+c.sortie);droite.append(e);}
    note.textContent=c.note;arriere.disabled=pas===0;compte.textContent=(pas+1)+" / "+cadres.length;
    if(pas===cadres.length-1)quai("Continuer",suite);else quai("Avancer d’une ligne",()=>{pas++;dessiner();},{passe:true});
@@ -156,14 +179,14 @@ const types={
   quai("Vérifier",()=>{const rangs=ordreJuste(s,place.map(i=>bon[i].cle)),ok=rangs.every(Boolean);for(const [rang,li] of [...zone.children].entries()){li.firstChild.disabled=true;li.dataset.verdict=rangs[rang]?"juste":"faux";}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});dessiner();
  },
  executer(s,corps){
-  const zone=editeur(s.code(langage).map(l=>l.texte).join("\n"),["=","+","<",">","(",")",";"]),ecran=el("pre","ecran","Ton programme n’a pas encore tourné.");ecran.setAttribute("role","status");let lance=false;garderBrouillon(s,zone);
+  const zone=editeur(s.code(langage).map(l=>l.texte).join("\n"),s.symboles||["=","+","<",">","(",")",";"]),ecran=el("pre","ecran","Ton programme n’a pas encore tourné.");ecran.setAttribute("role","status");let lance=false;garderBrouillon(s,zone);
   const deux=el("div","deux");deux.append(zone.bloc,ecran);corps.append(deux);
   const lancer=async()=>{
-   const source=zone.champ.value,r=await tourner([source],ecran,lancer);if(!r)return;const x=r.resultats[0];lance=true;
+   const source=zone.champ.value,r=await tourner([(s.avant||"")+source],ecran,lancer);if(!r)return;const x=r.resultats[0];lance=true;
    ecran.textContent=x.ok?(x.sortie||"(rien ne s’est affiché)"):x.erreur;ecran.dataset.ton=x.ok?"juste":"faux";
    if(!x.ok)dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));
-   else if(x.sortie===s.attendu)dire("juste","Le vrai moteur dit "+x.sortie+".","Ta prévision et l’exécution sont d’accord.");
-   else dire("info","Le vrai moteur dit "+(x.sortie||"rien")+".","Tu as changé le programme, donc le résultat change. Est-ce celui que tu avais prévu ?");
+   else if(x.sortie===s.attendu)dire("juste","Le vrai moteur dit "+enPhrase(x.sortie)+".","Ta prévision et l’exécution sont d’accord.");
+   else dire("info","Le vrai moteur dit "+(enPhrase(x.sortie)||"rien")+".","Tu as changé le programme, donc le résultat change. Est-ce celui que tu avais prévu ?");
    quai("Continuer",suite);
   };
   const relancer=()=>{taire();quai("Lancer le programme",lancer,{passe:!lance});};zone.champ.addEventListener("input",relancer);relancer();
@@ -185,7 +208,7 @@ const types={
  ecrire(s,corps){
   const [avant,apres]=s.assemble(langage,s.cas[0],"\u0000").split("\u0000"),zone=editeur(s.depart[langage],s.symboles),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");
   const gabarit=el("div","gabarit"),fixe=t=>{const p=el("pre","fixe");colorer(p,t.replace(/^\n|\n$/g,""));return p;};
-  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";if(avant.trim())gabarit.append(fixe(avant));gabarit.append(zone.bloc,fixe(apres));
+  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";if(avant.trim()&&!s.nu)gabarit.append(fixe(avant));gabarit.append(zone.bloc);if(apres.trim())gabarit.append(fixe(apres));
   const indice=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();texteIndice.hidden=false;indice.hidden=true;}),texteIndice=el("p","indice",s.indice[langage]);texteIndice.hidden=true;texteIndice.setAttribute("role","status");
   corps.append(gabarit,indice,texteIndice,ecran);
   async function tester(){
@@ -197,9 +220,43 @@ const types={
 };
 function conclure(s,r,ecran,tester,bon,mauvais){
  const attendus=s.cas.map(s.attendu),rate=r.resultats.findIndex((x,i)=>!x.ok||x.sortie!==attendus[i]);
- ecran.replaceChildren();for(const [i,x] of r.resultats.entries()){const p=el("span","cas",(x.ok&&x.sortie===attendus[i]?"✓ ":"✗ ")+"Données "+s.cas[i].join(", ")+" → "+(x.ok?(x.sortie||"rien"):x.erreur)+(x.ok&&x.sortie===attendus[i]?"":"   attendu : "+attendus[i]));p.dataset.verdict=x.ok&&x.sortie===attendus[i]?"juste":"faux";ecran.append(p);}
+ ecran.replaceChildren();for(const [i,x] of r.resultats.entries()){const p=el("span","cas",(x.ok&&x.sortie===attendus[i]?"✓ ":"✗ ")+(s.libelle?s.libelle(s.cas[i])+" → "+(x.sortie.includes("\n")?"\n":""):"Données "+s.cas[i].join(", ")+" → ")+(x.ok?(x.sortie||"rien"):x.erreur)+(x.ok&&x.sortie===attendus[i]?"":(attendus[i].includes("\n")?"\nattendu :\n":"   attendu : ")+attendus[i]));p.dataset.verdict=x.ok&&x.sortie===attendus[i]?"juste":"faux";ecran.append(p);}
  if(rate<0){juger(s,true,bon());return;}
  noter(etat,s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
+}
+const enPhrase=t=>t.split("\n").join(", ");
+function grille(lignes,etat={active:-1,gardees:[],ecartees:[]}){
+ const t=el("table","grille"),tete=el("tr"),corps=el("tbody"),h=el("thead");for(const c of colonnes){const th=el("th","",c);th.scope="col";tete.append(th);}h.append(tete);
+ for(const [i,l] of lignes.entries()){const tr=el("tr");if(etat.gardees.includes(i))tr.dataset.etat="gardee";else if(etat.ecartees.includes(i))tr.dataset.etat="ecartee";if(i===etat.active)tr.dataset.active="true";for(const v of l)tr.append(el("td","",String(v)));corps.append(tr);}
+ t.append(h,corps);return t;
+}
+// Page affichée sans aucun script : le cadre est lisible par la leçon, mais ne peut rien exécuter.
+function pagePreview(){
+ const hote=el("div","apercu");hote.append(el("small","","Ta page"));let cadrePage=null;
+ return {hote,montrer:({html,css})=>new Promise(resolve=>{
+  const f=el("iframe");f.setAttribute("sandbox","allow-same-origin");f.title="Aperçu de la page";f.tabIndex=-1;f.addEventListener("load",()=>{const c=f.contentDocument?.body;if(c)f.style.height=Math.max(110,Math.min(340,Math.ceil(c.getBoundingClientRect().height)+48))+"px";resolve(f);},{once:true});
+  f.srcdoc=webDocument({"index.html":html,"style.css":"body{font-family:system-ui,sans-serif;margin:14px}\n"+css},"Aperçu");
+  if(cadrePage)cadrePage.replaceWith(f);else hote.append(f);cadrePage=f;
+ })};
+}
+function atelierPage(s,corps,note){
+ const zone=editeur(s.depart,s.symboles),apercu=pagePreview(),liste=el("ul","criteres"),vue=el("div","deux"),gauche=el("div","pile");garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";zone.champ.setAttribute("aria-label",s.partie==="css"?"Ton CSS":"Ton HTML");
+ liste.setAttribute("aria-label","Ce que la page doit contenir");for(const c of s.criteres)liste.append(el("li","",c.texte));
+ if(s.partie==="css"){const fixe=el("pre","fixe");colorer(fixe,s.html);const g=el("div","gabarit");g.append(fixe,zone.bloc);gauche.append(g);}else gauche.append(zone.bloc);
+ vue.append(gauche,apercu.hote);corps.append(vue,liste);
+ let tour=0;const page=()=>s.partie==="css"?{html:s.html,css:zone.champ.value}:{html:zone.champ.value,css:""};
+ async function lire(){const mien=++tour,f=await apercu.montrer(page());if(mien!==tour||!f.isConnected||!f.contentDocument)return null;const r=s.criteres.map(c=>{try{return Boolean(c.ok(f.contentDocument,f.contentWindow));}catch{return false;}});for(const [i,li] of [...liste.children].entries())if(!note||r[i])li.dataset.verdict=r[i]?"juste":"";else delete li.dataset.verdict;return r;}
+ let attente=0;
+ async function suivre(){clearTimeout(attente);const r=await lire();if(!r)return;if(!note)quai("Continuer",suite,{actif:r.every(Boolean),passe:true});}
+ async function verifier(){
+  clearTimeout(attente);const r=await lire();if(!r)return;for(const [i,li] of [...liste.children].entries())li.dataset.verdict=r[i]?"juste":"faux";
+  const rate=r.indexOf(false);if(rate<0){zone.champ.disabled=true;juger(s,true,"La page affichée respecte les "+r.length+" demandes.");return;}
+  noter(etat,s,false);sauver();dire("faux","Presque. "+s.criteres[rate].texte+" : pas encore.",s.criteres[rate].aide);
+ }
+ const pret=()=>{if(note){taire();quai("Vérifier ma page",verifier,{actif:Boolean(zone.champ.value.trim()),passe:true});}clearTimeout(attente);attente=setTimeout(suivre,250);};
+ zone.champ.addEventListener("input",pret);
+ if(s.indice){const t=el("p","indice",s.indice),b=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();t.hidden=false;b.hidden=true;});t.hidden=true;t.setAttribute("role","status");corps.append(b,t);}
+ quai(note?"Vérifier ma page":"Continuer",note?verifier:suite,{actif:note&&Boolean(zone.champ.value.trim()),passe:true});suivre();
 }
 function schemaMachine(entree,nom,sortie){const m=el("div","machine");m.setAttribute("role","img");m.setAttribute("aria-label",entree+" entre dans "+nom+", "+sortie+" sort");m.append(el("span","valeur",String(entree)),el("span","fleche","→"),el("span","corps-machine",nom),el("span","fleche","→"),el("span","valeur",String(sortie)));return m;}
 function boite(nom,valeur){const b=el("div","boite");b.append(el("small","",nom),el("strong","",String(valeur)));return b;}
@@ -216,18 +273,18 @@ async function tourner(sources,ecran,relance){
  if(arret!==mien)return null;arret=null;
  if(r.ok&&!mien.signal.aborted)return r;
  const stoppe=mien.signal.aborted;ecran.textContent=stoppe?"Exécution arrêtée. Ton code est toujours là.":r.erreur;
- dire("info",stoppe?"Arrêté.":"Le moteur n’a pas répondu.",stoppe?"Tu peux modifier ton code et relancer.":"Ce n’est pas ton code. Vérifie ta connexion ou choisis JavaScript, qui fonctionne hors ligne.");
+ dire("info",stoppe?"Arrêté.":"Le moteur n’a pas répondu.",stoppe?"Tu peux modifier ton code et relancer.":"Ce n’est pas ton code. Vérifie ta connexion"+(lecon.langues?", puis relance.":" ou choisis JavaScript, qui fonctionne hors ligne."));
  quai("Relancer",relance,{passe:true});return null;
 }
 
 function rendre(focus=false){
  arret?.abort();arret=null;taire();scene.replaceChildren();scene.scrollTop=0;
  $("avancement").max=etat.file.length;$("avancement").value=etat.position;
- const s=courante();document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s;
+ const s=courante();document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2;
  if(!s){fin();return;}
  const revient=etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
  const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel","On y revient"));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));
- const corps=el("div","corps");scene.append(tete,corps);types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
+ const corps=el("div","corps");scene.append(tete,corps);if(s.table)corps.append(grille(s.table));if(s.apercu){const p=pagePreview();corps.append(p.hote);p.montrer(s.apercu);}types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
 }
 function fin(){
  const b=bilan(id,etat),tete=el("div","tete"),titre=el("h1","","Leçon terminée");titre.tabIndex=-1;
@@ -240,7 +297,7 @@ function fin(){
  scene.append(tete,corps);passer.hidden=true;
  quai(lecon.suite?"Leçon suivante : "+lecons[lecon.suite].titre:"Voir mon parcours",()=>{location.href=lecon.suite?"?l="+lecon.suite:"../index.html#campus-home";});titre.focus({preventScroll:true});
 }
-for(const [v,t] of langages){const o=el("option","",t);o.value=v;choixLangage.append(o);}
+for(const v of langues){const o=el("option","",nomsLangages[v]);o.value=v;choixLangage.append(o);}
 choixLangage.value=langage;choixLangage.addEventListener("change",()=>{langage=choixLangage.value;sauver();rendre();});
 document.addEventListener("keydown",e=>{if(e.target.matches("textarea")){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!valider.disabled){e.preventDefault();actionPrincipale();}return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select"))return;const n=Number(e.key);if(n>=1&&n<=9)scene.querySelectorAll(".choix button")[n-1]?.click();});
 // iOS ne redimensionne pas la page quand le clavier s'ouvre : on suit la zone réellement visible.

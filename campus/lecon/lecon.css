@@ -57,6 +57,7 @@
 .case>button[aria-pressed=true]{background:var(--n-change)}
 .case[data-verdict=juste]>button{background:var(--n-nox);opacity:1}
 .case[data-verdict=faux]>button{background:var(--n-corail-clair);opacity:1}
+.boites[hidden]{display:none}
 .boites{display:flex;gap:12px;flex-wrap:wrap;min-height:78px}
 .boite{min-width:92px;border:2px solid var(--n-encre);border-radius:var(--n-r);overflow:hidden;text-align:center;background:var(--n-surface)}
 .boite small{display:block;background:var(--n-encre);color:#fff;font-family:var(--n-code);padding:3px 10px;font-size:.85rem}
@@ -110,6 +111,31 @@
 .machine .fleche{color:var(--n-doux);font-size:1.3rem}
 .essais{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;font-family:var(--n-code);font-size:1.05rem;min-height:1.6em}
 
+/* Table et page */
+.grille{border-collapse:collapse;width:100%;max-width:420px;font-family:var(--n-code);font-size:.95rem}
+.grille th{background:var(--n-encre);color:#fff;text-align:left;font-weight:600}
+.grille :is(th,td){padding:6px 12px;border:1px solid var(--n-trait)}
+.grille :is(th,td):last-child{text-align:right;font-variant-numeric:tabular-nums}
+.grille tr[data-etat=gardee] td{background:var(--n-juste-clair);font-weight:700}
+.grille tr[data-etat=ecartee] td{color:var(--n-doux);text-decoration:line-through}
+.grille tr[data-active] td{box-shadow:inset 0 3px var(--n-encre),inset 0 -3px var(--n-encre)}
+.entete-table,.lignes-table button{display:grid;grid-template-columns:1fr auto;gap:12px;font-family:var(--n-code);text-align:left}
+.entete-table{padding:0 18px;color:var(--n-doux);margin-bottom:-10px;max-width:460px;box-sizing:border-box}
+.lignes-table{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-width:460px}
+.lignes-table button{width:100%;min-height:50px;align-items:center;padding:8px 16px;background:var(--n-surface);border:2px solid var(--n-trait);border-radius:var(--n-r);color:var(--n-encre);font-size:1.05rem;font-weight:650}
+.lignes-table button[aria-pressed=true]{border-color:var(--n-encre);background:var(--n-change-clair)}
+.lignes-table [data-verdict=juste] button{border-color:var(--n-action);background:var(--n-juste-clair);opacity:1}
+.lignes-table [data-verdict=faux] button{border-color:var(--n-corail);background:var(--n-corail-clair);opacity:1}
+.apercu{border:2px solid var(--n-encre);border-radius:var(--n-r);overflow:hidden;background:#fff}
+.apercu>small{display:block;background:var(--n-encre);color:#fff;padding:4px 14px;font-weight:650}
+.apercu iframe{display:block;width:100%;height:110px;border:0;pointer-events:none}
+.criteres{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.criteres li{display:grid;grid-template-columns:24px 1fr;gap:8px;line-height:1.5}
+.criteres li::before{content:"○";font-weight:800;color:var(--n-doux)}
+.criteres li[data-verdict=juste]::before{content:"✓";color:var(--n-action)}
+.criteres li[data-verdict=faux]::before{content:"✗";color:var(--n-corail)}
+.criteres li[data-verdict=faux]{color:var(--n-corail)}
+
 /* Ordre et trous */
 .zone{list-style:none;margin:0;padding:8px;background:var(--n-nuit);border-radius:var(--n-r-grand);display:grid;gap:4px}
 .zone li{border-radius:var(--n-r);min-height:44px}
@@ -137,6 +163,7 @@
 .symboles{display:flex;gap:8px;padding:6px;overflow-x:auto;border-top:1px solid var(--n-nuit-trait)}
 .symboles button{flex:0 0 44px;height:44px;padding:0;border:0;border-radius:var(--n-r);background:var(--n-nuit-2);color:var(--n-nuit-encre);font:600 1.05rem var(--n-code)}
 .fixe{margin:0;padding:10px 16px;color:var(--n-nuit-doux);white-space:pre-wrap}
+.gabarit{overflow:hidden}
 .gabarit .editeur{border-radius:0;background:var(--n-nuit-2)}
 .indice{margin:0;padding:12px 16px;background:var(--n-change-clair);border-radius:var(--n-r);line-height:1.5}
 .corps>.discret{justify-self:start}
@@ -180,5 +207,8 @@ body[data-clavier=true] .consigne{font-size:.95rem}
  .memoire .boite small{padding:1px 8px}.memoire .boite strong{font-size:1.2rem;padding:3px 8px}
  .memoire .ecran{padding:8px 14px}
  .nox-fin{width:130px;height:130px}
+ .grille{font-size:.88rem}.grille :is(th,td){padding:3px 12px}
+ body[data-type=regler] .reglages{gap:0}body[data-type=regler] .reglage{grid-template-columns:44px 24px 44px}body[data-type=regler] .reglage small{font-size:.76rem}
+ body[data-type=regler] .reglages{order:-1}
 }
 @media(prefers-reduced-motion:reduce){.lecon *{animation:none!important;transition:none!important}}

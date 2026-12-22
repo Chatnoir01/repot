@@ -8,7 +8,8 @@ const solutions={
  "seul-total":{js:"for (let i = 0; i < 5; i++) {\n  total = total + notes[i];\n}",python:"for i in range(5):\n    total = total + notes[i]",c:"  for (i = 0; i < 5; i++) {\n    total = total + notes[i];\n  }"}
 };
 const fausse={js:"for (let i = 0; i < 5; i++) {\n  total = notes[i];\n}",python:"for i in range(5):\n    total = notes[i]",c:"  for (i = 0; i < 5; i++) {\n    total = notes[i];\n  }"};
-async function jouer(langage,largeur,hauteur){
+async function jouer(choisi,largeur,hauteur,complet){
+ let langage=choisi;
  const contexte=await browser.newContext({viewport:{width:largeur,height:hauteur},hasTouch:largeur<700,isMobile:largeur<700,reducedMotion:"reduce"}),p=await contexte.newPage(),erreurs=[];p.on("pageerror",e=>erreurs.push(e.message));
  const nom=langage+"-"+largeur,valider=p.locator("#valider"),retour=p.locator("#retour");let actions=0;const clic=async l=>{actions++;await l.click();};
  const controle=async etape=>{const m=await p.evaluate(()=>{const v=document.querySelector("#valider").getBoundingClientRect(),petits=[...document.querySelectorAll("button,select,a")].filter(e=>e.getClientRects().length&&(e.getBoundingClientRect().height<43.5)).map(e=>e.className+":"+e.textContent);return {deborde:document.documentElement.scrollWidth-innerWidth,interne:document.querySelector("#scene").scrollWidth-document.querySelector("#scene").clientWidth,visible:v.top>=0&&v.bottom<=innerHeight,petits};});assert.ok(m.deborde<=0&&m.interne<=1,"débordement "+etape+" "+JSON.stringify(m));assert.ok(m.visible,"action principale hors écran : "+etape);assert.deepEqual(m.petits,[],"cibles trop petites : "+etape);};
@@ -17,6 +18,8 @@ async function jouer(langage,largeur,hauteur){
  console.log(nom,"premier exercice :",actions,"action,",Date.now()-depart,"ms");assert.equal(actions,1,"un débutant atteint son premier exercice en une action");
  if(langage!=="js")await p.locator("#langage").selectOption(langage);
  for(const [id,lecon] of Object.entries(lecons)){
+  if(lecon.langues&&!complet)break;
+  langage=lecon.langues?.[0]||choisi;
   if(id!=="premiers-pas")assert.match(p.url(),new RegExp("l="+id));
   const vues=new Set();let essaiFaux=false;
   for(let tour=0;tour<40;tour++){
@@ -28,6 +31,10 @@ async function jouer(langage,largeur,hauteur){
    else if(type==="expliquer"){const avant=await p.locator(".explication").textContent();await clic(p.getByRole("button",{name:"Expliquer autrement"}));assert.notEqual(await p.locator(".explication").textContent(),avant);await clic(valider);}
    else if(type==="case"){await clic(p.locator(".case button").nth(s.bonne));await clic(valider);assert.equal(await retour.getAttribute("data-ton"),"juste");await clic(valider);}
    else if(type==="bug"){await clic(p.locator('.code li[data-cle="'+(s.cle||"bug")+'"] button'));await clic(valider);assert.equal(await retour.getAttribute("data-ton"),"juste");await clic(valider);}
+   else if(type==="lignes"){for(const [i,l] of s.lignes.entries())if(s.vrai(l))await clic(p.locator(".lignes-table button").nth(i));await clic(valider);assert.equal(await retour.getAttribute("data-ton"),"juste");await clic(valider);}
+   else if(type==="regler"){assert.ok(await valider.isDisabled());await clic(p.locator(".rond").nth(3));await p.waitForFunction(()=>{const f=document.querySelector(".apercu iframe"),b=f?.contentDocument?.querySelector("button");return b&&f.contentWindow.getComputedStyle(b).borderRadius==="4px";});await clic(valider);}
+   else if(type==="essai"){assert.ok(await valider.isDisabled());await p.locator("textarea").fill(s.solution);await p.waitForFunction(()=>!document.querySelector("#valider").disabled);await controle(etape+" essai");await clic(valider);}
+   else if(type==="page"){await p.locator("textarea").fill(s.presque);await clic(valider);await retour.waitFor();assert.equal(await retour.getAttribute("data-ton"),"faux");await controle(etape+" écart");await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+s.id+"-ecart.png"});await p.locator("textarea").fill(s.solution);await clic(valider);await p.waitForFunction(()=>document.querySelector("#valider").textContent==="Continuer");assert.equal(await retour.getAttribute("data-ton"),"juste",etape);assert.ok(await p.locator(".apercu iframe").evaluate(f=>f.clientHeight>=f.contentDocument.documentElement.scrollHeight),"la page est visible en entier");await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+s.id+"-reussi.png"});await clic(valider);}
    else if(type==="tri"){for(const [i,v] of s.valeurs.entries())await clic(p.locator(".tri li").nth(i).locator("button").nth(s.vrai(v)?0:1));await clic(valider);assert.equal(await retour.getAttribute("data-ton"),"juste");await clic(valider);}
    else if(type==="tantque"){await clic(p.locator(".choix button").nth(1));assert.ok(await valider.isDisabled(),"s’arrêter trop tôt ne termine pas la scène");for(let i=0;i<3;i++)await clic(p.locator(".choix button").first());await clic(p.locator(".choix button").nth(1));await clic(valider);}
    else if(type==="machine"){for(let i=0;i<3;i++)await clic(p.locator(".jeton").nth(i));assert.deepEqual(await p.locator(".essais li").allTextContents(),["1 → 3","2 → 6","5 → 15"]);await clic(valider);}
@@ -44,9 +51,11 @@ async function jouer(langage,largeur,hauteur){
   assert.equal(await p.locator("body").getAttribute("data-type"),"fin");await controle(nom+" fin");await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+id+"-bilan.png"});
   assert.equal(vues.size,lecon.scenes.length);if(id==="premiers-pas")assert.ok(essaiFaux);await clic(valider);await p.waitForLoadState();
  }
- await p.locator("#home-resume").waitFor();assert.doesNotMatch(await p.locator("#home-activity-title").textContent(),new RegExp(Object.values(lecons).map(l=>l.titre).join("|")),"l’accueil propose la suite");
+ if(!complet)await p.goto(base);langage=choisi;
+ await p.locator("#home-resume").waitFor();if(complet)assert.doesNotMatch(await p.locator("#home-activity-title").textContent(),new RegExp(Object.values(lecons).map(l=>l.titre).join("|")),"l’accueil propose la suite");
  assert.equal(await p.locator("#lecons-suivies a").first().textContent(),"Refaire");assert.deepEqual(erreurs,[]);
  // Une boucle sans fin est un problème du programme, jamais une panne annoncée.
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("devlab-lecon-v1")).langage),choisi,"SQL et web ne changent pas le langage choisi");
  if(langage==="js"){await p.goto(base+"lecon/index.html?l=tant-que&lang=js");await p.evaluate(()=>{const c="devlab-lecon-v1",d=JSON.parse(localStorage.getItem(c)),e=d.lecons["tant-que"];e.termine=false;e.position=e.file.indexOf("vraie-epargne");localStorage.setItem(c,JSON.stringify(d));});await p.reload();await p.locator("textarea").fill("while (true) {}");await valider.click();await retour.waitFor({timeout:15000});assert.match(await retour.textContent(),/ne jamais s’arrêter/);assert.doesNotMatch(await retour.textContent(),/Ce n’est pas ton code/);}
  // Reprise : quitter au milieu garde la place.
  await p.goto(base+"lecon/index.html?l=premiers-pas");await p.locator(".reponse").nth(1).click();await valider.click();await valider.click();await p.reload();assert.equal(await p.locator("#scene h1").textContent(),lecons["premiers-pas"].scenes[1].titre);
@@ -56,5 +65,5 @@ try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
  await mkdir("design-screenshots",{recursive:true});browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  const langages=(process.env.LECON_LANGAGES||"js,c").split(",");
- await Promise.all(langages.map((l,i)=>jouer(l,...[[375,667],[1280,800],[390,844]][i%3])));
+ await Promise.all(langages.map((l,i)=>jouer(l,...[[375,667],[1280,800],[390,844]][i%3],i===0)));
 }finally{await browser?.close();server.kill();}

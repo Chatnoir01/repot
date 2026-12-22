@@ -2,6 +2,7 @@
 // la même forme : {ok, resultats:[{ok, sortie, erreur}], erreur}. Aucun résultat n'est simulé.
 import {runJavaScript,runCWorker,normalized} from "../runner.mjs";
 import {runLab} from "../labs/sandbox.mjs";
+import {formaterTable} from "./lecons-donnees.mjs";
 
 const debut="<<<campus-cas>>>",faute="<<<campus-erreur>>>";
 export function groupePython(sources){
@@ -30,6 +31,17 @@ export async function executer(cadre,langage,sources,{signal,surPhase=()=>{}}={}
   if(sansFin(r))return tousArretes(sources,r.error);
   return r.ok?{ok:true,resultats:r.results.map(x=>({ok:x.ok,sortie:normalized(x.stdout),erreur:x.ok?"":String(x.stderr||"Erreur du compilateur.").split("\n").slice(0,3).join("\n")}))}:{ok:false,resultats:[],erreur:r.error};
  }
+ if(langage==="sql"){
+  const resultats=[];
+  for(const source of sources){
+   // Avant « running », l’échec vient du chargement ; après, il vient de la requête.
+   let lancee=false;surPhase("La base de données démarre…");
+   const r=await runLab(cadre,"sql",source,{signal,onPhase:()=>{lancee=true;}});
+   if(signal?.aborted||!r.ok&&!lancee)return {ok:false,resultats:[],erreur:r.error};
+   resultats.push({ok:r.ok,sortie:r.ok?normalized(formaterTable(r.tables.at(-1))):"",erreur:r.ok?"":r.error});
+  }
+  return {ok:true,resultats};
+ }
  surPhase("Python démarre. Le premier lancement télécharge le moteur, cela peut prendre une minute.");
  const r=await runLab(cadre,"python",groupePython(sources),{signal,onPhase:()=>surPhase("Ton programme tourne…")});
  if(sansFin(r))return tousArretes(sources,r.error);
@@ -41,6 +53,10 @@ export function expliquerErreur(erreur){
  const e=String(erreur);
  let m=e.match(/ReferenceError: ([\w$]+) is not defined/)||e.match(/NameError: name '(\w+)' is not defined/);
  if(m)return `Le nom « ${m[1]} » n’existe pas à cet endroit. Vérifie son orthographe et qu’il est créé avant d’être utilisé.`;
+ if((m=e.match(/no such column: (\S+)/)))return `La table n’a pas de colonne « ${m[1]} ». Ses colonnes sont nom et quantite.`;
+ if((m=e.match(/no such table: (\S+)/)))return `Il n’y a pas de table « ${m[1]} ». Ici, elle s’appelle stock.`;
+ if((m=e.match(/near "([^"]*)": syntax error/)))return `La requête bloque près de « ${m[1]} ». Vérifie le mot juste avant, et l’ordre SELECT, FROM, WHERE, ORDER BY.`;
+ if(/incomplete input/.test(e))return "La requête n’est pas finie. Il manque peut-être une valeur ou une parenthèse.";
  if(/IndentationError/.test(e))return "Il y a un problème de décalage. En Python, les lignes à l’intérieur d’un bloc (condition, boucle, fonction) commencent par 4 espaces.";
  if(/IndexError/.test(e))return "Le programme demande une case qui n’existe pas. La dernière case porte le numéro taille moins 1.";
  if(/RecursionError|call stack|stack overflow/i.test(e))return "La fonction s’appelle elle-même sans jamais s’arrêter. Vérifie quelle fonction tu appelles.";

@@ -3,7 +3,11 @@
 // « ecrire » passent par les vrais moteurs et peuvent affirmer un résultat d'exécution.
 import {L,debutC,finC} from "./outils.mjs";
 import {conditions,tantQue,fonctions} from "./lecons-suite.mjs";
+import {sql,web} from "./lecons-donnees.mjs";
 export const langages=Object.freeze([["js","JavaScript"],["python","Python"],["c","C"]]);
+// Certaines leçons n’existent que dans un langage : elles ne changent pas le choix de l’élève.
+export const nomsLangages=Object.freeze({...Object.fromEntries(langages),sql:"SQL",web:"HTML et CSS"});
+export const languesDe=lecon=>lecon.langues||langages.map(l=>l[0]);
 export const cleLecons="devlab-lecon-v1";
 
 /* ---------- Leçon 1 : instructions et variables ---------- */
@@ -72,6 +76,7 @@ const somme=v=>v.reduce((s,x)=>s+x,0);
 // Un écart fréquent et reconnaissable est nommé ; sinon on montre seulement les faits.
 export function diagnostic(scene,valeurs,obtenu){
  const n=Number(obtenu),t=String(obtenu).trim();
+ if(t===""&&scene.vide)return scene.vide;
  if(t==="")return "Rien ne s’est affiché. Vérifie que ta ligne donne bien une valeur à la variable affichée.";
  if(scene.id==="seul-total"){
   if(/NaN|undefined/.test(t))return "Ta boucle a lu une case qui n’existe pas. Le dernier numéro est la taille moins 1.";
@@ -129,18 +134,20 @@ export const lecons=Object.freeze({
     faux:"Pour garder le plus gros don, on remplace record seulement quand la case lue est plus grande. Et on range la valeur de la case, pas son numéro."}
   ]},
  "tant-que":tantQue,
- fonctions
+ fonctions,
+ sql,
+ web
 });
 
 // Les chapitres du parcours qui ont une leçon pas à pas, par langage.
-const parChapitre={c:{first:["premiers-pas"],logic:["conditions"],repeat:["boucles","tant-que"],functions:["fonctions"]},python:{functions:["premiers-pas","fonctions"],logic:["conditions","boucles"]},js:{functions:["premiers-pas","fonctions"],decisions:["conditions"],advanced:["boucles","tant-que"]}};
+const parChapitre={c:{first:["premiers-pas"],logic:["conditions"],repeat:["boucles","tant-que"],functions:["fonctions"]},python:{functions:["premiers-pas","fonctions"],logic:["conditions","boucles"]},js:{functions:["premiers-pas","fonctions"],decisions:["conditions"],advanced:["boucles","tant-que"]},sql:{queries:["sql"]},web:{structure:["web"]}};
 export const leconsDuChapitre=(langage,chapitre)=>(parChapitre[langage]?.[chapitre]||[]).map(id=>({id,titre:lecons[id].titre,href:"lecon/index.html?l="+id+"&lang="+langage}));
 
 // Deux lignes indépendantes peuvent s’échanger : ne jamais refuser un programme correct.
 export const ordreJuste=(scene,places)=>scene.cles.map((cle,i)=>places[i]===cle||Boolean(scene.libres?.some(g=>g.includes(cle)&&g.includes(places[i]))));
 
 /* ---------- Déroulé : une scène à la fois, les erreurs reviennent avant la fin ---------- */
-export const reessayables=new Set(["choix","case","bug","ordre","tri"]);
+export const reessayables=new Set(["choix","case","bug","ordre","tri","lignes"]);
 export function nouvelEtat(id){return {file:lecons[id].scenes.map(s=>s.id),position:0,premiers:{},revus:[],aides:[],passes:[],termine:false};}
 export function etatValide(id,brut){
  const ids=new Set(lecons[id].scenes.map(s=>s.id)),garder=v=>Array.isArray(v)?v.filter(x=>ids.has(x)):[];
@@ -153,7 +160,7 @@ export function noter(etat,scene,reussi){
  if(!reussi&&reessayables.has(scene.type)&&!etat.revus.includes(scene.id)){etat.revus.push(scene.id);etat.file.push(scene.id);}
 }
 export function avancer(etat){etat.position=Math.min(etat.file.length,etat.position+1);if(etat.position===etat.file.length)etat.termine=true;}
-const sansNote=new Set(["expliquer","trace","cagnotte","executer","tantque","machine"]);
+const sansNote=new Set(["expliquer","trace","cagnotte","executer","tantque","machine","essai","regler"]);
 export function bilan(id,etat){
  const notes=lecons[id].scenes.filter(s=>!sansNote.has(s.type));
  const seul=notes.filter(s=>etat.premiers[s.id]===true&&!etat.aides.includes(s.id)&&!etat.passes.includes(s.id));
