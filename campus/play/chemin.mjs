@@ -1,0 +1,24 @@
+// Le chemin d'apprentissage : chaque leçon, puis ce que l'élève en retient. Rien n'est verrouillé.
+import {lecons} from "../lecon/lecons.mjs";
+import {forceLecon,aRevoir,semaine} from "../lecon/entrainement.mjs";
+export function modeleChemin(donnees={lecons:{}},entrainement={comp:{},jours:[]},maintenant=Date.now()){
+ const ids=Object.keys(lecons),finies=ids.filter(id=>donnees.lecons[id]?.termine),courante=ids.find(id=>!donnees.lecons[id]?.termine)||null,revoir=aRevoir(entrainement,finies,maintenant);
+ return {
+  etapes:ids.map((id,i)=>{const e=donnees.lecons[id],finie=Boolean(e?.termine);return {id,rang:i+1,titre:lecons[id].titre,etat:finie?"finie":id===courante?"courante":"suite",detail:finie?"Terminée":e?.position?"En cours":lecons[id].duree+" minutes",force:finie?forceLecon(entrainement,id):null};}),
+  seance:finies.length?{titre:"Entraînement du jour",detail:revoir.length?revoir.length+" notion"+(revoir.length>1?"s":"")+" à revoir. 8 questions, 3 minutes environ.":"Tout est frais. Tu peux quand même jouer 8 questions.",action:"M’entraîner",semaine:semaine(entrainement,maintenant)}:null
+ };
+}
+const el=(tag,cls,texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
+export function peindreChemin(racine,modele){
+ const liste=racine.querySelector(".chemin-etapes"),carte=racine.querySelector(".chemin-seance");
+ liste.replaceChildren(...modele.etapes.map(e=>{
+  const li=el("li","etape"),a=el("a","etape-lecon"),rond=el("span","etape-rond",e.etat==="finie"?"✓":String(e.rang)),copie=el("span","etape-copie");li.dataset.etat=e.etat;rond.setAttribute("aria-hidden","true");
+  a.href="lecon/index.html?l="+e.id;if(e.etat==="courante")a.setAttribute("aria-current","step");copie.append(el("strong","",e.titre),el("small","",e.detail));a.append(rond,copie);li.append(a);
+  if(e.force!==null){const s=el("a","etape-jeu"),p=el("span","pastilles");s.href="lecon/index.html?s="+e.id;s.setAttribute("aria-label","S’entraîner : "+e.titre+". Mémoire "+e.force+" sur 5");for(let i=0;i<5;i++){const x=el("i");if(i<e.force)x.dataset.plein="true";p.append(x);}s.append(el("span","","S’entraîner"),p);li.append(s);}
+  return li;
+ }));
+ carte.hidden=!modele.seance;if(!modele.seance)return;
+ const copie=el("div",""),jours=el("ol","semaine"),a=el("a","chemin-jouer",modele.seance.action);a.href="lecon/index.html?s=jour";jours.setAttribute("aria-label","Jours d’entraînement cette semaine");
+ for(const j of modele.seance.semaine){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
+ copie.append(el("h3","",modele.seance.titre),el("p","",modele.seance.detail));carte.replaceChildren(copie,jours,a);
+}

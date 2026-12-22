@@ -16,6 +16,8 @@ on:
       - 'tests/course-map.test.mjs'
       - 'tests/practice-schema.test.mjs'
       - 'scripts/lecon-smoke.mjs'
+      - 'scripts/entrainement-smoke.mjs'
+      - 'tests/entrainement.test.mjs'
       - 'scripts/design-smoke.mjs'
       - 'scripts/campus-layout-smoke.mjs'
       - 'scripts/campus-exercise-smoke.mjs'
@@ -94,6 +96,7 @@ jobs:
           cp academy-v4/assembler.wasm academy/assembler.wasm
       # Les leçons compilent du vrai C : après le téléchargement du compilateur.
       - run: node scripts/lecon-smoke.mjs
+      - run: node scripts/entrainement-smoke.mjs
       - run: node scripts/c-challenge-smoke.mjs
       - run: node scripts/package-public-site.mjs
       - name: Verify C runtime in the packaged site

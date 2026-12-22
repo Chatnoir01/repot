@@ -1,4 +1,5 @@
 import {lecons,nomsLangages,languesDe,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic,ordreJuste} from "./lecons.mjs";
+import {creerSeance,lireEntrainement,ecrireEntrainement,competences,marquerJour,semaine,retour as prochainRetour} from "./entrainement.mjs";
 import {executer,expliquerErreur} from "./moteurs.mjs";
 import {webDocument} from "../runner.mjs";
 import {colonnes} from "./lecons-donnees.mjs";
@@ -7,16 +8,19 @@ import {bindTextareaIndent} from "../editor-keyboard.mjs";
 const $=id=>document.getElementById(id);
 const scene=$("scene"),retour=$("retour"),valider=$("valider"),passer=$("passer"),choixLangage=$("langage"),cadre=$("moteur");
 let stockage=null;try{stockage=window.localStorage;}catch{}
-const parametres=new URLSearchParams(location.search),demande=parametres.get("l"),id=Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=lecons[id];
-const donnees=lireLecons(stockage);
-let etat=donnees.lecons[id];if(!etat||etat.termine)etat=nouvelEtat(id);
+const parametres=new URLSearchParams(location.search),demande=parametres.get("l"),donnees=lireLecons(stockage),entrainement=lireEntrainement(stockage);
+// Une séance d’entraînement emprunte le même écran qu’une leçon ; ses questions sont créées à la volée.
+const enSeance=parametres.has("s"),cible=parametres.get("s"),terminees=Object.keys(donnees.lecons).filter(x=>donnees.lecons[x].termine);
+const seance=enSeance?creerSeance({etat:entrainement,lecon:Object.hasOwn(lecons,cible)?cible:null,finies:terminees,graine:Number(parametres.get("g"))||Date.now()}):null;
+const id=Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=seance?{titre:"Entraînement",scenes:[]}:lecons[id];
+let etat=seance?{file:seance.file,position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(!etat||etat.termine)etat=nouvelEtat(id);
 const langues=languesDe(lecon);let langage=[parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
 document.title=lecon.titre+" · Campus";
 
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const bouton=(texte,cls,action)=>{const b=el("button",cls,texte);b.type="button";b.addEventListener("click",action);return b;};
 const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
-function sauver(){donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
+function sauver(){if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
 const mots=/("(?:[^"\\]|\\.)*"|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
@@ -49,23 +53,56 @@ function dire(ton,titre,texte,extra){
 function taire(){retour.hidden=true;retour.replaceChildren();}
 function suite(){avancer(etat);sauver();rendre(true);}
 passer.addEventListener("click",()=>{const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
+function consigner(s,reussi){if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
+function deroule(pas){const l=el("ol","deroule");for(const p of pas)l.append(el("li","",p));return l;}
+function corriger(s,valeur){const juste=String(valeur).trim()===s.reponse;juger(s,juste,juste?"":[s.pourquoi(valeur),"La réponse est "+s.reponse+"."].filter(Boolean).join(" "));}
 function juger(s,reussi,texte){
- noter(etat,s,reussi);const reviendra=!reussi&&etat.file.slice(etat.position+1).includes(s.id);sauver();
- dire(reussi?"juste":"faux",reussi?"C’est ça.":"Pas encore.",texte+(reviendra?" Cette question reviendra à la fin.":""));
+ const variante=consigner(s,reussi),reviendra=!reussi&&!seance&&etat.file.slice(etat.position+1).includes(s.id);sauver();
+ const serie=reussi&&seance&&seance.enchaine>2?" "+seance.enchaine+" d’affilée !":"";
+ dire(reussi?"juste":"faux",reussi?"C’est ça."+serie:"Pas encore.",texte+(reviendra?" Cette question reviendra à la fin.":variante?" Tu en auras une autre du même genre à la fin.":""),!reussi&&s.pas?.length?deroule(s.pas):null);
  quai("Continuer",suite);valider.focus({preventScroll:true});
 }
 const brouillons=new Map();
 function garderBrouillon(s,zone){const cle=s.id+":"+langage;if(brouillons.has(cle))zone.champ.value=brouillons.get(cle);zone.champ.addEventListener("input",()=>brouillons.set(cle,zone.champ.value));}
-const courante=()=>lecon.scenes.find(s=>s.id===etat.file[etat.position]);
+const courante=()=>seance?seance.question(etat.position):lecon.scenes.find(s=>s.id===etat.file[etat.position]);
 
 /* ---- Scènes ---- */
 const types={
  choix(s,corps){
   let choisi=-1;if(s.code)corps.append(blocCode(s.code(langage)));
-  const g=el("div","choix");g.setAttribute("role","group");g.setAttribute("aria-label","Réponses");
+  const g=el("div","choix");if(s.choix.some(t=>/[<>]/.test(t)))g.classList.add("en-code");g.setAttribute("role","group");g.setAttribute("aria-label","Réponses");
   for(const [i,t] of s.choix.entries()){const b=bouton(t,"reponse",()=>{choisi=i;for(const x of g.children)x.setAttribute("aria-pressed",String(x===b));valider.disabled=false;});b.setAttribute("aria-pressed","false");g.append(b);}
   corps.append(g);
-  quai("Vérifier",()=>{for(const [i,b] of [...g.children].entries()){b.disabled=true;if(i===s.bonne)b.dataset.verdict="juste";else if(i===choisi)b.dataset.verdict="faux";}juger(s,choisi===s.bonne,choisi===s.bonne?s.juste:s.faux);},{actif:false,passe:true});
+  quai("Vérifier",()=>{for(const [i,b] of [...g.children].entries()){b.disabled=true;if(i===s.bonne)b.dataset.verdict="juste";else if(i===choisi)b.dataset.verdict="faux";}if(s.pourquoi){corriger(s,s.choix[choisi]);return;}juger(s,choisi===s.bonne,choisi===s.bonne?s.juste:s.faux);},{actif:false,passe:true});
+ },
+ // Retrouver la réponse sans proposition. Le pavé évite d’ouvrir le clavier du téléphone.
+ saisie(s,corps){
+  corps.append(blocCode(s.code(langage)));
+  const zone=el("div","saisie"),champ=el("input");champ.inputMode="none";champ.autocomplete="off";champ.maxLength=5;champ.setAttribute("aria-label","Ta réponse, un nombre");champ.placeholder="?";
+  const pret=()=>{champ.value=champ.value.replace(/[^\d-]/g,"");valider.disabled=!/^-?\d+$/.test(champ.value);};champ.addEventListener("input",pret);
+  const pave=el("div","pave");pave.setAttribute("role","group");pave.setAttribute("aria-label","Pavé numérique");
+  for(const t of ["1","2","3","4","5","6","7","8","9","0","−","⌫"]){const b=bouton(t,"touche",()=>{if(t==="⌫")champ.value=champ.value.slice(0,-1);else if(t==="−")champ.value=champ.value.startsWith("-")?champ.value.slice(1):"-"+champ.value;else if(champ.value.length<5)champ.value+=t;pret();});if(t==="⌫")b.setAttribute("aria-label","Effacer");if(t==="−")b.setAttribute("aria-label","Signe moins");pave.append(b);}
+  zone.append(champ,pave);corps.append(zone);
+  quai("Vérifier",()=>{champ.disabled=true;for(const b of pave.children)b.disabled=true;zone.dataset.verdict=champ.value===s.reponse?"juste":"faux";corriger(s,champ.value);},{actif:false,passe:true});
+ },
+ // Écrire du code au doigt : on assemble des morceaux, puis le vrai moteur juge.
+ construire(s,corps){
+  const pose=[],[avant,apres]=utile(s.assemble(langage,s.cas[0],"\u0000")).split("\u0000"),bloc=el("pre","code-trous assemblage"),reserve=el("div","reserve"),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");reserve.setAttribute("role","group");reserve.setAttribute("aria-label","Morceaux de code");
+  function dessiner(){
+   bloc.replaceChildren();if(!s.nu)colorer(bloc,avant);
+   const ligne=el("span","ligne-construite");ligne.setAttribute("role","group");ligne.setAttribute("aria-label","Ta ligne");
+   for(const [rang,i] of pose.entries()){const b=bouton(s.jetons[i],"trou",()=>{pose.splice(rang,1);pret();});b.dataset.plein="true";b.setAttribute("aria-label","Retirer "+s.jetons[i]);ligne.append(b);}
+   if(!pose.length)ligne.append(el("span","attente","touche les morceaux"));bloc.append(ligne);if(!s.nu)colorer(bloc,apres);
+   for(const [i,b] of [...reserve.children].entries())b.disabled=pose.includes(i);
+  }
+  const pret=()=>{taire();ecran.hidden=true;dessiner();quai("Tester mon code",tester,{actif:pose.length>1,passe:true});};
+  for(const [i,t] of s.jetons.entries())reserve.append(bouton(t,"ligne-libre",()=>{pose.push(i);pret();}));
+  async function tester(){
+   const code=pose.map(i=>s.jetons[i]).join(" "),r=await tourner(s.cas.map(v=>s.assemble(langage,v,code)),ecran,tester);if(!r)return;ecran.hidden=false;
+   conclure(s,r,ecran,tester,()=>s.juste,(v,x)=>(x.ok||/syntax|expected|parse|unexpected/i.test(x.erreur)?"":expliquerErreur(x.erreur)+" ")+s.faux);
+   if(valider.textContent==="Continuer")for(const b of bloc.querySelectorAll("button"))b.disabled=true;
+  }
+  corps.append(bloc,reserve,ecran);pret();
  },
  case(s,corps){
   let choisi=-1;const r=rangee(s.valeurs,"dons");r.classList.add("tactile");
@@ -105,6 +142,7 @@ const types={
   quai("Vérifier",()=>{let ok=true;for(const [i,li] of [...liste.children].entries()){const bon=s.vrai(s.valeurs[i]);if(choisis[i]!==bon)ok=false;for(const [p,b] of [...li.lastChild.children].entries()){b.disabled=true;if((p===0)===bon)b.dataset.verdict="juste";else if((p===0)===choisis[i])b.dataset.verdict="faux";}}juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});
  },
  lignes(s,corps){
+  if(s.code)corps.append(blocCode(s.code(langage)));
   const choisies=new Set(),liste=el("ul","lignes-table"),entete=el("div","entete-table");entete.setAttribute("aria-hidden","true");for(const c of colonnes)entete.append(el("span","",c));
   for(const [i,l] of s.lignes.entries()){const li=el("li"),b=bouton("","",()=>{const mis=!choisies.has(i);if(mis)choisies.add(i);else choisies.delete(i);b.setAttribute("aria-pressed",String(mis));valider.disabled=!choisies.size;});b.setAttribute("aria-pressed","false");b.setAttribute("aria-label",l[0]+", quantité "+l[1]);b.append(el("span","",l[0]),el("span","",String(l[1])));li.append(b);liste.append(li);}
   corps.append(entete,liste);
@@ -222,8 +260,10 @@ function conclure(s,r,ecran,tester,bon,mauvais){
  const attendus=s.cas.map(s.attendu),rate=r.resultats.findIndex((x,i)=>!x.ok||x.sortie!==attendus[i]);
  ecran.replaceChildren();for(const [i,x] of r.resultats.entries()){const p=el("span","cas",(x.ok&&x.sortie===attendus[i]?"✓ ":"✗ ")+(s.libelle?s.libelle(s.cas[i])+" → "+(x.sortie.includes("\n")?"\n":""):"Données "+s.cas[i].join(", ")+" → ")+(x.ok?(x.sortie||"rien"):x.erreur)+(x.ok&&x.sortie===attendus[i]?"":(attendus[i].includes("\n")?"\nattendu :\n":"   attendu : ")+attendus[i]));p.dataset.verdict=x.ok&&x.sortie===attendus[i]?"juste":"faux";ecran.append(p);}
  if(rate<0){juger(s,true,bon());return;}
- noter(etat,s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
+ consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
 }
+// En C, l’enveloppe est toujours la même : on la cache pour laisser la place à la ligne à écrire. Elle est bien exécutée.
+function utile(texte){if(langage!=="c")return texte;const l=texte.split("\n"),m=l.indexOf("int main(void) {");return [...l.slice(1,m),...l.slice(m+1,-2).map(x=>x.replace(/^ {2}/,""))].join("\n");}
 const enPhrase=t=>t.split("\n").join(", ");
 function grille(lignes,etat={active:-1,gardees:[],ecartees:[]}){
  const t=el("table","grille"),tete=el("tr"),corps=el("tbody"),h=el("thead");for(const c of colonnes){const th=el("th","",c);th.scope="col";tete.append(th);}h.append(tete);
@@ -251,7 +291,7 @@ function atelierPage(s,corps,note){
  async function verifier(){
   clearTimeout(attente);const r=await lire();if(!r)return;for(const [i,li] of [...liste.children].entries())li.dataset.verdict=r[i]?"juste":"faux";
   const rate=r.indexOf(false);if(rate<0){zone.champ.disabled=true;juger(s,true,"La page affichée respecte les "+r.length+" demandes.");return;}
-  noter(etat,s,false);sauver();dire("faux","Presque. "+s.criteres[rate].texte+" : pas encore.",s.criteres[rate].aide);
+  consigner(s,false);sauver();dire("faux","Presque. "+s.criteres[rate].texte+" : pas encore.",s.criteres[rate].aide);
  }
  const pret=()=>{if(note){taire();quai("Vérifier ma page",verifier,{actif:Boolean(zone.champ.value.trim()),passe:true});}clearTimeout(attente);attente=setTimeout(suivre,250);};
  zone.champ.addEventListener("input",pret);
@@ -273,17 +313,17 @@ async function tourner(sources,ecran,relance){
  if(arret!==mien)return null;arret=null;
  if(r.ok&&!mien.signal.aborted)return r;
  const stoppe=mien.signal.aborted;ecran.textContent=stoppe?"Exécution arrêtée. Ton code est toujours là.":r.erreur;
- dire("info",stoppe?"Arrêté.":"Le moteur n’a pas répondu.",stoppe?"Tu peux modifier ton code et relancer.":"Ce n’est pas ton code. Vérifie ta connexion"+(lecon.langues?", puis relance.":" ou choisis JavaScript, qui fonctionne hors ligne."));
+ dire("info",stoppe?"Arrêté.":"Le moteur n’a pas répondu.",stoppe?"Tu peux modifier ton code et relancer.":"Ce n’est pas ton code. Vérifie ta connexion"+(lecon.langues||courante()?.langue?", puis relance.":" ou choisis JavaScript, qui fonctionne hors ligne."));
  quai("Relancer",relance,{passe:true});return null;
 }
 
 function rendre(focus=false){
  arret?.abort();arret=null;taire();scene.replaceChildren();scene.scrollTop=0;
  $("avancement").max=etat.file.length;$("avancement").value=etat.position;
- const s=courante();document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2;
- if(!s){fin();return;}
- const revient=etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
- const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel","On y revient"));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));
+ const s=courante();if(seance)langage=s?.langue||choixLangage.value;document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2||Boolean(s.langue);
+ if(!s){if(seance)finSeance();else fin();return;}
+ const revient=s.variante||etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
+ const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));
  const corps=el("div","corps");scene.append(tete,corps);if(s.table)corps.append(grille(s.table));if(s.apercu){const p=pagePreview();corps.append(p.hote);p.montrer(s.apercu);}types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
 }
 function fin(){
@@ -293,13 +333,30 @@ function fin(){
  const liste=el("ul","acquis");for(const a of lecon.acquis)liste.append(el("li","",a));
  corps.append(nox,el("h2","","Ce que tu as travaillé"),liste);
  if(b.aRevoir.length){const d=el("details");d.append(el("summary","","À consolider ("+b.aRevoir.length+")"));const u=el("ul");for(const t of b.aRevoir)u.append(el("li","",t));d.append(u);corps.append(d);}
+ if(lecon.suite)corps.append(lien("Passer à la leçon suivante","?l="+lecon.suite));
  corps.append(bouton("Refaire la leçon","discret",()=>{etat=nouvelEtat(id);sauver();rendre(true);}));
  scene.append(tete,corps);passer.hidden=true;
- quai(lecon.suite?"Leçon suivante : "+lecons[lecon.suite].titre:"Voir mon parcours",()=>{location.href=lecon.suite?"?l="+lecon.suite:"../index.html#campus-home";});titre.focus({preventScroll:true});
+ quai("S’entraîner sur cette leçon",()=>{location.href="?s="+id;});titre.focus({preventScroll:true});
+}
+function lien(texte,href){const a=el("a","discret lien",texte);a.href=href;return a;}
+function pastilles(force){const p=el("span","pastilles");p.setAttribute("role","img");p.setAttribute("aria-label","Mémoire : "+force+" sur 5");for(let i=0;i<5;i++){const x=el("i");if(i<force)x.dataset.plein="true";p.append(x);}return p;}
+function finSeance(){
+ marquerJour(entrainement);sauver();
+ const b=seance.bilan(),tete=el("div","tete"),titre=el("h1","",b.justes===b.total?"Sans faute !":"Entraînement terminé"),corps=el("div","corps bilan"),nox=el("img","nox-fin");titre.tabIndex=-1;
+ tete.append(titre,el("p","consigne",b.justes+" question"+(b.justes>1?"s":"")+" sur "+b.total+" réussie"+(b.justes>1?"s":"")+" du premier coup."));nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
+ const liste=el("ul","memoires");for(const c of b.competences){const li=el("li"),m=entrainement.comp[c];li.append(el("strong","",competences[c].nom),pastilles(m.force),el("small","",prochainRetour(m)));liste.append(li);}
+ const jours=el("ol","semaine");jours.setAttribute("aria-label","Jours d’entraînement cette semaine");for(const j of semaine(entrainement)){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
+ corps.append(nox,el("h2","","Ce que tu retiens"),liste,el("h2","","Ta semaine"),jours);
+ const suivante=Object.keys(lecons).find(x=>!donnees.lecons[x]?.termine),encore="?s="+(Object.hasOwn(lecons,cible)?cible:"jour");
+ if(suivante)corps.append(lien("Encore 8 questions",encore));
+ scene.append(tete,corps);passer.hidden=true;
+ quai(suivante?"Leçon suivante : "+lecons[suivante].titre:"Encore 8 questions",()=>{location.href=suivante?"?l="+suivante:encore;});titre.focus({preventScroll:true});
 }
 for(const v of langues){const o=el("option","",nomsLangages[v]);o.value=v;choixLangage.append(o);}
+if(seance){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’entraînement, tes réponses sont gardées");$("avancement").setAttribute("aria-label","Avancement de l’entraînement");}
 choixLangage.value=langage;choixLangage.addEventListener("change",()=>{langage=choixLangage.value;sauver();rendre();});
-document.addEventListener("keydown",e=>{if(e.target.matches("textarea")){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!valider.disabled){e.preventDefault();actionPrincipale();}return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select"))return;const n=Number(e.key);if(n>=1&&n<=9)scene.querySelectorAll(".choix button")[n-1]?.click();});
+document.addEventListener("keydown",e=>{if(e.target.matches("textarea")){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!valider.disabled){e.preventDefault();actionPrincipale();}return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select"))return;
+ const champ=scene.querySelector(".saisie input:enabled");if(champ){if(e.key==="Enter"&&e.target===champ&&!valider.disabled){e.preventDefault();actionPrincipale();}else if(/^[\d-]$/.test(e.key)&&e.target!==champ)champ.focus();return;}const n=Number(e.key);if(n>=1&&n<=9)scene.querySelectorAll(".choix button")[n-1]?.click();});
 // iOS ne redimensionne pas la page quand le clavier s'ouvre : on suit la zone réellement visible.
 const vue=window.visualViewport;if(vue){const caler=()=>{document.documentElement.style.setProperty("--hauteur",vue.height+"px");document.body.dataset.clavier=String(window.innerHeight-vue.height>120||(document.activeElement?.tagName==="TEXTAREA"&&vue.height<520));};vue.addEventListener("resize",caler);document.addEventListener("focusin",caler);document.addEventListener("focusout",caler);caler();}
 rendre();

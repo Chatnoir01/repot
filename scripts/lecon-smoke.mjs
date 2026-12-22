@@ -49,7 +49,9 @@ async function jouer(choisi,largeur,hauteur,complet){
    else assert.fail("type non joué "+type);
   }
   assert.equal(await p.locator("body").getAttribute("data-type"),"fin");await controle(nom+" fin");await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+id+"-bilan.png"});
-  assert.equal(vues.size,lecon.scenes.length);if(id==="premiers-pas")assert.ok(essaiFaux);await clic(valider);await p.waitForLoadState();
+  assert.equal(vues.size,lecon.scenes.length);if(id==="premiers-pas")assert.ok(essaiFaux);
+  assert.equal(await valider.textContent(),"S’entraîner sur cette leçon");
+  if(lecon.suite){await clic(p.locator(".lien"));await p.waitForURL(u=>u.search==="?l="+lecon.suite);await p.locator("#scene h1").waitFor();}else await p.goto(base);
  }
  if(!complet)await p.goto(base);langage=choisi;
  await p.locator("#home-resume").waitFor();if(complet)assert.doesNotMatch(await p.locator("#home-activity-title").textContent(),new RegExp(Object.values(lecons).map(l=>l.titre).join("|")),"l’accueil propose la suite");

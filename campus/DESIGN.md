@@ -40,6 +40,17 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - Une erreur n'est nommée que si la sortie réelle la reconnaît (`diagnostic`). Sinon on montre l'écart, sans supposer.
 - Une question ratée revient une fois avant la fin. Le premier résultat n'est jamais réécrit : le bilan compte les réussites du premier coup, sans aide.
 
+## Entraînement (`lecon/entrainement.mjs`)
+
+- Une séance : huit questions, trois minutes environ, dans l'écran des leçons (`?s=jour` ou `?s=<leçon>`, `&g=` fixe la graine).
+- Chaque question est générée. Un programme est décrit une fois puis rendu en JS, Python et C ; les tests exécutent le code affiché et le comparent à la réponse attendue.
+- Une mauvaise proposition correspond à une confusion connue, et la correction la nomme. Sinon on montre seulement le déroulé.
+- Difficulté : reconnaître (choix), puis retrouver (saisie), puis combiner. Deux réussites de suite montent d'un palier, une erreur redescend.
+- Une erreur ajoute une question neuve sur la même notion, une seule fois. Seule la première réponse compte.
+- Mémoire de 0 à 5 : une réussite à l'échéance l'augmente (1, 3, 7, 14, 30 jours), réviser en avance ne la gonfle pas, une erreur la baisse d'un cran.
+- `construire` : du code assemblé au doigt, jugé par le vrai moteur sur deux jeux de données. En C, l'enveloppe (`main`) est cachée à l'écran mais bien exécutée.
+- Pas de vies, pas de série perdue, pas de verrou : la semaine montre les jours faits, sans reproche.
+
 ## Exercices et compétences
 
 - Quai d'exercice (`.quai-exercice`) : la correction et l'action suivante sont toujours ensemble, collées en bas de l'écran. Une seule action pleine à la fois ; une action verrouillée n'est pas affichée. Les prolongements (« Vérifier sur un autre exemple », « Pratiquer cette notion ») viennent après le quai.

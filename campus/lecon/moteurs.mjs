@@ -53,6 +53,7 @@ export function expliquerErreur(erreur){
  const e=String(erreur);
  let m=e.match(/ReferenceError: ([\w$]+) is not defined/)||e.match(/NameError: name '(\w+)' is not defined/);
  if(m)return `Le nom « ${m[1]} » n’existe pas à cet endroit. Vérifie son orthographe et qu’il est créé avant d’être utilisé.`;
+ if(/no such column: (nom|quantite)$/.test(e))return "La requête ne dit pas dans quelle table chercher. Ajoute FROM stock.";
  if((m=e.match(/no such column: (\S+)/)))return `La table n’a pas de colonne « ${m[1]} ». Ses colonnes sont nom et quantite.`;
  if((m=e.match(/no such table: (\S+)/)))return `Il n’y a pas de table « ${m[1]} ». Ici, elle s’appelle stock.`;
  if((m=e.match(/near "([^"]*)": syntax error/)))return `La requête bloque près de « ${m[1]} ». Vérifie le mot juste avant, et l’ordre SELECT, FROM, WHERE, ORDER BY.`;
