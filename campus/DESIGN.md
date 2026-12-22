@@ -1,0 +1,54 @@
+# Campus : système de design « La trace »
+
+Référence actuelle. `DESIGN-V5.md` et `DESIGN-V11.md` restent comme historique.
+
+## Idée directrice
+
+Apprendre à coder, c'est voir ce que fait le programme. La couleur sert donc à montrer, pas à décorer.
+
+| Couleur | Sens | Jamais pour |
+|---|---|---|
+| Vert Nox | où en est le programme, l'action possible, le juste | décorer une carte |
+| Jaune | ce qui vient de changer, ce qu'on tient | un avertissement |
+| Corail | ce qui est à corriger | une suppression ou une promotion |
+
+Une variable a la même forme partout : une boîte étiquetée. Un tableau est une rangée de boîtes numérotées. Le code est sur fond sombre, l'explication sur fond clair.
+
+## Navigation
+
+- Quatre espaces : Apprendre, Pratiquer, Studio, Progression. L'en-tête est identique sur les six pages (vérifié par `tests/campus-product-shell.test.mjs`).
+- Tout le reste est dans Explorer.
+- Mobile : barre basse. À partir de 1080 px : colonne à gauche.
+- Pendant une mission sur téléphone, l'en-tête et le titre de page disparaissent, la barre basse reste.
+
+## Feuilles
+
+`ui.css` est chargée en dernier. Ses règles sont imbriquées sous `:is(body,#ui#ui)`, ce qui leur donne la priorité sur les feuilles historiques sans `!important`. Les jetons `--n-*` sont la seule source de couleurs pour du nouveau code. Le lecteur de leçon n'utilise que `ui.css` et `lecon/lecon.css`.
+
+Dette connue : les 17 feuilles historiques sont toujours chargées par `index.html`. Les retirer demande un lot séparé, écran par écran.
+
+## Leçons jouables (`lecon/`)
+
+- `lecons.mjs` : contenu et logique, sans DOM. `moteurs.mjs` : appels aux moteurs réels. `lecon.mjs` : écran.
+- Une trace est calculée à partir des valeurs choisies par l'élève. Seules les scènes `executer`, `completer` et `ecrire` parlent d'exécution, et elles passent par le vrai moteur.
+- Un programme écrit par l'élève est testé avec au moins deux jeux de données.
+- Une erreur n'est nommée que si la sortie réelle la reconnaît (`diagnostic`). Sinon on montre l'écart, sans supposer.
+- Une question ratée revient une fois avant la fin. Le premier résultat n'est jamais réécrit : le bilan compte les réussites du premier coup, sans aide.
+
+## Limites
+
+- Tailles d'écran émulées dans un navigateur de bureau. Aucun essai sur téléphone physique, ni avec un lecteur d'écran.
+- Python télécharge son moteur au premier lancement et demande donc une connexion.
+- Aucun essai avec de vrais débutants n'a encore eu lieu.
+
+## Protocole d'essai avec des débutants
+
+Cinq à huit personnes n'ayant jamais codé, sur leur propre téléphone, sans aide ni démonstration.
+
+1. « Commence à apprendre. » Noter le temps et le nombre de gestes jusqu'à la première réponse. Objectif : moins de 30 secondes.
+2. Terminer la première leçon. Noter les blocages, les retours en arrière et l'abandon éventuel.
+3. Après une erreur : « Qu'est-ce qui n'allait pas ? » L'explication doit être redite avec leurs mots.
+4. « Trouve un exercice Python. » Noter le chemin suivi.
+5. Le lendemain, sans Campus : prévoir le résultat d'une boucle nouvelle sur papier. C'est la mesure qui compte.
+
+Seuil proposé : quatre personnes sur cinq réussissent les étapes 1, 2 et 4 sans aide. Un même blocage vu deux fois devient une correction prioritaire.
