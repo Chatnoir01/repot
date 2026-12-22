@@ -1,24 +1,25 @@
 import {compareBehavior,explainBehavior,compareRows,explainRows,nextBehaviorCheck} from "../learning-engine/logic-engine.mjs";
 import {diagnose} from "../learning-engine/error-dna.mjs";
-import {chooseExplanation,cleanPreferences,ratePreference} from "../learning-engine/explanation-preferences.mjs";
+import {chooseExplanation,cleanPreferences,ratePreference,PREFERENCES_KEY} from "../learning-engine/explanation-preferences.mjs";
 import {assess} from "../learning-engine/learning-dna.mjs";
 import {practiceById} from "./practice.mjs";
 import {lineTotalCalls} from "./python-order-line.mjs";
+export {PREFERENCES_KEY};
+export const LEGACY_PREFERENCES_KEY="devlab-practice-explanations-v1";
 export const PROGRESS_KEY="devlab-practice-observations-v1";
-export const PREFERENCES_KEY="devlab-practice-explanations-v1";
 export function evidenceFor(exercise,report){
  if(!exercise||report?.status!=="failed")return null;
- const diagnosis=diagnose({kind:"test",passed:false});
- if(exercise.check.kind==="python-output"){
+ if(exercise.check.kind==="python-output"||exercise.check.kind==="js-output"){
   const diff=compareBehavior(report.expected,report.actual,{strict:true});
   if(diff.status!=="mismatch")return null;
+  const observation=nextBehaviorCheck(diff).kind,diagnosis=diagnose({kind:"test",passed:false,observation});
   const call=exercise.id==="python-total"?lineTotalCalls[diff.line-1]:null;
   const message=(call?"Le test attend le résultat de "+call+" à cette ligne. ":"")+explainBehavior(diff);
-  return {family:diagnosis.family,message,position:diff.line,observation:nextBehaviorCheck(diff).kind,cause:null};
+  return {family:diagnosis.family,strategy:diagnosis.strategy,message,position:diff.line,observation,cause:null};
  }
  if(exercise.check.kind==="sql-rows"){
   const diff=compareRows(report.expected,report.actual);const message=explainRows(diff);
-  if(message)return {family:diagnosis.family,message,observation:diff.kind,position:diff.row??null,column:diff.column??null,cause:null};
+  if(message){const diagnosis=diagnose({kind:"test",passed:false,observation:diff.kind});return {family:diagnosis.family,strategy:diagnosis.strategy,message,observation:diff.kind,position:diff.row??null,column:diff.column??null,cause:null};}
  }
  return null;
 }
@@ -27,9 +28,15 @@ export function nextHelp(exercise,preferences,seen=[]){
  const method=chooseExplanation("test",preferences,seen);
  return method?{...method,prompt:context[method.id]||method.prompt}:null;
 }
-export function readPreferences(storage){try{return cleanPreferences(JSON.parse(storage.getItem(PREFERENCES_KEY)||"{}"));}catch{return {};}}
+function parsePreferences(storage,key){try{const raw=storage?.getItem(key);return raw?JSON.parse(raw):null;}catch{return null;}}
+export function readPreferences(storage){
+ // The shared key is used by Campus Play, Fondations and the workshop; the old workshop key stays readable.
+ const shared=cleanPreferences(parsePreferences(storage,PREFERENCES_KEY));
+ if(Object.keys(shared).length)return shared;
+ return cleanPreferences(parsePreferences(storage,LEGACY_PREFERENCES_KEY));
+}
 export function saveRating(storage,preferences,method,helpful){
- const next=ratePreference(preferences,"test",method,helpful);
+ const disk=readPreferences(storage),next=ratePreference({...preferences,...disk},"test",method,helpful);
  try{storage.setItem(PREFERENCES_KEY,JSON.stringify(next));}catch{}
  return next;
 }

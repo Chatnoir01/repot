@@ -7,6 +7,7 @@ import {runJavaScript,runCWorker,previewWeb,normalized} from "./runner.mjs";
 import {getGuidedLesson,checkUnderstanding,learningStats} from "./learning.mjs";
 
 import {activity,observe,readHistory,activityState,checkSuite,guidance,alternativeHelp,browserStorage,stateLabel} from "./learning-engine/orchestrator.mjs";
+import {adviceLabel,assessmentLabel} from "./learning-engine/advice.mjs";
 import {mountApplication} from "./learning-engine/universal-applications.mjs";
 import {practiceList} from "./labs/practice.mjs";
 import {bindTextareaIndent,selectCodeLine} from "./editor-keyboard.mjs";
@@ -27,13 +28,16 @@ const sharedStorage=browserStorage();let codeRevision=0,helpIndex=0,coachUsed=fa
 function hideCoach(){
  $("studio-coach").hidden=true;
  $("studio-diagnostic").hidden=true;
+ put("studio-guidance","");put("studio-diagnostic-guidance","");
  diagnosticLine=null;
  helpIndex=0;
 }
 function showCompilerDiagnostic(project,source,stderr){
  const diagnostic=explainCompilationFailure(stderr);
+ const advice=guidance(project.id,readHistory(sharedStorage),{kind:"compile-error",passed:false,stderr});
  put("studio-diagnostic-title",diagnostic.title);
  put("studio-diagnostic-detail",diagnostic.explanation);
+ put("studio-diagnostic-guidance",advice&&advice.family!=="unknown"?adviceLabel(advice.strategy):"");
  $("studio-diagnostic-checks").replaceChildren(...diagnostic.checks.map(text=>el("li","",text)));
  diagnosticLine=Number.isSafeInteger(diagnostic.line)&&diagnostic.line<=source.split("\n").length?diagnostic.line:null;
  const jump=$("studio-diagnostic-jump");
@@ -44,7 +48,7 @@ function showCompilerDiagnostic(project,source,stderr){
  $("studio-diagnostic").hidden=false;
 }
 function refreshSharedHistory(){const a=activity(currentProject().id),node=$("studio-history");node.hidden=!a;if(!a)return;const s=activityState(readHistory(sharedStorage),a.id);node.textContent=stateLabel(s.status)+(s.attempts?" · "+s.attempts+" test(s) évalué(s) conservé(s)":"");}
-function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);helpIndex=0;renderCoachHelp();mountDiagnosticReminder($("studio-test-reminder"),diagnosticReminder(project),()=>{coachUsed=true;});}
+function showCoach(project,report){const advice=guidance(project.id,readHistory(sharedStorage),{kind:"test",passed:false,observation:report.observation});if(!advice)return;$("studio-coach").hidden=false;put("studio-evidence",report.label+" — "+report.evidence);put("studio-guidance",adviceLabel(advice.strategy)+" · "+assessmentLabel(advice.assessment));helpIndex=0;renderCoachHelp();mountDiagnosticReminder($("studio-test-reminder"),diagnosticReminder(project),()=>{coachUsed=true;});}
 function renderCoachHelp(){emitNox("studio","help");const m=alternativeHelp(currentProject(),helpIndex++);if(!m)return;put("studio-method",m.title);put("studio-explanation",m.prompt);coachUsed=true;}
 
 const tracksById=Object.fromEntries(tracks.map(t=>[t.id,t]));
@@ -536,7 +540,7 @@ async function execute(mode="run"){
     showTests(checks);
     const report=checkSuite(p.track,result,checks,p.checks?.length||0);
     if(revision!==codeRevision){showNotice("Code modifié pendant le test : résultat antérieur, aucune validation.",true);emitNox("studio","code-unverified");return;}
-    if(report.status==="passed"||report.status==="failed"){const saved=observe(sharedStorage,p.id,{kind:"test",passed:report.status==="passed",assisted});refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");if(saved)window.dispatchEvent(new Event("campus-play-progress"));}
+    if(report.status==="passed"||report.status==="failed"){const saved=observe(sharedStorage,p.id,{kind:"test",passed:report.status==="passed",assisted,observation:report.observation});refreshSharedHistory();if(activity(p.id)&&!saved)put("studio-history","Historique local indisponible.");if(saved)window.dispatchEvent(new Event("campus-play-progress"));}
     if(report.status==="passed"){markVerified();showNotice("✓ Tous les tests réels ont réussi. Projet validé.");}
     else if(report.status==="failed"){showCoach(p,report);showNotice("Certains tests échouent. Observe les résultats et corrige le code.",true);}
     else showNotice("Test incomplet ou erreur d’exécution : aucune validation.",true);

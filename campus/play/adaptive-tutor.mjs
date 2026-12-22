@@ -6,8 +6,8 @@ import {lessons} from "../fondations/curriculum.mjs";
 import {trainingLessons} from "../fondations/training.mjs";
 import {getGuidedLesson} from "../learning.mjs";
 import {explanationFor} from "../learning-engine/explanation-engine.mjs";
-import {chooseExplanation,cleanPreferences,ratePreference} from "../learning-engine/explanation-preferences.mjs";
-export const PREF_KEY="devlab-explanation-preferences-v1";
+import {chooseExplanation,cleanPreferences,ratePreference,PREFERENCES_KEY} from "../learning-engine/explanation-preferences.mjs";
+export const PREF_KEY=PREFERENCES_KEY;
 const canonical=new Map(missions.map(q=>[q.id,q]));
 const curriculum=new Map([...lessons,...trainingLessons].map(l=>[l.id,l]));
 export function preferences(storage){try{return cleanPreferences(JSON.parse(storage.getItem(PREF_KEY)||"{}"));}catch{return {};}}

@@ -65,6 +65,9 @@ Le workflow \`Campus checks\` exécute aussi un scénario Playwright/Chromium en
 
 La progression commune distingue dernier test réussi, échec, activité sans résultat, pratique déclarée et validation historique à revérifier. Aucun de ces états ne constitue une certification de maîtrise. Les anciennes URLs et données locales restent compatibles.
 
+### Diagnostic d’erreurs et remédiation expliquée
+Les tests de l’Atelier JavaScript bénéficient désormais du même tutoriel d’écart que Python et SQL : position du premier écart, type d’observation et prochaine vérification, sans supposer la cause. Les préférences d’explication sont partagées entre l’Atelier, Campus Play et Fondations via `devlab-explanation-preferences-v1` ; l’ancienne clé de l’Atelier reste lue en secours. Les échecs de tests peuvent mémoriser un type d’observation allowlisté (jamais le code ni le diagnostic brut) dans l’historique partagé, et le Studio affiche la stratégie de vérification issue du moteur de guidance. L’accueil Essentiel propose un plan de remédiation ordonné (prérequis, cours, exemple ciblé, réévaluation, révision espacée) construit uniquement à partir des observations locales. Ce plan est une aide déterministe, pas une preuve de maîtrise ; voir `learning-engine/REMEDIATION.md` pour les limites.
+
 ## Campus Play
 Accueil jouable : séries courtes de questions liées au registre canonique, cinq univers, XP uniques par quiz réussi (20 XP), sauvegarde locale séparée. Les quiz sont des observations de prédiction, jamais des validations de compilation. Pas de compte, de pénalité de pause ni de classement. Le bouton Coder pour de vrai ouvre l’activité existante. Les choix de direction artistique et de rétention nécessitent des tests utilisateurs.
 

@@ -1,4 +1,5 @@
 import {explanationFor} from "./explanation-engine.mjs";
+export const PREFERENCES_KEY="devlab-explanation-preferences-v1";
 const validKinds=["compile-error","prediction","test"];
 function methods(kind){const first=explanationFor(kind);return first?Array.from({length:first.total},(_,i)=>explanationFor(kind,i)):[];}
 export function cleanPreferences(raw){const result={};for(const kind of validKinds){for(const m of methods(kind)){const key=kind+":"+m.id,v=raw?.[key];if(v&&Number.isInteger(v.yes)&&Number.isInteger(v.no)&&v.yes>=0&&v.no>=0&&v.yes<=100&&v.no<=100)result[key]={yes:v.yes,no:v.no};}}return result;}

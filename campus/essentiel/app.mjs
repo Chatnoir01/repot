@@ -5,6 +5,9 @@ import {directory,languages,searchDirectory} from "./directory.mjs";
 import {readingFor} from "./course-map.mjs";
 import {courseSources} from "./course-sources.mjs";
 import {browserStorage,readHistory,activityState,stateLabel} from "../learning-engine/orchestrator.mjs";
+import {nextRemediation,assessmentLabel} from "../learning-engine/remediation.mjs";
+import {readReview} from "../play/review.mjs";
+import {readPractice} from "../play/adaptive-tutor.mjs";
 const $=id=>document.getElementById(id);
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
 const rows=directory(),storage=browserStorage();let history=readHistory(storage),selected="",opened=new Set();
@@ -12,6 +15,26 @@ const filters=$("language-filters");
 for(const skill of skills){const option=el("option",skill.label);option.value=skill.id;$("activity-skill").append(option);}
 for(const l of [{id:"",title:"Tous"},...languages]){const b=el("button",l.title);b.type="button";b.dataset.language=l.id;b.addEventListener("click",()=>{selected=l.id;render();});filters.append(b);}
 const languageCards=$("learning-language-cards");
+const focusLabels={"test-failure":"Test de code à retravailler","compile-failure":"Erreur de compilation à reprendre","prediction-failure":"Prédiction à revoir","review-due":"Révision espacée à faire","historical":"Résultat historique à revérifier"};
+function renderRemediation(){
+ const section=$("learning-remediation"),root=$("remediation-plan"),focus=$("remediation-focus");
+ const plan=nextRemediation(rows.map(r=>r.id),{history,review:readReview(storage),practiceRecords:readPractice(storage),now:Date.now()});
+ if(!plan){section.hidden=true;root.replaceChildren();focus.textContent="";return;}
+ section.hidden=false;section.dataset.remediationFocus=plan.focus;section.dataset.remediationActivity=plan.activityId;
+ focus.textContent=(focusLabels[plan.focus]||"Étape à reprendre")+" · "+plan.title;
+ const meta=el("p",[plan.diagnosis?"Symptôme observé : "+plan.diagnosis.label:"",assessmentLabel(plan.assessment)].filter(Boolean).join(" · "),"remediation-meta");
+ const list=el("ol",undefined,"remediation-steps");
+ for(const step of plan.steps){
+  const li=el("li",undefined,"remediation-step");li.dataset.step=step.kind;
+  const copy=el("div",undefined,"remediation-copy");copy.append(el("strong",step.title),el("p",step.reason));
+  const actions=el("div",undefined,"remediation-actions");
+  if(step.kind==="prerequisite"&&step.lessonHref){const lesson=el("a","Revoir la notion");lesson.href=step.lessonHref;actions.append(lesson);}
+  const label=step.kind==="review"?"Faire la révision":step.kind==="retest"?"Réévaluer":step.kind==="prerequisite"?"Ouvrir le code":"Ouvrir";
+  const link=el("a",label);link.href=step.href;actions.append(link);
+  li.append(copy,actions);list.append(li);
+ }
+ root.replaceChildren(meta,list);
+}
 function renderDashboard(){
  const summary=summarizeLearning(rows,id=>activityState(history,id).status);
  $("learning-progress-summary").textContent=summary.attempted+" / "+summary.total+" activités avec un état enregistré";
@@ -31,6 +54,7 @@ function renderDashboard(){
   card.addEventListener("click",()=>{selected=language.id; $("activity-query").value="";$("activity-level").value="";$("activity-skill").value="";render();$("activity-heading").focus({preventScroll:true});$("activities").scrollIntoView({block:"start"});});
   languageCards.append(card);
  }
+ renderRemediation();
 }
 function render(){
  const query=$("activity-query").value,level=$("activity-level").value,skill=$("activity-skill").value,items=searchDirectory(rows,selected,query).filter(r=>(!level||r.level===level)&&(!skill||r.skill===skill)),root=$("activity-list");

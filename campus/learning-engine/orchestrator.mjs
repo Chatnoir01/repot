@@ -1,5 +1,5 @@
 import {compareBehavior,explainBehavior,nextBehaviorCheck} from "./logic-engine.mjs";
-import {diagnose} from "./error-dna.mjs";
+import {diagnose,isObservation} from "./error-dna.mjs";
 import {assess} from "./learning-dna.mjs";
 import {explanationFor} from "./explanation-engine.mjs";
 import {createGraph,recommend} from "./concept-graph.mjs";
@@ -17,7 +17,10 @@ export function normalizeObservation(id,event){
  if(event.kind==="legacy-completed")return a.mode==="test"?{activity:id,concept:a.concept,kind:"legacy-completed"}:null;
  if(event.kind==="manual")return a.mode==="manual"?{activity:id,concept:a.concept,kind:"manual"}:null;
  if(!["test","prediction"].includes(event.kind)||typeof event.passed!=="boolean"||(a.mode==="manual"&&event.kind==="test"))return null;
- return {activity:id,concept:a.concept,kind:event.kind,passed:event.passed,assisted:typeof event.assisted==="boolean"?event.assisted:null};
+ const entry={activity:id,concept:a.concept,kind:event.kind,passed:event.passed,assisted:typeof event.assisted==="boolean"?event.assisted:null};
+ // Only an allowlisted observation kind from a failed test is retained; raw diagnostics and source never enter the journal.
+ if(event.kind==="test"&&event.passed===false&&isObservation(event.observation))entry.observation=event.observation;
+ return entry;
 }
 function parseStored(storage,key){try{return JSON.parse(storage.getItem(key)||"null");}catch{return null;}}
 const HISTORY_LIMIT=500;
@@ -84,7 +87,7 @@ export function guidance(id,history,event){
  const clean=normalizeObservation(id,event);
  const events=clean?[...related,clean]:related;
  const advice=recommend(a.concept,events,graph);
- return {family:diagnostic.family,action:diagnostic.strategy==="none"?advice.action:diagnostic.strategy,assessment:assess(events,a.concept).status,mastery:false};
+ return {family:diagnostic.family,strategy:diagnostic.strategy,action:diagnostic.strategy==="none"?advice.action:diagnostic.strategy,assessment:assess(events,a.concept).status,observation:diagnostic.observation,mastery:false};
 }
 export function checkSuite(track,result,checks,expectedCount){
  if(!result?.ok||!Number.isInteger(expectedCount)||expectedCount<1||!Array.isArray(checks)||checks.length!==expectedCount||checks.some(c=>typeof c?.ok!=="boolean"))return {status:"inconclusive"};

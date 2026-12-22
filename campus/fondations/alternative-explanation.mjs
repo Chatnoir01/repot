@@ -1,6 +1,6 @@
 import {isLearningFailure} from "../learning-engine/explanation-engine.mjs";
-import {cleanPreferences,ratePreference,chooseExplanation} from "../learning-engine/explanation-preferences.mjs";
-const KEY="devlab-explanation-preferences-v1",seenByError=new Map();let active=null,preferences={};
+import {cleanPreferences,ratePreference,chooseExplanation,PREFERENCES_KEY} from "../learning-engine/explanation-preferences.mjs";
+const KEY=PREFERENCES_KEY,seenByError=new Map();let active=null,preferences={};
 try{preferences=cleanPreferences(JSON.parse(localStorage.getItem(KEY)||"{}"));}catch{}
 export function hideExplanation(){active=null;const panel=document.getElementById("alternative-explanation");if(panel)panel.hidden=true;}
 function advance(){if(!active)return;let seen=seenByError.get(active.key)||[];let choice=chooseExplanation(active.kind,preferences,seen);if(!choice)return;if(seen.includes(choice.id)){seen=[];choice=chooseExplanation(active.kind,preferences,seen);}seenByError.set(active.key,[...seen,choice.id]);active.choice=choice;active.rated=false;render();}
