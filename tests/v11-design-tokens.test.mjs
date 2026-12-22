@@ -25,10 +25,10 @@ test("V11 tokens are scoped under body:has(.play-home), not redefined at :root",
   assert.ok(/--campus-night-code:#101214/.test(shell));
 });
 
-test("design-v11.css is the last stylesheet of campus/index.html",()=>{
+test("only the shared ui.css comes after design-v11.css on campus/index.html",()=>{
   const sheets=[...index.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1]);
   assert.ok(sheets.includes("design-v11.css"),"design-v11.css must be loaded");
-  assert.equal(sheets[sheets.length-1],"design-v11.css","V11 must load last to win the cascade");
+  assert.deepEqual(sheets.slice(-2),["design-v11.css","ui.css"],"V11 wins over history, the shared system wins over V11");
   assert.ok(!/<link rel="stylesheet" href="fondations-entry\.css">/.test(index),"dead stylesheet must stay removed");
 });
 

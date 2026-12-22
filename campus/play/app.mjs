@@ -19,6 +19,7 @@ import {homeModel} from "./home-model.mjs";
 import {readSession} from "./adventure-logic.mjs";
 import {adventureById} from "./adventure-catalog.mjs";
 import {nextPilotMission} from "./javascript-pilot.mjs";
+import {lireLecons,prochaineLecon,lecons,bilan} from "../lecon/lecons.mjs";
 import {readReview,recordReview,dueMissions} from "./review.mjs";
 import {browserStorage,readHistory,overview,observe} from "../learning-engine/orchestrator.mjs";
 const $=id=>document.getElementById(id);
@@ -37,13 +38,22 @@ function selectRouteWorld(id){if(![...pathWorld.options].some(o=>o.value===id))r
 pathWorld.addEventListener("change",syncWorldCards);
 $("play-world-start").addEventListener("click",()=>start(pathWorld.value,true,false,null,false,true));
 $("play-world-quiz").addEventListener("click",()=>start(pathWorld.value,true));
+function paintLessons(){
+ const card=$("lecons-suivies"),list=card.querySelector("ul"),saved=lireLecons(storage).lecons;card.hidden=false;list.replaceChildren();
+ for(const [id,l] of Object.entries(lecons)){
+  const e=saved[id],b=e?.termine?bilan(id,e):null,li=make("li",""),copy=make("div",""),a=make("a","",b?"Refaire":e?.position?"Reprendre":"Commencer");
+  copy.append(make("strong","",l.titre),make("p","",b?b.seul+" question"+(b.seul>1?"s":"")+" sur "+b.total+" réussie"+(b.seul>1?"s":"")+" du premier coup, sans aide.":e?.position?"En cours.":l.resume));
+  a.href="lecon/index.html?l="+id;a.setAttribute("aria-label",a.textContent+" : "+l.titre);li.append(copy,a);list.append(li);
+ }
+}
 function paintHome(){const activeAdventure=$("play-adventure"),adventure=!activeAdventure.hidden&&activeAdventure.dataset.activityTitle?{title:activeAdventure.dataset.activityTitle}:null;const solved=playStats(state).solved,tested=overview(observations()).passed;
  const next=nextPilotMission(id=>readSession(storage,id));
  const pilot=next&&(next.started||(!solved&&!tested))?{...next,title:adventureById(next.id).title}:null;
- const data=homeModel({mission:round[index],adventure,pilot,complete,solved,tested,due:dueMissions(review).length});$("home-activity-label").textContent=data.label;$("home-activity-title").textContent=data.title;$("home-activity-description").textContent=data.description;$("home-resume").textContent=data.action+" →";$("home-resume").dataset.mode=data.mode;$("home-resume").dataset.activity=data.id??"";$("home-due").textContent=data.due?data.due+" notion"+(data.due>1?"s":"")+" à revoir":"Aucune révision prévue";$("home-review").disabled=!data.due;$("home-tested").textContent=data.tested+" activité"+(data.tested>1?"s":"")+" testée"+(data.tested>1?"s":"")+" avec succès";$("home-evidence-meta").textContent=data.tested+" test"+(data.tested>1?"s":"")+" réussi"+(data.tested>1?"s":"");$("home-quiz-count").textContent=data.solved+" mission"+(data.solved>1?"s":"")+" réussie"+(data.solved>1?"s":"");}
+ paintLessons();const data=homeModel({mission:round[index],adventure,lecon:prochaineLecon(lireLecons(storage)),pilot,complete,solved,tested,due:dueMissions(review).length});$("home-activity-label").textContent=data.label;$("home-activity-title").textContent=data.title;$("home-activity-description").textContent=data.description;$("home-resume").textContent=data.action;$("home-resume").dataset.mode=data.mode;$("home-resume").dataset.activity=data.id??"";$("home-due").textContent=data.due?data.due+" notion"+(data.due>1?"s":"")+" à revoir":"Aucune révision prévue";$("home-review").disabled=!data.due;$("home-tested").textContent=data.tested+" activité"+(data.tested>1?"s":"")+" testée"+(data.tested>1?"s":"")+" avec succès";$("home-evidence-meta").textContent=data.tested+" test"+(data.tested>1?"s":"")+" réussi"+(data.tested>1?"s":"");$("home-quiz-count").textContent=data.solved+" mission"+(data.solved>1?"s":"")+" réussie"+(data.solved>1?"s":"");}
 $("home-resume").addEventListener("click",()=>{
  const {mode,activity}=$("home-resume").dataset;
- if(mode==="pilot")window.dispatchEvent(new CustomEvent("campus-play-pilot",{detail:activity}));
+ if(mode==="lecon")location.href="lecon/index.html?l="+encodeURIComponent(activity);
+ else if(mode==="pilot")window.dispatchEvent(new CustomEvent("campus-play-pilot",{detail:activity}));
  else if(mode==="new")start(language,true,false,null,exploreMode,learningMode);
  else openPlayScreen("mission");
 });$("home-review").addEventListener("click",()=>start("",true,true));window.addEventListener("campus-screen-change",paintHome);window.addEventListener("hashchange",paintHome);window.addEventListener("popstate",paintHome);
