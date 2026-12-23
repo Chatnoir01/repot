@@ -7,7 +7,7 @@ const jouer=()=>{
  function demarrer(){try{ouvrier=new Worker(URL.createObjectURL(new Blob([window.REGLES],{type:"text/javascript"})));ouvrier.onmessage=e=>{const [k,v,x]=e.data;const a=attentes.get(k);attentes.delete(k);a?.(v,x);};ouvrier.onerror=e=>{e.preventDefault();ouvrier?.terminate();ouvrier=null;for(const a of attentes.values())a(null,"erreur");attentes.clear();};}catch{ouvrier=null;}}
  // Une règle absente garde une valeur neutre ; une règle bloquée est nommée, puis remplacée.
  const demander=(nom,args,defaut)=>new Promise(fin=>{
-  if(!ouvrier)return fin(defaut);const k=++n,garde=setTimeout(()=>{attentes.delete(k);ouvrier?.terminate();ouvrier=null;alerter("Ta règle « "+nom+" » ne répond pas : boucle sans fin ?");fin(defaut);},900);
+  if(!ouvrier)return fin(defaut);const k=++n,garde=setTimeout(()=>{attentes.delete(k);ouvrier?.terminate();ouvrier=null;alerter("Ta règle « "+nom+" » ne répond pas : boucle sans fin ?");fin(defaut);},2500);
   attentes.set(k,(v,x)=>{clearTimeout(garde);if(x)alerter("Ta règle « "+nom+" » s’est arrêtée : "+String(x).slice(0,90));fin(typeof v==="number"&&Number.isFinite(v)?v:defaut);});ouvrier.postMessage([k,nom,args]);
  });
  const montrer=()=>{$("#points").textContent=etat.points;$("#vies").textContent=etat.vies;$("#temps").textContent=etat.temps;$("#niveau").textContent=etat.niveau;};
