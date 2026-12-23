@@ -1,6 +1,9 @@
 import {lecons,nomsLangages,languesDe,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic,ordreJuste} from "./lecons.mjs";
 import {creerSeance,lireEntrainement,ecrireEntrainement,competences,ecriture,marquerJour,semaine,retour as prochainRetour} from "./entrainement.mjs";
 import {projets,nouveauProjet,lireProjets,ecrireProjets,projetApres,pageComplete,codeJeu} from "./projets.mjs";
+import {explicationsPour,lireGouts,noterGout} from "./explications.mjs";
+import {ouvrirAutrement} from "./autrement.mjs";
+import {notionsProjet} from "../play/notions.mjs";
 import {jeuDocument} from "./jeu-etoiles.mjs";
 import {executer,expliquerErreur} from "./moteurs.mjs";
 import {webDocument} from "../runner.mjs";
@@ -51,8 +54,17 @@ valider.addEventListener("click",()=>actionPrincipale());
 function dire(ton,titre,texte,extra){
  retour.replaceChildren();retour.dataset.ton=ton;retour.hidden=false;
  const nox=el("img","nox");nox.src="../nox/nox-v35.webp";nox.alt="";nox.width=56;nox.height=56;
- const mots=el("div");mots.append(el("strong","",titre),el("p","",texte));if(extra)mots.append(extra);
+ const mots=el("div");mots.append(el("strong","",titre),el("p","",texte));if(extra)mots.append(extra);if(ton==="faux"){const b=boutonAutrement();if(b)mots.append(b);}
  retour.append(nox,mots);
+}
+// Après une erreur : une autre représentation de la notion, jamais la solution.
+let gouts=lireGouts(stockage),fenetre=null;
+function boutonAutrement(){
+ const s=courante(),x=s&&explicationsPour({lecon:seance||projet?null:id,scene:s.id,notion:seance?s.competence:projet?notionsProjet[id][s.id]?.[0]:null,type:s.type,gouts});if(!x)return null;
+ const b=bouton("Expliquer autrement","discret autrement-lien",()=>{
+  if(!seance&&!etat.aides.includes(s.id)){etat.aides.push(s.id);sauver();}
+  fenetre=ouvrirAutrement(x,{outils:{el,bouton,selon,blocCode,visuel,monterTrace,pagePreview,deroule,grille},langage,surClair:f=>{gouts=noterGout(stockage,gouts,f);},surFin:()=>{fenetre=null;if(b.isConnected)b.focus({preventScroll:true});}});
+ });return b;
 }
 function taire(){retour.hidden=true;retour.replaceChildren();}
 function suite(){avancer(etat);sauver();rendre(true);}
@@ -124,12 +136,7 @@ const types={
  },
  expliquer(s,corps){
   let f=0;
-  if(s.visuel.tableau)corps.append(rangee(s.visuel.tableau,s.visuel.nom||"dons"));
-  else if(s.visuel.fiche)corps.append(fiche(s.visuel.fiche));
-  else if(s.visuel.table)corps.append(grille(s.visuel.table));
-  else if(s.visuel.code)corps.append(blocCode([{cle:"",texte:selon(s.visuel.code)}]));
-  else if(s.visuel.machine)corps.append(schemaMachine(...s.visuel.machine));
-  else{const v=el("div","boites");v.append(boite(s.visuel.nom,s.visuel.valeur));corps.append(v);}
+  corps.append(visuel(s));
   const nom=el("h2","facon"),p=el("p","explication"),autre=bouton("Expliquer autrement","discret",()=>{f=(f+1)%s.facons.length;montrer();});p.setAttribute("aria-live","polite");
   function montrer(){nom.textContent=s.facons[f][0];p.textContent=selon(s.facons[f][1]);}
   montrer();corps.append(nom,p,autre);quai("J’ai compris",suite);
@@ -231,30 +238,7 @@ const types={
    const reste=3-essais.size;consigne.textContent=n+" entre, "+r+" sort."+(reste>0?" Essaie encore "+reste+" nombre"+(reste>1?"s":"")+".":" Vois-tu la règle ?");if(essais.size===3){dire("info","Toujours la même règle.",s.fin);quai("Continuer",suite);}}));
   corps.append(g,schema,consigne,liste);quai("Continuer",suite,{actif:false,passe:true});
  },
- trace(s,corps){
-  const valeurs=[...s.valeurs];let pas=0,cadres=s.trace(valeurs,langage);
-  const reglages=el("div","reglages"),vue=el("div","trace-vue"),gauche=el("div"),droite=el("div","memoire"),note=el("p","trace-note");note.setAttribute("role","status");
-  for(const [i,t] of s.etiquettes.entries()){
-   const g=el("div","reglage"),sortie=el("output","",String(valeurs[i]));g.setAttribute("role","group");g.setAttribute("aria-label",t);
-   const regler=d=>{valeurs[i]=Math.max(s.min,Math.min(s.max,valeurs[i]+d));sortie.textContent=String(valeurs[i]);cadres=s.trace(valeurs,langage);pas=0;dessiner();};
-   const moins=bouton("−","rond",()=>regler(-1)),plus=bouton("+","rond",()=>regler(1));moins.setAttribute("aria-label","Diminuer "+t);plus.setAttribute("aria-label","Augmenter "+t);
-   g.append(el("small","",t),moins,sortie,plus);reglages.append(g);
-  }
-  const code=s.code(langage);
-  function dessiner(){
-   const c=cadres[pas],liste=blocCode(code(valeurs));for(const li of liste.children)if(li.dataset.cle===c.cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
-   gauche.replaceChildren(liste);droite.replaceChildren();
-   if(s.tableau){const r=rangee(c.rangee||valeurs,s.tableau);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
-   if(s.grille)droite.append(grille(s.grille,c.table));
-   const b=el("div","boites");b.hidden=Boolean(s.grille);for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
-   if(c.sortie!==undefined){const e=el("p","ecran",c.sortie);e.setAttribute("aria-label","Affiché : "+c.sortie);droite.append(e);}
-   note.textContent=c.note;arriere.disabled=pas===0;compte.textContent=(pas+1)+" / "+cadres.length;
-   if(pas===cadres.length-1)quai("Continuer",suite);else quai("Avancer d’une ligne",()=>{pas++;dessiner();},{passe:true});
-  }
-  const arriere=bouton("Revenir d’une ligne","discret",()=>{pas--;dessiner();}),compte=el("small","compte");
-  const pied=el("div","trace-pied");pied.append(arriere,compte);
-  vue.append(gauche,droite);corps.append(reglages,vue,note,pied);dessiner();
- },
+ trace(s,corps){monterTrace(s,corps,(fini,avancer)=>fini?quai("Continuer",suite):quai("Avancer d’une ligne",avancer,{passe:true}));},
  ordre(s,corps){
   const lignes=s.code(langage).filter(l=>s.cles.includes(l.cle)),bon=s.cles.map(k=>lignes.find(l=>l.cle===k)),retrait=l=>l.texte.search(/\S/),marge=Math.min(...bon.map(retrait));
   const melange=[...bon.keys()].sort((a,b)=>((a*7+3)%bon.length)-((b*7+3)%bon.length));if(melange.every((v,i)=>v===i))melange.reverse();
@@ -381,6 +365,39 @@ function atelierPage(s,corps,note){
  quai(note?"Vérifier ma page":"Continuer",note?verifier:suite,{actif:note&&Boolean(zone.champ.value.trim()),passe:true});suivre();
 }
 function schemaMachine(entree,nom,sortie){const m=el("div","machine");m.setAttribute("role","img");m.setAttribute("aria-label",entree+" entre dans "+nom+", "+sortie+" sort");m.append(el("span","valeur",String(entree)),el("span","fleche","→"),el("span","corps-machine",nom),el("span","fleche","→"),el("span","valeur",String(sortie)));return m;}
+function visuel(s){
+ if(s.visuel.tableau)return rangee(s.visuel.tableau,s.visuel.nom||"dons");
+ if(s.visuel.fiche)return fiche(s.visuel.fiche);
+ if(s.visuel.table)return grille(s.visuel.table);
+ if(s.visuel.code)return blocCode([{cle:"",texte:selon(s.visuel.code)}]);
+ if(s.visuel.machine)return schemaMachine(...s.visuel.machine);
+ else{const v=el("div","boites");v.append(boite(s.visuel.nom,s.visuel.valeur));return v;}
+}
+// Le déroulé d’un programme, dans une leçon ou dans « Expliquer autrement ».
+function monterTrace(s,corps,surPas,{avance=null,alleger=c=>c}={}){
+ const valeurs=[...s.valeurs];let pas=0,cadres=s.trace(valeurs,langage);
+ const reglages=el("div","reglages"),vue=el("div","trace-vue"),gauche=el("div"),droite=el("div","memoire"),note=el("p","trace-note");note.setAttribute("role","status");
+ for(const [i,t] of s.etiquettes.entries()){
+  const g=el("div","reglage"),sortie=el("output","",String(valeurs[i]));g.setAttribute("role","group");g.setAttribute("aria-label",t);
+  const regler=d=>{valeurs[i]=Math.max(s.min,Math.min(s.max,valeurs[i]+d));sortie.textContent=String(valeurs[i]);cadres=s.trace(valeurs,langage);pas=0;dessiner();};
+  const moins=bouton("−","rond",()=>regler(-1)),plus=bouton("+","rond",()=>regler(1));moins.setAttribute("aria-label","Diminuer "+t);plus.setAttribute("aria-label","Augmenter "+t);
+  g.append(el("small","",t),moins,sortie,plus);reglages.append(g);
+ }
+ const code=s.code(langage);
+ function dessiner(){
+  const c=cadres[pas],liste=blocCode(alleger(code(valeurs)));for(const li of liste.children)if(li.dataset.cle===c.cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
+  gauche.replaceChildren(liste);droite.replaceChildren();
+  if(s.tableau){const r=rangee(c.rangee||valeurs,s.tableau);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
+  if(s.grille)droite.append(grille(s.grille,c.table));
+  const b=el("div","boites");b.hidden=Boolean(s.grille);for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
+  if(c.sortie!==undefined){const e=el("p","ecran",c.sortie);e.setAttribute("aria-label","Affiché : "+c.sortie);droite.append(e);}
+  note.textContent=c.note;arriere.disabled=pas===0;compte.textContent=(pas+1)+" / "+cadres.length;
+  surPas(pas===cadres.length-1,()=>{pas++;dessiner();});
+ }
+ const arriere=bouton("Revenir d’une ligne","discret",()=>{pas--;dessiner();}),compte=el("small","compte");
+ const pied=el("div","trace-pied");pied.append(arriere,compte);if(avance){arriere.textContent="Revenir";arriere.setAttribute("aria-label","Revenir d’une ligne");pied.append(avance);}
+ vue.append(gauche,droite);corps.append(reglages,vue,note,pied);dessiner();
+}
 function fiche(o){const v=el("div","boites");for(const [n,x] of Object.entries(o))v.append(boite(n,x));return v;}
 function boite(nom,valeur){const b=el("div","boite");b.append(el("small","",nom),el("strong","",String(valeur)));return b;}
 function editeur(texte,symboles){
@@ -401,7 +418,7 @@ async function tourner(sources,ecran,relance){
 }
 
 function rendre(focus=false){
- arret?.abort();arret=null;taire();scene.replaceChildren();scene.scrollTop=0;
+ arret?.abort();arret=null;fenetre?.close();taire();scene.replaceChildren();scene.scrollTop=0;
  $("avancement").max=etat.file.length;$("avancement").value=etat.position;
  const s=courante();const ailleurs=Boolean(seance&&s?.langues&&!s.langues.includes(choixLangage.value));if(seance)langage=s?.langue||(ailleurs?s.langues[0]:choixLangage.value);document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2||Boolean(s.langue)||ailleurs;
  if(projet)choixLangage.parentElement.hidden=!s||langues.length<2||etat.position>0;
