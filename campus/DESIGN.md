@@ -42,6 +42,15 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - Une erreur n'est nommée que si la sortie réelle la reconnaît (`diagnostic`). Sinon on montre l'écart, sans supposer.
 - Une question ratée revient une fois avant la fin. Le premier résultat n'est jamais réécrit : le bilan compte les réussites du premier coup, sans aide.
 
+## Expliquer autrement (`lecon/explications.mjs`, `lecon/autrement.mjs`)
+
+- Proposé après chaque erreur liée à une notion, dans les leçons, l'entraînement et les projets. Il explique l'idée, jamais la réponse de l'exercice en cours.
+- Changer d'explication, c'est changer de représentation : ligne par ligne, deux cas comparés, schéma, situation du quotidien, définition précise. Les conseils généraux de `learning-engine/explanation-engine.mjs` restent dans Fondations et les ateliers.
+- « Deux cas » : le même programme avec deux valeurs. Les lignes sautées et les résultats sont calculés par le déroulé de la leçon, pas écrits à la main.
+- Une forme vue reste accessible. Celle que l'élève juge « plus claire » passe devant la fois suivante. C'est une préférence enregistrée, pas un « style d'apprentissage ».
+- La question neuve sert à vérifier. Elle ne change ni le score ni la mémoire.
+- Dans une leçon ou un projet, l'ouvrir compte comme une aide.
+
 ## Entraînement (`lecon/entrainement.mjs`)
 - HTML et CSS (`lecon/entrainement-web.mjs`) : assembler ou corriger, puis écrire. Les critères lisent la page affichée ; le code n'est relu que pour ses fermetures, que le navigateur répare en silence. Accents, majuscules et apostrophes ne comptent pas. Rien n'est coché avant la vérification, et la solution n'apparaît qu'après une erreur.
 
