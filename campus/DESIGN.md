@@ -68,6 +68,8 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 
 - Quai d'exercice (`.quai-exercice`) : la correction et l'action suivante sont toujours ensemble, collées en bas de l'écran. Une seule action pleine à la fois ; une action verrouillée n'est pas affichée. Les prolongements (« Vérifier sur un autre exemple », « Pratiquer cette notion ») viennent après le quai.
 - Progression (`play/competences.mjs`) : une case par activité. Seul un test de code réussi vaut « Validé » ; un quiz, une aide ou une pratique déclarée restent « En cours » ; un dernier échec repasse en « À reprendre ». Les XP restent affichés, au second plan.
+- Notions des leçons (`play/notions.mjs`) : cinq niveaux, tirés des leçons, de l'entraînement et des projets. Finir une leçon ne vaut jamais une réussite. Détail dans `ETAT.md`.
+- Sauvegarde (`sauvegarde.mjs`) : un fichier, gardé par l'élève. On montre ce qu'il contient et ce qui sera remplacé avant d'agir.
 - Au doigt, tout ce qui s'appuie fait au moins 44 px de haut.
 
 ## Limites
