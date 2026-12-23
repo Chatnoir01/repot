@@ -36,7 +36,7 @@ Chaque workflow commence par `actions/checkout@v5` : une action locale (`./.gith
 
 ```sh
 npm run check        # syntaxe, tests et liens (équivalent CI)
-npm run test         # suite de tests seule (387 tests)
+npm run test         # suite de tests seule (393 tests)
 npm run verify       # liens, métadonnées et secrets connus
 npm run build:editor # reconstruit les bundles CodeMirror et Nox
 npm run syntax       # garde-fou syntaxe JS/JSON seul
@@ -47,7 +47,7 @@ npm run syntax       # garde-fou syntaxe JS/JSON seul
 | Workflow | Événement | Rôle |
 |----------|-----------|------|
 | `campus-checks.yml` | push main | Tests, syntaxe, verify, compilateur C, smoke navigateur Campus |
-| `browser-labs.yml` | push main / PR | 19 smoke tests navigateur (dont explications, progression et sauvegarde, leçons, entraînement, projets, cours, design, labs, Nox), build editor, vérifications Python/SQL/C |
+| `browser-labs.yml` | push main / PR | 20 smoke tests navigateur (dont épreuves, explications, progression et sauvegarde, leçons, entraînement, projets, cours, design, labs, Nox), build editor, vérifications Python/SQL/C |
 | `pages.yml` | push main | Déploiement GitHub Pages du site public |
 | `portfolio-checks.yml` | push main / PR | Syntaxe, tests, verify du portfolio |
 | `academy-c-checks.yml` | push main / PR | Compilateur C réel, curriculum, tests |

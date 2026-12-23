@@ -73,6 +73,16 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - L'indice vient d'abord ; la solution ne s'ouvre qu'après. Le bilan compte les étapes réussies sans indice.
 - Le code déjà écrit est replié : l'éditeur reste visible sans défiler sur un téléphone.
 
+## Épreuves (`lecon/epreuves.mjs`, `lecon/epreuve-ecran.mjs`, `?e=<épreuve>`)
+
+- Une par groupe de leçons : bases, textes et données, SQL, page web. Rien n'est verrouillé.
+- Aucun indice, aucune solution avant d'avoir rendu. L'élève peut essayer son programme sur l'exemple autant qu'il veut, et le rend une seule fois.
+- Tant que l'exemple échoue, rien n'est compté : une faute de frappe n'est pas un échec.
+- Les autres cas visent les bords (égalité au seuil, rien à compter, dernière case). Chaque problème a un piège : une réponse fausse qui réussit l'exemple. Les tests vérifient que les autres cas la refusent.
+- Recommencer donne la variante suivante de chaque problème. Le dernier résultat compte, dans les deux sens.
+- Un nouveau problème doit utiliser un contexte absent des leçons et seulement des notions déjà vues.
+- Le verdict amène les lignes ✓ et ✗ sous les yeux : il ne doit pas les cacher.
+
 ## Exercices et compétences
 
 - Quai d'exercice (`.quai-exercice`) : la correction et l'action suivante sont toujours ensemble, collées en bas de l'écran. Une seule action pleine à la fois ; une action verrouillée n'est pas affichée. Les prolongements (« Vérifier sur un autre exemple », « Pratiquer cette notion ») viennent après le quai.

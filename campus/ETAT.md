@@ -23,6 +23,7 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 | Entraînement et mémoire (24 notions) | en service, vérifié | `lecon/entrainement.mjs` |
 | « Expliquer autrement » après une erreur | en service dans les leçons, l'entraînement et les projets, vérifié | `lecon/explications.mjs` |
 | Quatre projets guidés | en service, vérifiés | `lecon/projets.mjs` |
+| Quatre épreuves sans aide | en service, chaque variante vérifiée avec les vrais moteurs | `lecon/epreuves.mjs` |
 | Studio | en service, vérifié au navigateur | `app.mjs`, `state.mjs` |
 | Fondations C (38 leçons) | en service, exercices compilés | `fondations/` |
 | Ateliers et 9 démonstrations | en service | `labs/` |
@@ -48,8 +49,12 @@ Il ne reste que deux branches sur GitHub, `main` et la refonte, et aucun commit 
 | En cours | leçon commencée, ou réussite seulement après correction |
 | Réussie sans aide | première réponse juste en entraînement |
 | Retenue dans la durée | retrouvée après un jour, puis après trois jours |
+| Maîtrisée | retenue dans la durée, et réussie sans aide sur un problème nouveau |
 | À reprendre | dernier essai raté |
+| Prouvée dans une épreuve (en plus) | dernier problème rendu réussi sur des cas non montrés |
 | Réutilisée dans un projet (en plus) | code accepté par le moteur, sans indice ni étape passée |
+
+Les épreuves demandent d'écrire du code : elles ne prouvent rien sur les notions de lecture, qui s'arrêtent à « Retenue ». Une épreuve réussie prouve la notion sur les problèmes posés, pas dans tous les cas.
 
 Calcul dans `play/notions.mjs`. Les missions gardent leur propre calcul dans `play/competences.mjs`.
 
@@ -80,14 +85,13 @@ Lecture de résultats de recherche publics, le 2026-12-23. **Aucune application 
 
 | Page | Fichiers | Poids | Compressé |
 |---|---|---|---|
-| Accueil `campus/index.html` | 121 | 1 447 Ko | 428 Ko |
-| Leçon `campus/lecon/index.html` | 21 | 355 Ko | 114 Ko |
+| Accueil `campus/index.html` | 122 | 1 479 Ko | 437 Ko |
+| Leçon `campus/lecon/index.html` | 23 | 397 Ko | 128 Ko |
 
 Scripts et styles seulement, sans polices, images, Nox (5,7 Mo) ni moteurs. Mesuré sur les fichiers, pas sur un réseau réel.
 
 ## Prochaines priorités
 
-1. Une épreuve sans aide à la fin de chaque groupe de leçons, sur un problème nouveau.
-2. Des leçons pas à pas pour les pointeurs et la pile d'appels, à partir des démonstrations existantes.
-3. Alléger l'accueil.
-4. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.
+1. Des leçons pas à pas pour les pointeurs et la pile d'appels, à partir des démonstrations existantes.
+2. Alléger l'accueil.
+3. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.
