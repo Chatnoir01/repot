@@ -29,14 +29,19 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 
 ## Leçons jouables (`lecon/`)
 
-- Ordre : premiers pas, conditions, boucles et tableaux, tant que, fonctions, texte, listes, objets, SQL, HTML et CSS. Une leçon n'emploie jamais une notion qu'une leçon précédente n'a pas présentée.
+- Ordre : premiers pas, conditions, boucles et tableaux, tant que, fonctions, pile d'appels, texte, listes, objets, pointeurs (C seulement), SQL, HTML et CSS. Une leçon n'emploie jamais une notion qu'une leçon précédente n'a pas présentée.
 - `ordre` : deux lignes indépendantes (`libres`) peuvent s'échanger. Un programme correct n'est jamais refusé.
 - Un programme sans fin est signalé comme un problème du programme, pas comme une panne du moteur.
 - SQL et web n'existent que dans un langage (`langues`) et ne changent pas celui choisi par l'élève.
 - Web : les critères se lisent dans la page réellement affichée (`allow-same-origin`, jamais `allow-scripts` avec). SQL : chaque requête à écrire est essayée sur deux stocks différents.
 - Texte, listes et objets : un programme est décrit une fois (`rendreProgramme`) puis rendu en JS, Python et C. En C, une liste est un tableau de 10 places et un compteur `n`, un texte un `char *`. Les objets n'existent qu'en JS et Python : le compilateur C embarqué compile `struct` mais lit mal ses champs (vérifié le 2026-12-23, voir aussi `universal/quarantine/c/struct-exercise.mjs`). Un élève en C les travaille en JavaScript, sans que son choix change.
 - `atelier` : une liste ou une fiche à transformer par des actions. La ligne de code affichée fait exactement ce que montre l'écran.
-- `lecons.mjs`, `lecons-suite.mjs`, `lecons-structures.mjs`, `lecons-donnees.mjs` : contenu et logique, sans DOM. `moteurs.mjs` : appels aux moteurs réels. `lecon.mjs` : écran.
+- `empiler` : l'élève joue l'ordinateur et choisit d'entrer dans un appel, de suivre ou de revenir. `partage` : deux noms pour les mêmes cases, à côté d'une vraie copie.
+- Pile d'appels : un cadre par appel, le plus récent en haut, avec ses propres boîtes. Une flèche `▲ p` marque la case visée par un pointeur.
+- Pointeurs : rien d'exécutable n'emploie `&` ni `p + 1`, que le compilateur embarqué refuse ou calcule mal. La scène qui montre `&` porte un `avis` : c'est un schéma, pas une exécution.
+- Déroulé sur téléphone : la mémoire colle en haut, la note en bas, et la ligne en cours reste visible entre les deux. `scripts/lecon-smoke.mjs` le contrôle à chaque pas à 320 px (sauf les tables SQL).
+- Deux scènes d'une leçon n'ont jamais le même titre : le bilan les cite.
+- `lecons.mjs`, `lecons-suite.mjs`, `lecons-memoire.mjs`, `lecons-structures.mjs`, `lecons-donnees.mjs` : contenu et logique, sans DOM. `moteurs.mjs` : appels aux moteurs réels. `lecon.mjs` : écran.
 - Une trace est calculée à partir des valeurs choisies par l'élève. Seules les scènes `executer`, `completer` et `ecrire` parlent d'exécution, et elles passent par le vrai moteur.
 - Un programme écrit par l'élève est testé avec au moins deux jeux de données.
 - Une erreur n'est nommée que si la sortie réelle la reconnaît (`diagnostic`). Sinon on montre l'écart, sans supposer.
@@ -75,10 +80,11 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 
 ## Épreuves (`lecon/epreuves.mjs`, `lecon/epreuve-ecran.mjs`, `?e=<épreuve>`)
 
-- Une par groupe de leçons : bases, textes et données, SQL, page web. Rien n'est verrouillé.
+- Une par groupe de leçons : bases, textes et données, pile et pointeurs, SQL, page web. Rien n'est verrouillé.
 - Aucun indice, aucune solution avant d'avoir rendu. L'élève peut essayer son programme sur l'exemple autant qu'il veut, et le rend une seule fois.
 - Tant que l'exemple échoue, rien n'est compté : une faute de frappe n'est pas un échec.
 - Les autres cas visent les bords (égalité au seuil, rien à compter, dernière case). Chaque problème a un piège : une réponse fausse qui réussit l'exemple. Les tests vérifient que les autres cas la refusent.
+- Un problème de récursion refuse un programme qui ne s'appelle pas lui-même, avant de compter quoi que ce soit : l'énoncé le demande.
 - Recommencer donne la variante suivante de chaque problème. Le dernier résultat compte, dans les deux sens.
 - Un nouveau problème doit utiliser un contexte absent des leçons et seulement des notions déjà vues.
 - Le verdict amène les lignes ✓ et ✗ sous les yeux : il ne doit pas les cacher.

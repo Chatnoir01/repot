@@ -19,11 +19,11 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 
 | Élément | État | Où |
 |---|---|---|
-| Dix leçons pas à pas | en service, vérifiées avec les vrais moteurs | `lecon/` |
-| Entraînement et mémoire (24 notions) | en service, vérifié | `lecon/entrainement.mjs` |
+| Douze leçons pas à pas | en service, vérifiées avec les vrais moteurs | `lecon/` |
+| Entraînement et mémoire (28 notions) | en service, vérifié | `lecon/entrainement.mjs` |
 | « Expliquer autrement » après une erreur | en service dans les leçons, l'entraînement et les projets, vérifié | `lecon/explications.mjs` |
 | Quatre projets guidés | en service, vérifiés | `lecon/projets.mjs` |
-| Quatre épreuves sans aide | en service, chaque variante vérifiée avec les vrais moteurs | `lecon/epreuves.mjs` |
+| Cinq épreuves sans aide | en service, chaque variante vérifiée avec les vrais moteurs | `lecon/epreuves.mjs` |
 | Studio | en service, vérifié au navigateur | `app.mjs`, `state.mjs` |
 | Fondations C (38 leçons) | en service, exercices compilés | `fondations/` |
 | Ateliers et 9 démonstrations | en service | `labs/` |
@@ -35,6 +35,7 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 | Bibliothèque Exercism (12 langages) | en service pour la lecture, code non exécuté sauf import vérifié | `universal/` |
 | `exercise-format.mjs`, `exercism-discovery.mjs` | utilisés par les outils et les tests, par aucune page | `universal/` |
 | `struct` en C | inexploitable : le compilateur embarqué lit mal les champs | `universal/quarantine/c/` |
+| Pointeurs en C | `*p`, `p[i]`, tableau passé à une fonction et `malloc` sont justes. `&x` est refusé par le compilateur embarqué. `p + 1` y donne un résultat faux sans prévenir : les leçons, l'entraînement et les épreuves le refusent avec une explication (`pointeurDecale`) | `lecon/moteurs.mjs` |
 | Académie et Atelier historiques | en ligne, contenu non relu | `../academy*`, `../atelier` |
 
 ### Travaux dispersés
@@ -85,13 +86,13 @@ Lecture de résultats de recherche publics, le 2026-12-23. **Aucune application 
 
 | Page | Fichiers | Poids | Compressé |
 |---|---|---|---|
-| Accueil `campus/index.html` | 122 | 1 479 Ko | 437 Ko |
-| Leçon `campus/lecon/index.html` | 23 | 397 Ko | 128 Ko |
+| Accueil `campus/index.html` | 123 | 1 517 Ko | 450 Ko |
+| Leçon `campus/lecon/index.html` | 24 | 443 Ko | 142 Ko |
 
 Scripts et styles seulement, sans polices, images, Nox (5,7 Mo) ni moteurs. Mesuré sur les fichiers, pas sur un réseau réel.
 
 ## Prochaines priorités
 
-1. Des leçons pas à pas pour les pointeurs et la pile d'appels, à partir des démonstrations existantes.
-2. Alléger l'accueil.
+1. Alléger l'accueil.
+2. Un compilateur C qui accepte `&x`, `p + 1` et `struct`, ou une correction de celui-ci. Tout remplaçant doit passer les programmes de `tests/memoire.test.mjs` et `scripts/lecon-smoke.mjs`.
 3. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.

@@ -36,7 +36,7 @@ Chaque workflow commence par `actions/checkout@v5` : une action locale (`./.gith
 
 ```sh
 npm run check        # syntaxe, tests et liens (équivalent CI)
-npm run test         # suite de tests seule (393 tests)
+npm run test         # suite de tests seule (401 tests)
 npm run verify       # liens, métadonnées et secrets connus
 npm run build:editor # reconstruit les bundles CodeMirror et Nox
 npm run syntax       # garde-fou syntaxe JS/JSON seul
