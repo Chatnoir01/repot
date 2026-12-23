@@ -1,7 +1,7 @@
 // Mini-projets : un seul programme qui grandit d'étape en étape. Données et logique pures, sans DOM.
 // Chaque étape réutilise le code déjà écrit par l'élève. Une étape passée est remplie par l'exemple.
 import {L} from "./outils.mjs";
-import {rendreProgramme,cree,tableau,affiche} from "./entrainement.mjs";
+import {rendreProgramme,cree,tableau,affiche,pour,brut,liste,objet,objets,taille} from "./entrainement.mjs";
 export const cleProjets="devlab-projets-v1";
 const texte=x=>({t:"texte",x});
 
@@ -82,7 +82,57 @@ const page={
   etapePage("bouton","Un bouton qui donne envie","Ajoute une règle pour button : au moins 12px de padding et 8px de border-radius.","css",{criteres:[{texte:"Le bouton a au moins 12px d’espace intérieur",ok:(d,w)=>parseFloat(css(d,w,"button","paddingTop"))>=12&&parseFloat(css(d,w,"button","paddingLeft"))>=12,aide:"Dans button { … }, écris padding: 12px;"},{texte:"Ses coins sont arrondis d’au moins 8px",ok:(d,w)=>parseFloat(css(d,w,"button","borderTopLeftRadius"))>=8,aide:"Dans la même règle, ajoute border-radius: 8px;"}],indice:"Ajoute button { … } sous tes règles, avec padding et border-radius.",selon:c=>({html:pageDe(c,"accroche"),depart:pageDe(c,"couleur")}),exemple:c=>pageDe(c,"couleur")+"\nbutton {\n  padding: 12px;\n  border-radius: 10px;\n}"}),
   {id:"vitrine",type:"vitrine",titre:"Ta page est prête",texte:"Télécharge-la : c’est un vrai fichier web, que tu peux ouvrir et montrer sans Campus.",selon:c=>({html:pageDe(c,"accroche"),css:pageDe(c,"bouton")})}
  ]};
-export const projets=Object.freeze({cagnotte,jeu,page});
+/* ---------- 4. La soirée film (JS ou Python) : texte, listes et objets ensemble ---------- */
+const film=(titre,note,minutes)=>({titre,note,minutes});
+const blocsFilms={
+ ajout:{js:"films.push(nouveau);",python:"films.append(nouveau)"},
+ avis:{js:"for (let i = 0; i < films.length; i++) {\n  if (films[i].titre === revu) {\n    films[i].note = avis;\n  }\n}",python:'for i in range(len(films)):\n    if films[i]["titre"] == revu:\n        films[i]["note"] = avis'},
+ favori:{js:"for (let i = 0; i < films.length; i++) {\n  if (films[i].note > favori.note) {\n    favori = films[i];\n  }\n}",python:'for i in range(len(films)):\n    if films[i]["note"] > favori["note"]:\n        favori = films[i]'},
+ soiree:{js:"for (let i = 0; i < films.length; i++) {\n  if (films[i].minutes <= temps) {\n    soiree.push(films[i].titre);\n  }\n}",python:'for i in range(len(films)):\n    if films[i]["minutes"] <= temps:\n        soiree.append(films[i]["titre"])'},
+ compte:{js:"for (let i = 0; i < films.length; i++) {\n  if (films[i].titre[0] === lettre) {\n    compte = compte + 1;\n  }\n}",python:'for i in range(len(films)):\n    if films[i]["titre"][0] == lettre:\n        compte = compte + 1'}
+};
+const ordreFilms=["ajout","avis","favori","soiree","compte"];
+// Trois listes différentes : un code qui réciterait la première réponse échoue sur les deux autres.
+const casFilms=[
+ {films:[film("Mission Lune",8,95),film("Le Phare",6,120),film("Minuit",7,80)],nouveau:film("Loup Bleu",9,100),revu:"Minuit",avis:5,temps:100,lettre:"M"},
+ {films:[film("Loup Bleu",9,130),film("Orage",4,75)],nouveau:film("Le Phare",7,90),revu:"Loup Bleu",avis:3,temps:90,lettre:"L"},
+ {films:[film("Orage",5,110),film("Minuit",6,60),film("Tempo",7,70)],nouveau:film("Mission Lune",4,85),revu:"Mission Lune",avis:10,temps:85,lettre:"T"}];
+function resultatsFilms(v){
+ const notes=[...v.films,v.nouveau].map(f=>f.titre===v.revu?{...f,note:v.avis}:f);
+ return {ajout:notes.map(f=>f.titre),avis:notes.map(f=>String(f.note)),favori:[notes.reduce((a,f)=>f.note>a.note?f:a).titre],soiree:notes.filter(f=>f.minutes<=v.temps).map(f=>f.titre),compte:[String(notes.filter(f=>f.titre[0]===v.lettre).length)]};
+}
+const champ=(objet,nom)=>({js:objet+"."+nom,python:objet+'["'+nom+'"]'}),mots=x=>'"'+x+'"',chaqueFilm=x=>pour(taille("films"),[affiche(x)]);
+const donneesFilms={ajout:v=>[objet("nouveau",v.nouveau)],avis:v=>[cree("revu",mots(v.revu)),cree("avis",v.avis)],favori:()=>[cree("favori","films[0]")],soiree:v=>[cree("temps",v.temps),liste("soiree",[])],compte:v=>[cree("lettre",mots(v.lettre)),cree("compte",0)]};
+const sortiesFilms={ajout:chaqueFilm(champ("films[i]","titre")),avis:chaqueFilm(champ("films[i]","note")),favori:affiche(champ("favori","titre")),soiree:pour(taille("soiree"),[affiche("soiree[i]")]),compte:affiche("compte")};
+function programmeFilms(lang,v,codes,jusque,sortie){
+ const ids=ordreFilms.slice(0,ordreFilms.indexOf(jusque)+1);
+ return rendreProgramme([objets("films",v.films),...ids.flatMap(id=>donneesFilms[id](v)),...ids.map(id=>texte(codes[id]??blocsFilms[id][lang])),...sortie],lang).map(l=>l.texte).join("\n");
+}
+function etapeFilms(id,titre,consigne,utiles,indice,libelle,ecart){
+ return {id,type:"ecrire",titre,texte:consigne,cas:casFilms,attendu:v=>resultatsFilms(v)[id].join("\n"),libelle,depart:{js:"",python:""},symboles:[".","[","]",'"',"(",")","{","}","=","<",">","+",";",":"],
+  indice,solution:blocsFilms[id],exemple:(codes,lang)=>blocsFilms[id][lang],ecart,utiles:["films",...utiles],selon:(codes,langue)=>({deja:ordreFilms.slice(0,ordreFilms.indexOf(id)).map(x=>codes[x]??blocsFilms[x][langue]).join("\n"),assemble:(lang,v,corps)=>programmeFilms(lang,v,{...codes,[id]:corps},id,[sortiesFilms[id]])})};
+}
+const dire=(etiquette,x)=>brut({js:'console.log("'+etiquette+'", '+(x.js||x)+")",python:'print("'+etiquette+'", '+(x.python||x)+")"});
+const films={
+ titre:"Ta soirée film",resume:"Une liste de films que ton programme complète, corrige et fouille pour choisir quoi regarder.",apres:"objets",duree:20,langues:["js","python"],
+ scenes:[
+  {id:"plan",type:"plan",titre:"Ton projet : ta soirée film",texte:"Chaque film est une fiche : un titre, une note, une durée en minutes. Ton programme va gérer toute la liste.",etapes:["Ajouter un film à la liste","Changer la note d’un film","Trouver le film le mieux noté","Choisir ceux qui tiennent dans la soirée","Compter les titres qui commencent par une lettre","Lancer le tout avec tes films"]},
+  etapeFilms("ajout","Ajoute un film","La fiche nouveau est prête. Mets-la à la fin de la liste films.",["nouveau"],{js:"Une seule ligne suffit : films.push( … ) ajoute à la fin ce qu’on met entre les parenthèses.",python:"Une seule ligne suffit : films.append( … ) ajoute à la fin ce qu’on met entre les parenthèses."},v=>v.films.length+" films, plus "+v.nouveau.titre,
+   (v,n,t)=>t===v.films.map(f=>f.titre).join("\n")?"La liste n’a pas changé : le nouveau film n’y est pas.":/undefined/.test(t)?"Une case de la liste n’a pas de titre. Ajoute la fiche entière, nouveau, et pas seulement un de ses champs.":t.split("\n").length>v.films.length+1?"Le film est ajouté plusieurs fois. Une seule ligne suffit, sans boucle.":null),
+  etapeFilms("avis","Change une note","Tu as changé d’avis sur un film. Son titre est dans revu, sa nouvelle note dans avis. Mets sa fiche à jour.",["revu","avis"],{js:"Parcours la liste avec i, jusqu’à films.length. Dans la boucle, une condition compare films[i].titre à revu avec ===. Si c’est le bon film, films[i].note reçoit avis.",python:"Parcours la liste avec for i in range(len(films)):. Dans la boucle, une condition compare films[i][\"titre\"] à revu avec ==. Si c’est le bon film, films[i][\"note\"] reçoit avis."},v=>v.revu+" passe à "+v.avis,
+   (v,n,t)=>{const l=t.split("\n"),avant=[...v.films,v.nouveau].map(f=>String(f.note));return l.every(x=>x===String(v.avis))?"Toutes les notes ont changé. Il faut une condition : seulement si le titre est celui qu’on cherche.":t===avant.join("\n")?"Aucune note n’a changé. La boucle va-t-elle jusqu’au dernier film, et compare-t-elle bien le titre ?":null;}),
+  etapeFilms("favori","Trouve ton film préféré","Range dans favori la fiche du film le mieux noté. favori contient déjà la première.",["favori"],{js:"Même idée que le plus gros don : si films[i].note est plus grande que favori.note, favori reçoit films[i], la fiche entière.",python:"Même idée que le plus gros don : si films[i][\"note\"] est plus grande que favori[\"note\"], favori reçoit films[i], la fiche entière."},v=>"Le mieux noté sur "+(v.films.length+1),
+   (v,n,t)=>{const f=[...v.films,v.nouveau].map(x=>x.titre===v.revu?{...x,note:v.avis}:x);return t==="undefined"?"favori n’est plus une fiche. Range films[i] en entier, pas seulement sa note ou son titre.":t===f.reduce((a,x)=>x.note<a.note?x:a).titre?"C’est le film le moins bien noté. Vérifie le sens de la comparaison.":t===f.at(-1).titre?"C’est le dernier film de la liste. favori est-il remplacé à chaque tour, sans condition ?":t===f[0].titre?"favori est resté sur le premier film. Compare les notes dans la boucle.":null;}),
+  etapeFilms("soiree","Prépare la soirée","La durée maximale est dans temps. Ajoute à soiree le titre de chaque film qui ne la dépasse pas.",["temps","soiree"],{js:"Une boucle et une condition sur films[i].minutes, avec <=. Si le film tient, soiree.push ajoute films[i].titre.",python:"Une boucle et une condition sur films[i][\"minutes\"], avec <=. Si le film tient, soiree.append ajoute films[i][\"titre\"]."},v=>v.temps+" minutes",
+   (v,n,t)=>{const f=[...v.films,v.nouveau],liste=garde=>f.filter(garde).map(x=>x.titre).join("\n");return /\[object|\{/.test(t)?"Tu as ajouté la fiche entière. On veut seulement le titre du film.":t===liste(x=>x.minutes<v.temps)?"Un film qui dure exactement "+v.temps+" minutes tient aussi : « ne dépasse pas » s’écrit <=.":t===liste(()=>true)?"Tous les films sont dans la soirée. Il manque une condition sur la durée.":t===liste(x=>x.minutes>=v.temps)||t===liste(x=>x.minutes>v.temps)?"Ce sont les films trop longs. Vérifie le sens de la comparaison.":null;}),
+  etapeFilms("compte","Cherche par lettre","L’initiale cherchée est dans lettre. Range dans compte le nombre de titres qui commencent par elle.",["lettre","compte"],{js:"films[i].titre est un texte. Sa première lettre est films[i].titre[0]. Si elle est égale à lettre, compte augmente de 1.",python:"films[i][\"titre\"] est un texte. Sa première lettre est films[i][\"titre\"][0]. Si elle est égale à lettre, compte augmente de 1."},v=>"Titres en "+v.lettre,
+   (v,n)=>n===v.films.length+1?"Tous les films sont comptés. Il manque une condition sur la première lettre.":n===0?"compte est resté à 0. Compares-tu la première lettre du titre, en case 0, et pas le titre entier ?":null),
+  {id:"tout",type:"executer",titre:"Ton programme complet",texte:"Tout ce que tu as écrit, réuni. Lance-le, puis remplace les films par les tiens.",symboles:[".","[","]",'"',"{","}",",",":","(",")","=","<",">","+"],bravo:"Du texte, une liste et des fiches dans un même programme : c’est ainsi que marche un vrai catalogue.",
+   attendu:(r=>["Films : 4","Mon préféré : "+r.favori[0],"Titres en M : "+r.compte[0],"Ce soir :",...r.soiree.map(t=>"- "+t)].join("\n"))(resultatsFilms(casFilms[0])),
+   selon:codes=>({code:lang=>programmeFilms(lang,casFilms[0],codes,"compte",[dire("Films :",taille("films")),dire("Mon préféré :",champ("favori","titre")),brut({js:'console.log("Titres en " + lettre + " :", compte)',python:'print("Titres en " + lettre + " :", compte)'}),affiche('"Ce soir :"'),pour(taille("soiree"),[dire("-","soiree[i]")])]).split("\n").map(t=>L("",t))})}
+ ]};
+
+export const projets=Object.freeze({cagnotte,jeu,films,page});
 
 export function pageComplete(html,style){
  const titre=(html.match(/<h1[^>]*>([^<]*)/i)?.[1]||"Ma page").trim();

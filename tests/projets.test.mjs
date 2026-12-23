@@ -1,12 +1,25 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import vm from "node:vm";
 import {projets,codeJeu,lireProjets,ecrireProjets,nouveauProjet,cleProjets,projetApres,pageComplete} from "../campus/lecon/projets.mjs";
 import {jeuDocument,reglesDuJeu} from "../campus/lecon/jeu-etoiles.mjs";import {lecons,diagnostic} from "../campus/lecon/lecons.mjs";import {modeleChemin} from "../campus/play/chemin.mjs";
-const js=source=>{const s=[];vm.runInNewContext(source,{console:{log:(...v)=>s.push(v.join(" "))}},{timeout:2000});return s.join("\n");};
+const js=source=>{const s=[];vm.runInNewContext(source,{console:{log:(...v)=>s.push(v.map(String).join(" "))}},{timeout:2000});return s.join("\n");};
 const scene=(p,id)=>projets[p].scenes.find(s=>s.id===id),evaluer=(code,essais)=>Array.from(vm.runInNewContext(code+"\n;["+essais.join(",")+"]",{},{timeout:2000}),v=>v===undefined?null:v);
 
 test("each project follows a lesson, starts with a plan and is on the home path",()=>{
  const html=readFileSync("campus/index.html","utf8");for(const [id,p] of Object.entries(projets)){assert.ok(lecons[p.apres]);assert.equal(projetApres(p.apres),id);assert.equal(p.scenes[0].type,"plan");assert.ok(html.includes('href="lecon/index.html?p='+id+'"'));for(const s of p.scenes.slice(1,-1))assert.ok(s.indice&&s.exemple,id+" "+s.id);}
- assert.equal(modeleChemin().projets.length,3);assert.match(modeleChemin({lecons:{}},{comp:{},jours:[]},1,{jeu:{position:2}}).projets.find(p=>p.id==="jeu").detail,/ton code est gardé/);
+ assert.equal(modeleChemin().projets.length,4);assert.match(modeleChemin({lecons:{}},{comp:{},jours:[]},1,{jeu:{position:2}}).projets.find(p=>p.id==="jeu").detail,/ton code est gardé/);
+});
+
+test("the film project reuses the learner's code and explains usual mistakes",()=>{
+ const codes={},etapes=projets.films.scenes.filter(s=>s.type==="ecrire");assert.equal(etapes.length,5);
+ for(const s of etapes){
+  const e={...s,...s.selon(codes,"js")};assert.equal(new Set(e.cas.map(e.attendu)).size>1,true,s.id);
+  for(const v of e.cas){assert.equal(js(e.assemble("js",v,s.solution.js)),e.attendu(v),s.id);assert.notEqual(js(e.assemble("js",v,"")),e.attendu(v),s.id+" is never solved by empty code");assert.match(e.assemble("python",v,s.solution.python),/"titre": "/);}
+  codes[s.id]=s.solution.js+"\n// à moi";
+ }
+ const tout=scene("films","tout"),fin=tout.selon(codes).code("js").map(l=>l.texte).join("\n");assert.equal((fin.match(/à moi/g)||[]).length,5);assert.equal(js(fin),tout.attendu);
+ const faute=(id,avant,apres)=>{const s=scene("films",id),e={...s,...s.selon({},"js")},code=s.solution.js.replace(avant,apres);assert.notEqual(code,s.solution.js);for(const v of e.cas){const sortie=js(e.assemble("js",v,code));if(sortie!==e.attendu(v))return diagnostic(s,v,sortie);}assert.fail(id+" mistake not caught");};
+ assert.match(faute("ajout","(nouveau)","(nouveau.titre)"),/fiche entière/);assert.match(faute("avis","films[i].titre === revu","true"),/condition/);assert.match(faute("favori","> favori","< favori"),/sens/);assert.match(faute("favori","favori = films[i]","favori = films[i].note"),/en entier/);
+ assert.match(faute("soiree","<=","<"),/exactement/);assert.match(faute("soiree","films[i].titre","films[i]"),/seulement le titre/);assert.match(faute("compte","titre[0]","titre"),/case 0/);
 });
 
 test("the shared pot grows with the learner's own code at every step",()=>{

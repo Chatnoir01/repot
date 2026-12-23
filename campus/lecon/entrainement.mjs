@@ -20,7 +20,7 @@ export function rendreProgramme(prog,lang){
  // La clé d'une instruction va à sa première ligne : le C en demande parfois plusieurs.
  const dire=(d,t,cle="")=>{for(const [k,x] of [].concat(t).entries())sortie.push(L(k?"":cle,d+ecriture(lang,String(x))));};
  const ouvre=(d,tete,cle)=>dire(d,tete+(py?":":" {"),cle),ferme=d=>{if(!py)dire(d,"}");};
- const fiche=v=>"{"+Object.entries(v).map(([k,x])=>(py?`"${k}"`:k)+": "+x).join(", ")+"}";
+ const fiche=v=>"{"+Object.entries(v).map(([k,x])=>(py?`"${k}"`:k)+": "+(typeof x==="string"?`"${x}"`:x)).join(", ")+"}";
  const bloc=(liste,p)=>{const d=" ".repeat(p),pas=py?4:2;for(const i of liste){const k=i.cle;
   if(i.t==="cree")dire(d,(py?"":c?"int ":"let ")+i.n+" = "+X(i.x)+fin,k);
   else if(i.t==="met")dire(d,i.n+" = "+X(i.x)+fin,k);

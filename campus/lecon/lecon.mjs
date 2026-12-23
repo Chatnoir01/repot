@@ -279,10 +279,12 @@ const types={
   const lancer=async()=>{
    const source=zone.champ.value,r=await tourner([(s.avant||"")+source],ecran,lancer);if(!r)return;const x=r.resultats[0];lance=true;
    ecran.textContent=x.ok?(x.sortie||"(rien ne s’est affiché)"):x.erreur;ecran.dataset.ton=x.ok?"juste":"faux";
+   // Un résultat de plusieurs lignes se lit à l’écran, pas dans une phrase : on l’amène sous les yeux.
+   const long=x.ok&&x.sortie.split("\n").length>3;
    if(!x.ok)dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));
-   else if(x.sortie===s.attendu)dire("juste","Le vrai moteur dit "+enPhrase(x.sortie)+".",""+(s.bravo||"Ta prévision et l’exécution sont d’accord."));
-   else dire("info","Le vrai moteur dit "+(enPhrase(x.sortie)||"rien")+".","Tu as changé le programme, donc le résultat change. Est-ce celui que tu avais prévu ?");
-   quai("Continuer",suite);
+   else if(x.sortie===s.attendu)dire("juste",long?"Ton programme a tout affiché.":"Le vrai moteur dit "+enPhrase(x.sortie)+".",""+(s.bravo||"Ta prévision et l’exécution sont d’accord."));
+   else dire("info",long?"Ton programme a affiché un nouveau résultat.":"Le vrai moteur dit "+(enPhrase(x.sortie)||"rien")+".","Tu as changé le programme, donc le résultat change. Est-ce celui que tu avais prévu ?");
+   quai("Continuer",suite);if(long)scene.scrollTop+=ecran.getBoundingClientRect().top-scene.getBoundingClientRect().top-12;
   };
   const relancer=()=>{taire();quai("Lancer le programme",lancer,{passe:!lance});};zone.champ.addEventListener("input",relancer);relancer();
  },
@@ -303,8 +305,8 @@ const types={
  ecrire(s,corps){
   const [avant,apres]=s.assemble(langage,s.cas[0],"\u0000").split("\u0000"),zone=editeur(s.depart[langage],s.symboles),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");
   const gabarit=el("div","gabarit"),fixe=t=>{const p=el("pre","fixe");colorer(p,t.replace(/^\n|\n$/g,""));return p;};
-  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";// Seules les variables utiles à l’étape restent affichées ; les autres rejoignent le code replié.
-  const inutile=l=>{const m=l.match(/(\w+)(\[\d*\])? = /);return Boolean(m&&s.utiles&&!s.utiles.includes(m[1]));},lignes=(s.deja?avant.replace(s.deja+"\n",""):avant).split("\n"),debut=lignes.filter(l=>!inutile(l)).join("\n"),replie=[...lignes.filter(inutile),...(s.deja?[s.deja]:[])].join("\n");
+  garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";// Seules les variables utiles à l’étape restent affichées ; les autres rejoignent le code replié. Une liste de fiches déjà vue se réduit à sa première fiche.
+  const inutile=l=>{const m=l.match(/(\w+)(\[\d*\])? = /);return Boolean(m&&s.utiles&&!s.utiles.includes(m[1]));},lignes=(s.deja?avant.replace(s.deja+"\n",""):avant).split("\n"),visibles=lignes.filter(l=>!inutile(l)).join("\n"),fiches=s.deja?visibles.match(/^.* = \[\n\s*(\{.*\}),\n[\s\S]*?\n\];?/m)?.[0]:null,debut=fiches?visibles.replace(fiches,()=>fiches.replace(/\[\n\s*(\{.*?\}),\n[\s\S]*\n\]/,"[$1, …]")):visibles,replie=[...(fiches?[fiches]:[]),...lignes.filter(inutile),...(s.deja?[s.deja]:[])].join("\n");
   if(debut.trim()&&!s.nu)gabarit.append(fixe(debut));gabarit.append(zone.bloc);if(apres.trim())gabarit.append(fixe(apres));if(replie)corps.append(dejaEcrit(s.deja?"Ton programme jusqu’ici":"Le reste du programme",replie));
   const indice=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();texteIndice.hidden=false;indice.hidden=true;voirSolution.hidden=!s.exemple;}),texteIndice=el("p","indice",s.indice[langage]);texteIndice.hidden=true;texteIndice.setAttribute("role","status");
   const voirSolution=solution(s);corps.append(gabarit,indice,texteIndice,voirSolution,ecran);

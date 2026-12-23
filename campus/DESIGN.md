@@ -55,7 +55,7 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 
 ## Mini-projets (`lecon/projets.mjs`, `?p=<projet>`)
 
-- Trois projets, après boucles (cagnotte), fonctions (jeu des étoiles) et web (page à télécharger). Ils sont ouverts à tous, sans verrou, et n'emploient que des notions déjà présentées.
+- Quatre projets, après boucles (cagnotte), fonctions (jeu des étoiles), objets (soirée film, JS et Python) et web (page à télécharger). Ils sont ouverts à tous, sans verrou, et n'emploient que des notions déjà présentées.
 - Un seul programme grandit : le code de l'élève est repris tel quel à l'étape suivante. Une étape passée est remplie par l'exemple.
 - Code et brouillons sont gardés dans le navigateur (`devlab-projets-v1`). Le langage se choisit au départ et ne change plus en route.
 - L'élève choisit des valeurs et du contenu : une règle du jeu est jugée sur ce qu'elle doit garantir, pas sur un nombre imposé.
