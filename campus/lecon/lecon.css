@@ -250,7 +250,7 @@ body[data-clavier=true] .consigne{font-size:.95rem}
 .forme{min-height:44px;padding:6px 14px;background:var(--n-surface);border:2px solid var(--n-trait);border-radius:var(--n-r);color:var(--n-encre);font-weight:650;font-size:.98rem}
 .forme[data-vue=true]{border-color:var(--n-doux)}
 .forme[aria-pressed=true]{border-color:var(--n-encre);background:var(--n-change-clair)}
-.autrement>.corps{overflow:auto;padding:16px 20px 20px;align-content:start}
+.autrement>.corps{overflow:auto;grid-auto-rows:max-content;padding:16px 20px 20px;align-content:start}
 .autrement .aide{margin:0;color:var(--n-doux)}.autrement h3{margin:0;font-size:1.05rem}
 .autrement>.gestes{padding:12px 20px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--n-trait);background:var(--n-surface);width:100%;box-sizing:border-box}
 .autrement .trace-pied{gap:8px;position:sticky;bottom:-20px;margin:0 -20px -20px;padding:8px 20px;background:var(--n-fond)}.autrement .compte{white-space:nowrap}.autrement .trace-pied .discret{padding-inline:10px}.autrement .avance{padding-inline:22px!important}.autrement .avance{border-color:var(--n-action);color:var(--n-action);text-decoration:none}
