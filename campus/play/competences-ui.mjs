@@ -24,16 +24,18 @@ function reprendre(liste){
 }
 function peindreNotions(root,n){
  const bloc=el("section","comp-notions"),phrase=[];
+ if(n.maitrisees)phrase.push(n.maitrisees+" maîtrisée"+s(n.maitrisees));
  if(n.retenues)phrase.push(n.retenues+" retenue"+s(n.retenues)+" dans la durée");
  if(n.reussies)phrase.push(n.reussies+" réussie"+s(n.reussies)+" sans aide");
+ if(n.prouvees)phrase.push(n.prouvees+" prouvée"+s(n.prouvees)+" dans une épreuve");
  if(n.reutilisees)phrase.push(n.reutilisees+" réutilisée"+s(n.reutilisees)+" dans un projet");
  bloc.append(el("p","comp-resume",phrase.length?"Sur "+n.total+" notions : "+phrase.join(", ")+".":"Tu as commencé. Entraîne-toi pour savoir ce que tu réussis sans aide."));
  bloc.append(legende(Object.values(niveauxNotion).map(v=>[v.case,v.signe,v.nom])));
  for(const g of n.groupes){
-  const reussies=g.items.filter(i=>i.niveau==="reussie"||i.niveau==="retenue").length;
+  const reussies=g.items.filter(i=>["reussie","retenue","maitrisee"].includes(i.niveau)).length;
   bloc.append(chapitre(g.titre,reussies+" notion"+s(reussies)+" réussie"+s(reussies)+" sur "+g.items.length,
    g.items.map(i=>pastille(niveauxNotion[i.niveau].case,niveauxNotion[i.niveau].signe)),
-   g.items.map(i=>({titre:i.titre,href:i.href,detail:[niveauxNotion[i.niveau].nom,i.due?"à revoir":"",i.projet?"réutilisée dans « "+i.projet+" »":""].filter(Boolean).join(" · ")}))));
+   g.items.map(i=>({titre:i.titre,href:i.href,detail:[niveauxNotion[i.niveau].nom,i.due?"à revoir":"",i.epreuve?"prouvée dans une épreuve":"",i.projet?"réutilisée dans « "+i.projet+" »":""].filter(Boolean).join(" · ")}))));
  }
  root.append(bloc);
 }

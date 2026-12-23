@@ -12,15 +12,15 @@ const tous=(d,s)=>[...d.querySelectorAll(s)],contient=(d,s,t)=>tous(d,s).filter(
 const style=(w,e,p)=>e?w.getComputedStyle(e)[p]:"",px=(w,e,p)=>parseFloat(style(w,e,p));
 
 /* ---------- Critères ---------- */
-const fermees={texte:"Chaque balise ouverte est refermée",ok:(d,w,source)=>balisesFermees(source),aide:"Une balise de fin contient une barre : </p>. Elle porte le même nom que la balise ouverte."};
-const reglee={texte:"La règle s’ouvre et se ferme",ok:(d,w,source)=>accoladesFermees(source),aide:"Après le sélecteur, ouvre une accolade {. Ferme-la avec } à la fin de la règle."};
+export const fermees={texte:"Chaque balise ouverte est refermée",ok:(d,w,source)=>balisesFermees(source),aide:"Une balise de fin contient une barre : </p>. Elle porte le même nom que la balise ouverte."};
+export const reglee={texte:"La règle s’ouvre et se ferme",ok:(d,w,source)=>accoladesFermees(source),aide:"Après le sélecteur, ouvre une accolade {. Ferme-la avec } à la fin de la règle."};
 const noms={h1:"titre h1",p:"paragraphe p",button:"bouton"};
-const element=(b,t)=>({texte:`Un ${noms[b]} : ${t}`,ok:d=>contient(d,b,t).length===1,aide:`Le texte « ${t} » doit être entre <${b}> et </${b}>.`});
-const listeDe=l=>({texte:"Une liste ul : "+l.join(", "),ok:d=>tous(d,"ul").length===1&&[...tous(d,"ul")[0].children].map(e=>e.localName+simple(e.textContent)).join("|")===l.map(x=>"li"+simple(x)).join("|"),aide:"La liste s’ouvre avec <ul> et se ferme avec </ul>. Entre les deux, chaque élément a ses propres <li> et </li>."});
-const suit=(a,b,texte)=>({texte,ok:d=>{const x=d.querySelector(a),y=d.querySelector(b);return Boolean(x&&y&&!x.contains(y)&&!y.contains(x)&&x.compareDocumentPosition(y)&4);},aide:"L’ordre du code est l’ordre de la page. Ferme le premier élément avant d’ouvrir le suivant."});
+export const element=(b,t)=>({texte:`Un ${noms[b]} : ${t}`,ok:d=>contient(d,b,t).length===1,aide:`Le texte « ${t} » doit être entre <${b}> et </${b}>.`});
+export const listeDe=l=>({texte:"Une liste ul : "+l.join(", "),ok:d=>tous(d,"ul").length===1&&[...tous(d,"ul")[0].children].map(e=>e.localName+simple(e.textContent)).join("|")===l.map(x=>"li"+simple(x)).join("|"),aide:"La liste s’ouvre avec <ul> et se ferme avec </ul>. Entre les deux, chaque élément a ses propres <li> et </li>."});
+export const suit=(a,b,texte)=>({texte,ok:d=>{const x=d.querySelector(a),y=d.querySelector(b);return Boolean(x&&y&&!x.contains(y)&&!y.contains(x)&&x.compareDocumentPosition(y)&4);},aide:"L’ordre du code est l’ordre de la page. Ferme le premier élément avant d’ouvrir le suivant."});
 const classeSur=(cl,t)=>({texte:`La classe ${cl} sur « ${t} »`,ok:d=>{const l=tous(d,"."+cl);return l.length===1&&simple(l[0].textContent)===simple(t);},aide:`La classe s’écrit dans la balise d’ouverture : class="${cl}". La balise de fin ne change pas.`});
-const vaut=(sel,p,v,texte,aide)=>({texte,ok:(d,w)=>tous(d,sel).length>0&&tous(d,sel).every(e=>style(w,e,p)===v),aide});
-const intact=(sel,qui,p,v)=>({texte:qui+" ne change pas",ok:(d,w)=>tous(d,sel).length>0&&tous(d,sel).every(e=>style(w,e,p)===v),aide:"La règle touche trop d’éléments. Choisis un sélecteur plus précis : avec un point, on vise une classe."});
+export const vaut=(sel,p,v,texte,aide)=>({texte,ok:(d,w)=>tous(d,sel).length>0&&tous(d,sel).every(e=>style(w,e,p)===v),aide});
+export const intact=(sel,qui,p,v)=>({texte:qui+" ne change pas",ok:(d,w)=>tous(d,sel).length>0&&tous(d,sel).every(e=>style(w,e,p)===v),aide:"La règle touche trop d’éléments. Choisis un sélecteur plus précis : avec un point, on vise une classe."});
 
 /* ---------- Matière ---------- */
 const sujets=[["Menu du jour","Soupe, plat et dessert.","Réserver"],["Mon groupe","Un concert chaque samedi.","Écouter"],["Club de judo","Cours le mardi et le jeudi.","S’inscrire"],["Ma ville","Un port et deux marchés.","Voir la carte"],["Chez Mimi","Ouvert tous les jours.","Commander"]];

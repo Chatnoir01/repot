@@ -3,6 +3,8 @@ import {creerSeance,lireEntrainement,ecrireEntrainement,competences,ecriture,mar
 import {projets,nouveauProjet,lireProjets,ecrireProjets,projetApres,pageComplete,codeJeu} from "./projets.mjs";
 import {explicationsPour,lireGouts,noterGout} from "./explications.mjs";
 import {ouvrirAutrement} from "./autrement.mjs";
+import {epreuves,epreuveApres,lireEpreuves,ecrireEpreuves} from "./epreuves.mjs";
+import {montrerEpreuve,epreuveFinie} from "./epreuve-ecran.mjs";
 import {notionsProjet} from "../play/notions.mjs";
 import {jeuDocument} from "./jeu-etoiles.mjs";
 import {executer,expliquerErreur} from "./moteurs.mjs";
@@ -19,15 +21,17 @@ const enSeance=parametres.has("s"),cible=parametres.get("s"),terminees=Object.ke
 const seance=enSeance?creerSeance({etat:entrainement,lecon:Object.hasOwn(lecons,cible)?cible:null,finies:terminees,graine:Number(parametres.get("g"))||Date.now()}):null;
 // Un mini-projet aussi : mêmes scènes, mais le code de l’élève est gardé et réutilisé d’une étape à l’autre.
 const etatsProjets=lireProjets(stockage),projet=Object.hasOwn(projets,parametres.get("p"))?projets[parametres.get("p")]:null;
-const id=projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas",lecon=projet||(seance?{titre:"Entraînement",scenes:[]}:lecons[id]);
-let etat=seance?{file:seance.file,position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
-const langues=languesDe(lecon);let langage=[projet&&etat.position>0?etat.langue:null,parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
+// Une épreuve aussi, mais sans aide : ses résultats sont gardés à part.
+const etatsEpreuves=lireEpreuves(stockage),epreuve=!projet&&!seance&&Object.hasOwn(epreuves,parametres.get("e"))?parametres.get("e"):null;
+const id=epreuve||(projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas"),lecon=epreuve?{...epreuves[epreuve],scenes:[]}:projet||(seance?{titre:"Entraînement",scenes:[]}:lecons[id]);
+let etat=epreuve||seance?{file:seance?.file||[],position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
+const langues=languesDe(lecon);let langage=[epreuve?etatsEpreuves[epreuve]?.cours?.langue:projet&&etat.position>0?etat.langue:null,parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
 document.title=lecon.titre+" · Campus";
 
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const bouton=(texte,cls,action)=>{const b=el("button",cls,texte);b.type="button";b.addEventListener("click",action);return b;};
 const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
-function sauver(){if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
+function sauver(){if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
 const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
@@ -68,7 +72,8 @@ function boutonAutrement(){
 }
 function taire(){retour.hidden=true;retour.replaceChildren();}
 function suite(){avancer(etat);sauver();rendre(true);}
-passer.addEventListener("click",()=>{const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
+let abandonner=()=>{};
+passer.addEventListener("click",()=>{if(epreuve){abandonner();return;}const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
 let dernierCode="";
 function consigner(s,reussi){if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
 function deroule(pas){const l=el("ol","deroule");for(const p of pas)l.append(el("li","",p));return l;}
@@ -419,6 +424,10 @@ async function tourner(sources,ecran,relance){
 
 function rendre(focus=false){
  arret?.abort();arret=null;fenetre?.close();taire();scene.replaceChildren();scene.scrollTop=0;
+ if(epreuve){
+  const c=etatsEpreuves[epreuve]?.cours;choixLangage.parentElement.hidden=langues.length<2||Boolean(c)&&!epreuveFinie(etatsEpreuves,epreuve);document.body.dataset.type="epreuve";passer.hidden=true;
+  montrerEpreuve(epreuve,{el,bouton,lien,scene,valider,quai,dire,taire,tourner,colorer,editeur,grille,pagePreview,langage,sauver,etats:etatsEpreuves,avancement:$("avancement"),relancer:rendre,surPasser:f=>{abandonner=f;}},focus);return;
+ }
  $("avancement").max=etat.file.length;$("avancement").value=etat.position;
  const s=courante();const ailleurs=Boolean(seance&&s?.langues&&!s.langues.includes(choixLangage.value));if(seance)langage=s?.langue||(ailleurs?s.langues[0]:choixLangage.value);document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2||Boolean(s.langue)||ailleurs;
  if(projet)choixLangage.parentElement.hidden=!s||langues.length<2||etat.position>0;
@@ -436,6 +445,7 @@ function fin(){
  if(b.aRevoir.length){const d=el("details");d.append(el("summary","","À consolider ("+b.aRevoir.length+")"));const u=el("ul");for(const t of b.aRevoir)u.append(el("li","",t));d.append(u);corps.append(d);}
  if(lecon.suite)corps.append(lien("Passer à la leçon suivante","?l="+lecon.suite));
  if(projetApres(id))corps.append(lien("Faire le projet : "+projets[projetApres(id)].titre,"?p="+projetApres(id)));
+ if(epreuveApres(id))corps.append(lien("Passer l’épreuve sans aide","?e="+epreuveApres(id)));
  corps.append(bouton("Refaire la leçon","discret",()=>{etat=nouvelEtat(id);sauver();rendre(true);}));
  scene.append(tete,corps);passer.hidden=true;
  quai("S’entraîner sur cette leçon",()=>{location.href="?s="+id;});titre.focus({preventScroll:true});
@@ -446,6 +456,7 @@ function finProjet(){
  etat.termine=true;sauver();const notees=lecon.scenes.filter(s=>s.exemple),seul=notees.filter(s=>etat.premiers[s.id]!==undefined&&!etat.aides.includes(s.id)&&!etat.passes.includes(s.id)),tete=el("div","tete"),titre=el("h1","","Projet terminé !"),corps=el("div","corps bilan"),nox=el("img","nox-fin"),liste=el("ul","acquis");titre.tabIndex=-1;
  tete.append(titre,el("p","consigne","Tu as construit « "+lecon.titre+" »."+(seul.length?" "+seul.length+" étape"+(seul.length>1?"s":"")+" sur "+notees.length+" sans aucun indice.":"")));nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
  for(const t of lecon.scenes[0].etapes)liste.append(el("li","",t));corps.append(nox,el("h2","","Ce que tu as fait"),liste);
+ if(epreuveApres(lecon.apres))corps.append(lien("Passer l’épreuve sans aide","?e="+epreuveApres(lecon.apres)));
  corps.append(bouton("Revoir et modifier mon projet","discret",()=>{etat.position=etat.file.length-1;sauver();rendre(true);}));
  const suivante=Object.keys(lecons).find(x=>!donnees.lecons[x]?.termine);scene.append(tete,corps);passer.hidden=true;
  quai(suivante?"Leçon suivante : "+lecons[suivante].titre:"Voir mon chemin",()=>{location.href=suivante?"?l="+suivante:"../index.html#campus-home";});titre.focus({preventScroll:true});
@@ -468,6 +479,7 @@ function finSeance(){
 }
 for(const v of langues){const o=el("option","",nomsLangages[v]);o.value=v;choixLangage.append(o);}
 if(projet)document.querySelector(".fermer").setAttribute("aria-label","Quitter le projet, ton code est gardé");
+if(epreuve){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’épreuve, ton code est gardé");$("avancement").setAttribute("aria-label","Avancement de l’épreuve");}
 if(seance){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’entraînement, tes réponses sont gardées");$("avancement").setAttribute("aria-label","Avancement de l’entraînement");}
 choixLangage.value=langage;choixLangage.addEventListener("change",()=>{langage=choixLangage.value;sauver();rendre();});
 document.addEventListener("keydown",e=>{if(e.target.matches("textarea")){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!valider.disabled){e.preventDefault();actionPrincipale();}return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select"))return;

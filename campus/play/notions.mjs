@@ -3,9 +3,12 @@
 import {lecons} from "../lecon/lecons.mjs";
 import {competences,competencesDe} from "../lecon/entrainement.mjs";
 import {projets} from "../lecon/projets.mjs";
+import {demontrees,epreuves} from "../lecon/epreuves.mjs";
 
+// Maîtrisée : retenue dans la durée, et réussie sans aide sur un problème nouveau. Une seule des deux preuves ne suffit pas.
 // signe et case : l'apparence. La force 3 demande d'avoir retrouvé la notion après 1 jour, puis 3 jours.
 export const niveauxNotion=Object.freeze({
+ maitrisee:{nom:"Maîtrisée",signe:"★",case:"valide"},
  retenue:{nom:"Retenue dans la durée",signe:"✓",case:"valide"},
  reussie:{nom:"Réussie sans aide",signe:"✓",case:"encours"},
  encours:{nom:"En cours",signe:"•",case:"encours"},
@@ -40,19 +43,19 @@ export function niveauNotion(c,lecon){
  return c||lecon?.position>0||lecon?.termine?"encours":"neuve";
 }
 
-export function modeleNotions(donnees={lecons:{}},entrainement={comp:{}},etatsProjets={},maintenant=Date.now()){
- const reutilisees=appliquees(etatsProjets),aReprendre=[];
+export function modeleNotions(donnees={lecons:{}},entrainement={comp:{}},etatsProjets={},maintenant=Date.now(),etatsEpreuves={}){
+ const reutilisees=appliquees(etatsProjets),prouvees=demontrees(etatsEpreuves),aReprendre=[];
  const groupes=Object.entries(lecons).map(([id,l])=>{
   const etat=donnees.lecons[id],items=competencesDe(id).map(n=>{
-   const c=entrainement.comp[n],niveau=niveauNotion(c,etat),due=Boolean(c)&&niveau!=="fragile"&&c.du<=maintenant;
-   const item={id:n,titre:competences[n].nom,niveau,due,projet:reutilisees.get(n)||null,href:"lecon/index.html?s="+id};
+   const c=entrainement.comp[n],preuve=prouvees.get(n),base=niveauNotion(c,etat),niveau=base==="retenue"&&preuve?"maitrisee":base,due=Boolean(c)&&niveau!=="fragile"&&c.du<=maintenant;
+   const item={id:n,titre:competences[n].nom,niveau,due,projet:reutilisees.get(n)||null,epreuve:preuve?epreuves[preuve.epreuve].titre:null,href:"lecon/index.html?s="+id};
    if(niveau==="fragile"||due)aReprendre.push({...item,langage:l.titre});
    return item;
   });
-  return {id,titre:l.titre,items,entamee:items.some(i=>i.niveau!=="neuve"||i.projet)};
+  return {id,titre:l.titre,items,entamee:items.some(i=>i.niveau!=="neuve"||i.projet||i.epreuve)};
  });
  const items=groupes.flatMap(g=>g.items),compte=n=>items.filter(i=>i.niveau===n).length;
  // Les erreurs passent avant les simples échéances.
  aReprendre.sort((a,b)=>Number(b.niveau==="fragile")-Number(a.niveau==="fragile"));
- return {groupes,aReprendre,vide:!groupes.some(g=>g.entamee),total:items.length,retenues:compte("retenue"),reussies:compte("reussie"),reutilisees:items.filter(i=>i.projet).length};
+ return {groupes,aReprendre,vide:!groupes.some(g=>g.entamee),total:items.length,maitrisees:compte("maitrisee"),retenues:compte("retenue"),reussies:compte("reussie"),reutilisees:items.filter(i=>i.projet).length,prouvees:items.filter(i=>i.epreuve).length};
 }

@@ -140,6 +140,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .etape-copie strong{display:block;font-size:1.02rem;line-height:1.3;font-weight:750}
  .etape-copie small{color:var(--n-doux);font-size:.88rem}
  .etape-lecon:hover .etape-copie strong{text-decoration:underline;text-underline-offset:4px}
+ .etape.epreuve{background:var(--n-surface);border:2px solid var(--n-encre)}.etape.epreuve .etape-rond{background:var(--n-encre);color:#fff}.etape.epreuve[data-projet=finie] .etape-rond{background:var(--n-action)}
  .etape.projet{background:var(--n-encre)}
  .etape.projet .etape-copie strong{color:#fff}.etape.projet .etape-copie small{color:#cfdcd5}
  .etape.projet .etape-rond{background:var(--n-change);color:var(--n-encre)}.etape.projet[data-projet=finie] .etape-rond{background:var(--n-nox)}

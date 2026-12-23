@@ -20,6 +20,7 @@ on:
       - 'scripts/projets-smoke.mjs'
       - 'scripts/progression-smoke.mjs'
       - 'scripts/explications-smoke.mjs'
+      - 'scripts/epreuves-smoke.mjs'
       - 'tests/projets.test.mjs'
       - 'tests/entrainement.test.mjs'
       - 'scripts/design-smoke.mjs'
@@ -104,6 +105,7 @@ jobs:
       - run: node scripts/projets-smoke.mjs
       - run: node scripts/progression-smoke.mjs
       - run: node scripts/explications-smoke.mjs
+      - run: node scripts/epreuves-smoke.mjs
       - run: node scripts/c-challenge-smoke.mjs
       - run: node scripts/package-public-site.mjs
       - name: Verify C runtime in the packaged site
