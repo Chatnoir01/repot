@@ -16,7 +16,7 @@ test("every scene, notion and project step has several truly different represent
 });
 test("the two compared cases run the lesson program and really differ",()=>{
  for(const [id,l] of Object.entries(lecons))for(const s of l.scenes.filter(s=>s.type==="expliquer")){
-  const c=casCompares[s.id];assert.ok(c,s.id);if(!c.cas)continue;const trace=l.scenes.find(s=>s.type==="trace");
+  const c=casCompares[s.id];assert.ok(c,s.id);if(!c.cas)continue;const trace=l.scenes.find(s=>s.type==="trace"&&(!c.trace||s.id===c.trace));
   for(const v of c.cas)for(const n of v)assert.ok(n>=trace.min&&n<=trace.max,id+" "+n);
   for(const langue of languesDe(l)){const [a,b]=comparer(trace,c.cas,langue);assert.ok(a.sortie&&b.sortie);assert.notEqual(a.sortie,b.sortie,id);for(const r of [a,b])for(const k of r.sautees)assert.ok(r.code.some(l=>l.cle===k),id+" "+k);}
  }

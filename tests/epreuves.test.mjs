@@ -41,7 +41,7 @@ test("maîtrisée demande la durée et l’épreuve ; un échec plus récent ret
  commencer(e,"bases","js");rendreProbleme(e,"bases","repeter",false,T+jour);assert.equal(notion(T).niveau,"retenue");assert.equal(demontrees(e).has("ecrire-tantque"),false);
 });
 test("le chemin place chaque épreuve et montre son résultat",()=>{
- const e={};let m=modeleChemin({lecons:{}},undefined,Date.now(),{},e);assert.equal(m.epreuves.length,4);assert.match(m.epreuves[0].detail,/Sans aide/);
+ const e={};let m=modeleChemin({lecons:{}},undefined,Date.now(),{},e);assert.equal(m.epreuves.length,5);assert.match(m.epreuves[0].detail,/Sans aide/);
  commencer(e,"web","web");assert.equal(bilanEpreuve(e,"web").enCours,true);for(const p of epreuves.web.problemes)rendreProbleme(e,"web",p,true);
  m=modeleChemin({lecons:{}},undefined,Date.now(),{},e);const w=m.epreuves.find(x=>x.id==="web");assert.equal(w.etat,"finie");assert.match(w.detail,/2 problèmes sur 2 réussis/);
 });

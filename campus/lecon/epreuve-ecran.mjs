@@ -77,6 +77,7 @@ export function montrerEpreuve(id,o,focus){
   }
   // Tant que l'exemple échoue, rien n'est compté : l'élève en connaît déjà le résultat.
   async function rendreCode(){
+   if(s.exige&&!s.exige.ok(champ.value)){dire("info","Il manque quelque chose.",s.exige.aide+" Rien n’est compté.");return;}
    const r=await lancer(s.cas.length,rendreCode);if(!r)return;
    if(!juste(r[0],0)){ecran.replaceChildren(ligne(r[0],0));pret();dire("info","L’exemple n’est pas encore bon.",manque(r[0])+" Rien n’est compté.");amener(ecran);return;}
    const bons=r.filter(juste).length;

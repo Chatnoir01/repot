@@ -45,9 +45,22 @@ function blocCode(lignes,surLigne){
  }
  return liste;
 }
-function rangee(valeurs,nom){
+// Sur téléphone, la ligne en cours reste visible entre la mémoire et la note, qui collent aux bords.
+function montrerLigne(vue){
+ const li=vue.querySelector("[data-actif]");if(!li||!scene.contains(vue)||innerWidth>759)return;
+ if(!vue.matches(".suivi"))return;const pile=vue.querySelector(".memoire")?vue.querySelector(".memoire").getBoundingClientRect():null,bas=vue.nextElementSibling.getBoundingClientRect(),z=scene.getBoundingClientRect(),l=li.getBoundingClientRect();
+ const haut=pile?Math.max(z.top,pile.bottom):z.top,fin=Math.min(z.bottom,bas.top);
+ if(l.bottom>fin-4)scene.scrollTop+=l.bottom-fin+12;else if(l.top<haut+4)scene.scrollTop-=haut-l.top+12;
+}
+// La pile d’appels : le cadre du haut travaille, les autres attendent.
+function montrerPile(pile,change=[]){
+ const l=el("ol","cadres");l.setAttribute("aria-label","Pile d’appels, du plus récent au plus ancien");
+ for(let k=pile.length-1;k>=0;k--){const li=el("li"),haut=k===pile.length-1;if(haut)li.dataset.haut="true";li.append(el("strong","",pile[k].nom));for(const [n,v] of Object.entries(pile[k].vars)){const x=el("span","",n+" = "+v);if(haut&&change.includes(n))x.dataset.change="true";li.append(x);}if(!haut)li.append(el("small","","attend"));l.append(li);}
+ return l;
+}
+function rangee(valeurs,nom,fleches={}){
  const r=el("ol","rangee");r.setAttribute("aria-label","Tableau "+nom);
- for(const [i,v] of valeurs.entries()){const li=el("li","case");li.append(el("strong","",String(v)),el("small","",String(i)));r.append(li);}
+ for(const [i,v] of valeurs.entries()){const li=el("li","case");li.append(el("strong","",String(v)),el("small","",String(i)));for(const [f,cible] of Object.entries(fleches))if(cible===i){const x=el("span","vise","▲ "+f);x.setAttribute("aria-label",f+" vise cette case");li.append(x);}r.append(li);}
  return r;
 }
 
@@ -93,7 +106,7 @@ const courante=()=>seance?seance.question(etat.position):habiller(lecon.scenes.f
 const types={
  choix(s,corps){
   let choisi=-1;if(s.code)corps.append(blocCode(s.code(langage)));
-  const g=el("div","choix");if(s.choix.some(t=>/[<>]/.test(t)))g.classList.add("en-code");g.setAttribute("role","group");g.setAttribute("aria-label","Réponses");
+  const g=el("div","choix");if(s.choix.some(t=>/[<>;]/.test(t)))g.classList.add("en-code");g.setAttribute("role","group");g.setAttribute("aria-label","Réponses");
   for(const [i,t] of s.choix.entries()){const b=bouton(t,"reponse",()=>{choisi=i;for(const x of g.children)x.setAttribute("aria-pressed",String(x===b));valider.disabled=false;});b.setAttribute("aria-pressed","false");g.append(b);}
   corps.append(g);
   quai("Vérifier",()=>{for(const [i,b] of [...g.children].entries()){b.disabled=true;if(i===s.bonne)b.dataset.verdict="juste";else if(i===choisi)b.dataset.verdict="faux";}if(s.pourquoi){corriger(s,s.choix[choisi]);return;}juger(s,choisi===s.bonne,selon(choisi===s.bonne?s.juste:s.faux));},{actif:false,passe:true});
@@ -243,6 +256,25 @@ const types={
    const reste=3-essais.size;consigne.textContent=n+" entre, "+r+" sort."+(reste>0?" Essaie encore "+reste+" nombre"+(reste>1?"s":"")+".":" Vois-tu la règle ?");if(essais.size===3){dire("info","Toujours la même règle.",s.fin);quai("Continuer",suite);}}));
   corps.append(g,schema,consigne,liste);quai("Continuer",suite,{actif:false,passe:true});
  },
+ // L’élève joue l’ordinateur : à chaque ligne, il décide d’entrer, de suivre ou de revenir.
+ empiler(s,corps){
+  const etapes=s.etapes(langage),sorties=[],vue=el("div","trace-vue suivi"),gauche=el("div"),droite=el("div","memoire"),note=el("p","trace-note","À toi de décider."),g=el("div","choix actions trois"),pied=el("div","pied-pile");droite.style.setProperty("--cadres",Math.max(...etapes.map(e=>e.pile.length)));let n=0,fini=false;note.setAttribute("role","status");
+  const dessiner=()=>{const liste=blocCode(s.code(langage));if(!fini)for(const li of liste.children)if(li.dataset.cle===etapes[n].cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
+   const e=el("p","ecran",sorties.join("\n"));e.hidden=!sorties.length;e.setAttribute("aria-label","Affiché : "+sorties.join(", "));gauche.replaceChildren(liste);droite.replaceChildren(fini?el("p","pile-vide","Pile vide"):montrerPile(etapes[n].pile),e);};
+  for(const [geste,nom] of s.gestes)g.append(bouton(nom,"reponse",()=>{const e=etapes[n];if(geste!==e.geste){note.textContent=e.aide;return;}
+   if(e.sortie)sorties.push(e.sortie);note.textContent=e.fait;if(n===etapes.length-1){fini=true;for(const b of g.children)b.disabled=true;dire("info","Tu as déroulé tout le programme.",s.fin);quai("Continuer",suite);valider.focus({preventScroll:true});}else n++;dessiner();montrerLigne(vue);}));
+  vue.append(gauche,droite);pied.append(note,g);corps.append(vue,pied);dessiner();quai("Continuer",suite,{actif:false,passe:true});
+ },
+ // Deux noms pour les mêmes cases, et une copie à côté.
+ partage(s,corps){
+  let t=[...s.depart],copie=[...s.depart];const vue=el("div","partage"),note=el("p","trace-note","Aucune ligne lancée pour l’instant.");note.setAttribute("role","status");const g=el("div","choix actions courtes");
+  const dessiner=touche=>{vue.replaceChildren();for(const [nom,v,fleches] of [["t",t,{p:0}],["copie",copie,{}]]){const r=rangee(v,nom,fleches);if(touche&&touche.sur===nom)r.children[touche.case].dataset.lue="true";const b=el("div");b.append(el("small","",nom),r);vue.append(b);}};
+  const recommencer=bouton("Recommencer","discret",()=>{t=[...s.depart];copie=[...s.depart];note.textContent="Retour au départ.";dessiner();});
+  for(const a of s.actions){const b=bouton("","reponse",()=>{(a.sur==="t"?t:copie)[a.case]=a.valeur;dessiner(a);
+   note.textContent=a.sur==="copie"?"copie a changé. t n’a pas bougé : ce ne sont pas les mêmes cases.":a.code.startsWith("p")?"On a écrit par p, et c’est t qui a changé.":"t a changé. p vise les mêmes cases, il verrait le même changement.";
+   if(t.every((v,k)=>v===s.but[k])){for(const x of g.children)x.disabled=true;recommencer.disabled=true;dire("info","But atteint.",s.fin);quai("Continuer",suite);valider.focus({preventScroll:true});}});b.append(el("code","",a.code));g.append(b);}
+  corps.append(vue,note,g,recommencer);dessiner();quai("Continuer",suite,{actif:false,passe:true});
+ },
  trace(s,corps){monterTrace(s,corps,(fini,avancer)=>fini?quai("Continuer",suite):quai("Avancer d’une ligne",avancer,{passe:true}));},
  ordre(s,corps){
   const lignes=s.code(langage).filter(l=>s.cles.includes(l.cle)),bon=s.cles.map(k=>lignes.find(l=>l.cle===k)),retrait=l=>l.texte.search(/\S/),marge=Math.min(...bon.map(retrait));
@@ -371,7 +403,8 @@ function atelierPage(s,corps,note){
 }
 function schemaMachine(entree,nom,sortie){const m=el("div","machine");m.setAttribute("role","img");m.setAttribute("aria-label",entree+" entre dans "+nom+", "+sortie+" sort");m.append(el("span","valeur",String(entree)),el("span","fleche","→"),el("span","corps-machine",nom),el("span","fleche","→"),el("span","valeur",String(sortie)));return m;}
 function visuel(s){
- if(s.visuel.tableau)return rangee(s.visuel.tableau,s.visuel.nom||"dons");
+ if(s.visuel.tableau)return rangee(s.visuel.tableau,s.visuel.nom||"dons",s.visuel.fleches);
+ if(s.visuel.pile)return montrerPile(s.visuel.pile);
  if(s.visuel.fiche)return fiche(s.visuel.fiche);
  if(s.visuel.table)return grille(s.visuel.table);
  if(s.visuel.code)return blocCode([{cle:"",texte:selon(s.visuel.code)}]);
@@ -388,18 +421,18 @@ function monterTrace(s,corps,surPas,{avance=null,alleger=c=>c}={}){
   const moins=bouton("−","rond",()=>regler(-1)),plus=bouton("+","rond",()=>regler(1));moins.setAttribute("aria-label","Diminuer "+t);plus.setAttribute("aria-label","Augmenter "+t);
   g.append(el("small","",t),moins,sortie,plus);reglages.append(g);
  }
- const code=s.code(langage);
+ const code=s.code(langage);if(!s.grille)vue.classList.add("suivi");if(cadres[0].pile){droite.style.setProperty("--cadres",Math.max(...cadres.map(c=>c.pile.length)));}
  function dessiner(){
   const c=cadres[pas],liste=blocCode(alleger(code(valeurs)));for(const li of liste.children)if(li.dataset.cle===c.cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
   gauche.replaceChildren(liste);droite.replaceChildren();
-  if(s.tableau){const r=rangee(c.rangee||valeurs,s.tableau);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
+  if(s.tableau){const r=rangee(c.rangee||valeurs,s.tableau,c.fleches);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
   if(s.grille)droite.append(grille(s.grille,c.table));
-  const b=el("div","boites");b.hidden=Boolean(s.grille);for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
+  const b=el("div","boites");b.hidden=Boolean(s.grille||c.pile);if(c.pile)droite.append(montrerPile(c.pile,c.change));for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
   if(c.sortie!==undefined){const e=el("p","ecran",c.sortie);e.setAttribute("aria-label","Affiché : "+c.sortie);droite.append(e);}
   note.textContent=c.note;arriere.disabled=pas===0;compte.textContent=(pas+1)+" / "+cadres.length;
-  surPas(pas===cadres.length-1,()=>{pas++;dessiner();});
+  surPas(pas===cadres.length-1,()=>{pas++;dessiner();montrerLigne(vue);});
  }
- const arriere=bouton("Revenir d’une ligne","discret",()=>{pas--;dessiner();}),compte=el("small","compte");
+ const arriere=bouton("Revenir d’une ligne","discret",()=>{pas--;dessiner();montrerLigne(vue);}),compte=el("small","compte");
  const pied=el("div","trace-pied");pied.append(arriere,compte);if(avance){arriere.textContent="Revenir";arriere.setAttribute("aria-label","Revenir d’une ligne");pied.append(avance);}
  vue.append(gauche,droite);corps.append(reglages,vue,note,pied);dessiner();
 }
@@ -433,7 +466,7 @@ function rendre(focus=false){
  if(projet)choixLangage.parentElement.hidden=!s||langues.length<2||etat.position>0;
  if(!s){if(projet)finProjet();else if(seance)finSeance();else fin();return;}
  const revient=s.variante||etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
- const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));if(ailleurs)tete.append(el("p","rappel","En "+nomsLangages[langage]));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));
+ const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));if(ailleurs)tete.append(el("p","rappel","En "+nomsLangages[langage]));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));if(s.avis)tete.append(el("p","avis",s.avis));
  const corps=el("div","corps");scene.append(tete,corps);if(s.table)corps.append(grille(s.table));if(s.apercu){const p=pagePreview();corps.append(p.hote);p.montrer(s.apercu);}types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
 }
 function fin(){

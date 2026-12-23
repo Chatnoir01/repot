@@ -92,7 +92,7 @@ export function traceLampe([p,s],lang="js"){
 }
 const vente=x=>({js:`lampe.stock = lampe.stock ${x};`,python:`lampe["stock"] = lampe["stock"] ${x}`});
 export const objetsLecon={
- titre:"Regrouper avec des objets",resume:"Réunir tout ce qui décrit une même chose, et t’en servir dans un programme.",duree:11,suite:"sql",langues:["js","python"],
+ titre:"Regrouper avec des objets",resume:"Réunir tout ce qui décrit une même chose, et t’en servir dans un programme.",duree:11,suite:"pointeurs",langues:["js","python"],
  acquis:["Lire et changer un champ","Savoir que deux objets sont indépendants","Repérer un champ mal nommé","Écrire une règle sur un objet","Parcourir une liste d’objets"],
  scenes:[
   {id:"atelier-lampe",type:"atelier",titre:"Mets la fiche à jour",texte:"Deux lampes sont vendues et le prix passe à 10. Touche les actions pour arriver au but.",depart:{prix:12,stock:4},but:{prix:10,stock:2},nom:"lampe",

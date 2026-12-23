@@ -15,6 +15,16 @@ export function lireGroupePython(texte,nombre){
 }
 // Un programme qui dépasse le temps est l’erreur de l’élève, pas une panne du moteur.
 export const sansFin=r=>!r.ok&&/^Temps/.test(String(r.error));
+// Le compilateur C embarqué ignore la taille d'un int dans p + 1 : le résultat serait faux. On refuse au lieu de l'afficher.
+export function pointeurDecale(source){
+ const net=String(source).replace(/\/\*[\s\S]*?\*\//g," ").replace(/\/\/.*/g," ").replace(/"(?:[^"\\\n]|\\.)*"/g,'""').replace(/'(?:[^'\\\n]|\\.)*'/g,"0");
+ // Fonction par fonction : le même nom peut être un simple entier ailleurs.
+ for(const bloc of net.split(/\n\}/)){
+  const noms=new Set([...bloc.matchAll(/\bint\s*\*\s*(\w+)/g),...bloc.matchAll(/\bint\s+(\w+)\s*\[/g)].map(m=>m[1]));
+  for(const n of noms)if(new RegExp("(?:\\+\\+|--)\\s*"+n+"\\b(?!\\s*\\[)|\\b"+n+"\\s*(?:\\+\\+|--)|(?<!\\*\\s*)\\b"+n+"\\s*[+-]|[+]\\s*"+n+"\\b(?!\\s*[\\[(])").test(bloc))return n;
+ }
+ return null;
+}
 const tousArretes=(sources,erreur)=>({ok:true,resultats:sources.map(()=>({ok:false,sortie:"",erreur}))});
 export async function executer(cadre,langage,sources,{signal,surPhase=()=>{}}={}){
  if(langage==="js"){
@@ -27,6 +37,8 @@ export async function executer(cadre,langage,sources,{signal,surPhase=()=>{}}={}
   return {ok:true,resultats};
  }
  if(langage==="c"){
+  const decales=sources.map(pointeurDecale),nom=decales.find(Boolean);
+  if(nom)return tousArretes(sources,"Campus : le petit moteur C ne sait pas avancer un pointeur ("+nom+" + 1).");
   const r=await runCWorker(sources.map((source,i)=>({name:"cas "+(i+1),source:source+"\n",stdin:""})),30000,signal);
   if(sansFin(r))return tousArretes(sources,r.error);
   return r.ok?{ok:true,resultats:r.results.map(x=>({ok:x.ok,sortie:normalized(x.stdout),erreur:x.ok?"":String(x.stderr||"Erreur du compilateur.").split("\n").slice(0,3).join("\n")}))}:{ok:false,resultats:[],erreur:r.error};
@@ -57,6 +69,8 @@ export function expliquerErreur(erreur){
  if((m=e.match(/'dict' object has no attribute '(\w+)'/)))return `En Python, un champ se lit avec des crochets et des guillemets : ["${m[1]}"].`;
  if(/'list' object has no attribute '(push|add)'/.test(e))return "En Python, on ajoute à la fin d’une liste avec append.";
  if(/'str' object does not support item assignment/.test(e))return "En Python, on ne peut pas changer une lettre dans un texte. On peut seulement la lire.";
+ if((m=e.match(/ne sait pas avancer un pointeur \((\w+) /)))return `Ton idée peut être juste, mais ce moteur donnerait un résultat faux. Utilise une case numérotée : ${m[1]}[i].`;
+ if(/cannot take address/.test(e))return "Le signe & est du vrai C, mais ce petit moteur ne sait pas encore le lancer. Utilise un tableau d’une case : son nom est déjà une adresse.";
  if(/unknown struct field/.test(e))return "Ce champ n’existe pas dans la structure. Vérifie son nom, lettre par lettre.";
  if(/no such column: (nom|quantite)$/.test(e))return "La requête ne dit pas dans quelle table chercher. Ajoute FROM stock.";
  if((m=e.match(/no such column: (\S+)/)))return `La table n’a pas de colonne « ${m[1]} ». Ses colonnes sont nom et quantite.`;

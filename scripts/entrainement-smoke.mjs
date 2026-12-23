@@ -10,7 +10,7 @@ async function verifierMoteur(langage){
  const r=await p.evaluate(async langage=>{
   const {competences,question}=await import("./entrainement.mjs"),{executer}=await import("./moteurs.mjs"),{preparer}=await import("./lecons-donnees.mjs"),cadre=document.querySelector("#moteur"),essais=[];
   for(const id of Object.keys(competences))for(const palier of [1,2,3])for(const g of langage==="sql"?[11,29]:[11,205,3071]){
-   const q=question(id,palier,g*palier),ou=id+" "+palier+" "+g;if((q.langue||"")!==(langage==="sql"?"sql":"")||q.langues&&!q.langues.includes(langage))continue;
+   const q=question(id,palier,g*palier),ou=id+" "+palier+" "+g;if(!["",langage].includes(q.langue||"")||langage==="sql"&&q.langue!=="sql"||q.langues&&!q.langues.includes(langage))continue;
    if(q.type==="construire")for(const v of q.cas)essais.push({ou,source:q.assemble(langage,v,q.solution.join(" ")),attendu:q.attendu(v)});
    else if(langage==="sql")essais.push({ou,source:preparer(q.lignes)+q.code().map(l=>l.texte).join("\n"),attendu:q.reponse||q.lignes.filter(q.vrai).map(l=>l[0]).join("\n")});
    else if(q.code&&q.reponse)essais.push({ou,source:q.code(langage).map(l=>l.texte).join("\n"),attendu:q.reponse});
@@ -82,6 +82,8 @@ try{
   {nom:"jour",cible:null,finies:tout.slice(1,5),langage:"js",largeur:1280,hauteur:800,erreurs:[0],graine:43},
   ...(moteurs.includes("sql")?[{nom:"sql",cible:"sql",finies:["sql"],langage:"js",largeur:375,hauteur:667,erreurs:[0,1,2],graine:44}]:[]),
   {nom:"objets",cible:"objets",finies:["objets"],langage:"c",largeur:320,hauteur:568,erreurs:[1],graine:46},
+  {nom:"pile",cible:"pile",finies:["pile"],langage:"js",largeur:320,hauteur:568,erreurs:[0],graine:50},
+  {nom:"pointeurs",cible:"pointeurs",finies:["pointeurs"],langage:"js",largeur:375,hauteur:667,erreurs:[1],graine:51},
   {nom:"listes",cible:"listes",finies:["texte","listes"],langage:"js",largeur:375,hauteur:667,erreurs:[0],graine:47},
   {nom:"web",cible:"web",finies:["web"],langage:"js",largeur:375,hauteur:667,erreurs:[1,2],graine:45},
   {nom:"web2",cible:"web",finies:["web"],langage:"js",largeur:320,hauteur:568,erreurs:[2],graine:48,comp:palierWeb(2)},

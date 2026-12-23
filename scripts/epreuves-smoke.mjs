@@ -45,13 +45,13 @@ async function regles(){
  assert.match(await p.locator("h1").textContent(),/Épreuve terminée/);const avant=(await etat()).variantes;await p.getByRole("button",{name:/Recommencer/}).click();const apres=(await etat()).variantes;for(const k of Object.keys(avant))assert.notEqual(avant[k],apres[k],"un autre problème");
  // Le chemin et Progression racontent le même résultat.
  await ouvrir(p,"sql","sql",0);await p.locator("textarea").fill(problemes.trouver.variantes[0].solution.sql);await p.getByRole("button",{name:/^Rendre/}).click();await verdict(p);
- await p.goto(base);const carte=p.locator('.etape.epreuve a[href$="?e=sql"]');await carte.waitFor();assert.match(await carte.textContent(),/en cours/i);assert.equal(await p.locator(".etape.epreuve").count(),4);await carte.scrollIntoViewIfNeeded();await p.screenshot({path:"design-screenshots/epreuve-chemin-320.png"});
+ await p.goto(base);const carte=p.locator('.etape.epreuve a[href$="?e=sql"]');await carte.waitFor();assert.match(await carte.textContent(),/en cours/i);assert.equal(await p.locator(".etape.epreuve").count(),5);await carte.scrollIntoViewIfNeeded();await p.screenshot({path:"design-screenshots/epreuve-chemin-320.png"});
  assert.deepEqual(p.pannes,[]);await p.context().close();console.log("ok règles");
 }
 try{
  await mkdir("design-screenshots",{recursive:true});await new Promise(r=>setTimeout(r,700));
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
- const deux=["bases","donnees"];
+ const deux=["bases","donnees","memoire"];
  // Python est le plus long à démarrer : ses trois séries tournent à côté des autres langages.
  const python=k=>langage("python",deux,[1440,900],[k]);
  await Promise.all([python(0),python(1),python(2),(async()=>{await Promise.all([langage("js",deux,[390,844]),langage("c",deux,[320,640])]);await Promise.all([regles(),langage("sql",["sql"],[390,844]),langage("web",["web"],[390,844])]);})()]);

@@ -16,6 +16,12 @@ const surFiches=(nom,resultat,champs,x)=>code({...x,symboles:[...signes,".",'"']
 const deuxTableaux=(a,b,resultat,x)=>code({...x,libelle:v=>v.map(f=>a+" "+f[0]+", "+b+" "+f[1]).join(" / "),attendu:v=>String(x.calculer(v)),assemble:(l,v,c)=>source([tableau(a,v.map(f=>f[0])),tableau(b,v.map(f=>f[1])),cree(resultat,0),entier,texte(c),affiche(resultat)],l)});
 const fonction=(nom,x)=>code({...x,symboles:[...signes,","],depart:{js:"",python:"",c:""},libelle:v=>`${nom}(${v.join(", ")})`,attendu:v=>String(x.calculer(...v)),
  assemble:(l,v,c)=>{const appel=`${nom}(${v.join(", ")})`;return l==="c"?`#include <stdio.h>\n${c}\nint main(void) {\n  printf("%d\\n", ${appel});\n  return 0;\n}`:c+"\n"+(l==="python"?`print(${appel})`:`console.log(${appel});`);}});
+// Une fonction récursive, dans les trois langages. L'appel à elle-même est vérifié avant de compter une remise.
+const recursion=(nom,arret,valeur,suite,p="n")=>({js:`function ${nom}(${p}) {\n  if (${arret.replace("==","===")}) {\n    return ${valeur};\n  }\n  return ${suite};\n}`,python:`def ${nom}(${p}):\n    if ${arret}:\n        return ${valeur}\n    return ${suite}`,c:`int ${nom}(int ${p}) {\n  if (${arret}) {\n    return ${valeur};\n  }\n  return ${suite};\n}`});
+const recursive=(nom,x)=>({...fonction(nom,x),exige:{ok:source=>(source.replace(/\/\*[\s\S]*?\*\/|\/\/.*|#.*/g,"").match(new RegExp("\\b"+nom+"\\s*\\(","g"))||[]).length>1,aide:"L’énoncé demande une fonction qui s’appelle elle-même. La tienne ne contient pas encore cet appel."}});
+const appelC=(corps,creer,appel,cases)=>`#include <stdio.h>\n${corps}\nint main(void) {\n${creer.map(l=>"  "+l+";\n").join("")}  ${appel};\n${cases.map(x=>`  printf("%d\\n", ${x});\n`).join("")}  return 0;\n}`;
+const surCases=(nom,x)=>code({...x,depart:{c:""},libelle:v=>"t : "+v.join(", "),attendu:v=>x.calculer(v).join("\n"),assemble:(l,v,c)=>appelC(c,[`int t[3] = {${v.join(", ")}}`],nom+"(t)",["t[0]","t[1]","t[2]"])});
+const deuxCases=(nom,x)=>code({...x,symboles:[...signes,","],depart:{c:""},libelle:([a,b])=>`cases ${a} et ${b}`,attendu:v=>x.calculer(...v).join("\n"),assemble:(l,[a,b],c)=>appelC(c,[`int x[1] = {${a}}`,`int y[1] = {${b}}`],nom+"(x, y)",["x[0]","y[0]"])});
 export const stockC=[["Stylo",4],["Cahier",15],["Gomme",0],["Regle",6],["Colle",1]];
 const requete=x=>code({...x,nu:true,table:stockA,cas:[stockA,stockB,stockC],libelle:v=>v===stockA?"Le stock affiché":v===stockB?"Un autre stock":"Un troisième stock",depart:{sql:""},symboles:[",","*","<",">","=","(",")",";"],attendu:v=>formaterTable({values:x.calculer(v)}),assemble:(l,v,c)=>preparer(v)+c});
 const pageWeb=(partie,x)=>({type:"problemePage",partie,depart:"",symboles:partie==="css"?[".","{","}",":",";","-"]:["<",">","/","=",'"'],...x});
@@ -78,6 +84,27 @@ const problemes={
    solution:{c:"  for (i = 0; i < 3; i++) {\n    if (stock[i] == 0) {\n      perdu = perdu + prix[i];\n    }\n  }"},pieges:{c:"  perdu = prix[0] + prix[2];"}}),
   deuxTableaux("prix","stock","chers",{titre:"Cher et disponible",texte:"prix[i] et stock[i] décrivent le même produit. Il y en a 3. Additionne dans chers le stock des produits qui coûtent plus de 10.",cas:[[[12,3],[5,1],[20,4]],[[10,9],[9,9],[1,9]],[[11,1],[20,2],[30,3]],[[1,1],[10,5],[50,7]]],calculer:v=>somme(v.filter(f=>f[0]>10).map(f=>f[1])),
    solution:{c:"  for (i = 0; i < 3; i++) {\n    if (prix[i] > 10) {\n      chers = chers + stock[i];\n    }\n  }"},pieges:{c:"  for (i = 0; i < 3; i++) {\n    if (prix[i] >= 10) {\n      chers = chers + stock[i];\n    }\n  }"}})]},
+ // La récursion est demandée : une boucle donnerait le bon nombre sans montrer la notion.
+ descendre:{notions:["ecrire-recursive"],variantes:[
+  recursive("poignees",{titre:"Les poignées de main",texte:"n personnes se saluent toutes une fois. La dernière arrivée salue les n - 1 autres, qui se sont déjà saluées entre elles. Avec 0 ou 1 personne, il n’y a aucune poignée. Écris poignees(n), qui s’appelle elle-même.",cas:[[4],[2],[1],[6],[0]],calculer:n=>n<2?0:n*(n-1)/2,
+   solution:recursion("poignees","n < 2","0","n - 1 + poignees(n - 1)"),pieges:recursion("poignees","n < 2","0","n + poignees(n - 2)")}),
+  recursive("bacteries",{titre:"Les bactéries",texte:"Au départ, il y a 1 bactérie. Chaque heure, leur nombre double. Écris bacteries(n), qui renvoie leur nombre après n heures et s’appelle elle-même.",cas:[[3],[0],[5],[1],[8]],calculer:n=>2**n,
+   solution:recursion("bacteries","n == 0","1","2 * bacteries(n - 1)"),pieges:recursion("bacteries","n == 0","2","2 + bacteries(n - 1)")})]},
+ remonter:{notions:["ecrire-recursive"],variantes:[
+  recursive("rebonds",{titre:"La balle",texte:"Une balle tombe de h mètres. À chaque rebond, elle remonte 3 mètres moins haut. Sous 3 mètres, elle ne rebondit plus. Écris rebonds(h), qui compte les rebonds et s’appelle elle-même.",cas:[[10],[3],[2],[12],[0]],calculer:h=>Math.floor(h/3),
+   solution:recursion("rebonds","h < 3","0","1 + rebonds(h - 3)","h"),pieges:recursion("rebonds","h < 4","0","1 + rebonds(h - 3)","h")}),
+  recursive("marches",{titre:"L’escalier",texte:"On monte un escalier par pas de 1 ou 2 marches. Le nombre de façons d’arriver à la marche n est la somme des façons pour n - 1 et n - 2. Pour n = 0 et n = 1, il y a 1 façon. Écris marches(n), qui s’appelle elle-même.",cas:[[4],[0],[1],[2],[7]],calculer:n=>{let a=1,b=1;for(let i=1;i<n;i++)[a,b]=[b,a+b];return b;},
+   solution:recursion("marches","n < 2","1","marches(n - 1) + marches(n - 2)"),pieges:recursion("marches","n < 3","n","marches(n - 1) + marches(n - 2)")})]},
+ modifier:{langues:["c"],notions:["ecrire-pointeur"],variantes:[
+  surCases("plafonner",{titre:"Le limiteur",texte:"Écris la fonction plafonner, qui reçoit int *t. Dans les 3 cases, elle remplace toute valeur plus grande que 50 par 50. Elle ne renvoie rien.",cas:[[12,80,3],[51,50,49],[90,90,90],[1,2,3],[0,7,99]],calculer:v=>v.map(x=>Math.min(50,x)),
+   solution:{c:"void plafonner(int *t) {\n  int i;\n  for (i = 0; i < 3; i++) {\n    if (t[i] > 50) {\n      t[i] = 50;\n    }\n  }\n}"},pieges:{c:"void plafonner(int *t) {\n  t[1] = 50;\n}"}}),
+  surCases("nettoyer",{titre:"Les mesures négatives",texte:"Écris la fonction nettoyer, qui reçoit int *t. Dans les 3 cases, elle remplace toute valeur plus petite que 0 par 0. Elle ne renvoie rien.",cas:[[4,-3,9],[-1,-2,-3],[0,5,-7],[1,2,3],[-8,0,1]],calculer:v=>v.map(x=>Math.max(0,x)),
+   solution:{c:"void nettoyer(int *t) {\n  int i;\n  for (i = 0; i < 3; i++) {\n    if (t[i] < 0) {\n      t[i] = 0;\n    }\n  }\n}"},pieges:{c:"void nettoyer(int *t) {\n  t[1] = 0;\n}"}})]},
+ echanger:{langues:["c"],notions:["ecrire-pointeur"],variantes:[
+  deuxCases("echanger",{titre:"Chacun à la place de l’autre",texte:"Écris la fonction echanger, qui reçoit int *a et int *b. Elle échange le contenu des deux cases visées. Elle ne renvoie rien.",cas:[[3,8],[5,5],[0,7],[9,1]],calculer:(a,b)=>[b,a],
+   solution:{c:"void echanger(int *a, int *b) {\n  int garde = *a;\n  *a = *b;\n  *b = garde;\n}"},pieges:{c:"void echanger(int *a, int *b) {\n  *a = 8;\n  *b = 3;\n}"}}),
+  deuxCases("ordonner",{titre:"Le plus petit d’abord",texte:"Écris la fonction ordonner, qui reçoit int *a et int *b. Après l’appel, la case visée par a contient la plus petite des deux valeurs, et celle visée par b la plus grande. Elle ne renvoie rien.",cas:[[9,4],[4,9],[6,6],[2,0]],calculer:(a,b)=>[Math.min(a,b),Math.max(a,b)],
+   solution:{c:"void ordonner(int *a, int *b) {\n  int garde = *a;\n  if (*a > *b) {\n    *a = *b;\n    *b = garde;\n  }\n}"},pieges:{c:"void ordonner(int *a, int *b) {\n  int garde = *a;\n  *a = *b;\n  *b = garde;\n}"}})]},
  trouver:{notions:["ecrire-sql"],variantes:[
   requete({titre:"Le rayon bien rempli",texte:"Affiche le nom des produits qui ont au moins 4 pièces, dans l’ordre alphabétique.",calculer:v=>v.filter(l=>l[1]>=4).map(l=>[l[0]]).sort(),solution:{sql:"SELECT nom\nFROM stock\nWHERE quantite >= 4\nORDER BY nom;"},pieges:{sql:"SELECT nom\nFROM stock\nWHERE quantite > 4\nORDER BY nom;"}}),
   requete({titre:"La liste des ruptures",texte:"Affiche le nom des produits qui n’ont plus aucune pièce, dans l’ordre alphabétique.",calculer:v=>v.filter(l=>l[1]===0).map(l=>[l[0]]).sort(),solution:{sql:"SELECT nom\nFROM stock\nWHERE quantite = 0\nORDER BY nom;"},pieges:{sql:"SELECT nom\nFROM stock\nWHERE nom = 'Ecran';"}})]},
@@ -100,6 +127,7 @@ export {problemes};
 export const epreuves=Object.freeze({
  bases:{titre:"Épreuve : les bases",apres:"fonctions",duree:20,langues:["js","python","c"],problemes:["seuil","parcours","repeter","fabriquer"]},
  donnees:{titre:"Épreuve : textes et données",apres:"objets",duree:20,langues:["js","python","c"],problemes:["fouiller","ranger","fiches","croiser"]},
+ memoire:{titre:"Épreuve : pile et pointeurs",apres:"pointeurs",duree:20,langues:["js","python","c"],problemes:["descendre","remonter","modifier","echanger"]},
  sql:{titre:"Épreuve : interroger une table",apres:"sql",duree:12,langues:["sql"],problemes:["trouver","classer","resumer"]},
  web:{titre:"Épreuve : une page complète",apres:"web",duree:12,langues:["web"],problemes:["structurer","habiller"]}
 });

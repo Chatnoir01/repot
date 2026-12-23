@@ -20,10 +20,10 @@ test("traces are computed from the learner's values and agree with real executio
 });
 
 test("every question's expected answer matches the program shown",()=>{
- for(const id of ["retrait","quinze-ans","sinon","deux-semaines","deja-riche","deux-appels","derniere","combien-de-cases","nouvelle-case","champ-voisin","deux-fiches"]){const s=scene(id);assert.equal(js(s.code("js").map(l=>l.texte).join("\n")),s.choix[s.bonne]);}
+ for(const id of ["retrait","quinze-ans","sinon","deux-semaines","deja-riche","deux-appels","derniere","combien-de-cases","nouvelle-case","champ-voisin","deux-fiches","n-intact"]){const s=scene(id);assert.equal(js(s.code("js").map(l=>l.texte).join("\n")),s.choix[s.bonne]);}
  assert.equal(js(scene("ordre").code("js").map(l=>l.texte).join("\n")).split("\n")[1],scene("ordre").choix[scene("ordre").bonne]);
  assert.equal(scene("case").valeurs[scene("case").bonne],8);
- for(const id of ["vrai-billets","vraie-boucle","vrai-tarif","vraie-epargne","vrai-triple","vrai-compteur","vrais-doubles","vraie-lampe"])assert.equal(js(scene(id).code("js").map(l=>l.texte).join("\n")),scene(id).attendu);
+ for(const id of ["vrai-billets","vraie-boucle","vrai-tarif","vraie-epargne","vrai-triple","vrai-compteur","vrais-doubles","vraie-lampe","vraie-somme"])assert.equal(js(scene(id).code("js").map(l=>l.texte).join("\n")),scene(id).attendu);
  assert.throws(()=>js(scene("nom").code("js").map(l=>l.texte).join("\n")),/scor is not defined/);
  assert.equal(js(scene("limite").code("js").map(l=>l.texte).join("\n")),"refus");assert.equal(js(scene("oubli-retour").code("js").map(l=>l.texte).join("\n")),"undefined");
  assert.deepEqual(scene("tri-tarif").valeurs.map(scene("tri-tarif").vrai),[true,false,false,false]);assert.equal(String(scene("machine").regle(7)),scene("deviner").choix[scene("deviner").bonne]);
@@ -95,7 +95,7 @@ test("a single-language lesson never replaces the learner's language",()=>{
 test("route chapters link only to existing chapters and lessons",()=>{
  const reels=l=>pathModel([],[],l).groups.map(g=>g.id);let liens=0;
  for(const l of ["c","python","js","sql","web"])for(const g of reels(l))for(const x of leconsDuChapitre(l,g)){liens++;assert.ok(lecons[x.id]);assert.match(x.href,new RegExp("lang="+l));}
- assert.equal(liens,24,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","patterns"),[]);
+ assert.equal(liens,28,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","patterns"),[]);
 });
 
 test("a recognised mistake is named from the real output, an unknown one is not invented",()=>{

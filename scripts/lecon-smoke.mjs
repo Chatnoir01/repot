@@ -13,7 +13,9 @@ async function jouer(choisi,largeur,hauteur,complet){
  let langage=choisi;
  const contexte=await browser.newContext({viewport:{width:largeur,height:hauteur},hasTouch:largeur<700,isMobile:largeur<700,reducedMotion:"reduce"}),p=await contexte.newPage(),erreurs=[];p.on("pageerror",e=>erreurs.push(e.message));
  const nom=langage+"-"+largeur,valider=p.locator("#valider"),retour=p.locator("#retour");let actions=0;const clic=async l=>{actions++;await l.click();};
- const controle=async etape=>{const m=await p.evaluate(()=>{const v=document.querySelector("#valider").getBoundingClientRect(),petits=[...document.querySelectorAll("button,select,a")].filter(e=>e.getClientRects().length&&(e.getBoundingClientRect().height<43.5)).map(e=>e.className+":"+e.textContent);return {deborde:document.documentElement.scrollWidth-innerWidth,interne:document.querySelector("#scene").scrollWidth-document.querySelector("#scene").clientWidth,visible:v.top>=0&&v.bottom<=innerHeight,petits};});assert.ok(m.deborde<=0&&m.interne<=1,"débordement "+etape+" "+JSON.stringify(m));assert.ok(m.visible,"action principale hors écran : "+etape);assert.ok(await p.evaluate(()=>[...document.querySelectorAll(".code")].every(c=>c.scrollWidth<=c.clientWidth+1)),"code caché à droite : "+etape);assert.deepEqual(m.petits,[],"cibles trop petites : "+etape);};
+ const controle=async etape=>{const m=await p.evaluate(()=>{const v=document.querySelector("#valider").getBoundingClientRect(),petits=[...document.querySelectorAll("button,select,a")].filter(e=>e.getClientRects().length&&(e.getBoundingClientRect().height<43.5)).map(e=>e.className+":"+e.textContent);return {deborde:document.documentElement.scrollWidth-innerWidth,interne:document.querySelector("#scene").scrollWidth-document.querySelector("#scene").clientWidth,visible:v.top>=0&&v.bottom<=innerHeight,petits};});assert.ok(m.deborde<=0&&m.interne<=1,"débordement "+etape+" "+JSON.stringify(m));assert.ok(m.visible,"action principale hors écran : "+etape);assert.ok(await p.evaluate(()=>[...document.querySelectorAll(".code")].every(c=>c.scrollWidth<=c.clientWidth+1)),"code caché à droite : "+etape);assert.deepEqual(m.petits,[],"cibles trop petites : "+etape);
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll(".reponse")].filter(b=>b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)),[],"texte hors du bouton : "+etape);};
+ const ensemble=etape=>toutVisible(p,etape);
  await p.goto(base);const depart=Date.now();await p.locator("#home-resume").waitFor();assert.match(await p.locator("#home-activity-title").textContent(),/Donner des ordres/);
  await clic(p.locator("#home-resume"));await p.locator("#scene h1").waitFor();await p.locator(".reponse").first().waitFor();
  console.log(nom,"premier exercice :",actions,"action,",Date.now()-depart,"ms");assert.equal(actions,1,"un débutant atteint son premier exercice en une action");
@@ -39,9 +41,12 @@ async function jouer(choisi,largeur,hauteur,complet){
    else if(type==="tri"){for(const [i,v] of s.valeurs.entries())await clic(p.locator(".tri li").nth(i).locator("button").nth(s.vrai(v)?0:1));await clic(valider);assert.equal(await retour.getAttribute("data-ton"),"juste");await clic(valider);}
    else if(type==="tantque"){await clic(p.locator(".choix button").nth(1));assert.ok(await valider.isDisabled(),"s’arrêter trop tôt ne termine pas la scène");for(let i=0;i<3;i++)await clic(p.locator(".choix button").first());await clic(p.locator(".choix button").nth(1));await clic(valider);}
    else if(type==="atelier"){assert.ok(await valider.isDisabled());await clic(p.locator(".actions button").nth(s.solution[0]));await clic(p.getByRole("button",{name:"Recommencer"}));for(const i of s.solution)await clic(p.locator(".actions button").nth(i));await controle(etape+" atteint");await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+s.id+"-atteint.png"});await clic(valider);}
+   else if(type==="empiler"){const etapes=s.etapes(langage),rang=g=>s.gestes.findIndex(x=>x[0]===g),b=p.locator(".actions button");assert.ok(await valider.isDisabled());await clic(b.nth((rang(etapes[0].geste)+1)%3));assert.equal(await p.locator(".trace-note").textContent(),etapes[0].aide,"un mauvais geste est expliqué");
+    for(const e of etapes){assert.equal(await p.locator(".cadres li").count(),e.pile.length,etape+" "+e.cle);await clic(b.nth(rang(e.geste)));await controle(etape+" "+e.cle);if(e!==etapes.at(-1))await ensemble(etape+" "+e.cle);if(e.cle==="c1")await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+s.id+"-pile.png"});}assert.equal(await p.locator(".memoire .ecran").textContent(),etapes.map(e=>e.sortie).filter(Boolean).join("\n"));await clic(valider);}
+   else if(type==="partage"){const b=p.locator(".actions button");assert.ok(await valider.isDisabled());await clic(b.first());assert.match(await p.locator(".trace-note").textContent(),/t n’a pas bougé/);assert.ok(await valider.isDisabled());for(const i of s.solution)await clic(b.nth(i));await controle(etape+" atteint");await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+s.id+"-atteint.png"});await clic(valider);}
    else if(type==="machine"){for(let i=0;i<3;i++)await clic(p.locator(".jeton").nth(i));assert.deepEqual(await p.locator(".essais li").allTextContents(),["1 → 3","2 → 6","5 → 15"]);await clic(valider);}
    else if(type==="cagnotte"){for(let i=0;i<4;i++)await clic(p.locator(".jeton:enabled").first());assert.equal(await p.locator(".pot").textContent(),"28 €");await clic(valider);}
-   else if(type==="trace"){await clic(p.locator(".rond").nth(1));while(await valider.textContent()!=="Continuer"){await clic(valider);await controle(etape);}assert.equal(await p.locator(".memoire .ecran").textContent(),s.trace(s.valeurs.map((v,i)=>i?v:v+1),langage).at(-1).sortie);await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+id+"-"+s.id+"-fin.png"});await clic(valider);}
+   else if(type==="trace"){await clic(p.locator(".rond").nth(1));while(await valider.textContent()!=="Continuer"){await clic(valider);await controle(etape);if(!s.grille)await ensemble(etape);}assert.equal(await p.locator(".memoire .ecran").textContent(),s.trace(s.valeurs.map((v,i)=>i?v:v+1),langage).at(-1).sortie);await p.screenshot({path:"design-screenshots/lecon-"+nom+"-"+id+"-"+s.id+"-fin.png"});await clic(valider);}
    else if(type==="ordre"){const lignes=s.code(langage);for(const cle of s.cles){const t=lignes.find(l=>l.cle===cle).texte.trim();await clic(p.locator(".ligne-libre").filter({hasText:t}).first());}await clic(valider);assert.equal(await retour.getAttribute("data-ton"),"juste",etape);await clic(valider);}
    else if(type==="executer"){await clic(valider);await p.waitForFunction(()=>document.querySelector("#valider").textContent==="Continuer",null,{timeout:120000});assert.equal(await p.locator(".ecran").textContent(),s.attendu,etape);await clic(valider);}
    else if(type==="completer"){await clic(p.locator(".ligne-libre").nth(1));await clic(p.locator(".ligne-libre").nth(s.solution[1]));await clic(valider);await retour.waitFor({timeout:120000});assert.equal(await retour.getAttribute("data-ton"),"faux");await clic(p.locator(".trou").first());await clic(p.locator(".ligne-libre").nth(s.solution[0]));await clic(valider);await p.waitForFunction(()=>document.querySelector("#valider").textContent==="Continuer",null,{timeout:120000});assert.equal(await retour.getAttribute("data-ton"),"juste");await clic(valider);}
@@ -66,9 +71,28 @@ async function jouer(choisi,largeur,hauteur,complet){
  await p.goto(base+"lecon/index.html?l=premiers-pas");await p.locator(".reponse").nth(1).click();await valider.click();await valider.click();await p.reload();assert.equal(await p.locator("#scene h1").textContent(),lecons["premiers-pas"].scenes[1].titre);
  console.log("PASS",nom,actions,"actions,",((Date.now()-depart)/1000).toFixed(1),"s");await contexte.close();
 }
+// À chaque pas d’un déroulé, la mémoire, la ligne en cours, la note et les gestes se voient sans défiler.
+const toutVisible=async(p,etape)=>{const v=await p.evaluate(()=>{const z=document.querySelector("#scene").getBoundingClientRect(),dans=e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return r.top>=z.top-1&&r.bottom<=z.bottom+1&&e.contains(document.elementFromPoint(x,y));};return {memoire:[...document.querySelector("#scene .memoire").children].filter(e=>e.getClientRects().length).every(e=>{const r=e.getBoundingClientRect();return r.top>=z.top-1&&r.bottom<=z.bottom+1;}),ligne:[...document.querySelectorAll("#scene [data-actif]")].slice(0,1).every(dans),note:dans(document.querySelector(".trace-note")),gestes:[...document.querySelectorAll(".trois button")].every(dans)};});assert.deepEqual(v,{memoire:true,ligne:true,note:true,gestes:true},"tout se voit ensemble : "+etape);};
+// Le plus petit écran, le langage le plus long : chaque déroulé est parcouru jusqu’au bout.
+async function serre(langage){
+ let pas=0;
+ await Promise.all(Object.entries(lecons).filter(([,l])=>!l.langues||l.langues.includes(langage)).map(async([id,l])=>{
+  const c=await browser.newContext({viewport:{width:320,height:568},hasTouch:true,isMobile:true,reducedMotion:"reduce"}),p=await c.newPage();await p.goto(base+"404-vide").catch(()=>{});
+  for(const [i,s] of l.scenes.entries()){if(!["trace","empiler"].includes(s.type)||s.grille)continue;
+   await p.evaluate(([id,file,i,langage])=>localStorage.setItem("devlab-lecon-v1",JSON.stringify({langage,lecons:{[id]:{file,position:i,premiers:{},revus:[],aides:[],passes:[],termine:false}}})),[id,l.scenes.map(s=>s.id),i,langage]);
+   await p.goto(base+"lecon/index.html?l="+id);await p.locator(".trace-note").waitFor();
+   const etapes=s.type==="empiler"?s.etapes(langage):s.trace(s.valeurs,langage);
+   for(const [k,e] of etapes.slice(0,-1).entries()){if(s.type==="empiler")await p.locator(".actions button").nth(s.gestes.findIndex(g=>g[0]===e.geste)).click();else await p.locator("#valider").click();pas++;await toutVisible(p,"320 "+langage+" "+id+"/"+s.id+" pas "+(k+2));}
+   await p.screenshot({path:"design-screenshots/serre-"+langage+"-"+s.id+".png"});
+  }
+  await c.close();
+ }));
+ console.log("PASS serré",langage,pas,"pas");
+}
 try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
  await mkdir("design-screenshots",{recursive:true});browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  const langages=(process.env.LECON_LANGAGES||"js,c").split(",");
+ for(const l of langages)await serre(l);
  await Promise.all(langages.map((l,i)=>jouer(l,...[[375,667],[1280,800],[390,844]][i%3],i===0)));
 }finally{await browser?.close();server.kill();}

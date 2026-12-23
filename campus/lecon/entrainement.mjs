@@ -51,6 +51,11 @@ export function rendreProgramme(prog,lang){
  return [debutC[0],...(prog.some(i=>i.t==="longueur")?[L("","#include <string.h>")]:[]),...avant,debutC[1],...sortie,...finC];
 }
 
+/* ---------- Programmes écrits seulement en C ---------- */
+const voirC=x=>`printf("%d\\n", ${x});`,programmeC=(fonctions,lignes)=>[debutC[0],...fonctions.map(t=>L("",t)),debutC[1],...lignes.map(t=>L("","  "+t)),...finC];
+function prevoirC(h,p,{fonctions=[],lignes,...x}){return {...prevoir(h,p,{...x,prog:[]}),code:()=>programmeC(fonctions,lignes)};}
+function construireC(h,{fonction=null,avant,apres,...x}){return {...construire(h,{...x,prog:null}),langue:"c",assemble:(lang,v,corps)=>programmeC(fonction?[fonction[0],"  "+corps+";",fonction[1]]:[],[...avant(v),...(fonction?[]:[corps+";"]),...apres]).map(l=>l.texte).join("\n")};}
+
 /* ---------- Hasard reproductible ---------- */
 export function hasard(graine){
  let a=graine>>>0;const r=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
@@ -165,6 +170,36 @@ export const competences=Object.freeze({
   if(p===1)return construire(h,{texte:"La fonction doit renvoyer le double de n.",prog:([v],corps)=>[def(["n"],corps),affiche(`calcul(${v})`)],solution:["return","n","*","2"],leurres:["+","="],cas:[[a+2],[b+13]],attendu:([v])=>v*2,faux:"Une fonction donne son résultat avec return, suivi du calcul."});
   if(p===2)return construire(h,{texte:"La fonction reçoit un total et un prix. Elle renvoie ce qui reste.",prog:([u,v],corps)=>[def(["total","prix"],corps),affiche(`calcul(${u}, ${v})`)],solution:["return","total","-","prix"],leurres:["+","="],cas:[[a+20,b],[c+20,d]],attendu:([u,v])=>u-v,faux:"On renvoie le total moins le prix. L’ordre compte dans une soustraction."});
   return construire(h,{texte:"doubler existe déjà. Renvoie le double de n, plus 1.",prog:([v],corps)=>[fonction("doubler",["x"],"x * 2"),def(["n"],corps),affiche(`calcul(${v})`)],solution:["return","doubler(n)","+","1"],leurres:["n","doubler"],cas:[[a+1],[b+14]],attendu:([v])=>v*2+1,faux:"doubler(n) est remplacé par sa valeur. Il reste à ajouter 1, puis à renvoyer le tout."});
+ }},
+ pile:{lecon:"pile",nom:"Suivre la pile d’appels",creer(h,p){
+  const k=h.entre(1,4),x=h.entre(2,6);
+  if(p===1){const recu=x*2+k;return prevoir(h,p,{texte:"Chaque fonction a sa propre boîte n.",prog:[fonction("plus",["n"],`n + ${k}`),{t:"fonction",n:"calcul",p:["n"],corps:[cree("r","plus(n * 2)"),brut("return r + n")]},affiche(`calcul(${x})`)],bonne:recu+x,pieges:[[recu,"C’est ce que plus renvoie. calcul ajoute encore son propre n."],[recu+x*2,`Le n de calcul vaut toujours ${x}. Le ${x*2} était dans la boîte de plus.`],[x*2+k+k,"L’appel à plus n’a lieu qu’une fois."]],pas:[`calcul(${x}) : sa boîte n vaut ${x}`,`plus(${x*2}) : sa boîte n vaut ${x*2}, elle renvoie ${recu}`,`retour dans calcul : ${recu} + ${x} = ${recu+x}`]});}
+  const recursive=(arret,suite)=>({t:"fonction",n:"f",p:["n"],corps:[si("n < 1",[brut("return "+arret)]),brut("return "+suite)]});
+  if(p===2){const n=h.entre(2,4),s=n*(n+1)/2;return prevoir(h,p,{texte:"La fonction s’appelle elle-même. Pense à l’appel qui l’arrête.",prog:[recursive(k,"n + f(n - 1)"),affiche(`f(${n})`)],bonne:s+k,pieges:[[s,`Le dernier appel, f(0), renvoie ${k}.`],[n+k,"f(n - 1) rappelle la fonction : il y a encore des appels en dessous."]],pas:[`f(0) = ${k}`,...Array.from({length:n},(_,i)=>`f(${i+1}) = ${i+1} + ${i*(i+1)/2+k} = ${(i+1)*(i+2)/2+k}`)]});}
+  const n=h.entre(2,3),m=h.entre(2,3),d=h.entre(1,3);return prevoir(h,p,{texte:"Descends jusqu’à l’arrêt, puis remonte.",prog:[recursive(d,`f(n - 1) * ${m}`),affiche(`f(${n})`)],bonne:d*m**n,pieges:[[m**n,`Le dernier appel renvoie ${d}, pas 1.`],[n*m,"La multiplication se répète à chaque retour."]],pas:[`f(0) = ${d}`,...Array.from({length:n},(_,i)=>`f(${i+1}) = ${d*m**i} * ${m} = ${d*m**(i+1)}`)]});
+ }},
+ "ecrire-recursive":{lecon:"pile",nom:"Écrire une fonction récursive",creer(h,p){
+  const [a,b]=h.differents(2,2,5),k=h.entre(2,4),def=(limite,arret)=>corps=>({t:"fonction",n:"f",p:["n"],corps:[si("n < "+limite,[brut("return "+arret)]),brut(corps)]}),prog=d=>([v],corps)=>[d(corps),affiche(`f(${v})`)];
+  if(p===1&&h.un([true,false]))return construire(h,{texte:`Une tour de n étages. Chaque étage ajoute ${k} au total de la tour plus petite.`,prog:prog(def(1,"0")),solution:["return",String(k),"+","f(n - 1)"],leurres:["f(n)","*"],cas:[[a],[b]],attendu:([v])=>v*k,faux:"La tour plus petite, c’est f(n - 1). Avec f(n), la fonction se rappellerait sans fin."});
+  if(p===1)return construire(h,{texte:"La fonction additionne n, puis n - 1, et ainsi de suite jusqu’à 1.",prog:prog(def(1,"0")),solution:["return","n","+","f(n - 1)"],leurres:["f(n)","*"],cas:[[a],[b]],attendu:([v])=>v*(v+1)/2,faux:"Ajoute n au résultat du problème plus petit : f(n - 1). Avec f(n), la fonction se rappellerait sans fin."});
+  if(p===2)return construire(h,{texte:"La fonction multiplie n par n - 1, et ainsi de suite jusqu’à 1.",prog:prog(def(1,"1")),solution:["return","n","*","f(n - 1)"],leurres:["f(n)","+"],cas:[[a+1],[b+1]],attendu:([v])=>{let r=1;for(let i=2;i<=v;i++)r*=i;return r;},faux:"Multiplie n par le résultat du problème plus petit : f(n - 1)."});
+  return construire(h,{texte:"Chaque valeur est la somme des deux précédentes : f(n - 1) et f(n - 2).",prog:prog(def(2,"n")),solution:["return","f(n - 1)","+","f(n - 2)"],leurres:["n","-"],cas:[[a+3],[b+3]],attendu:([v])=>{let x=0,y=1;for(let i=0;i<v;i++)[x,y]=[y,x+y];return x;},faux:"Il faut deux appels, un pour chaque valeur précédente, et leur somme."});
+ }},
+ pointeur:{lecon:"pointeurs",nom:"Suivre un pointeur",creer(h,p){
+  const [a,b,c]=h.differents(3,1,9),k=h.entre(1,4),lire=x=>({...x,langue:"c"});
+  if(p===1){const sorte=h.entre(0,2),debut=[`int t[2] = {${a}, ${b}};`,"int *p = t;"];
+   if(sorte===0)return lire(prevoirC(h,p,{lignes:[...debut,`*p = ${c};`,voirC("t[0]")],bonne:c,pieges:[[a,"*p est la case t[0]. Écrire dans *p change donc t[0]."],[b,"p vise la première case, t[0]."]],pas:["p vise t[0]",`*p = ${c} range ${c} dans t[0]`]}));
+   if(sorte===1)return lire(prevoirC(h,p,{lignes:[...debut,"int *q = p;",`*q = ${c};`,voirC("*p")],bonne:c,pieges:[[a,"q et p visent la même case : ce que q écrit, p le relit."],[b,"p et q visent la première case, t[0]."]],pas:["q reçoit la même flèche que p",`*q = ${c} change t[0]`,`*p relit t[0] : ${c}`]}));
+   return lire(prevoirC(h,p,{lignes:[...debut,"int x = *p;",`x = ${c};`,voirC("t[0]")],bonne:a,pieges:[[c,"x a reçu une copie. Changer x ne change pas la case."],[b,"t[0] est la première case."]],pas:[`x reçoit une copie de t[0] : ${a}`,`x devient ${c}, t[0] reste ${a}`]}));}
+  if(p===2)return lire(prevoirC(h,p,{lignes:[`int t[2] = {${a}, ${b}};`,"int *p = t;",`p[1] = p[0] + ${k};`,voirC("t[1]")],bonne:a+k,pieges:[[b,"p[1] est la case t[1] : elle vient de changer."],[b+k,"On lit p[0], la première case."],[a,`Il reste à ajouter ${k}.`]],pas:[`p[0] est t[0] : ${a}`,`${a} + ${k} = ${a+k}, rangé dans t[1]`]}));
+  return lire(prevoirC(h,p,{fonctions:["void f(int *v) {",`  *v = *v + ${k};`,"}"],lignes:[`int t[1] = {${a}};`,"f(t);","f(t);",voirC("t[0]")],bonne:a+2*k,pieges:[[a,"f reçoit l’adresse de t : elle change la vraie case."],[a+k,"f est appelée deux fois."]],pas:[`premier appel : ${a} + ${k} = ${a+k}`,`deuxième appel : ${a+k} + ${k} = ${a+2*k}`]}));
+ }},
+ "ecrire-pointeur":{lecon:"pointeurs",nom:"Écrire à travers un pointeur",creer(h,p){
+  const [a,b,c,d]=h.differents(4,2,12);
+  if(p===1&&h.un([true,false]))return construireC(h,{texte:"Range v dans la case que p vise.",avant:([x])=>["int t[1] = {0};","int *p = t;",`int v = ${x};`],apres:[voirC("t[0]")],solution:["*p","=","v"],leurres:["p","*v"],cas:[[a],[b]],attendu:([x])=>x,faux:"La case visée s’écrit *p. Sans étoile, on remplace la flèche."});
+  if(p===1)return construireC(h,{texte:"Double la case que p vise.",avant:([x])=>[`int t[1] = {${x}};`,"int *p = t;"],apres:[voirC("t[0]")],solution:["*p","=","*p","*","2"],leurres:["p","+"],cas:[[a+2],[b+2]],attendu:([x])=>x*2,faux:"On lit la case avec *p, on multiplie par 2, puis on range dans *p."});
+  if(p===2)return construireC(h,{texte:"La fonction copie la case visée par a dans la case visée par b.",fonction:["void f(int *a, int *b) {","}"],avant:([x])=>[`int x[1] = {${x}};`,"int y[1] = {0};","f(x, y);"],apres:[voirC("y[0]")],solution:["*b","=","*a"],leurres:["a","b"],cas:[[a],[b]],attendu:([x])=>x,faux:"La case qui reçoit est à gauche. Il faut une étoile de chaque côté."});
+  return construireC(h,{texte:"La fonction range dans la première case la somme des deux premières.",fonction:["void f(int *p) {","}"],avant:([x,y])=>[`int t[2] = {${x}, ${y}};`,"f(t);"],apres:[voirC("t[0]")],solution:["p[0]","=","p[0]","+","p[1]"],leurres:["p","-"],cas:[[a,b],[c+12,d]],attendu:([x,y])=>x+y,faux:"p[0] est la première case, p[1] la deuxième. On range la somme dans p[0]."});
  }},
  filtrer:{lecon:"sql",nom:"Filtrer des lignes",creer(h,p){
   const lignes=inventaire(h),tri=[...lignes].sort((a,b)=>a[1]-b[1]),lim=tri[2][1],signe=p===1?h.un(["<",">"]):p===2?h.un(["<=",">="]):"=",borne=p===3?tri[h.entre(0,4)][1]:lim;

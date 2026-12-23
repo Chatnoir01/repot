@@ -13,6 +13,10 @@ const idees={
  idee:{verif:"boucle",cas:[[12,5,8,3],[0,0,0,3]],retenir:"Il y a quatre tours dans les deux cas, même quand on ajoute 0. C’est le nombre de cases qui décide, pas leur contenu."},
  "idee-tantque":{verif:"tantque",cas:[[2,6],[20,6]],retenir:"Le test vient avant le premier tour. Si la condition est déjà fausse, le bloc ne s’exécute jamais."},
  "idee-fonction":{verif:"fonction",cas:[[4],[0]],retenir:"La fonction n’a pas changé. Elle refait le même calcul avec la valeur qu’on lui donne."},
+ "idee-pile":{verif:"pile",cas:[[3],[1]],retenir:"Les mêmes cadres se posent dans le même ordre. Seul le contenu de leurs boîtes change."},
+ "idee-recursion":{verif:"pile",trace:"suivre-somme",cas:[[3],[0]],retenir:"Avec 3, la fonction se rappelle jusqu’à 0. Avec 0, la condition d’arrêt est vraie tout de suite : aucun nouvel appel."},
+ "idee-pointeur":{verif:"pointeur",cas:[[5],[0]],retenir:"La flèche vise toujours la première case. Ce qu’on y trouve change, l’endroit non."},
+ "idee-adresse":{verif:"pointeur",codes:[{code:{c:"ajouter(score);"},effet:"Donne une copie de la valeur. La fonction ne sait pas où se trouve score."},{code:{c:"ajouter(&score);"},effet:"Donne l’endroit où se trouve score. La fonction peut le changer avec *n."}],retenir:"Une valeur dit combien. Une adresse dit où."},
  "idee-texte":{verif:"lettre",cas:[[0],[4]],retenir:"La première lettre est dans la case 0. Un mot de 5 lettres finit donc à la case 4."},
  egalite:{codes:[{code:{js:"lettre = \"a\";",python:"lettre = \"a\"",c:"lettre = 'a';"},effet:"Range un a dans lettre. Ce qu’il y avait avant est perdu."},{code:{js:"lettre === \"a\"",python:"lettre == \"a\"",c:"lettre == 'a'"},effet:"Demande si lettre contient un a. La réponse est vrai ou faux, et rien ne change."}],retenir:"Ranger modifie la variable. Comparer la regarde seulement."},
  "idee-liste":{verif:"suivre-liste",cas:[[3,8],[3,20]],retenir:"La valeur ajoutée arrive au bout. Les autres cases ne bougent pas."},
@@ -24,8 +28,8 @@ const idees={
 export const casCompares=Object.freeze(idees);
 
 // Dans une leçon à deux idées, la dernière idée vue s'applique, sauf ici.
-const ideeScene={"web/ranger-liste":"idee-balise","web/seul-page":"idee-balise"};
-const ideeNotion={"ecrire-texte":"egalite",selecteur:"idee-css","ecrire-css":"idee-css"};
+const ideeScene={"web/ranger-liste":"idee-balise","web/seul-page":"idee-balise","pointeurs/copier-case":"idee-pointeur","pointeurs/seul-remise":"idee-pointeur"};
+const ideeNotion={"ecrire-recursive":"idee-recursion","ecrire-texte":"egalite",selecteur:"idee-css","ecrire-css":"idee-css"};
 // Ces notions d'entraînement ont une question plus proche de l'erreur que celle de l'idée.
 const verifNotion=new Set(["comparer","case"]);
 
@@ -47,7 +51,7 @@ export function explicationsPour({lecon=null,scene=null,notion=null,type="",gout
  const id=notion?competences[notion]?.lecon:lecon;if(!id||!Object.hasOwn(lecons,id))return null;
  const source=idee(id,scene,notion),plus=idees[source.id],textes=Object.fromEntries(Object.entries(nomFacon).map(([f,nom])=>[f,source.facons.find(x=>x[0]===nom)[1]]));
  // Le déroulé de la leçon montre l'idée principale : il n'aide pas pour « ranger ou comparer ».
- const trace=plus.cas?lecons[id].scenes.find(s=>s.type==="trace"):null;
+ const trace=plus.cas?lecons[id].scenes.find(s=>s.type==="trace"&&(!plus.trace||s.id===plus.trace)):null;
  return {lecon:id,source,titre:source.titre,textes,trace,contraste:plus,verif:verifNotion.has(notion)?notion:plus.verif||null,formes:ordre(type,gouts).filter(f=>f!=="pas"||trace)};
 }
 
