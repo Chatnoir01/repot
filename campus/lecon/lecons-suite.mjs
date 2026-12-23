@@ -135,7 +135,7 @@ const appelPuisAffiche=(lang,corps,expression)=>lang==="js"?corps+`\nconsole.log
  :"#include <stdio.h>\n"+corps+`\nint main(void) {\n  printf("%d\\n", ${expression});\n  return 0;\n}`;
 
 export const fonctions={
- titre:"Créer ses propres fonctions",resume:"Donner un nom à un calcul, puis le réutiliser autant de fois que tu veux.",duree:11,suite:"sql",
+ titre:"Créer ses propres fonctions",resume:"Donner un nom à un calcul, puis le réutiliser autant de fois que tu veux.",duree:11,suite:"texte",
  acquis:["Distinguer définir et appeler une fonction","Suivre une valeur qui entre et une valeur qui sort","Repérer un return oublié","Écrire une fonction avec deux paramètres","Construire une fonction avec une autre"],
  scenes:[
   {id:"machine",type:"machine",titre:"Découvre ce que fait la machine",texte:"Donne-lui au moins trois nombres et regarde ce qui sort.",entrees:[1,2,5,10],regle:n=>n*3,fin:"La machine applique toujours la même règle à ce que tu lui donnes. En programmation, on l’appelle une fonction."},

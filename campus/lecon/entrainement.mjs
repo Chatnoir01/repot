@@ -8,28 +8,46 @@ const intervalles=[0,1,3,7,14,30];
 
 /* ---------- Un programme, trois langages ---------- */
 export const cree=(n,x)=>({t:"cree",n,x}),met=(n,x)=>({t:"met",n,x}),tableau=(n,v)=>({t:"tableau",n,v}),affiche=x=>({t:"affiche",x});
-const si=(c,oui,non)=>({t:"si",c,oui,non}),pour=(n,corps,de=0)=>({t:"pour",n,de,corps}),tantQue=(c,corps)=>({t:"tq",c,corps}),fonction=(n,p,x)=>({t:"fonction",n,p,corps:[{t:"brut",x:"return "+x}]}),brut=x=>({t:"brut",x});
+export const si=(c,oui,non)=>({t:"si",c,oui,non}),pour=(n,corps,de=0)=>({t:"pour",n,de,corps}),brut=x=>({t:"brut",x});
+const tantQue=(c,corps)=>({t:"tq",c,corps}),fonction=(n,p,x)=>({t:"fonction",n,p,corps:[{t:"brut",x:"return "+x}]});
+export const mot=(n,v)=>({t:"mot",n,v}),longueur=(n,de)=>({t:"longueur",n,de}),liste=(n,v)=>({t:"liste",n,v}),ajoute=(n,x)=>({t:"ajoute",n,x}),retire=n=>({t:"retire",n}),objet=(n,v)=>({t:"objet",n,v}),objets=(n,v)=>({t:"objets",n,v});
+export const taille=n=>({js:n+".length",python:`len(${n})`,c:"n"}),egal=(a,l)=>({js:`${a} === "${l}"`,python:`${a} == "${l}"`,c:`${a} == '${l}'`});
+// lampe.prix s'écrit lampe["prix"] en Python : un champ y est la clé d'un dictionnaire.
+export const enPython=t=>t.replace(/\b(\w+(?:\[\w+\])?)\.(prix|stock|points|vies)\b/g,'$1["$2"]');
+export const ecriture=(lang,t)=>lang==="python"?enPython(t):t;
 export function rendreProgramme(prog,lang){
- const py=lang==="python",c=lang==="c",fin=py?"":";",sortie=[];
- const ouvre=(d,tete)=>sortie.push(d+tete+(py?":":" {")),ferme=d=>{if(!py)sortie.push(d+"}");};
- const bloc=(liste,p)=>{const d=" ".repeat(p),pas=py?4:2;for(const i of liste){
-  if(i.t==="cree")sortie.push(d+(py?"":c?"int ":"let ")+i.n+" = "+i.x+fin);
-  else if(i.t==="met")sortie.push(d+i.n+" = "+i.x+fin);
-  else if(i.t==="texte")sortie.push(...i.x.split("\n"));
-  else if(i.t==="entier"){if(c)sortie.push(d+"int "+i.n+";");}
-  else if(i.t==="brut")sortie.push(d+i.x+fin);
-  else if(i.t==="tableau")sortie.push(d+(c?`int ${i.n}[${i.v.length}] = {${i.v.join(", ")}}`:(py?"":"const ")+`${i.n} = [${i.v.join(", ")}]`)+fin);
-  else if(i.t==="affiche")sortie.push(d+(py?`print(${i.x})`:c?`printf("%d\\n", ${i.x});`:`console.log(${i.x});`));
-  else if(i.t==="si"){ouvre(d,py?"if "+i.c:`if (${i.c})`);bloc(i.oui,p+pas);if(i.non){sortie.push(d+(py?"else:":"} else {"));bloc(i.non,p+pas);}ferme(d);}
-  else if(i.t==="pour"){ouvre(d,py?`for i in range(${i.de?i.de+", ":""}${i.n})`:`for (${c?"":"let "}i = ${i.de}; i < ${i.n}; i++)`);bloc(i.corps,p+pas);ferme(d);}
-  else if(i.t==="tq"){ouvre(d,py?"while "+i.c:`while (${i.c})`);bloc(i.corps,p+pas);ferme(d);}
-  else if(i.t==="fonction"){ouvre(d,py?`def ${i.n}(${i.p.join(", ")})`:c?`int ${i.n}(${i.p.map(x=>"int "+x).join(", ")})`:`function ${i.n}(${i.p.join(", ")})`);bloc(i.corps,p+pas);ferme(d);}
+ const py=lang==="python",c=lang==="c",fin=py?"":";",sortie=[],X=x=>x&&typeof x==="object"?x[lang]:x;
+ // La clé d'une instruction va à sa première ligne : le C en demande parfois plusieurs.
+ const dire=(d,t,cle="")=>{for(const [k,x] of [].concat(t).entries())sortie.push(L(k?"":cle,d+ecriture(lang,String(x))));};
+ const ouvre=(d,tete,cle)=>dire(d,tete+(py?":":" {"),cle),ferme=d=>{if(!py)dire(d,"}");};
+ const fiche=v=>"{"+Object.entries(v).map(([k,x])=>(py?`"${k}"`:k)+": "+x).join(", ")+"}";
+ const bloc=(liste,p)=>{const d=" ".repeat(p),pas=py?4:2;for(const i of liste){const k=i.cle;
+  if(i.t==="cree")dire(d,(py?"":c?"int ":"let ")+i.n+" = "+X(i.x)+fin,k);
+  else if(i.t==="met")dire(d,i.n+" = "+X(i.x)+fin,k);
+  else if(i.t==="texte")for(const t of i.x.split("\n"))sortie.push(L("",t));
+  else if(i.t==="entier"){if(c)dire(d,"int "+i.n+";");}
+  else if(i.t==="brut")dire(d,X(i.x)+fin,k);
+  else if(i.t==="tableau")dire(d,(c?`int ${i.n}[${i.v.length}] = {${i.v.join(", ")}}`:(py?"":"const ")+`${i.n} = [${i.v.join(", ")}]`)+fin,k);
+  else if(i.t==="mot")dire(d,(py?"":c?"char *":"const ")+`${i.n} = "${i.v}"`+fin,k);
+  else if(i.t==="longueur")dire(d,py?`${i.n} = len(${i.de})`:c?`int ${i.n} = strlen(${i.de});`:`let ${i.n} = ${i.de}.length;`,k);
+  else if(i.t==="liste")dire(d,c?[`int ${i.n}[10]${i.v.length?` = {${i.v.join(", ")}}`:""};`,`int n = ${i.v.length};`]:(py?"":"const ")+`${i.n} = [${i.v.join(", ")}]`+fin,k);
+  else if(i.t==="ajoute")dire(d,c?[`${i.n}[n] = ${i.x};`,"n = n + 1;"]:`${i.n}.${py?"append":"push"}(${i.x})`+fin,k);
+  else if(i.t==="retire")dire(d,c?"n = n - 1;":i.n+".pop()"+fin,k);
+  else if(i.t==="objet")dire(d,(py?"":"const ")+i.n+" = "+fiche(i.v)+fin,k);
+  else if(i.t==="objets")dire(d,[(py?"":"const ")+i.n+" = [",...i.v.map((v,j)=>(py?"    ":"  ")+fiche(v)+(j<i.v.length-1?",":"")),"]"+fin],k);
+  else if(i.t==="affiche")dire(d,py?`print(${X(i.x)})`:c?`printf("${i.f||"%d"}\\n", ${X(i.x)});`:`console.log(${X(i.x)});`,k);
+  else if(i.t==="si"){ouvre(d,py?"if "+X(i.c):`if (${X(i.c)})`,k);bloc(i.oui,p+pas);if(i.non){dire(d,py?"else:":"} else {");bloc(i.non,p+pas);}ferme(d);}
+  else if(i.t==="pour"){ouvre(d,py?`for i in range(${i.de?i.de+", ":""}${X(i.n)})`:`for (${c?"":"let "}i = ${i.de}; i < ${X(i.n)}; i++)`,k);bloc(i.corps,p+pas);ferme(d);}
+  else if(i.t==="tq"){ouvre(d,py?"while "+i.c:`while (${i.c})`,k);bloc(i.corps,p+pas);ferme(d);}
+  else if(i.t==="fonction"){ouvre(d,py?`def ${i.n}(${i.p.join(", ")})`:c?`int ${i.n}(${i.p.map(x=>"int "+x).join(", ")})`:`function ${i.n}(${i.p.join(", ")})`,k);bloc(i.corps,p+pas);ferme(d);}
  }};
  const fonctions=prog.filter(i=>i.t==="fonction"),reste=prog.filter(i=>i.t!=="fonction");
+ // Le compilateur C embarqué lit mal les champs d'un struct : plutôt refuser que montrer un résultat faux.
+ if(c&&prog.some(i=>/^objets?$/.test(i.t)))throw Error("Pas d’objet en C : le moteur embarqué ne sait pas les calculer.");
  bloc(fonctions,0);
- if(!c){bloc(reste,0);return sortie.map(t=>L("",t));}
- const avant=sortie.splice(0);if(reste.some(i=>i.t==="pour"))sortie.push("  int i;");bloc(reste,2);
- return [debutC[0],...avant.map(t=>L("",t)),debutC[1],...sortie.map(t=>L("",t)),...finC];
+ if(!c){bloc(reste,0);return sortie;}
+ const avant=sortie.splice(0);if(reste.some(i=>i.t==="pour"))dire("  ","int i;");bloc(reste,2);
+ return [debutC[0],...(prog.some(i=>i.t==="longueur")?[L("","#include <string.h>")]:[]),...avant,debutC[1],...sortie,...finC];
 }
 
 /* ---------- Hasard reproductible ---------- */
@@ -57,8 +75,8 @@ function construire(h,{texte,prog,solution,leurres,cas,attendu,faux,juste="Ton c
  return {type:"construire",titre:"Assemble la ligne",texte,cas,attendu:v=>String(attendu(v)),assemble:(lang,v,corps)=>rendreProgramme(prog(v,corps),lang).map(l=>l.texte).join("\n"),solution,jetons:h.melange([...solution,...leurres]),faux,juste};
 }
 const noms=["points","score","argent","stock","vies"];
-const objets=["Lampe","Cable","Sac","Tapis","Stylo","Casque","Souris","Montre","Verre","Table"];
-const inventaire=(h,n=5)=>{const q=h.differents(n,0,20);return h.melange(objets).slice(0,n).map((o,i)=>[o,q[i]]);};
+const articles=["Lampe","Cable","Sac","Tapis","Stylo","Casque","Souris","Montre","Verre","Table"];
+const inventaire=(h,n=5)=>{const q=h.differents(n,0,20);return h.melange(articles).slice(0,n).map((o,i)=>[o,q[i]]);};
 
 /* ---------- Compétences ---------- */
 export const competences=Object.freeze({
@@ -180,6 +198,46 @@ export const competences=Object.freeze({
    :p===2?{sel:"p",html:[`<h1>${a}</h1>`,`<p class="${cl}">${b}</p>`],bon:b,pieges:[[a,"C’est un h1, et la règle vise les p."],["Les deux","La règle vise les p. Le titre est un h1."],["Aucun","Le deuxième élément est bien un p. Avoir une classe n’y change rien."]]}
    :{sel:cl,html:[`<p>${a}</p>`,`<p class="${cl}">${b}</p>`],bon:"Aucun",pieges:[[b,`Pour viser une classe, il faut un point : .${cl}. Sans point, on cherche une balise <${cl}>, qui n’existe pas.`],[a,"Rien ne vise ce paragraphe."],["Les deux",`Sans point, ${cl} désigne une balise. Il n’y en a pas dans la page.`]]};
   return {...choisir(h,{langue:"web",titre:"Quel texte devient vert ?",code:[...regle(cas.sel),...cas.html],bonne:cas.bon,autres:cas.pieges}),page:[...regle(cas.sel),...cas.html].join("\n"),mots:[a,b,c]};
+ }},
+ lettre:{lecon:"texte",nom:"Lire une lettre",creer(h,p){
+  if(p===3){const [m,l]=h.un([["banane","a"],["ananas","a"],["tomate","t"],["serrure","r"],["elephant","e"],["cerise","e"],["patate","a"],["pomme","m"]]),n=[...m].filter(x=>x===l).length;return prevoir(h,p,{texte:"Une question posée à chaque lettre.",prog:[mot("mot",m),cree("nombre",0),pour(m.length,[si(egal("mot[i]",l),[met("nombre","nombre + 1")])]),affiche("nombre")],bonne:n,pieges:[[m.length,`Seules les lettres ${l} sont comptées, pas toutes les lettres.`],[m.indexOf(l),`C’est le numéro de la première case qui contient ${l}. On compte combien il y en a.`]],pas:[...m].map((x,i)=>`case ${i} : ${x}, ${x===l?"oui, on ajoute 1":"non"}`)});}
+  const m=h.un(["tigre","lapin","cheval","piano","rouge","jardin","monde","fleur"]),q=m.length,lettres=(prog,bonne,autres,pas,texte)=>({...choisir(h,{titre:"Quelle lettre s’affiche ?",texte,bonne,autres,pas}),code:lang=>rendreProgramme(prog,lang)}),voir=x=>({...affiche(x),f:"%c"});
+  if(p===1){const k=h.entre(1,q-2);return lettres([mot("mot",m),voir(`mot[${k}]`)],m[k],[[m[k-1],"La première lettre porte le numéro 0, pas 1."],[m[k+1],"Tu es allé une case trop loin. On compte 0, 1, 2…"],[String(k),`${k} est le numéro de la case. On affiche la lettre qu’elle contient.`]],[...m.slice(0,k+1)].map((x,i)=>`case ${i} : ${x}`));}
+  const d=h.entre(1,2);return lettres([mot("mot",m),longueur("n","mot"),voir(`mot[n - ${d}]`)],m[q-d],[d===1?[m[q-2],`n vaut ${q}, et la case ${q-1} est la dernière. Tu t’es arrêté une case trop tôt.`]:[m[q-1],"La dernière lettre est dans la case n - 1. Ici, on lit celle d’avant."],[m[0],"On part de la longueur, donc de la fin du mot."],[String(q-d),"C’est le numéro de la case, pas la lettre."]],[`n vaut ${q}`,`n - ${d} vaut ${q-d}`,`la case ${q-d} contient ${m[q-d]}`],"n contient le nombre de lettres.");
+ }},
+ "ecrire-texte":{lecon:"texte",nom:"Calculer dans un texte",creer(h,p){
+  const [a,b]=h.melange(["tigre","lapin","cheval","jardin","ours"]).slice(0,2);
+  if(p===1&&h.un([true,false]))return construire(h,{texte:"total doit contenir le nombre de lettres des deux mots réunis.",prog:([x,y],corps)=>[mot("mot",x),mot("autre",y),longueur("a","mot"),longueur("b","autre"),cree("total",0),brut(corps),affiche("total")],solution:["total","=","a","+","b"],leurres:["mot","*"],cas:[["chat","tigre"],["ours","cheval"]],attendu:([x,y])=>x.length+y.length,faux:"a et b contiennent déjà les deux longueurs. Il reste à les additionner dans total."});
+  if(p===1)return construire(h,{texte:"rang doit contenir le numéro de la dernière lettre. n est la longueur.",prog:([x],corps)=>[mot("mot",x),longueur("n","mot"),cree("rang",0),brut(corps),{...affiche("mot[rang]"),f:"%c"}],solution:["rang","=","n","-","1"],leurres:["+","mot"],cas:[[a],[b]],attendu:([x])=>x.at(-1),faux:"Les cases commencent à 0. Avec n lettres, la dernière case porte donc le numéro juste avant n."});
+  if(p===2)return construire(h,{texte:"Compte les lettres a : augmente nombre de 1.",prog:([x],corps)=>[mot("mot",x),longueur("n","mot"),cree("nombre",0),pour("n",[si(egal("mot[i]","a"),[brut(corps)])]),affiche("nombre")],solution:["nombre","=","nombre","+","1"],leurres:["mot[i]","i"],cas:[["banane"],["ananas"]],attendu:([x])=>[...x].filter(l=>l==="a").length,faux:"Pour compter, on ajoute 1 à l’ancien nombre. La lettre a déjà servi dans la condition."});
+  return construire(h,{texte:"Affiche le mot à l’envers : quelle case lire au tour i ?",prog:([x],corps)=>[mot("mot",x),longueur("n","mot"),cree("rang",0),pour("n",[brut(corps),{...affiche("mot[rang]"),f:"%c"}])],solution:["rang","=","n","-","1","-","i"],leurres:["+","mot[i]"],cas:[[a],[b]],attendu:([x])=>[...x].reverse().join("\n"),faux:"Au premier tour, i vaut 0 et il faut la dernière case, n - 1. À chaque tour, on recule d’une case de plus."});
+ }},
+ "suivre-liste":{lecon:"listes",nom:"Suivre une liste",creer(h,p){
+  const [a,b,c,x,y]=h.differents(5,5,40);
+  if(p===1&&h.un([true,false])){const plus=h.un([true,false]);return prevoir(h,p,{texte:"On affiche le nombre de cases.",prog:[liste("panier",[a,b,c]),plus?ajoute("panier",x):retire("panier"),affiche(taille("panier"))],bonne:plus?4:2,pieges:[[3,plus?"La liste a gagné une case.":"La liste a perdu une case."],[plus?x:c,"C’est une valeur. On affiche combien il y a de cases."],[plus?2:4,plus?"On ajoute une case, on n’en retire pas.":"On retire une case, on n’en ajoute pas."]],pas:["au départ : 3 cases",plus?`on ajoute ${x} : 4 cases`:`on retire ${c} : 2 cases`]});}
+  if(p===1)return prevoir(h,p,{prog:[liste("panier",[a,b]),ajoute("panier",x),ajoute("panier",y),affiche("panier[2]")],bonne:x,pieges:[[y,`${y} est ajouté en dernier : il prend la case 3.`],[b,`${b} est dans la case 1. On compte à partir de 0.`],[2,"2 est le numéro de la case, pas ce qu’elle contient."]],pas:[`cases 0 et 1 : ${a} et ${b}`,`${x} prend la case 2`,`${y} prend la case 3`]});
+  if(p===2)return prevoir(h,p,{prog:[liste("panier",[a,b,c]),retire("panier"),ajoute("panier",x),met("panier[0]",y),affiche("panier[0] + panier[2]")],bonne:x+y,pieges:[[a+x,"La case 0 a été remplacée."],[c+y,"La dernière valeur a été retirée, puis une autre a pris sa place."]],pas:[`on retire ${c}`,`${x} prend la case 2`,`la case 0 reçoit ${y}`,`${y} + ${x} = ${x+y}`]});
+  const k=h.entre(2,6),d=h.entre(1,9);return prevoir(h,p,{texte:"Chaque nouvelle valeur part de la précédente.",prog:[liste("suite",[d]),pour(3,[ajoute("suite",`suite[i] + ${k}`)]),affiche("suite[3]")],bonne:d+3*k,pieges:[[d+2*k,"Il reste un tour : i vaut 0, 1, puis 2."],[d+k,"La valeur ajoutée part de la dernière, pas toujours de la première."],[3,"C’est le numéro de la case."]],pas:[`case 0 : ${d}`,...[1,2,3].map(i=>`case ${i} : ${d+(i-1)*k} + ${k} = ${d+i*k}`)]});
+ }},
+ "ecrire-liste":{lecon:"listes",nom:"Modifier une liste",creer(h,p){
+  const [a,b,c,d,e,f]=h.differents(6,2,30),k=h.entre(2,9);
+  if(p===1&&h.un([true,false]))return construire(h,{texte:"Remplace la première valeur du tableau par nouveau.",prog:([x,y,z],corps)=>[tableau("scores",[x,y]),cree("nouveau",z),brut(corps),affiche("scores[0]")],solution:["scores[0]","=","nouveau"],leurres:["scores[1]","0"],cas:[[a,b,c],[d,e,f]],attendu:([,,z])=>z,faux:"La case à remplir est à gauche du =. La première case porte le numéro 0."});
+  if(p===1)return construire(h,{texte:"Ajoute le bonus à la dernière des 3 notes.",prog:([x,y,z,q],corps)=>[tableau("notes",[x,y,z]),cree("bonus",q),brut(corps),affiche("notes[2]")],solution:["notes[2]","=","notes[2]","+","bonus"],leurres:["notes[3]"],cas:[[a,b,c,k],[d,e,f,k+1]].map((v,i)=>i&&v[2]+v[3]===c+k?[v[0],v[1],v[2],v[3]+1]:v),attendu:([,,z,q])=>z+q,faux:"Avec 3 notes, les cases sont 0, 1 et 2. La nouvelle valeur est l’ancienne, plus le bonus."});
+  if(p===2)return construire(h,{texte:"Ajoute le bonus à chaque note du tableau.",prog:([x,y,z,q],corps)=>[tableau("notes",[x,y,z]),cree("bonus",q),pour(3,[brut(corps)]),affiche("notes[0]"),affiche("notes[2]")],solution:["notes[i]","=","notes[i]","+","bonus"],leurres:["i","notes[0]"],cas:[[a,b,c,k],[d,e,f,k+1]],attendu:([x,,z,q])=>(x+q)+"\n"+(z+q),faux:"À chaque tour, i désigne une autre case. C’est donc notes[i] qui reçoit sa propre valeur, plus le bonus."});
+  return construire(h,{texte:"Termine l’échange des deux cases, sans perdre de valeur.",prog:([x,y],corps)=>[tableau("cases",[x,y]),cree("garde","cases[0]"),met("cases[0]","cases[1]"),brut(corps),affiche("cases[0]"),affiche("cases[1]")],solution:["cases[1]","=","garde"],leurres:["cases[0]","1"],cas:[[a,b],[c,d]],attendu:([x,y])=>y+"\n"+x,faux:"L’ancienne valeur de la case 0 a été mise à l’abri dans garde. C’est elle qui doit aller dans la case 1."});
+ }},
+ objet:{lecon:"objets",langues:["js","python"],nom:"Lire un objet",creer(h,p){
+  const [prix,stock,k]=h.differents(3,3,12),lampe=objet("lampe",{prix:prix+10,stock});
+  if(p===1){const change=h.un(["prix","stock"]),vu=h.un(["prix","stock"]),v={prix:prix+10,stock},bonne=v[vu]+(change===vu?k:0);return prevoir(h,p,{prog:[lampe,met("lampe."+change,`lampe.${change} + ${k}`),affiche("lampe."+vu)],bonne,pieges:[[v[vu]+(change===vu?0:k),change===vu?`Le champ ${vu} a changé avant l’affichage.`:`C’est le champ ${change} qui change. On affiche ${vu}.`],[v[vu==="prix"?"stock":"prix"],`On affiche le champ ${vu}, pas l’autre.`]],pas:[`prix vaut ${v.prix}, stock vaut ${stock}`,`${change} devient ${v[change]+k}`,`on affiche ${vu} : ${bonne}`]});}
+  if(p===2){const autre=stock+k;return prevoir(h,p,{texte:"Deux fiches, un seul changement.",prog:[lampe,objet("tapis",{prix:prix+20,stock:autre}),met("lampe.stock","lampe.stock - 1"),affiche("lampe.stock + tapis.stock")],bonne:stock-1+autre,pieges:[[stock+autre,"Une lampe a été vendue avant le calcul."],[stock+autre-2,"Seul le stock de la lampe diminue. Le tapis est une autre fiche."]],pas:[`stock de la lampe : ${stock} - 1 = ${stock-1}`,`stock du tapis : ${autre}`,`${stock-1} + ${autre} = ${stock-1+autre}`]});}
+  const l=[{prix,stock},{prix:k,stock:stock+1}],i=h.un([0,1]);return prevoir(h,p,{texte:"Choisis d’abord la fiche, puis le champ.",prog:[objets("produits",l),cree("i",i),affiche("produits[i].prix * produits[i].stock")],bonne:l[i].prix*l[i].stock,pieges:[[l[1-i].prix*l[1-i].stock,`i vaut ${i} : c’est l’autre fiche.`],[l[i].prix+l[i].stock,"On multiplie, on n’additionne pas."]],pas:[`i vaut ${i}`,`cette fiche : prix ${l[i].prix}, stock ${l[i].stock}`,`${l[i].prix} * ${l[i].stock} = ${l[i].prix*l[i].stock}`]});
+ }},
+ "ecrire-objet":{lecon:"objets",langues:["js","python"],nom:"Modifier un objet",creer(h,p){
+  const [a,b,c,d]=h.differents(4,2,9),produit=(x,y)=>objet("lampe",{prix:x,stock:y});
+  if(p===1&&h.un([true,false]))return construire(h,{texte:"Retire du stock le nombre de lampes vendues.",prog:([x,y,z],corps)=>[produit(x,y),cree("vendues",z),brut(corps),affiche("lampe.stock")],solution:["lampe.stock","=","lampe.stock","-","vendues"],leurres:["+","lampe.prix"],cas:[[a,b+20,c],[b,a+40,d]],attendu:([,y,z])=>y-z,faux:"Le nouveau stock est l’ancien stock, moins les ventes. Le prix ne bouge pas."});
+  if(p===1)return construire(h,{texte:"Le joueur gagne un bonus : ajoute-le à ses points.",prog:([x,y,z],corps)=>[objet("joueur",{points:x,vies:y}),cree("bonus",z),brut(corps),affiche("joueur.points")],solution:["joueur.points","=","joueur.points","+","bonus"],leurres:["joueur.vies","-"],cas:[[a,3,c],[b+20,2,d]],attendu:([x,,z])=>x+z,faux:"Les nouveaux points sont les anciens, plus le bonus. Les vies ne changent pas."});
+  if(p===2)return construire(h,{texte:"total doit contenir la valeur du stock : le prix multiplié par la quantité.",prog:([x,y],corps)=>[produit(x,y),cree("total",0),brut(corps),affiche("total")],solution:["total","=","lampe.prix","*","lampe.stock"],leurres:["+","lampe"],cas:[[a,b+1],[c+20,d+1]],attendu:([x,y])=>x*y,faux:"lampe est la fiche entière. Pour calculer, il faut ses deux champs."});
+  return construire(h,{texte:"À chaque tour, ajoute à total le stock de la fiche.",prog:([x,y,z],corps)=>[objets("produits",[{prix:z,stock:x},{prix:z,stock:y}]),cree("total",0),pour(2,[brut(corps)]),affiche("total")],solution:["total","=","total","+","produits[i].stock"],leurres:["i","produits.stock"],cas:[[a,b,c],[a+20,d,c]],attendu:([x,y])=>x+y,faux:"produits est la liste entière. Choisis la fiche numéro i, puis son champ stock."});
  }}
 });
 // Palier 3 des balises : la structure compte, pas l'ordre à l'écran.
@@ -190,7 +248,7 @@ export function question(id,palier,graine){
  const h=hasard(graine);let q=competences[id].creer(h,palier);
  // Deux essais au même résultat accepteraient une réponse fixe : on retire.
  while(q.type==="construire"&&q.attendu(q.cas[0])===q.attendu(q.cas[1]))q=competences[id].creer(h,palier);
- return {...q,competence:id,palier};
+ return {...q,competence:id,palier,...(competences[id].langues?{langues:competences[id].langues}:{})};
 }
 
 /* ---------- Mémoire : une compétence revient de plus en plus tard ---------- */

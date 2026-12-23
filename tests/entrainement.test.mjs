@@ -12,7 +12,7 @@ test("every lesson has skills to practise and every skill belongs to a lesson",(
 });
 
 test("the expected answer is what the displayed program really prints",()=>{
- let n=0;toutes((q,ou)=>{if(!q.code||q.langue)return;n++;assert.equal(js(texte(q.code("js"))),q.reponse,ou);for(const l of ["python","c"])assert.ok(q.code(l).length>1,ou);});assert.ok(n>2000);
+ let n=0;toutes((q,ou)=>{if(!q.code||q.langue)return;n++;assert.equal(js(texte(q.code("js"))),q.reponse,ou);for(const l of q.langues||["python","c"])assert.ok(q.code(l).length>1,ou);if(q.langues)assert.throws(()=>q.code("c"),/moteur/,"never a wrong C result");});assert.ok(n>2000);
 });
 
 test("choices are distinct, contain the answer once and explain known confusions",()=>{
@@ -40,7 +40,7 @@ test("the home path shows every lesson, in order, and never locks one",()=>{
 });
 
 test("the same skill is not always asked with the same sentence",()=>{
- for(const id of ["ecrire-calcul","ecrire-boucle","ecrire-fonction","ecrire-sql"])assert.ok(new Set(graines.map(g=>question(id,1,g).texte)).size>=2,id);
+ for(const id of ["ecrire-calcul","ecrire-boucle","ecrire-fonction","ecrire-sql","ecrire-texte","ecrire-liste","ecrire-objet"])assert.ok(new Set(graines.map(g=>question(id,1,g).texte)).size>=2,id);
  assert.match(expliquerErreur("no such column: nom"),/FROM stock/);assert.match(expliquerErreur("no such column: prix"),/« prix »/);
 });
 

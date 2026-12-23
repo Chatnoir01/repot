@@ -9,12 +9,12 @@ async function verifierMoteur(langage){
  const r=await p.evaluate(async langage=>{
   const {competences,question}=await import("./entrainement.mjs"),{executer}=await import("./moteurs.mjs"),{preparer}=await import("./lecons-donnees.mjs"),cadre=document.querySelector("#moteur"),essais=[];
   for(const id of Object.keys(competences))for(const palier of [1,2,3])for(const g of langage==="sql"?[11,29]:[11,205,3071]){
-   const q=question(id,palier,g*palier),ou=id+" "+palier+" "+g;if((q.langue||"")!==(langage==="sql"?"sql":""))continue;
+   const q=question(id,palier,g*palier),ou=id+" "+palier+" "+g;if((q.langue||"")!==(langage==="sql"?"sql":"")||q.langues&&!q.langues.includes(langage))continue;
    if(q.type==="construire")for(const v of q.cas)essais.push({ou,source:q.assemble(langage,v,q.solution.join(" ")),attendu:q.attendu(v)});
    else if(langage==="sql")essais.push({ou,source:preparer(q.lignes)+q.code().map(l=>l.texte).join("\n"),attendu:q.reponse||q.lignes.filter(q.vrai).map(l=>l[0]).join("\n")});
    else if(q.code&&q.reponse)essais.push({ou,source:q.code(langage).map(l=>l.texte).join("\n"),attendu:q.reponse});
   }
-  const lot=langage==="c"?5:langage==="python"?200:20,faux=[];
+  const lot=langage==="c"?5:langage==="python"?30:20,faux=[];
   for(let i=0;i<essais.length;i+=lot){const l=essais.slice(i,i+lot),r=await executer(cadre,langage,l.map(e=>e.source));if(!r.ok)return {n:essais.length,faux:["moteur : "+r.erreur]};for(const [k,x] of r.resultats.entries())if(!x.ok||x.sortie!==l[k].attendu)faux.push({...l[k],obtenu:x.sortie||x.erreur});}
   return {n:essais.length,faux};
  },langage);
@@ -25,7 +25,7 @@ async function jouer({nom,cible,finies,langage,largeur,hauteur,erreurs,graine}){
  await p.goto(base+"404-vide").catch(()=>{});await p.evaluate(([c,v])=>localStorage.setItem(c,v),[cleLecons,JSON.stringify({langage,lecons:Object.fromEntries(finies.map(id=>{const e=nouvelEtat(id);return [id,{...e,position:e.file.length,termine:true}];}))})]);
  const etat=lireEntrainement(null),miroir=creerSeance({etat,lecon:cible,finies,graine}),valider=p.locator("#valider"),retour=p.locator("#retour");
  await p.goto(base+"lecon/index.html?s="+(cible||"jour")+"&g="+graine);await p.locator("#scene h1").waitFor();const types=new Set();
- const controle=async ou=>{const m=await p.evaluate(()=>{const s=document.querySelector("#scene"),v=document.querySelector("#valider").getBoundingClientRect();return {x:document.documentElement.scrollWidth-innerWidth,i:s.scrollWidth-s.clientWidth,visible:v.top>=0&&v.bottom<=innerHeight,petits:[...document.querySelectorAll("button,select,a,input")].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height<43.5).map(e=>e.className+":"+e.textContent)};});assert.ok(m.x<=0&&m.i<=1,ou+" déborde "+JSON.stringify(m));assert.ok(m.visible,ou+" action hors écran");assert.deepEqual(m.petits,[],ou);};
+ const controle=async ou=>{const m=await p.evaluate(()=>{const s=document.querySelector("#scene"),v=document.querySelector("#valider").getBoundingClientRect();return {x:document.documentElement.scrollWidth-innerWidth,i:s.scrollWidth-s.clientWidth,visible:v.top>=0&&v.bottom<=innerHeight,petits:[...document.querySelectorAll("button,select,a,input")].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height<43.5).map(e=>e.className+":"+e.textContent)};});assert.ok(m.x<=0&&m.i<=1,ou+" déborde "+JSON.stringify(m));assert.ok(m.visible,ou+" action hors écran");assert.ok(await p.evaluate(()=>[...document.querySelectorAll(".code")].every(c=>c.scrollWidth<=c.clientWidth+1)),ou+" code caché à droite");assert.deepEqual(m.petits,[],ou);};
  for(let i=0;i<16;i++){
   const s=miroir.question(i);if(!s)break;const ou=nom+" "+i+" "+s.competence+" "+s.palier,juste=!erreurs.includes(i);types.add(s.type);
   assert.equal(await p.locator("#scene h1").textContent(),s.titre,ou);assert.equal(await p.locator("body").getAttribute("data-type"),s.type,ou);await controle(ou);await p.screenshot({path:"design-screenshots/entr-"+nom+"-"+i+"-"+s.type+".png"});
@@ -60,6 +60,8 @@ try{
   {nom:"boucles",cible:"boucles",finies:tout.slice(0,3),langage:"c",largeur:320,hauteur:568,erreurs:[2],graine:42},
   {nom:"jour",cible:null,finies:tout.slice(1,5),langage:"js",largeur:1280,hauteur:800,erreurs:[0],graine:43},
   ...(moteurs.includes("sql")?[{nom:"sql",cible:"sql",finies:["sql"],langage:"js",largeur:375,hauteur:667,erreurs:[0,1,2],graine:44}]:[]),
+  {nom:"objets",cible:"objets",finies:["objets"],langage:"c",largeur:320,hauteur:568,erreurs:[1],graine:46},
+  {nom:"listes",cible:"listes",finies:["texte","listes"],langage:"js",largeur:375,hauteur:667,erreurs:[0],graine:47},
   {nom:"web",cible:"web",finies:["web"],langage:"js",largeur:375,hauteur:667,erreurs:[1],graine:45}
  ].map(jouer));
 }finally{await browser?.close();server.kill();}

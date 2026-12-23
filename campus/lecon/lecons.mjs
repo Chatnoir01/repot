@@ -4,6 +4,7 @@
 import {L,debutC,finC} from "./outils.mjs";
 import {conditions,tantQue,fonctions} from "./lecons-suite.mjs";
 import {sql,web} from "./lecons-donnees.mjs";
+import {texteLecon,listes,objetsLecon} from "./lecons-structures.mjs";
 export const langages=Object.freeze([["js","JavaScript"],["python","Python"],["c","C"]]);
 // Certaines leçons n’existent que dans un langage : elles ne changent pas le choix de l’élève.
 export const nomsLangages=Object.freeze({...Object.fromEntries(langages),sql:"SQL",web:"HTML et CSS"});
@@ -135,12 +136,15 @@ export const lecons=Object.freeze({
   ]},
  "tant-que":tantQue,
  fonctions,
+ texte:texteLecon,
+ listes,
+ objets:objetsLecon,
  sql,
  web
 });
 
 // Les chapitres du parcours qui ont une leçon pas à pas, par langage.
-const parChapitre={c:{first:["premiers-pas"],logic:["conditions"],repeat:["boucles","tant-que"],functions:["fonctions"]},python:{functions:["premiers-pas","fonctions"],logic:["conditions","boucles"]},js:{functions:["premiers-pas","fonctions"],decisions:["conditions"],advanced:["boucles","tant-que"]},sql:{queries:["sql"]},web:{structure:["web"]}};
+const parChapitre={c:{first:["premiers-pas"],logic:["conditions"],repeat:["boucles","tant-que"],functions:["fonctions"],collections:["texte","listes"]},python:{functions:["premiers-pas","fonctions"],logic:["conditions","boucles"],text:["texte"],compare:["listes","objets"]},js:{functions:["premiers-pas","fonctions"],decisions:["conditions"],data:["listes","objets"],advanced:["boucles","tant-que","texte"]},sql:{queries:["sql"]},web:{structure:["web"]}};
 export const leconsDuChapitre=(langage,chapitre)=>(parChapitre[langage]?.[chapitre]||[]).map(id=>({id,titre:lecons[id].titre,href:"lecon/index.html?l="+id+"&lang="+langage}));
 
 // Deux lignes indépendantes peuvent s’échanger : ne jamais refuser un programme correct.
@@ -160,7 +164,7 @@ export function noter(etat,scene,reussi){
  if(!reussi&&reessayables.has(scene.type)&&!etat.revus.includes(scene.id)){etat.revus.push(scene.id);etat.file.push(scene.id);}
 }
 export function avancer(etat){etat.position=Math.min(etat.file.length,etat.position+1);if(etat.position===etat.file.length)etat.termine=true;}
-const sansNote=new Set(["expliquer","trace","cagnotte","executer","tantque","machine","essai","regler"]);
+const sansNote=new Set(["expliquer","trace","cagnotte","executer","tantque","machine","atelier","essai","regler"]);
 export function bilan(id,etat){
  const notes=lecons[id].scenes.filter(s=>!sansNote.has(s.type));
  const seul=notes.filter(s=>etat.premiers[s.id]===true&&!etat.aides.includes(s.id)&&!etat.passes.includes(s.id));

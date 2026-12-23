@@ -29,12 +29,14 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 
 ## Leçons jouables (`lecon/`)
 
-- Ordre : premiers pas, conditions, boucles et tableaux, tant que, fonctions, SQL, HTML et CSS. Une leçon n'emploie jamais une notion qu'une leçon précédente n'a pas présentée.
+- Ordre : premiers pas, conditions, boucles et tableaux, tant que, fonctions, texte, listes, objets, SQL, HTML et CSS. Une leçon n'emploie jamais une notion qu'une leçon précédente n'a pas présentée.
 - `ordre` : deux lignes indépendantes (`libres`) peuvent s'échanger. Un programme correct n'est jamais refusé.
 - Un programme sans fin est signalé comme un problème du programme, pas comme une panne du moteur.
 - SQL et web n'existent que dans un langage (`langues`) et ne changent pas celui choisi par l'élève.
 - Web : les critères se lisent dans la page réellement affichée (`allow-same-origin`, jamais `allow-scripts` avec). SQL : chaque requête à écrire est essayée sur deux stocks différents.
-- `lecons.mjs`, `lecons-suite.mjs`, `lecons-donnees.mjs` : contenu et logique, sans DOM. `moteurs.mjs` : appels aux moteurs réels. `lecon.mjs` : écran.
+- Texte, listes et objets : un programme est décrit une fois (`rendreProgramme`) puis rendu en JS, Python et C. En C, une liste est un tableau de 10 places et un compteur `n`, un texte un `char *`. Les objets n'existent qu'en JS et Python : le compilateur C embarqué compile `struct` mais lit mal ses champs (vérifié le 2026-12-23, voir aussi `universal/quarantine/c/struct-exercise.mjs`). Un élève en C les travaille en JavaScript, sans que son choix change.
+- `atelier` : une liste ou une fiche à transformer par des actions. La ligne de code affichée fait exactement ce que montre l'écran.
+- `lecons.mjs`, `lecons-suite.mjs`, `lecons-structures.mjs`, `lecons-donnees.mjs` : contenu et logique, sans DOM. `moteurs.mjs` : appels aux moteurs réels. `lecon.mjs` : écran.
 - Une trace est calculée à partir des valeurs choisies par l'élève. Seules les scènes `executer`, `completer` et `ecrire` parlent d'exécution, et elles passent par le vrai moteur.
 - Un programme écrit par l'élève est testé avec au moins deux jeux de données.
 - Une erreur n'est nommée que si la sortie réelle la reconnaît (`diagnostic`). Sinon on montre l'écart, sans supposer.

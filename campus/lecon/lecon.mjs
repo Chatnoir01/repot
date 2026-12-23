@@ -1,5 +1,5 @@
 import {lecons,nomsLangages,languesDe,nouvelEtat,noter,avancer,bilan,lireLecons,ecrireLecons,diagnostic,ordreJuste} from "./lecons.mjs";
-import {creerSeance,lireEntrainement,ecrireEntrainement,competences,marquerJour,semaine,retour as prochainRetour} from "./entrainement.mjs";
+import {creerSeance,lireEntrainement,ecrireEntrainement,competences,ecriture,marquerJour,semaine,retour as prochainRetour} from "./entrainement.mjs";
 import {projets,nouveauProjet,lireProjets,ecrireProjets,projetApres,pageComplete,codeJeu} from "./projets.mjs";
 import {jeuDocument} from "./jeu-etoiles.mjs";
 import {executer,expliquerErreur} from "./moteurs.mjs";
@@ -27,7 +27,7 @@ const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
 function sauver(){if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
-const mots=/("(?:[^"\\]|\\.)*"|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
+const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
 function colorer(hote,texte){let fin=0;for(const m of texte.matchAll(mots)){hote.append(texte.slice(fin,m.index));hote.append(el("span",m[1]?"t-texte":m[2]?"t-mot":"t-nombre",m[0]));fin=m.index+m[0].length;}hote.append(texte.slice(fin));}
 function blocCode(lignes,surLigne){
  const liste=el("ol","code");liste.setAttribute("aria-label","Programme en "+nomsLangages[langage]);
@@ -79,7 +79,7 @@ const types={
   const g=el("div","choix");if(s.choix.some(t=>/[<>]/.test(t)))g.classList.add("en-code");g.setAttribute("role","group");g.setAttribute("aria-label","Réponses");
   for(const [i,t] of s.choix.entries()){const b=bouton(t,"reponse",()=>{choisi=i;for(const x of g.children)x.setAttribute("aria-pressed",String(x===b));valider.disabled=false;});b.setAttribute("aria-pressed","false");g.append(b);}
   corps.append(g);
-  quai("Vérifier",()=>{for(const [i,b] of [...g.children].entries()){b.disabled=true;if(i===s.bonne)b.dataset.verdict="juste";else if(i===choisi)b.dataset.verdict="faux";}if(s.pourquoi){corriger(s,s.choix[choisi]);return;}juger(s,choisi===s.bonne,choisi===s.bonne?s.juste:s.faux);},{actif:false,passe:true});
+  quai("Vérifier",()=>{for(const [i,b] of [...g.children].entries()){b.disabled=true;if(i===s.bonne)b.dataset.verdict="juste";else if(i===choisi)b.dataset.verdict="faux";}if(s.pourquoi){corriger(s,s.choix[choisi]);return;}juger(s,choisi===s.bonne,selon(choisi===s.bonne?s.juste:s.faux));},{actif:false,passe:true});
  },
  // Retrouver la réponse sans proposition. Le pavé évite d’ouvrir le clavier du téléphone.
  saisie(s,corps){
@@ -93,16 +93,16 @@ const types={
  },
  // Écrire du code au doigt : on assemble des morceaux, puis le vrai moteur juge.
  construire(s,corps){
-  const pose=[],[avant,apres]=utile(s.assemble(langage,s.cas[0],"\u0000")).split("\u0000"),bloc=el("pre","code-trous assemblage"),reserve=el("div","reserve"),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");reserve.setAttribute("role","group");reserve.setAttribute("aria-label","Morceaux de code");
+  const ecrit=t=>ecriture(langage,t),pose=[],[avant,apres]=utile(s.assemble(langage,s.cas[0],"\u0000")).split("\u0000"),bloc=el("pre","code-trous assemblage"),reserve=el("div","reserve"),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");reserve.setAttribute("role","group");reserve.setAttribute("aria-label","Morceaux de code");
   function dessiner(){
    bloc.replaceChildren();if(!s.nu)colorer(bloc,avant);
    const ligne=el("span","ligne-construite");ligne.setAttribute("role","group");ligne.setAttribute("aria-label","Ta ligne");
-   for(const [rang,i] of pose.entries()){const b=bouton(s.jetons[i],"trou",()=>{pose.splice(rang,1);pret();});b.dataset.plein="true";b.setAttribute("aria-label","Retirer "+s.jetons[i]);ligne.append(b);}
+   for(const [rang,i] of pose.entries()){const b=bouton(ecrit(s.jetons[i]),"trou",()=>{pose.splice(rang,1);pret();});b.dataset.plein="true";b.setAttribute("aria-label","Retirer "+ecrit(s.jetons[i]));ligne.append(b);}
    if(!pose.length)ligne.append(el("span","attente","touche les morceaux"));bloc.append(ligne);if(!s.nu)colorer(bloc,apres);
    for(const [i,b] of [...reserve.children].entries())b.disabled=pose.includes(i);
   }
   const pret=()=>{taire();ecran.hidden=true;dessiner();quai("Tester mon code",tester,{actif:pose.length>1,passe:true});};
-  for(const [i,t] of s.jetons.entries())reserve.append(bouton(t,"ligne-libre",()=>{pose.push(i);pret();}));
+  for(const [i,t] of s.jetons.entries())reserve.append(bouton(ecrit(t),"ligne-libre",()=>{pose.push(i);pret();}));
   async function tester(){
    const code=pose.map(i=>s.jetons[i]).join(" "),r=await tourner(s.cas.map(v=>s.assemble(langage,v,code)),ecran,tester);if(!r)return;ecran.hidden=false;
    conclure(s,r,ecran,tester,()=>s.juste,(v,x)=>(x.ok||/syntax|expected|parse|unexpected/i.test(x.erreur)?"":expliquerErreur(x.erreur)+" ")+s.faux);
@@ -111,10 +111,11 @@ const types={
   corps.append(bloc,reserve,ecran);pret();
  },
  case(s,corps){
-  let choisi=-1;const r=rangee(s.valeurs,"dons");r.classList.add("tactile");
-  for(const [i,li] of [...r.children].entries()){const b=bouton("","",()=>{choisi=i;for(const x of r.children)x.firstChild.setAttribute("aria-pressed",String(x===li));valider.disabled=false;});b.setAttribute("aria-label","Case contenant "+s.valeurs[i]);b.setAttribute("aria-pressed","false");b.append(el("strong","",String(s.valeurs[i])));li.replaceChildren(b,el("small","","?"));}
+  // Une seule case, ou toutes celles qui conviennent.
+  const bonnes=s.bonnes||[s.bonne],choisies=new Set(),r=rangee(s.valeurs,s.nom||"dons");r.classList.add("tactile");
+  for(const [i,li] of [...r.children].entries()){const b=bouton("","",()=>{if(s.bonnes&&choisies.has(i))choisies.delete(i);else{if(!s.bonnes)choisies.clear();choisies.add(i);}for(const [k,x] of [...r.children].entries())x.firstChild.setAttribute("aria-pressed",String(choisies.has(k)));valider.disabled=!choisies.size;});b.setAttribute("aria-label",(s.bonnes?"Case "+(i+1)+" sur "+s.valeurs.length+", contenant ":"Case contenant ")+s.valeurs[i]);b.setAttribute("aria-pressed","false");b.append(el("strong","",String(s.valeurs[i])));li.replaceChildren(b,el("small","","?"));}
   corps.append(r);
-  quai("Vérifier",()=>{for(const [i,li] of [...r.children].entries()){li.firstChild.disabled=true;li.lastChild.textContent=String(i);if(i===s.bonne)li.dataset.verdict="juste";else if(i===choisi)li.dataset.verdict="faux";}juger(s,choisi===s.bonne,choisi===s.bonne?s.juste:s.faux);},{actif:false,passe:true});
+  quai("Vérifier",()=>{for(const [i,li] of [...r.children].entries()){li.firstChild.disabled=true;li.lastChild.textContent=String(i);if(bonnes.includes(i))li.dataset.verdict="juste";else if(choisies.has(i))li.dataset.verdict="faux";}const ok=choisies.size===bonnes.length&&bonnes.every(i=>choisies.has(i));juger(s,ok,ok?s.juste:s.faux);},{actif:false,passe:true});
  },
  bug(s,corps){
   let choisie=null;const c=blocCode(s.code(langage),(l,b)=>{choisie=l;for(const x of c.querySelectorAll("button"))x.setAttribute("aria-pressed",String(x===b));valider.disabled=false;});c.classList.add("tactile");corps.append(c);
@@ -123,14 +124,28 @@ const types={
  },
  expliquer(s,corps){
   let f=0;
-  if(s.visuel.tableau)corps.append(rangee(s.visuel.tableau,"dons"));
+  if(s.visuel.tableau)corps.append(rangee(s.visuel.tableau,s.visuel.nom||"dons"));
+  else if(s.visuel.fiche)corps.append(fiche(s.visuel.fiche));
   else if(s.visuel.table)corps.append(grille(s.visuel.table));
-  else if(s.visuel.code)corps.append(blocCode([{cle:"",texte:s.visuel.code}]));
+  else if(s.visuel.code)corps.append(blocCode([{cle:"",texte:selon(s.visuel.code)}]));
   else if(s.visuel.machine)corps.append(schemaMachine(...s.visuel.machine));
   else{const v=el("div","boites");v.append(boite(s.visuel.nom,s.visuel.valeur));corps.append(v);}
   const nom=el("h2","facon"),p=el("p","explication"),autre=bouton("Expliquer autrement","discret",()=>{f=(f+1)%s.facons.length;montrer();});p.setAttribute("aria-live","polite");
-  function montrer(){nom.textContent=s.facons[f][0];p.textContent=s.facons[f][1];}
+  function montrer(){nom.textContent=s.facons[f][0];p.textContent=selon(s.facons[f][1]);}
   montrer();corps.append(nom,p,autre);quai("J’ai compris",suite);
+ },
+ // Changer une liste ou une fiche par des actions, chacune montrée avec sa vraie ligne de code.
+ atelier(s,corps){
+  let etatActuel=s.depart,coups=[];const montrer=v=>Array.isArray(v)?rangee(v,s.nom):fiche(v),zone=el("div","atelier"),ici=el("div"),but=el("div"),actions=el("div","choix actions"),note=el("p","trace-note","Aucune action pour l’instant.");note.setAttribute("role","status");
+  but.append(el("small","","But"),montrer(s.but));
+  const recommencer=bouton("Recommencer","discret",()=>{etatActuel=s.depart;coups=[];note.textContent="Retour au départ.";dessiner();});
+  function dessiner(){const v=montrer(etatActuel);if(!v.children.length)v.append(el("li","vide-liste","liste vide"));ici.replaceChildren(el("small","","Maintenant"),v);recommencer.disabled=!coups.length;}
+  for(const a of s.actions){const b=bouton("","reponse",()=>{
+   if(Array.isArray(etatActuel)&&etatActuel.length>=6&&a.faire(etatActuel).length>etatActuel.length){note.textContent="La liste est déjà longue. Retire une valeur, ou recommence.";return;}
+   etatActuel=a.faire(etatActuel);coups.push(a);note.textContent=coups.length+" action"+(coups.length>1?"s":"")+". Dernière ligne : "+selon(a.code);dessiner();
+   if(JSON.stringify(etatActuel)===JSON.stringify(s.but)){for(const x of actions.children)x.disabled=true;recommencer.hidden=true;dire("info","Le but est atteint.",s.fin);quai("Continuer",suite);valider.focus({preventScroll:true});scene.scrollTop=0;}
+  });b.append(el("span","",a.nom),el("code","",selon(a.code)));actions.append(b);}
+  zone.append(ici,but);corps.append(zone,note,actions,recommencer);dessiner();quai("Continuer",suite,{actif:false,passe:true});
  },
  cagnotte(s,corps){
   let total=0,reste=s.valeurs.length;const jeu=el("div","cagnotte"),r=el("div","jetons"),pot=el("output","pot","0 €"),fait=el("p","trace-note","La cagnotte est vide : 0 €.");fait.setAttribute("role","status");
@@ -228,7 +243,7 @@ const types={
   function dessiner(){
    const c=cadres[pas],liste=blocCode(code(valeurs));for(const li of liste.children)if(li.dataset.cle===c.cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
    gauche.replaceChildren(liste);droite.replaceChildren();
-   if(s.tableau){const r=rangee(valeurs,s.tableau);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
+   if(s.tableau){const r=rangee(c.rangee||valeurs,s.tableau);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
    if(s.grille)droite.append(grille(s.grille,c.table));
    const b=el("div","boites");b.hidden=Boolean(s.grille);for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
    if(c.sortie!==undefined){const e=el("p","ecran",c.sortie);e.setAttribute("aria-label","Affiché : "+c.sortie);droite.append(e);}
@@ -272,15 +287,15 @@ const types={
   const relancer=()=>{taire();quai("Lancer le programme",lancer,{passe:!lance});};zone.champ.addEventListener("input",relancer);relancer();
  },
  completer(s,corps){
-  const pose=[null,null],bloc=el("pre","code-trous"),reserve=el("div","reserve"),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");let actif=0;
+  const jetons=selon(s.jetons),pose=[null,null],bloc=el("pre","code-trous"),reserve=el("div","reserve"),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");let actif=0;
   reserve.setAttribute("role","group");reserve.setAttribute("aria-label","Morceaux de code");
   function dessiner(){
-   bloc.replaceChildren();for(const p of s.gabarit[langage]){if(typeof p==="string"){colorer(bloc,p);continue;}const b=bouton(pose[p]===null?"trou "+(p+1):s.jetons[pose[p]],"trou",()=>{pose[p]=null;actif=p;dessiner();});b.dataset.plein=String(pose[p]!==null);b.setAttribute("aria-pressed",String(actif===p));b.setAttribute("aria-label",pose[p]===null?"Trou "+(p+1)+", vide":"Trou "+(p+1)+" : "+s.jetons[pose[p]]+". Toucher pour vider");bloc.append(b);}
+   bloc.replaceChildren();for(const p of s.gabarit[langage]){if(typeof p==="string"){colorer(bloc,p);continue;}const b=bouton(pose[p]===null?"trou "+(p+1):jetons[pose[p]],"trou",()=>{pose[p]=null;actif=p;dessiner();});b.dataset.plein=String(pose[p]!==null);b.setAttribute("aria-pressed",String(actif===p));b.setAttribute("aria-label",pose[p]===null?"Trou "+(p+1)+", vide":"Trou "+(p+1)+" : "+jetons[pose[p]]+". Toucher pour vider");bloc.append(b);}
    valider.disabled=pose.includes(null);
   }
-  for(const [i,t] of s.jetons.entries())reserve.append(bouton(t,"ligne-libre",()=>{pose[actif]=i;const vide=pose.indexOf(null);if(vide>=0)actif=vide;taire();quai("Tester avec le vrai moteur",tester,{passe:true});dessiner();}));
+  for(const [i,t] of jetons.entries())reserve.append(bouton(t,"ligne-libre",()=>{pose[actif]=i;const vide=pose.indexOf(null);if(vide>=0)actif=vide;taire();quai("Tester avec le vrai moteur",tester,{passe:true});dessiner();}));
   async function tester(){
-   const corpsCode=s.gabarit[langage].map(p=>typeof p==="string"?p:s.jetons[pose[p]]).join(""),r=await tourner(s.cas.map(v=>s.assemble(langage,v,corpsCode)),ecran,tester);if(!r)return;ecran.hidden=false;
+   const corpsCode=s.gabarit[langage].map(p=>typeof p==="string"?p:jetons[pose[p]]).join(""),r=await tourner(s.cas.map(v=>s.assemble(langage,v,corpsCode)),ecran,tester);if(!r)return;ecran.hidden=false;
    conclure(s,r,ecran,tester,()=>s.juste,()=>s.faux);
   }
   corps.append(bloc,reserve,ecran);quai("Tester avec le vrai moteur",tester,{actif:false,passe:true});dessiner();
@@ -307,7 +322,7 @@ function conclure(s,r,ecran,tester,bon,mauvais){
  consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
 }
 // En C, l’enveloppe est toujours la même : on la cache pour laisser la place à la ligne à écrire. Elle est bien exécutée.
-function utile(texte){if(langage!=="c")return texte;const l=texte.split("\n"),m=l.indexOf("int main(void) {");return [...l.slice(1,m),...l.slice(m+1,-2).map(x=>x.replace(/^ {2}/,""))].join("\n");}
+function utile(texte){if(langage!=="c")return texte;const l=texte.split("\n"),m=l.indexOf("int main(void) {");return [...l.slice(1,m).filter(x=>!x.startsWith("#include")),...l.slice(m+1,-2).map(x=>x.replace(/^ {2}/,""))].join("\n");}
 const enPhrase=t=>t.split("\n").join(", ");
 function grille(lignes,etat={active:-1,gardees:[],ecartees:[]}){
  const t=el("table","grille"),tete=el("tr"),corps=el("tbody"),h=el("thead");for(const c of colonnes){const th=el("th","",c);th.scope="col";tete.append(th);}h.append(tete);
@@ -350,6 +365,7 @@ function atelierPage(s,corps,note){
  quai(note?"Vérifier ma page":"Continuer",note?verifier:suite,{actif:note&&Boolean(zone.champ.value.trim()),passe:true});suivre();
 }
 function schemaMachine(entree,nom,sortie){const m=el("div","machine");m.setAttribute("role","img");m.setAttribute("aria-label",entree+" entre dans "+nom+", "+sortie+" sort");m.append(el("span","valeur",String(entree)),el("span","fleche","→"),el("span","corps-machine",nom),el("span","fleche","→"),el("span","valeur",String(sortie)));return m;}
+function fiche(o){const v=el("div","boites");for(const [n,x] of Object.entries(o))v.append(boite(n,x));return v;}
 function boite(nom,valeur){const b=el("div","boite");b.append(el("small","",nom),el("strong","",String(valeur)));return b;}
 function editeur(texte,symboles){
  const bloc=el("div","editeur"),champ=el("textarea");champ.value=texte;champ.rows=Math.max(4,texte.split("\n").length);champ.spellcheck=false;champ.setAttribute("autocapitalize","off");champ.setAttribute("autocomplete","off");champ.setAttribute("autocorrect","off");champ.setAttribute("aria-label","Ton code");bindTextareaIndent(champ);
@@ -371,11 +387,11 @@ async function tourner(sources,ecran,relance){
 function rendre(focus=false){
  arret?.abort();arret=null;taire();scene.replaceChildren();scene.scrollTop=0;
  $("avancement").max=etat.file.length;$("avancement").value=etat.position;
- const s=courante();if(seance)langage=s?.langue||choixLangage.value;document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2||Boolean(s.langue);
+ const s=courante();const ailleurs=Boolean(seance&&s?.langues&&!s.langues.includes(choixLangage.value));if(seance)langage=s?.langue||(ailleurs?s.langues[0]:choixLangage.value);document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2||Boolean(s.langue)||ailleurs;
  if(projet)choixLangage.parentElement.hidden=!s||langues.length<2||etat.position>0;
  if(!s){if(projet)finProjet();else if(seance)finSeance();else fin();return;}
  const revient=s.variante||etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
- const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));
+ const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));if(ailleurs)tete.append(el("p","rappel","En "+nomsLangages[langage]));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));
  const corps=el("div","corps");scene.append(tete,corps);if(s.table)corps.append(grille(s.table));if(s.apercu){const p=pagePreview();corps.append(p.hote);p.montrer(s.apercu);}types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
 }
 function fin(){

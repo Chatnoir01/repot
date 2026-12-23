@@ -53,6 +53,11 @@ export function expliquerErreur(erreur){
  const e=String(erreur);
  let m=e.match(/ReferenceError: ([\w$]+) is not defined/)||e.match(/NameError: name '(\w+)' is not defined/);
  if(m)return `Le nom « ${m[1]} » n’existe pas à cet endroit. Vérifie son orthographe et qu’il est créé avant d’être utilisé.`;
+ if((m=e.match(/KeyError: '(\w+)'/)))return `L’objet n’a pas de clé « ${m[1]} ». Vérifie son nom, lettre par lettre.`;
+ if((m=e.match(/'dict' object has no attribute '(\w+)'/)))return `En Python, un champ se lit avec des crochets et des guillemets : ["${m[1]}"].`;
+ if(/'list' object has no attribute '(push|add)'/.test(e))return "En Python, on ajoute à la fin d’une liste avec append.";
+ if(/'str' object does not support item assignment/.test(e))return "En Python, on ne peut pas changer une lettre dans un texte. On peut seulement la lire.";
+ if(/unknown struct field/.test(e))return "Ce champ n’existe pas dans la structure. Vérifie son nom, lettre par lettre.";
  if(/no such column: (nom|quantite)$/.test(e))return "La requête ne dit pas dans quelle table chercher. Ajoute FROM stock.";
  if((m=e.match(/no such column: (\S+)/)))return `La table n’a pas de colonne « ${m[1]} ». Ses colonnes sont nom et quantite.`;
  if((m=e.match(/no such table: (\S+)/)))return `Il n’y a pas de table « ${m[1]} ». Ici, elle s’appelle stock.`;
@@ -62,6 +67,7 @@ export function expliquerErreur(erreur){
  if(/IndexError/.test(e))return "Le programme demande une case qui n’existe pas. La dernière case porte le numéro taille moins 1.";
  if(/RecursionError|call stack|stack overflow/i.test(e))return "La fonction s’appelle elle-même sans jamais s’arrêter. Vérifie quelle fonction tu appelles.";
  if(/is not a function|not callable/.test(e))return "Tu utilises des parenthèses après quelque chose qui n’est pas une fonction.";
+ if(/Cannot read properties of undefined/.test(e))return "Tu lis un champ dans quelque chose qui n’existe pas. Vérifie le numéro de la case, ou le nom de l’objet.";
  if(/Assignment to constant/.test(e))return "Tu essaies de changer une valeur créée avec const. Utilise let pour une valeur qui change.";
  if(/has already been declared/.test(e))return "Ce nom existe déjà. Pour changer sa valeur, n’écris pas let une deuxième fois.";
  if(/SyntaxError|expected|parse|syntax/i.test(e))return "L’ordinateur n’arrive pas à lire une ligne. Cherche une parenthèse, une accolade ou un signe oublié.";
