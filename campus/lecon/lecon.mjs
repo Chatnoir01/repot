@@ -207,6 +207,7 @@ const types={
  },
  essai:(s,corps)=>atelierPage(s,corps,false),
  page:(s,corps)=>atelierPage(s,corps,true),
+ assembler:(s,corps)=>atelierPage(s,corps,true),
  regler(s,corps){
   const valeurs=[...s.valeurs],apercu=pagePreview(),reglages=el("div","reglages"),code=el("div"),note=el("p","trace-note","Appuie sur + ou − pour changer une valeur.");note.setAttribute("role","status");
   const dessiner=(i=-1)=>{const lignes=s.code(valeurs),l=blocCode(lignes);if(i>=0)for(const li of l.children)if(li.dataset.cle===String(i))li.dataset.actif="true";code.replaceChildren(l);apercu.montrer({html:s.html,css:lignes.map(x=>x.texte).join("\n")});};
@@ -346,24 +347,37 @@ function aides(s){const t=el("p","indice",s.indice),v=solution(s),b=bouton("Un i
 // Le code des étapes passées reste à portée, replié : l’éditeur doit être visible sans défiler.
 function dejaEcrit(titre,code){const d=el("details","deja"),p=el("pre","fixe");colorer(p,code);d.append(el("summary","",titre),p);return d;}
 function monterJeu(hote,code){const f=el("iframe");f.setAttribute("sandbox","allow-scripts");f.title="Ton jeu";f.srcdoc=jeuDocument(code);hote.hidden=false;hote.replaceChildren(f);}
+// Des morceaux à toucher, vus de l'atelier comme un éditeur : une valeur, et un signal quand elle change.
+function morceaux(s){
+ const pose=[],bloc=el("div","pile"),code=el("pre","code-trous assemblage"),reserve=el("div","reserve");let surChange=()=>{};reserve.setAttribute("role","group");reserve.setAttribute("aria-label","Morceaux de code");
+ const dessiner=()=>{const ligne=el("span","ligne-construite");ligne.setAttribute("role","group");ligne.setAttribute("aria-label","Ton code");
+  for(const [rang,i] of pose.entries()){const b=bouton(s.jetons[i],"trou",()=>{pose.splice(rang,1);dessiner();surChange();(reserve.children[i]||valider).focus({preventScroll:true});});b.dataset.plein="true";b.setAttribute("aria-label","Retirer "+s.jetons[i]);ligne.append(b);}
+  if(!pose.length)ligne.append(el("span","attente","touche les morceaux"));code.replaceChildren(ligne);for(const [i,b] of [...reserve.children].entries())b.disabled=pose.includes(i);};
+ for(const [i,t] of s.jetons.entries())reserve.append(bouton(t,"ligne-libre",()=>{pose.push(i);dessiner();surChange();(reserve.querySelector("button:enabled")||valider).focus({preventScroll:true});}));
+ bloc.append(code,reserve);dessiner();
+ return {bloc,champ:{get value(){return pose.map(i=>s.jetons[i]).join(s.lien);},set disabled(v){for(const b of bloc.querySelectorAll("button"))b.disabled=v;},addEventListener:(_,f)=>{surChange=f;},setAttribute(){}}};
+}
 function atelierPage(s,corps,note){
- const zone=editeur(s.depart,s.symboles),apercu=pagePreview(),liste=el("ul","criteres"),vue=el("div","deux"),gauche=el("div","pile");garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";zone.champ.setAttribute("aria-label",s.partie==="css"?"Ton CSS":"Ton HTML");
+ const zone=s.jetons?morceaux(s):editeur(s.depart,s.symboles),apercu=pagePreview(),liste=el("ul","criteres"),vue=el("div","deux"),gauche=el("div","pile");if(!s.jetons)garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";zone.champ.setAttribute("aria-label",s.partie==="css"?"Ton CSS":"Ton HTML");
  liste.setAttribute("aria-label","Ce que la page doit contenir");for(const c of s.criteres)liste.append(el("li","",c.texte));
  if(projet&&s.partie==="css")gauche.append(dejaEcrit("Le HTML de ta page",s.html),zone.bloc);
- else if(s.partie==="css"){const fixe=el("pre","fixe");colorer(fixe,s.html);const g=el("div","gabarit");g.append(fixe,zone.bloc);gauche.append(g);}else gauche.append(zone.bloc);
+ else if(s.partie==="css"){const fixe=el("pre","fixe");colorer(fixe,s.html);const g=el("div","gabarit");g.append(fixe);if(s.jetons)gauche.append(g,zone.bloc);else{g.append(zone.bloc);gauche.append(g);}}else gauche.append(zone.bloc);
  vue.append(gauche,apercu.hote);corps.append(vue,liste);
  let tour=0;const page=()=>s.partie==="css"?{html:s.html,css:zone.champ.value}:{html:zone.champ.value,css:""};if(projet&&!(s.id in etat.brouillons)&&etat.codes[s.id])zone.champ.value=etat.codes[s.id];
- async function lire(){const mien=++tour,f=await apercu.montrer(page());if(mien!==tour||!f.isConnected||!f.contentDocument)return null;const r=s.criteres.map(c=>{try{return Boolean(c.ok(f.contentDocument,f.contentWindow));}catch{return false;}});for(const [i,li] of [...liste.children].entries())if(!note||r[i])li.dataset.verdict=r[i]?"juste":"";else delete li.dataset.verdict;return r;}
+ // À l’entraînement, rien n’est coché avant la vérification : ce serait donner la réponse.
+ async function lire(){const mien=++tour,f=await apercu.montrer(page());if(mien!==tour||!f.isConnected||!f.contentDocument)return null;const r=s.criteres.map(c=>{try{return Boolean(c.ok(f.contentDocument,f.contentWindow,zone.champ.value));}catch{return false;}});for(const [i,li] of [...liste.children].entries())if(!note||r[i]&&!seance)li.dataset.verdict=r[i]?"juste":"";else delete li.dataset.verdict;return r;}
  let attente=0;
  async function suivre(){clearTimeout(attente);const r=await lire();if(!r)return;if(!note)quai("Continuer",suite,{actif:r.every(Boolean),passe:true});}
  async function verifier(){
   clearTimeout(attente);const r=await lire();if(!r)return;for(const [i,li] of [...liste.children].entries())li.dataset.verdict=r[i]?"juste":"faux";
   const rate=r.indexOf(false);if(rate<0){dernierCode=zone.champ.value;zone.champ.disabled=true;juger(s,true,"La page affichée respecte les "+r.length+" demandes.");return;}
-  consigner(s,false);sauver();dire("faux","Presque. "+s.criteres[rate].texte+" : pas encore.",s.criteres[rate].aide);
+  consigner(s,false);sauver();dire("faux","Presque. "+s.criteres[rate].texte+" : pas encore.",s.criteres[rate].aide);if(secours)secours.hidden=false;
  }
  const pret=()=>{if(note){taire();quai("Vérifier ma page",verifier,{actif:Boolean(zone.champ.value.trim()),passe:true});}clearTimeout(attente);attente=setTimeout(suivre,250);};
  zone.champ.addEventListener("input",pret);
  if(s.indice){const t=el("p","indice",s.indice),b=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();t.hidden=false;b.hidden=true;v.hidden=!s.exemple;}),v=solution(s);t.hidden=true;t.setAttribute("role","status");corps.append(b,t,v);}
+ // À l’entraînement, la solution n’apparaît qu’après une erreur : la première réponse est déjà comptée.
+ const secours=seance&&s.exemple?solution(s):null;if(secours)corps.append(secours);
  quai(note?"Vérifier ma page":"Continuer",note?verifier:suite,{actif:note&&Boolean(zone.champ.value.trim()),passe:true});suivre();
 }
 function schemaMachine(entree,nom,sortie){const m=el("div","machine");m.setAttribute("role","img");m.setAttribute("aria-label",entree+" entre dans "+nom+", "+sortie+" sort");m.append(el("span","valeur",String(entree)),el("span","fleche","→"),el("span","corps-machine",nom),el("span","fleche","→"),el("span","valeur",String(sortie)));return m;}

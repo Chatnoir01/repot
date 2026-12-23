@@ -1,6 +1,7 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import vm from "node:vm";
 import {competences,competencesDe,question,creerSeance,planifier,lireEntrainement,ecrireEntrainement,noterReponse,marquerJour,semaine,aRevoir,cleEntrainement,LONGUEUR,JOUR} from "../campus/lecon/entrainement.mjs";
 import {lecons} from "../campus/lecon/lecons.mjs";
+import {balisesFermees,accoladesFermees,simple} from "../campus/lecon/entrainement-web.mjs";
 import {expliquerErreur} from "../campus/lecon/moteurs.mjs";
 import {modeleChemin} from "../campus/play/chemin.mjs";
 let affiches=[];const bac=vm.createContext({console:{log:v=>affiches.push(String(v))}}),js=(source,timeout)=>{affiches=[];vm.runInContext("(()=>{"+source+"\n})()",bac,timeout?{timeout}:{});return affiches.join("\n");};
@@ -33,6 +34,21 @@ test("code to assemble is solvable from its pieces, and no answer passes by luck
  });
 });
 
+test("web practice goes from pieces to free writing, with a fault that differs from the solution",()=>{
+ const types={};toutes((q,ou)=>{
+  if(!/^ecrire-(html|css)$/.test(q.competence))return;(types[q.competence+q.palier]??=new Set()).add(q.type);assert.equal(q.langue,"web",ou);assert.ok(q.criteres.length>=2&&q.criteres.every(c=>c.texte&&c.aide&&c.ok),ou);
+  assert.notEqual(q.solution,q.presque,ou);assert.notEqual(q.solution,q.depart,ou);assert.equal(q.exemple(),q.solution,ou);assert.ok(q.partie==="css"?accoladesFermees(q.solution):balisesFermees(q.solution),ou);if(q.partie==="css")assert.ok(balisesFermees(q.html),ou);
+  if(q.type==="assembler"){const reste=[...q.jetons];for(const j of q.pieces){const i=reste.indexOf(j);assert.ok(i>=0,ou+j);reste.splice(i,1);}assert.ok(reste.length>=2,ou);for(const j of q.presquePieces)assert.ok(q.jetons.includes(j),ou+j);}
+ });
+ for(const c of ["ecrire-html","ecrire-css"]){for(const p of [1,2])assert.deepEqual([...types[c+p]].sort(),["assembler","page"]);assert.deepEqual([...types[c+3]],["page"],"the last level is always written by hand");}
+});
+
+test("silent browser repairs are still noticed, but not accents or capitals",()=>{
+ for(const ok of ["<p>a</p>","<ul>\n<li>a</li></ul>",'<p class="x">a</p><br>'])assert.equal(balisesFermees(ok),true,ok);for(const non of ["<h1>a<h1>","<p>a","<p>a</h1>","</p>a<p>","<p>a</p","<ul><li>a</ul></li>"])assert.equal(balisesFermees(non),false,non);
+ assert.equal(accoladesFermees("p { } h1 { }"),true);for(const non of ["","p","p {","p } {","p { h1 { } }"])assert.equal(accoladesFermees(non),false,non);
+ assert.equal(simple("S'INSCRIRE "),simple("S’inscrire"));assert.notEqual(simple("The"),simple("Le"));
+});
+
 test("the home path shows every lesson, in order, and never locks one",()=>{
  const html=readFileSync("campus/index.html","utf8"),m=modeleChemin();assert.deepEqual(m.etapes.map(e=>e.id),Object.keys(lecons));assert.equal(m.seance,null);assert.equal(m.etapes[0].etat,"courante");
  for(const e of m.etapes)assert.ok(html.includes('href="lecon/index.html?l='+e.id+'"')&&html.includes("<strong>"+e.titre+"</strong><small>"+e.detail+"</small>"),e.id);
@@ -40,7 +56,7 @@ test("the home path shows every lesson, in order, and never locks one",()=>{
 });
 
 test("the same skill is not always asked with the same sentence",()=>{
- for(const id of ["ecrire-calcul","ecrire-boucle","ecrire-fonction","ecrire-sql","ecrire-texte","ecrire-liste","ecrire-objet"])assert.ok(new Set(graines.map(g=>question(id,1,g).texte)).size>=2,id);
+ for(const id of ["ecrire-calcul","ecrire-boucle","ecrire-fonction","ecrire-sql","ecrire-texte","ecrire-liste","ecrire-objet","ecrire-html","ecrire-css"])assert.ok(new Set(graines.map(g=>question(id,1,g).texte)).size>=2,id);
  assert.match(expliquerErreur("no such column: nom"),/FROM stock/);assert.match(expliquerErreur("no such column: prix"),/« prix »/);
 });
 

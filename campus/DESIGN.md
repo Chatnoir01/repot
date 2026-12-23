@@ -43,6 +43,7 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - Une question ratée revient une fois avant la fin. Le premier résultat n'est jamais réécrit : le bilan compte les réussites du premier coup, sans aide.
 
 ## Entraînement (`lecon/entrainement.mjs`)
+- HTML et CSS (`lecon/entrainement-web.mjs`) : assembler ou corriger, puis écrire. Les critères lisent la page affichée ; le code n'est relu que pour ses fermetures, que le navigateur répare en silence. Accents, majuscules et apostrophes ne comptent pas. Rien n'est coché avant la vérification, et la solution n'apparaît qu'après une erreur.
 
 - Une séance : huit questions, trois minutes environ, dans l'écran des leçons (`?s=jour` ou `?s=<leçon>`, `&g=` fixe la graine).
 - Chaque question est générée. Un programme est décrit une fois puis rendu en JS, Python et C ; les tests exécutent le code affiché et le comparent à la réponse attendue.

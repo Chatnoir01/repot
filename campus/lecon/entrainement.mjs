@@ -3,6 +3,7 @@
 // les tests exécutent ce code pour de vrai et comparent avec la réponse calculée ici.
 import {L,debutC,finC} from "./outils.mjs";
 import {preparer,formaterTable} from "./lecons-donnees.mjs";
+import {competencesWeb} from "./entrainement-web.mjs";
 export const cleEntrainement="devlab-entrainement-v1",LONGUEUR=8,JOUR=86400000;
 const intervalles=[0,1,3,7,14,30];
 
@@ -238,7 +239,8 @@ export const competences=Object.freeze({
   if(p===1)return construire(h,{texte:"Le joueur gagne un bonus : ajoute-le à ses points.",prog:([x,y,z],corps)=>[objet("joueur",{points:x,vies:y}),cree("bonus",z),brut(corps),affiche("joueur.points")],solution:["joueur.points","=","joueur.points","+","bonus"],leurres:["joueur.vies","-"],cas:[[a,3,c],[b+20,2,d]],attendu:([x,,z])=>x+z,faux:"Les nouveaux points sont les anciens, plus le bonus. Les vies ne changent pas."});
   if(p===2)return construire(h,{texte:"total doit contenir la valeur du stock : le prix multiplié par la quantité.",prog:([x,y],corps)=>[produit(x,y),cree("total",0),brut(corps),affiche("total")],solution:["total","=","lampe.prix","*","lampe.stock"],leurres:["+","lampe"],cas:[[a,b+1],[c+20,d+1]],attendu:([x,y])=>x*y,faux:"lampe est la fiche entière. Pour calculer, il faut ses deux champs."});
   return construire(h,{texte:"À chaque tour, ajoute à total le stock de la fiche.",prog:([x,y,z],corps)=>[objets("produits",[{prix:z,stock:x},{prix:z,stock:y}]),cree("total",0),pour(2,[brut(corps)]),affiche("total")],solution:["total","=","total","+","produits[i].stock"],leurres:["i","produits.stock"],cas:[[a,b,c],[a+20,d,c]],attendu:([x,y])=>x+y,faux:"produits est la liste entière. Choisis la fiche numéro i, puis son champ stock."});
- }}
+ }},
+ ...competencesWeb
 });
 // Palier 3 des balises : la structure compte, pas l'ordre à l'écran.
 {const creer=competences.balise.creer;competences.balise.creer=(h,p)=>{const q=creer(h,p);if(p<3)return q;const b=q.titre.match(/« (.+) »/)[1],dedans=q.code().at(-1).texte==="</ul>",bonne=dedans?"Dans la liste":"Après la liste",autre=dedans?"Après la liste":"Dans la liste";return {...q,...choisir(h,{langue:"web",titre:q.titre,code:q.code().map(l=>l.texte),bonne,autres:[[autre,dedans?`${b} est écrit avant </ul> : la liste n’est pas encore fermée.`:`${b} est écrit après </ul> : la liste est déjà fermée.`],["Dans le titre","Il n’y a pas de titre dans ce code."]]}),mot:b,dedans};};}
@@ -293,7 +295,7 @@ export function creerSeance({etat,lecon=null,finies=[],graine=Date.now(),mainten
   file,resultats,get enchaine(){return enchaine;},
   question(i){
    if(!file[i])return null;
-   if(!faites[i]){const {competence,variante}=file[i];let q;for(let k=0;k<12;k++){q=question(competence,etat.comp[competence]?.palier||1,graine+i*7919+k*104729);if(q.type!=="construire"||!consignes.has(q.texte))break;}consignes.add(q.texte);faites[i]={...q,id:"q"+i,variante};}
+   if(!faites[i]){const {competence,variante}=file[i];let q;for(let k=0;k<12;k++){q=question(competence,etat.comp[competence]?.palier||1,graine+i*7919+k*104729);if(!["construire","assembler","page"].includes(q.type)||!consignes.has(q.texte))break;}consignes.add(q.texte);faites[i]={...q,id:"q"+i,variante};}
    return faites[i];
   },
   // Seule la première réponse compte. Une erreur ajoute une question neuve sur la même notion.

@@ -167,6 +167,7 @@
 .touche{min-height:48px;padding:0;border:0;border-radius:var(--n-r);background:var(--n-fond);color:var(--n-encre);font-size:1.2rem;font-weight:700}
 .touche:active:enabled{background:var(--n-change)}
 .assemblage{line-height:1.8}
+.consigne{white-space:pre-line}
 .ligne-construite{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;vertical-align:middle;min-height:56px;min-width:min(190px,100%);max-width:calc(100% - 1.4em);box-sizing:border-box;padding:5px 8px;border:2px dashed #7d9087;border-radius:var(--n-r)}
 .ligne-construite .trou{padding:4px 10px}
 .attente{color:var(--n-nuit-doux);font-size:.92em}
