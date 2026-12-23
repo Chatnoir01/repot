@@ -20,6 +20,8 @@ import {readSession} from "./adventure-logic.mjs";
 import {adventureById} from "./adventure-catalog.mjs";
 import {nextPilotMission} from "./javascript-pilot.mjs";
 import {mountCompetences} from "./competences-ui.mjs";
+import {modeleNotions} from "./notions.mjs";
+import {monterSauvegarde} from "../sauvegarde-ui.mjs";
 import {lireLecons,prochaineLecon,lecons,bilan} from "../lecon/lecons.mjs";
 import {modeleChemin,peindreChemin} from "./chemin.mjs";
 import {lireProjets} from "../lecon/projets.mjs";
@@ -50,7 +52,8 @@ function paintLessons(){
   a.href="lecon/index.html?l="+id;a.setAttribute("aria-label",a.textContent+" : "+l.titre);li.append(copy,a);list.append(li);
  }
 }
-function paintSkills(){if($("competences").closest("[data-play-panel]").hidden)return;mountCompetences($("competences"),observations(),state.solved,dueMissions(review).map(q=>q.id),{onLearn:id=>start("",true,false,id,false,true)});}
+monterSauvegarde($("sauvegarde"),storage);
+function paintSkills(){if($("competences").closest("[data-play-panel]").hidden)return;mountCompetences($("competences"),observations(),state.solved,dueMissions(review).map(q=>q.id),{notions:modeleNotions(lireLecons(storage),lireEntrainement(storage),lireProjets(storage)),onLearn:id=>start("",true,false,id,false,true)});}
 function paintHome(){const activeAdventure=$("play-adventure"),adventure=!activeAdventure.hidden&&activeAdventure.dataset.activityTitle?{title:activeAdventure.dataset.activityTitle}:null;const solved=playStats(state).solved,tested=overview(observations()).passed;
  const next=nextPilotMission(id=>readSession(storage,id));
  const pilot=next&&(next.started||(!solved&&!tested))?{...next,title:adventureById(next.id).title}:null;
