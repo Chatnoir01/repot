@@ -4,6 +4,7 @@ Point de départ pour toute personne ou tout agent qui reprend le travail. Véri
 
 - Ce qui est demandé, tenu ou manquant : [`exigences.json`](exigences.json), contrôlé par `tests/exigences.test.mjs`.
 - Comment les écrans sont conçus : [`DESIGN.md`](DESIGN.md).
+- Où l'on va, proposition à valider : [`PLAN.md`](PLAN.md).
 - Mettre à jour ce fichier et le registre dans le même commit que le changement. Ne rien marquer « tenu » sans preuve exécutable ou fichier vérifiable.
 
 ## Règles de travail
