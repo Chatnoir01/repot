@@ -135,7 +135,7 @@ function reportTests(rows,expectedLesson){
   if(ok)passed++;
   const item=make("li",ok?"pass":"fail");
   item.append(make("strong","",(ok?"✓ PASSÉ : ":"✕ ÉCHEC : ")+test.label));
-  if(!ok)item.append(make("small","",row?.phase==="compile"?"Compilation impossible."
+  if(!ok)item.append(make("small","",row?.phase==="limit"?"Programme non lancé : limite du moteur C.":row?.phase==="compile"?"Compilation impossible."
    : "Attendu : "+JSON.stringify(expected)+"\nObtenu : "+JSON.stringify(actual)
     +(typeof test.stdin==="string"&&test.stdin?"\nEntrée : "+JSON.stringify(test.stdin):"")));
   list.append(item);
@@ -196,13 +196,14 @@ function start(runMode="run"){
    (firstError.stderr||"Erreur C inconnue."):
    ((first?.stdout||"")+(first?.stderr?"\n[stderr]\n"+first.stderr:""))||"(Aucune sortie)";
   write("terminal-output",consoleMessage);
-  if(firstError)diagnostic(consoleMessage);
+  const limite=firstError?.phase==="limit";
+  if(firstError&&!limite)diagnostic(consoleMessage);
   const hasCompileError=firstError?.phase==="compile";
-  write("terminal-label",hasCompileError?"ERREUR DE COMPILATION":firstError?"ERREUR D'EXÉCUTION":"COMPILATION RÉUSSIE");
+  write("terminal-label",limite?"LIMITE DU MOTEUR C":hasCompileError?"ERREUR DE COMPILATION":firstError?"ERREUR D'EXÉCUTION":"COMPILATION RÉUSSIE");
   if(runMode==="run"){
    renderFreeResult(rows);
    status(firstError?"ERREUR — CONSULTE LE TERMINAL":"EXÉCUTION LIBRE TERMINÉE");
-   feedback(firstError?"Ton code contient une erreur. Les détails sont affichés dans le terminal."
+   feedback(limite?"Programme non lancé : c'est une limite de Campus, pas forcément une erreur. Lis le terminal.":firstError?"Ton code contient une erreur. Les détails sont affichés dans le terminal."
      :"Ton code a réellement été compilé et exécuté. Utilise « Valider les tests » pour vérifier l'exercice.",!!firstError);
    return;
   }

@@ -524,7 +524,8 @@ async function execute(mode="run"){
      return {label:test.name,ok:!!r?.ok&&r.exitCode===0&&normalized(r.stdout)===normalized(test.expected),expected:normalized(test.expected),got:normalized(r?.stdout||"")};
     });
    }
-   if(firstError){if(firstError.phase==="compile"&&codeRevision===revision)showCompilerDiagnostic(p,code,firstError.stderr);put("runtime-status","ERREUR C");showNotice("Le programme ne compile pas ou ne s'exécute pas. Consulte le terminal.",true);}
+   if(firstError?.phase==="limit"){put("runtime-status","LIMITE DU MOTEUR C");showNotice("Programme non lancé : c'est une limite de Campus, pas forcément une erreur. Lis le terminal.",true);}
+   else if(firstError){if(firstError.phase==="compile"&&codeRevision===revision)showCompilerDiagnostic(p,code,firstError.stderr);put("runtime-status","ERREUR C");showNotice("Le programme ne compile pas ou ne s'exécute pas. Consulte le terminal.",true);}
    else put("runtime-status","COMPILATION RÉUSSIE");
   }else{
    const testMode=mode==="test"&&!!p.checks?.length;

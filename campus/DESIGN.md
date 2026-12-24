@@ -38,6 +38,7 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - `atelier` : une liste ou une fiche à transformer par des actions. La ligne de code affichée fait exactement ce que montre l'écran.
 - `empiler` : l'élève joue l'ordinateur et choisit d'entrer dans un appel, de suivre ou de revenir. `partage` : deux noms pour les mêmes cases, à côté d'une vraie copie.
 - Pile d'appels : un cadre par appel, le plus récent en haut, avec ses propres boîtes. Une flèche `▲ p` marque la case visée par un pointeur.
+- Une limite de Campus n'est jamais présentée comme une erreur de l'élève, et ne compte pas comme un essai raté (`phase:"limit"`, `horsPortee`).
 - Pointeurs : rien d'exécutable n'emploie `&` ni `p + 1`, que le compilateur embarqué refuse ou calcule mal. La scène qui montre `&` porte un `avis` : c'est un schéma, pas une exécution.
 - Déroulé sur téléphone : la mémoire colle en haut, la note en bas, et la ligne en cours reste visible entre les deux. `scripts/lecon-smoke.mjs` le contrôle à chaque pas à 320 px (sauf les tables SQL).
 - Deux scènes d'une leçon n'ont jamais le même titre : le bilan les cite.

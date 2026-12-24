@@ -3,7 +3,7 @@
  * Terminated by the parent after an execution deadline.
  */
 "use strict";
-importScripts("./vendor/wasi-harness.js","./vendor/compiler-api.js");
+importScripts("./vendor/wasi-harness.js","./vendor/compiler-api.js","./pointer-guard.js");
 self.addEventListener("message",async event=>{
  const {requestId,cases}=event.data||{};
  if(!Number.isSafeInteger(requestId)||!Array.isArray(cases)||cases.length>5||cases.length<1){
@@ -17,6 +17,9 @@ self.addEventListener("message",async event=>{
      throw new Error("Limites du code ou de l'entrée dépassées.");
    }
    self.postMessage({requestId,kind:"progress",index:i+1,total:cases.length});
+   // Un résultat faux affiché comme une vraie exécution tromperait l'élève : on refuse avant de compiler.
+   const avance=pointeurDecale(item.source);
+   if(avance){results.push({index:i,name:item.name,phase:"limit",ok:false,stderr:limitePointeur(avance),stdout:"",exitCode:null});continue;}
    let compiled;
    try{compiled=await CompilerAPI.compileBinary(item.source);}
    catch(error){

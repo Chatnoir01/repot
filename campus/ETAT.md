@@ -35,7 +35,7 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 | Bibliothèque Exercism (12 langages) | en service pour la lecture, code non exécuté sauf import vérifié | `universal/` |
 | `exercise-format.mjs`, `exercism-discovery.mjs` | utilisés par les outils et les tests, par aucune page | `universal/` |
 | `struct` en C | inexploitable : le compilateur embarqué lit mal les champs | `universal/quarantine/c/` |
-| Pointeurs en C | `*p`, `p[i]`, tableau passé à une fonction et `malloc` sont justes. `&x` est refusé par le compilateur embarqué. `p + 1` y donne un résultat faux sans prévenir : les leçons, l'entraînement et les épreuves le refusent avec une explication (`pointeurDecale`) | `lecon/moteurs.mjs` |
+| Pointeurs en C | `*p`, `p[i]`, tableau passé à une fonction et `malloc` sont justes. `&x` est refusé par le compilateur embarqué. `p + 1` y donne un résultat faux sans prévenir, sauf pour `char *`. Toutes les pages qui lancent du C le refusent avant de compiler et parlent d'une limite de Campus. Lecture du texte, pas analyse complète : un pointeur caché derrière une macro, un appel ou un champ de structure peut lui échapper | `../academy-v4/pointer-guard.js`, `../scripts/limites-c-smoke.mjs` |
 | Académie et Atelier historiques | en ligne, contenu non relu | `../academy*`, `../atelier` |
 
 ### Travaux dispersés

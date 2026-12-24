@@ -7,7 +7,7 @@ import {epreuves,epreuveApres,lireEpreuves,ecrireEpreuves} from "./epreuves.mjs"
 import {montrerEpreuve,epreuveFinie} from "./epreuve-ecran.mjs";
 import {notionsProjet} from "../play/notions.mjs";
 import {jeuDocument} from "./jeu-etoiles.mjs";
-import {executer,expliquerErreur} from "./moteurs.mjs";
+import {executer,expliquerErreur,horsPortee} from "./moteurs.mjs";
 import {webDocument} from "../runner.mjs";
 import {colonnes} from "./lecons-donnees.mjs";
 import {bindTextareaIndent} from "../editor-keyboard.mjs";
@@ -206,6 +206,7 @@ const types={
   gauche.append(zone.bloc,...aides(s),ecran);vue.append(gauche,terrain);corps.append(vue);if(avant)monterJeu(terrain,avant);else terrain.hidden=true;
   async function tester(){
    const code=zone.champ.value,tout=avant?avant+"\n\n"+code:code,r=await tourner([tout+"\n;"+s.essais.map(e=>"console.log(JSON.stringify("+e+")??\"undefined\");").join("")],ecran,tester);if(!r)return;ecran.hidden=false;const x=r.resultats[0];
+   if(horsPortee(x)){ecran.textContent=x.erreur;dire("info","Programme non lancé.",expliquerErreur(x.erreur));quai("Essayer à nouveau",tester,{passe:true});return;}
    if(!x.ok){ecran.textContent=x.erreur;consigner(s,false);sauver();dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));quai("Essayer à nouveau",tester,{passe:true});return;}
    const lus=x.sortie.split("\n").slice(-s.essais.length),valeurs=lus.map(v=>{try{return JSON.parse(v);}catch{return null;}}).map(v=>typeof v==="number"?v:null),souci=s.juge(valeurs);
    ecran.replaceChildren();for(const [i,e] of s.essais.entries()){const bon=!souci||Boolean(s.prevus&&valeurs[i]===s.prevus[i]),p=el("span","cas",(s.prevus||!souci?bon?"✓ ":"✗ ":"")+e+" → "+lus[i]+(s.prevus&&!bon?"   attendu : "+s.prevus[i]:""));p.dataset.verdict=bon?"juste":"faux";ecran.append(p);}
@@ -219,6 +220,7 @@ const types={
   gauche.append(zone.bloc,bouton("Revenir à mes règles de départ","discret",()=>{zone.champ.value=s.depart;zone.champ.dispatchEvent(new Event("input"));}),ecran);vue.append(terrain,gauche);corps.append(vue);monterJeu(terrain,zone.champ.value);
   async function essayer(){
    const r=await tourner([zone.champ.value],ecran,essayer);if(!r)return;const x=r.resultats[0];ecran.hidden=x.ok;
+   if(horsPortee(x)){ecran.textContent=x.erreur;dire("info","Programme non lancé.",expliquerErreur(x.erreur));quai("Essayer à nouveau",essayer);return;}
    if(!x.ok){ecran.textContent=x.erreur;dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));quai("Essayer à nouveau",essayer);return;}
    monterJeu(terrain,zone.champ.value);scene.scrollTop=0;dire("juste","Ton jeu est à jour.","Lance une partie pour sentir la différence.");quai("Terminer le projet",suite);
   }
@@ -303,7 +305,8 @@ const types={
    ecran.textContent=x.ok?(x.sortie||"(rien ne s’est affiché)"):x.erreur;ecran.dataset.ton=x.ok?"juste":"faux";
    // Un résultat de plusieurs lignes se lit à l’écran, pas dans une phrase : on l’amène sous les yeux.
    const long=x.ok&&x.sortie.split("\n").length>3;
-   if(!x.ok)dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));
+   if(horsPortee(x))dire("info","Programme non lancé.",expliquerErreur(x.erreur));
+   else if(!x.ok)dire("faux","Le moteur s’est arrêté.",expliquerErreur(x.erreur));
    else if(x.sortie===s.attendu)dire("juste",long?"Ton programme a tout affiché.":"Le vrai moteur dit "+enPhrase(x.sortie)+".",""+(s.bravo||"Ta prévision et l’exécution sont d’accord."));
    else dire("info",long?"Ton programme a affiché un nouveau résultat.":"Le vrai moteur dit "+(enPhrase(x.sortie)||"rien")+".","Tu as changé le programme, donc le résultat change. Est-ce celui que tu avais prévu ?");
    quai("Continuer",suite);if(long)scene.scrollTop+=ecran.getBoundingClientRect().top-scene.getBoundingClientRect().top-12;
@@ -343,6 +346,7 @@ function conclure(s,r,ecran,tester,bon,mauvais){
  const attendus=s.cas.map(s.attendu),rate=r.resultats.findIndex((x,i)=>!x.ok||x.sortie!==attendus[i]);
  ecran.replaceChildren();for(const [i,x] of r.resultats.entries()){const p=el("span","cas",(x.ok&&x.sortie===attendus[i]?"✓ ":"✗ ")+(s.libelle?s.libelle(s.cas[i])+" → "+(x.sortie.includes("\n")?"\n":""):"Données "+s.cas[i].join(", ")+" → ")+(x.ok?(x.sortie||"rien"):x.erreur)+(x.ok&&x.sortie===attendus[i]?"":(attendus[i].includes("\n")?"\nattendu :\n":"   attendu : ")+attendus[i]));p.dataset.verdict=x.ok&&x.sortie===attendus[i]?"juste":"faux";ecran.append(p);}
  if(rate<0){juger(s,true,bon());return;}
+ if(horsPortee(r.resultats[rate])){dire("info","Programme non lancé.",expliquerErreur(r.resultats[rate].erreur));quai("Tester à nouveau",tester,{passe:true});return;}
  consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
 }
 // En C, l’enveloppe est toujours la même : on la cache pour laisser la place à la ligne à écrire. Elle est bien exécutée.
