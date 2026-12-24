@@ -37,7 +37,7 @@ const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
 function sauver(){if(enMissions){if(langues.length>1)donnees.langage=langage;return ecrireLecons(stockage,donnees);}if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
-const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
+const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|and|or|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
 function colorer(hote,texte){let fin=0;for(const m of texte.matchAll(mots)){hote.append(texte.slice(fin,m.index));hote.append(el("span",m[1]?"t-texte":m[2]?"t-mot":"t-nombre",m[0]));fin=m.index+m[0].length;}hote.append(texte.slice(fin));}
 function blocCode(lignes,surLigne){
  const liste=el("ol","code");liste.setAttribute("aria-label","Programme en "+nomsLangages[langage]);
@@ -331,7 +331,7 @@ const types={
   corps.append(bloc,reserve,ecran);quai("Tester avec le vrai moteur",tester,{actif:false,passe:true});dessiner();
  },
  ecrire(s,corps){
-  const [avant,apres]=s.assemble(langage,s.cas[0],"\u0000").split("\u0000"),zone=editeur(s.depart[langage],s.symboles),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");
+  const [avant,apres]=s.assemble(langage,s.cas[0],"\u0000").split("\u0000"),zone=editeur(s.depart[langage],selon(s.symboles)),ecran=el("pre","ecran");ecran.hidden=true;ecran.setAttribute("role","status");
   const gabarit=el("div","gabarit"),fixe=t=>{const p=el("pre","fixe");colorer(p,t.replace(/^\n|\n$/g,""));return p;};
   garderBrouillon(s,zone);zone.champ.placeholder="Écris ici";// Seules les variables utiles à l’étape restent affichées ; les autres rejoignent le code replié. Une liste de fiches déjà vue se réduit à sa première fiche.
   const inutile=l=>{const m=l.match(/(\w+)(\[\d*\])? = /);return Boolean(m&&s.utiles&&!s.utiles.includes(m[1]));},lignes=(s.deja?avant.replace(s.deja+"\n",""):avant).split("\n"),visibles=lignes.filter(l=>!inutile(l)).join("\n"),fiches=s.deja?visibles.match(/^.* = \[\n\s*(\{.*\}),\n[\s\S]*?\n\];?/m)?.[0]:null,debut=fiches?visibles.replace(fiches,()=>fiches.replace(/\[\n\s*(\{.*?\}),\n[\s\S]*\n\]/,"[$1, …]")):visibles,replie=[...(fiches?[fiches]:[]),...lignes.filter(inutile),...(s.deja?[s.deja]:[])].join("\n");

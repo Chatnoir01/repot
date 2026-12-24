@@ -20,15 +20,15 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 
 | Élément | État | Où |
 |---|---|---|
-| Douze leçons pas à pas | en service, vérifiées avec les vrais moteurs | `lecon/` |
-| Entraînement et mémoire (28 notions) | en service, vérifié | `lecon/entrainement.mjs` |
+| Treize leçons pas à pas | en service, vérifiées avec les vrais moteurs | `lecon/` |
+| Entraînement et mémoire (31 notions) | en service, vérifié | `lecon/entrainement.mjs` |
 | « Expliquer autrement » après une erreur | en service dans les leçons, l'entraînement et les projets, vérifié | `lecon/explications.mjs` |
 | Quatre projets guidés | en service, vérifiés | `lecon/projets.mjs` |
 | Cinq épreuves sans aide | en service, chaque variante vérifiée avec les vrais moteurs | `lecon/epreuves.mjs` |
 | Studio | en service, vérifié au navigateur | `app.mjs`, `state.mjs` |
 | Fondations C (38 leçons) | en service, exercices compilés | `fondations/` |
 | Ateliers et 9 démonstrations | en service | `labs/` |
-| Missions de chaque leçon | 58 conseillées et 33 en plus, atteintes depuis le chemin, vérifiées au navigateur | `learning-engine/cartes.mjs`, `lecon/missions-ecran.mjs` |
+| Missions de chaque leçon | 59 conseillées et 32 en plus, atteintes depuis le chemin, vérifiées au navigateur | `learning-engine/cartes.mjs`, `lecon/missions-ecran.mjs` |
 | Aventures, ancien parcours | en service, à côté du chemin des leçons | `play/` |
 | Diagnostic d'erreur, explications, remédiation, orchestrateur | en service hors des leçons pas à pas | `learning-engine/` |
 | Logic DNA, Learning DNA, Error DNA | en service sous les noms `logic-engine`, `learning-dna`, `error-dna` | `learning-engine/` |
@@ -46,8 +46,9 @@ Chaque activité a une place unique dans `cartes.mjs`, ou est notée comme doubl
 
 | Leçon | Missions |
 |---|---|
-| Donner des ordres à un ordinateur | JavaScript : **0**, Python : **0**, C : 5 + 4 |
-| Choisir avec une condition | JavaScript : **0**, Python : **0**, C : 4 |
+| Donner des ordres à un ordinateur | JavaScript : **0**, Python : **0**, C : 5 + 3 |
+| Choisir avec une condition | JavaScript : **0**, Python : **0**, C : 2 |
+| Combiner des conditions | JavaScript : **0**, Python : **0**, C : 3 |
 | Boucles et tableaux | JavaScript : **0**, Python : 1, C : 1 |
 | Répéter tant que | JavaScript : **0**, Python : **0**, C : 1 |
 | Créer ses propres fonctions | JavaScript : 5 + 5, Python : 5 + 6, C : 5 + 5 |
@@ -59,7 +60,7 @@ Chaque activité a une place unique dans `cartes.mjs`, ou est notée comme doubl
 | Interroger une table | SQL : 5 + 8 |
 | Construire une page web | HTML et CSS : 4 |
 
-Les anciennes activités ont été écrites sans tenir compte des leçons : 48 sur 91 demandent un outil qu'aucune leçon n'enseigne, surtout `%`, « et » et « ou ». L'outil est expliqué en une phrase avant de commencer. C'est une aide, pas une leçon.
+Les anciennes activités ont été écrites sans tenir compte des leçons : 32 sur 91 demandent encore un outil qu'aucune leçon n'enseigne, comme trier une liste ou mettre un texte en minuscules. L'outil est expliqué en une phrase avant de commencer. C'est une aide, pas une leçon. Ils étaient 48 avant la leçon « Combiner des conditions », qui enseigne « et », « ou » et le reste d'une division.
 
 ### Travaux dispersés
 
@@ -116,7 +117,7 @@ Scripts et styles seulement, sans polices, images, Nox (5,7 Mo) ni moteurs. Mesu
 
 ## Prochaines priorités
 
-1. Une leçon sur « et », « ou » et le reste d'une division, puis des missions pour les cases à 0 du tableau, Python d'abord.
+1. Des missions pour les cases à 0 du tableau, Python d'abord.
 2. Alléger l'accueil.
 3. Un compilateur C qui accepte `&x`, `p + 1` et `struct`, ou une correction de celui-ci. Tout remplaçant doit passer les programmes de `tests/memoire.test.mjs` et `scripts/lecon-smoke.mjs`.
 4. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.

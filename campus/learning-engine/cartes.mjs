@@ -2,8 +2,9 @@
 // Données seules : l'accueil et les leçons lisent ce fichier sans charger le catalogue.
 // `missions` : 5 au plus, dans l'ordre conseillé. `plus` : même leçon, pour qui en veut encore.
 const plan={
- "premiers-pas":{c:{missions:["f03","f06","f08","f07","f09"],plus:["f01","f02","f04","f05"]}},
- conditions:{c:{missions:["f10","f11","f12","f13"],plus:[]}},
+ "premiers-pas":{c:{missions:["f03","f05","f06","f08","f07"],plus:["f01","f02","f04"]}},
+ conditions:{c:{missions:["f10","f11"],plus:[]}},
+ combiner:{c:{missions:["f12","f13","f09"],plus:[]}},
  boucles:{c:{missions:["f14"],plus:[]},python:{missions:["python-stock"],plus:[]}},
  "tant-que":{c:{missions:["f15"],plus:[]}},
  fonctions:{
@@ -31,12 +32,8 @@ export const doublons=Object.freeze({"c-hello":"f01","c-functions":"f16","c-budg
 
 // Les outils qu'aucune leçon n'enseigne encore. L'élève les lit avant de commencer, jamais après avoir échoué.
 export const outils=Object.freeze({
- reste:"% donne le reste d’une division. 7 % 3 vaut 1, et 6 % 3 vaut 0.",
  "division-c":"En C, diviser deux entiers garde la partie entière. 7 / 2 vaut 3.",
  "division-python":"// divise en gardant la partie entière. 7 // 2 vaut 3.",
- "et-c":"&& veut dire « et ». Les deux conditions doivent être vraies.",
- "et-python":"and veut dire « et ». Les deux conditions doivent être vraies.",
- "ou-c":"|| veut dire « ou ». Une seule condition vraie suffit.",
  commentaire:"Ce qui suit // est une note pour les humains. Le programme l’ignore.",
  retour:"\\n passe à la ligne suivante dans un texte.",
  "tableau-recu":"int *valeurs reçoit un tableau. Dans la fonction, valeurs[i] lit une case, comme d’habitude.",
@@ -64,10 +61,10 @@ export const outils=Object.freeze({
  cas:"CASE WHEN … THEN … ELSE … END choisit une valeur selon une condition."
 });
 const nouveaux={
- f02:["retour"],f04:["commentaire"],f07:["division-c"],f09:["reste"],f12:["et-c"],f13:["ou-c"],f17:["reste"],f18:["et-c"],f20:["reste"],f22:["et-c"],
- f25:["tableau-recu"],f26:["tableau-recu"],f27:["tableau-recu"],f28:["fin-texte"],f29:["fin-texte"],f36:["ou-c"],f37:["ou-c"],f38:["ou-c"],
- "js-two-fer":["defaut"],"js-leap":["reste"],"js-rain-drops":["reste","texte-js"],"js-collatz":["reste"],"js-pangram":["minuscules-js","contient-js"],"js-resistor-color":["position"],"js-resistor-color-duo":["position"],"js-high-scores":["tri-js"],
- "python-two-fer":["defaut"],"python-triangle":["et-python"],"python-collatz":["reste","division-python"],"python-perfect-numbers":["reste"],"python-leap":["reste"],"python-raindrops":["reste","texte-python"],"python-sum-of-multiples":["reste"],"python-armstrong":["texte-python","puissance"],
+ f02:["retour"],f04:["commentaire"],f07:["division-c"],
+ f25:["tableau-recu"],f26:["tableau-recu"],f27:["tableau-recu"],f28:["fin-texte"],f29:["fin-texte"],
+ "js-two-fer":["defaut"],"js-rain-drops":["texte-js"],"js-pangram":["minuscules-js","contient-js"],"js-resistor-color":["position"],"js-resistor-color-duo":["position"],"js-high-scores":["tri-js"],
+ "python-two-fer":["defaut"],"python-collatz":["division-python"],"python-raindrops":["texte-python"],"python-armstrong":["texte-python","puissance"],
  "python-isogram":["minuscules-python","lettre-python","contient-python"],"python-pangram":["minuscules-python","contient-python"],"python-acronym":["decouper"],"python-bob":["phrase"],"python-anagram":["tri-python","minuscules-python"],"python-matching-brackets":["contient-python"],
  "sql-max":["max"],"sql-min":["min"],"sql-average":["moyenne"],"sql-range":["max","min"],"sql-between":["entre"],"sql-in":["parmi"],"sql-like":["motif"],"sql-case":["cas"]
 };

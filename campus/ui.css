@@ -607,3 +607,6 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
 .retour-nouveau p{margin:2px 0 0}
 .retour-missions .retour-suite{justify-content:center;background:var(--n-action);color:#fff;border-radius:var(--n-r);text-decoration:none;min-height:48px}
 .retour-missions~.mission-intro .mission-subhead{display:none}
+
+/* Le code s’affiche avec les signes qu’on tape : >= et === ne deviennent pas un seul dessin. */
+*,::before,::after,::placeholder{font-variant-ligatures:none!important}

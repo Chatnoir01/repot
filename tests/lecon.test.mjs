@@ -1,6 +1,7 @@
 import test from "node:test";import assert from "node:assert/strict";import {readFileSync} from "node:fs";import vm from "node:vm";
 import {lecons,langages,traceBillets,traceTotal,programmeTotal,diagnostic,nouvelEtat,etatValide,noter,avancer,bilan,lireLecons,ecrireLecons,prochaineLecon,cleLecons,reessayables,ordreJuste,leconsDuChapitre,languesDe} from "../campus/lecon/lecons.mjs";
 import {traceTarif,traceEpargne,traceTriple} from "../campus/lecon/lecons-suite.mjs";
+import {traceManege} from "../campus/lecon/lecons-logique.mjs";
 import {traceLettre,tracePanier,traceLampe} from "../campus/lecon/lecons-structures.mjs";
 import {traceRequete,formaterTable,stockA,stockB} from "../campus/lecon/lecons-donnees.mjs";
 import {pathModel} from "../campus/play/pathway.mjs";
@@ -20,10 +21,10 @@ test("traces are computed from the learner's values and agree with real executio
 });
 
 test("every question's expected answer matches the program shown",()=>{
- for(const id of ["retrait","quinze-ans","sinon","deux-semaines","deja-riche","deux-appels","derniere","combien-de-cases","nouvelle-case","champ-voisin","deux-fiches","n-intact"]){const s=scene(id);assert.equal(js(s.code("js").map(l=>l.texte).join("\n")),s.choix[s.bonne]);}
+ for(const id of ["retrait","quinze-ans","sinon","un-sur-deux","ou-reduction","combien-reste","pair-impair","deux-semaines","deja-riche","deux-appels","derniere","combien-de-cases","nouvelle-case","champ-voisin","deux-fiches","n-intact"]){const s=scene(id);assert.equal(js(s.code("js").map(l=>l.texte).join("\n")),s.choix[s.bonne]);}
  assert.equal(js(scene("ordre").code("js").map(l=>l.texte).join("\n")).split("\n")[1],scene("ordre").choix[scene("ordre").bonne]);
  assert.equal(scene("case").valeurs[scene("case").bonne],8);
- for(const id of ["vrai-billets","vraie-boucle","vrai-tarif","vraie-epargne","vrai-triple","vrai-compteur","vrais-doubles","vraie-lampe","vraie-somme"])assert.equal(js(scene(id).code("js").map(l=>l.texte).join("\n")),scene(id).attendu);
+ for(const id of ["vrai-billets","vraie-boucle","vrai-tarif","vrai-manege","vraie-epargne","vrai-triple","vrai-compteur","vrais-doubles","vraie-lampe","vraie-somme"])assert.equal(js(scene(id).code("js").map(l=>l.texte).join("\n")),scene(id).attendu);
  assert.throws(()=>js(scene("nom").code("js").map(l=>l.texte).join("\n")),/scor is not defined/);
  assert.equal(js(scene("limite").code("js").map(l=>l.texte).join("\n")),"refus");assert.equal(js(scene("oubli-retour").code("js").map(l=>l.texte).join("\n")),"undefined");
  assert.deepEqual(scene("tri-tarif").valeurs.map(scene("tri-tarif").vrai),[true,false,false,false]);assert.equal(String(scene("machine").regle(7)),scene("deviner").choix[scene("deviner").bonne]);
@@ -44,7 +45,7 @@ test("every scene is complete in all its languages",()=>{
 });
 
 test("condition, while and function traces agree with real execution",()=>{
- for(const [id,trace,series] of [["suivre-tarif",traceTarif,[[8],[11],[12],[20],[0]]],["suivre-epargne",traceEpargne,[[2,6],[2,2],[19,20],[20,2]]],["suivre-triple",traceTriple,[[4],[0],[20]]],["suivre-lettre",traceLettre,[[0],[4]]],["suivre-panier",tracePanier,[[3,8],[0,0],[20,20]]],["suivre-lampe",traceLampe,[[12,4],[1,1],[20,20]]]])for(const v of series){
+ for(const [id,trace,series] of [["suivre-tarif",traceTarif,[[8],[11],[12],[20],[0]]],["suivre-manege",traceManege,[[10,1],[10,0],[7,1],[8,1],[0,0]]],["suivre-epargne",traceEpargne,[[2,6],[2,2],[19,20],[20,2]]],["suivre-triple",traceTriple,[[4],[0],[20]]],["suivre-lettre",traceLettre,[[0],[4]]],["suivre-panier",tracePanier,[[3,8],[0,0],[20,20]]],["suivre-lampe",traceLampe,[[12,4],[1,1],[20,20]]]])for(const v of series){
   const attendu=js(scene(id).code("js")(v).map(l=>l.texte).join("\n"));
   for(const [lang] of langages){if(!languesDe(Object.values(lecons).find(l=>l.scenes.includes(scene(id)))).includes(lang))continue;const t=trace(v,lang),cles=new Set(scene(id).code(lang)(v).map(l=>l.cle));assert.equal(t.at(-1).sortie,attendu,id+v);for(const p of t)assert.ok(cles.has(p.cle),id+lang+p.cle);}
  }
@@ -95,7 +96,7 @@ test("a single-language lesson never replaces the learner's language",()=>{
 test("route chapters link only to existing chapters and lessons",()=>{
  const reels=l=>pathModel([],[],l).groups.map(g=>g.id);let liens=0;
  for(const l of ["c","python","js","sql","web"])for(const g of reels(l))for(const x of leconsDuChapitre(l,g)){liens++;assert.ok(lecons[x.id]);assert.match(x.href,new RegExp("lang="+l));}
- assert.equal(liens,28,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","patterns"),[]);
+ assert.equal(liens,31,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","patterns"),[]);
 });
 
 test("a recognised mistake is named from the real output, an unknown one is not invented",()=>{
@@ -146,4 +147,16 @@ test("the static first screen already shows what the home model gives a new lear
  const html=readFileSync("campus/index.html","utf8"),d=homeModel({mission:{title:"x",language:"c"},lecon:prochaineLecon({lecons:{}})});
  for(const texte of [d.label,d.title,d.description,d.action])assert.ok(html.includes(">"+texte+"<"),texte);
  for(const [,nom,reste] of html.matchAll(/data-play-panel="(\w+)"([^>]*)>/g))assert.equal(/ hidden/.test(reste),!["home","worlds"].includes(nom),nom);
+});
+
+test("and, or and remainder say what they do, and name the usual mistake",()=>{
+ const s=scene("seul-offerte"),tri=scene("tri-manege"),regle=scene("machine-reste");assert.deepEqual(tri.valeurs.map(tri.vrai),[true,false,false,false]);assert.deepEqual([6,7,8,9].map(regle.regle),[0,1,2,0]);
+ assert.equal(js(scene("mauvais-lien").code("js").map(l=>l.texte).join("\n")),"10","the wrong link really refuses everyone");
+ assert.match(diagnostic(s,[80,15],"0"),/trop loin.*«.et.»/);assert.match(diagnostic(s,[20,3],"0"),/trop petit.*«.et.»/);assert.match(diagnostic(s,[50,9],"5"),/>=/);
+ const ou=s.solution.js.replace("&&","||");assert.ok(s.cas.some(v=>js(s.assemble("js",v,ou))!==s.attendu(v)),"or instead of and is caught");
+});
+
+test("code is shown with the signs the learner has to type",()=>{
+ const feuilles=["campus/design-v11-shared.css","campus/design-v11.css","campus/ui.css"];
+ for(const f of feuilles)assert.match(readFileSync(f,"utf8"),/\*,::before,::after,::placeholder\{font-variant-ligatures:none!important\}/,f);
 });

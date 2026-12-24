@@ -15,7 +15,8 @@ export const mot=(n,v)=>({t:"mot",n,v}),longueur=(n,de)=>({t:"longueur",n,de}),l
 export const taille=n=>({js:n+".length",python:`len(${n})`,c:"n"}),egal=(a,l)=>({js:`${a} === "${l}"`,python:`${a} == "${l}"`,c:`${a} == '${l}'`});
 // lampe.prix s'écrit lampe["prix"] en Python : un champ y est la clé d'un dictionnaire.
 export const enPython=t=>t.replace(/\b(\w+(?:\[\w+\])?)\.(prix|stock|points|vies)\b/g,'$1["$2"]');
-export const ecriture=(lang,t)=>lang==="python"?enPython(t):t;
+// Et, ou, égal : chaque question les écrit comme en JavaScript, l'affichage et l'exécution les traduisent.
+export const ecriture=(lang,t)=>lang==="python"?enPython(t).replaceAll("&&","and").replaceAll("||","or").replaceAll("===","=="):lang==="c"?t.replaceAll("===","=="):t;
 export function rendreProgramme(prog,lang){
  const py=lang==="python",c=lang==="c",fin=py?"":";",sortie=[],X=x=>x&&typeof x==="object"?x[lang]:x;
  // La clé d'une instruction va à sa première ligne : le C en demande parfois plusieurs.
@@ -123,6 +124,27 @@ export const competences=Object.freeze({
   const [signe,phrase,inclus]=h.un(p===1?[regles[1],regles[2]]:[regles[0],regles[3]]);
   const pourquoi=s=>(s[0]!==signe[0]?"Le sens est inversé : la pointe du signe montre le plus petit côté.":inclus?`« ${phrase} » accepte ${n} lui-même. Il faut le signe = en plus.`:`« ${phrase} » n’accepte pas ${n}. Le signe = est en trop.`);
   return {...choisir(h,{titre:"Quelle condition respecte la règle ?",texte:`Règle : ${phrase}.`,bonne:`${mot} ${signe} ${n}`,autres:["<","<=",">",">="].filter(s=>s!==signe).map(s=>[`${mot} ${s} ${n}`,pourquoi(s)]),pas:[`avec ${n-1} : ${n-1} ${signe} ${n} est ${signe[0]==="<"?"vrai":"faux"}`,`avec ${n} : ${n} ${signe} ${n} est ${inclus?"vrai":"faux"}`,`avec ${n+1} : ${n+1} ${signe} ${n} est ${signe[0]===">"?"vrai":"faux"}`]}),condition:[signe,n],inclus};
+ }},
+ logique:{lecon:"combiner",nom:"Suivre « et » et « ou »",creer(h,p){
+  const [oui,non]=h.differents(2,2,9),et=h.un([true,false]),signe=et?"&&":"||",mot=et?"« et »":"« ou »",dit=v=>v?"vrai":"faux";
+  // Un seul côté vrai : c'est là que « et » et « ou » donnent deux réponses différentes.
+  if(p===1){const lim=h.entre(10,18),premier=h.un([true,false]),age=premier?lim+3:lim-3,billets=premier?0:2,vrai=!et;return prevoir(h,p,{prog:[cree("age",age),cree("billets",billets),si(`age > ${lim} ${signe} billets > 0`,[affiche(oui)],[affiche(non)])],bonne:vrai?oui:non,pieges:[[vrai?non:oui,et?"Une des deux conditions est fausse. Avec « et », l’ensemble est faux.":"Une des deux conditions est vraie. Avec « ou », cela suffit."]],pas:[`${age} > ${lim} est ${dit(premier)}`,`${billets} > 0 est ${dit(!premier)}`,`avec ${mot} : ${dit(vrai)}, on affiche ${vrai?oui:non}`]});}
+  if(p===2){const bas=h.entre(10,14),haut=bas+h.entre(5,8),n=h.un([bas,haut,bas+2,haut+3]),g=et?n>=bas:n<bas,d=et?n<haut:n>=haut,vrai=et?g&&d:g||d;return prevoir(h,p,{texte:"Regarde bien les valeurs limites.",prog:[cree("note",n),si(et?`note >= ${bas} && note < ${haut}`:`note < ${bas} || note >= ${haut}`,[affiche(oui)],[affiche(non)])],bonne:vrai?oui:non,pieges:[[vrai?non:oui,`Teste chaque côté avec ${n} : le premier est ${dit(g)}, le deuxième est ${dit(d)}.`]],pas:[`note vaut ${n}`,`${n} ${et?">=":"<"} ${bas} est ${dit(g)}`,`${n} ${et?"<":">="} ${haut} est ${dit(d)}`,`avec ${mot} : ${dit(vrai)}`]});}
+  const a=h.un([3,12]),b=h.un([3,12]),x=a>5&&b>5,y=a>5||b>5;return prevoir(h,p,{texte:"Deux règles se suivent. Chacune est testée.",prog:[cree("a",a),cree("b",b),cree("bonus",0),si("a > 5 && b > 5",[met("bonus",`bonus + ${oui}`)]),si("a > 5 || b > 5",[met("bonus",`bonus + ${non}`)]),affiche("bonus")],bonne:(x?oui:0)+(y?non:0),pieges:[[oui,"Reprends la deuxième règle : avec « ou », une seule condition vraie suffit."],[non,x?"Les deux conditions sont vraies : la première règle s’applique aussi.":"Les deux conditions sont fausses : aucune règle ne s’applique."],[oui+non,"Avec « et », il faut a et b au-dessus de 5 en même temps."],[0,"Au moins une condition est vraie : la deuxième règle s’applique."]],pas:[`a > 5 est ${dit(a>5)}, b > 5 est ${dit(b>5)}`,`avec « et » : ${dit(x)}`,`avec « ou » : ${dit(y)}`,`bonus vaut ${(x?oui:0)+(y?non:0)}`]});
+ }},
+ reste:{lecon:"combiner",nom:"Calculer un reste",creer(h,p){
+  const d=h.entre(3,6),q=h.entre(2,4),r=h.entre(1,d-1),n=d*q+r;
+  if(p===1){const nul=h.entre(0,3)===0,v=nul?d*q:n,bon=nul?0:r;return prevoir(h,p,{prog:[cree("n",v),affiche(`n % ${d}`)],bonne:bon,pieges:[[q,`${q} est le nombre de groupes de ${d}. On demande ce qui reste.`],[v-d,`On retire ${d} autant de fois que possible, pas une seule fois.`],[d,`Un reste est toujours plus petit que ${d}.`]],pas:[`${q} groupes de ${d} font ${d*q}`,`de ${d*q} à ${v}, il reste ${bon}`]});}
+  if(p===2){const pair=h.un([true,false]),v=h.entre(4,9)*2+(pair?0:1),[a,b]=h.differents(2,2,9);return prevoir(h,p,{prog:[cree("n",v),si("n % 2 === 0",[affiche(a)],[affiche(b)])],bonne:pair?a:b,pieges:[[pair?b:a,`${v} % 2 vaut ${v%2}. La condition est donc ${pair?"vraie":"fausse"}.`],[v%2,"Le reste sert à choisir le bloc. Il n’est pas affiché."]],pas:[`${v} % 2 = ${v%2}`,`0 attendu : ${pair?"vrai":"faux"}`,`on affiche ${pair?a:b}`]});}
+  return prevoir(h,p,{texte:"Le reste est calculé d’abord, puis retiré.",prog:[cree("n",n),cree("reste",`n % ${d}`),met("n","n - reste"),affiche("n")],bonne:d*q,pieges:[[r,"C’est le reste. On affiche n, une fois le reste retiré."],[n,"n a changé avant l’affichage."],[q,`C’est le nombre de groupes de ${d}.`]],pas:[`${n} % ${d} = ${r}`,`${n} - ${r} = ${d*q}`]});
+ }},
+ "ecrire-logique":{lecon:"combiner",nom:"Écrire une double condition",creer(h,p){
+  const [a,b]=h.differents(2,1,5),k=h.entre(3,7),lim=h.entre(5,9)*2;
+  const regle=(texte,vars,solution,leurres,cas,vrai,faux)=>construire(h,{texte,prog:(v,corps)=>[...vars.map((n,i)=>cree(n,v[i])),cree("resultat",0),si(corps,[met("resultat",1)]),affiche("resultat")],solution,leurres,cas,attendu:v=>vrai(v)?1:0,faux});
+  if(p===1&&h.un([true,false]))return regle("resultat passe à 1 pour les moins de 12 ans, et aussi pour les plus de 64 ans.",["age"],["age < 12","||","age > 64"],["&&"],[[5+a],[30+b],[70+a]],([x])=>x<12||x>64,"Personne n’a les deux âges à la fois. Une seule condition vraie doit suffire.");
+  if(p===1)return regle("resultat passe à 1 si le joueur a au moins 10 points et une clé ou plus.",["points","cles"],["points >= 10","&&","cles > 0"],["||"],[[10+a,b],[10+b,0],[a,b]],([x,y])=>x>=10&&y>0,"Il faut les points et la clé en même temps : un seul des deux ne suffit pas.");
+  if(p===2)return regle(`resultat passe à 1 toutes les ${k} parties.`,["parties"],["parties","%",String(k),"===","0"],["/"],[[k*(a+1)],[k*(b+1)+1]],([x])=>x%k===0,`Toutes les ${k} parties, le reste de la division par ${k} vaut 0.`);
+  return regle(`resultat passe à 1 si n est pair et plus grand que ${lim}.`,["n"],["n % 2 === 0","&&",`n > ${lim}`],["||","n % 2 === 1"],[[lim+2*a],[lim+2*b+1],[lim-2]],([x])=>x%2===0&&x>lim,"Pair veut dire : reste 0 quand on divise par 2. Les deux conditions doivent être vraies ensemble.");
  }},
  case:{lecon:"boucles",nom:"Lire une case de tableau",creer(h,p){
   const v=h.differents(4,10,40),k=h.entre(1,2);

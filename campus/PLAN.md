@@ -14,7 +14,7 @@ Mesuré le 2026-12-24, écrans à 390 × 844.
 
 | Constat | Mesure |
 |---|---|
-| Le chemin guidé est court | 12 leçons, 127 scènes, 132 minutes, 28 notions |
+| Le chemin guidé est court | 13 leçons, 141 scènes, 145 minutes, 31 notions |
 | Il se termine par des preuves | 4 projets, 5 épreuves, 17 problèmes en 41 variantes |
 | Le reste est à côté du chemin | 95 activités, 91 aventures, 95 démonstrations visuelles, 12 projets de Studio |
 | La bibliothèque est surtout un stock | 1 562 exercices Exercism dans 12 langages, à lire, presque tous non exécutés |

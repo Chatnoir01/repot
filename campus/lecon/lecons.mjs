@@ -3,6 +3,7 @@
 // « ecrire » passent par les vrais moteurs et peuvent affirmer un résultat d'exécution.
 import {L,debutC,finC} from "./outils.mjs";
 import {conditions,tantQue,fonctions} from "./lecons-suite.mjs";
+import {combiner} from "./lecons-logique.mjs";
 import {sql,web} from "./lecons-donnees.mjs";
 import {texteLecon,listes,objetsLecon} from "./lecons-structures.mjs";
 import {pileAppels,pointeurs} from "./lecons-memoire.mjs";
@@ -111,6 +112,7 @@ export const lecons=Object.freeze({
     indice:{js:"Commence par let total = puis écris le calcul avec *.",python:"Commence par total = puis écris le calcul avec *.",c:"Commence par int total = puis écris le calcul avec *, et termine par ;"}}
   ]},
  conditions,
+ combiner,
  boucles:{
   titre:"Boucles et tableaux",resume:"Répéter un geste sans recopier le code, et comprendre chaque tour.",duree:12,suite:"tant-que",
   acquis:["Lire une case d’un tableau par son numéro","Prévoir la valeur de total à chaque tour","Expliquer pourquoi la boucle s’arrête","Corriger une boucle qui va trop loin","Écrire une boucle sur de nouvelles données"],
@@ -147,7 +149,7 @@ export const lecons=Object.freeze({
 });
 
 // Les chapitres du parcours qui ont une leçon pas à pas, par langage.
-const parChapitre={c:{first:["premiers-pas"],logic:["conditions"],repeat:["boucles","tant-que"],functions:["fonctions","pile"],collections:["texte","listes"],memory:["pointeurs"]},python:{functions:["premiers-pas","fonctions","pile"],logic:["conditions","boucles"],text:["texte"],compare:["listes","objets"]},js:{functions:["premiers-pas","fonctions","pile"],decisions:["conditions"],data:["listes","objets"],advanced:["boucles","tant-que","texte"]},sql:{queries:["sql"]},web:{structure:["web"]}};
+const parChapitre={c:{first:["premiers-pas"],logic:["conditions","combiner"],repeat:["boucles","tant-que"],functions:["fonctions","pile"],collections:["texte","listes"],memory:["pointeurs"]},python:{functions:["premiers-pas","fonctions","pile"],logic:["conditions","combiner","boucles"],text:["texte"],compare:["listes","objets"]},js:{functions:["premiers-pas","fonctions","pile"],decisions:["conditions","combiner"],data:["listes","objets"],advanced:["boucles","tant-que","texte"]},sql:{queries:["sql"]},web:{structure:["web"]}};
 export const leconsDuChapitre=(langage,chapitre)=>(parChapitre[langage]?.[chapitre]||[]).map(id=>({id,titre:lecons[id].titre,href:"lecon/index.html?l="+id+"&lang="+langage}));
 
 // Deux lignes indépendantes peuvent s’échanger : ne jamais refuser un programme correct.

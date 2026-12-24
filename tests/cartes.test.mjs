@@ -21,15 +21,14 @@ test("each lesson suggests five missions at most, in a language it teaches",()=>
  assert.equal(missionsDe("conditions","js").missions.length,0);assert.equal(missionsDe("sql","js").missions.length,5);assert.equal(missionsDe("inconnue","c").missions.length,0);
 });
 test("no C mission needs something from a later lesson",()=>{
- const rang=Object.keys(lecons),besoins=[[/\bif \(/,"conditions"],[/\bfor \(/,"boucles"],[/\bwhile \(/,"tant-que"],[/^(?:int|void) (?!main)\w+\(/m,"fonctions"],[/\*p\b|\*a = /,"pointeurs"]];
+ const rang=Object.keys(lecons),besoins=[[/\bif \(/,"conditions"],[/ % |&&|\|\|/,"combiner"],[/\bfor \(/,"boucles"],[/\bwhile \(/,"tant-que"],[/^(?:int|void) (?!main)\w+\(/m,"fonctions"],[/\*p\b|\*a = /,"pointeurs"]];
  for(const l of foundationLessons)for(const [motif,lecon] of besoins)if(motif.test(l.solution))assert.ok(rang.indexOf(placeDe(l.id).lecon)>=rang.indexOf(lecon),l.id+" demande « "+lecon+" »");
 });
 test("a tool no lesson teaches is announced on the card",()=>{
  // Les corrigés de Fondations C et les indices des autres exercices disent ce qu'il faut employer.
  const sources=new Map([...foundationLessons.map(l=>[l.id,l.solution.replace(/"(?:[^"\\]|\\.)*"/g,"")]),...practiceList().map(p=>[p.id,p.hints.join(" ")])]);
- // LIKE a son propre %, et Armstrong s'écrit aussi en passant par le texte, ce que sa carte explique.
- const regles=[[/%(?! remplace|a%)/,/% donne le reste/],[/&&/,/«.et.»/],[/\|\|/,/«.ou.»/],[/\bMAX\(/,/MAX/],[/\bMIN\(/,/MIN/],[/\bAVG\(/,/AVG/],[/\bLIKE\b/,/LIKE/],[/\bBETWEEN\b/,/BETWEEN/],[/\bCASE\b/,/CASE/]];
- for(const id of placees()){const s=sources.get(id);if(!s)continue;for(const [besoin,dit] of regles)if(besoin.test(s)&&!(besoin.source.startsWith("%")&&["sql-like","python-armstrong"].includes(id)))assert.match(nouveautes(id).join(" "),dit,id);}
+ const regles=[[/\bMAX\(/,/MAX/],[/\bMIN\(/,/MIN/],[/\bAVG\(/,/AVG/],[/\bLIKE\b/,/LIKE/],[/\bBETWEEN\b/,/BETWEEN/],[/\bCASE\b/,/CASE/]];
+ for(const id of placees()){const s=sources.get(id);if(!s)continue;for(const [besoin,dit] of regles)if(besoin.test(s))assert.match(nouveautes(id).join(" "),dit,id);}
  for(const t of Object.values(outils))assert.ok(t.length<130,t);
 });
 test("missions count only real results, and follow the learner language",()=>{

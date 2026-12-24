@@ -78,9 +78,10 @@ try{
  await verifierPages();if(!demandees)await Promise.all(moteurs.map(verifierMoteur));
  await Promise.all([
   {nom:"debut",cible:"premiers-pas",finies:["premiers-pas"],langage:"js",largeur:375,hauteur:667,erreurs:[0,1],graine:41},
-  {nom:"boucles",cible:"boucles",finies:tout.slice(0,3),langage:"c",largeur:320,hauteur:568,erreurs:[2],graine:42},
+  {nom:"boucles",cible:"boucles",finies:tout.slice(0,4),langage:"c",largeur:320,hauteur:568,erreurs:[2],graine:42},
   {nom:"jour",cible:null,finies:tout.slice(1,5),langage:"js",largeur:1280,hauteur:800,erreurs:[0],graine:43},
   ...(moteurs.includes("sql")?[{nom:"sql",cible:"sql",finies:["sql"],langage:"js",largeur:375,hauteur:667,erreurs:[0,1,2],graine:44}]:[]),
+  {nom:"combiner",cible:"combiner",finies:["combiner"],langage:"js",largeur:320,hauteur:568,erreurs:[0,2],graine:52,comp:Object.fromEntries(["logique","reste","ecrire-logique"].map((id,i)=>[id,{force:1,du:0,palier:2,serie:0,vu:i+1}]))},
   {nom:"objets",cible:"objets",finies:["objets"],langage:"c",largeur:320,hauteur:568,erreurs:[1],graine:46},
   {nom:"pile",cible:"pile",finies:["pile"],langage:"js",largeur:320,hauteur:568,erreurs:[0],graine:50},
   {nom:"pointeurs",cible:"pointeurs",finies:["pointeurs"],langage:"js",largeur:375,hauteur:667,erreurs:[1],graine:51},

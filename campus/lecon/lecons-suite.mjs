@@ -35,7 +35,7 @@ const assembleGrand=(lang,[a,b],corps)=>lang==="js"?enveloppe([`const a = ${a};`
  :enveloppeC([`  int a = ${a};`,`  int b = ${b};`,"  int grand;"],corps,['  printf("%d\\n", grand);']);
 
 export const conditions={
- titre:"Choisir avec une condition",resume:"Faire agir le programme différemment selon la situation.",duree:9,suite:"boucles",
+ titre:"Choisir avec une condition",resume:"Faire agir le programme différemment selon la situation.",duree:9,suite:"combiner",
  acquis:["Dire si une condition est vraie ou fausse","Suivre un programme qui saute des lignes","Choisir entre < et <=","Écrire une règle avec if"],
  scenes:[
   {id:"tri-tarif",type:"tri",titre:"Qui paie le tarif enfant ?",texte:"Règle du cinéma : moins de 12 ans. Range chaque âge.",valeurs:[8,15,12,30],unite:" ans",portes:["Tarif enfant","Plein tarif"],vrai:v=>v<12,

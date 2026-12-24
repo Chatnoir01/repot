@@ -120,3 +120,6 @@ body.dl-shell .campus-explore:has(a[aria-current])>summary{
  background:var(--v11s-green-soft);color:var(--v11s-green-deep)
 }
 body.dl-shell .campus-explore-menu{background:var(--v11s-surface);border-color:var(--v11s-line)}
+
+/* Le code s’affiche avec les signes qu’on tape : >= et === ne deviennent pas un seul dessin. */
+*,::before,::after,::placeholder{font-variant-ligatures:none!important}

@@ -2076,3 +2076,6 @@ body:has(.play-home) #studio #open-announcement-guide{
 .learning-flow-content>.visual-lab{width:100%;margin:0}
 .learning-flow-content>.visual-lab>summary{display:none}
 .learning-flow-other{padding:12px;border:1px solid #476456;border-radius:10px}
+
+/* Le code s’affiche avec les signes qu’on tape : >= et === ne deviennent pas un seul dessin. */
+*,::before,::after,::placeholder{font-variant-ligatures:none!important}

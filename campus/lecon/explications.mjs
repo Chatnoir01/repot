@@ -10,6 +10,8 @@ const nomFacon={schema:"En schéma",quotidien:"Au quotidien",precis:"Préciséme
 const idees={
  boite:{verif:"variable",cas:[[3,2],[3,7]],retenir:"Le programme est le même. Seul le nombre ajouté change, donc le contenu final de la boîte change aussi."},
  "idee-condition":{verif:"condition",cas:[[11],[12]],retenir:"À 11 ans, la condition est vraie : le bloc s’exécute. À 12 ans, 12 n’est pas plus petit que 12 : le bloc est sauté."},
+ "idee-logique":{verif:"logique",cas:[[10,1],[10,0]],retenir:"L’âge est le même. Sans billet, une des deux conditions est fausse, et « et » ne laisse plus passer."},
+ "idee-reste":{verif:"reste",codes:[{code:{js:"17 % 5",python:"17 % 5",c:"17 % 5"},effet:"Vaut 2. Trois groupes de 5 font 15, et il reste 2."},{code:{js:"15 % 5",python:"15 % 5",c:"15 % 5"},effet:"Vaut 0. Trois groupes de 5 font exactement 15 : rien ne reste."}],retenir:"Le reste dit ce qui dépasse. S’il vaut 0, la division tombe juste : le nombre est un multiple."},
  idee:{verif:"boucle",cas:[[12,5,8,3],[0,0,0,3]],retenir:"Il y a quatre tours dans les deux cas, même quand on ajoute 0. C’est le nombre de cases qui décide, pas leur contenu."},
  "idee-tantque":{verif:"tantque",cas:[[2,6],[20,6]],retenir:"Le test vient avant le premier tour. Si la condition est déjà fausse, le bloc ne s’exécute jamais."},
  "idee-fonction":{verif:"fonction",cas:[[4],[0]],retenir:"La fonction n’a pas changé. Elle refait le même calcul avec la valeur qu’on lui donne."},
@@ -29,7 +31,7 @@ export const casCompares=Object.freeze(idees);
 
 // Dans une leçon à deux idées, la dernière idée vue s'applique, sauf ici.
 const ideeScene={"web/ranger-liste":"idee-balise","web/seul-page":"idee-balise","pointeurs/copier-case":"idee-pointeur","pointeurs/seul-remise":"idee-pointeur"};
-const ideeNotion={"ecrire-recursive":"idee-recursion","ecrire-texte":"egalite",selecteur:"idee-css","ecrire-css":"idee-css"};
+const ideeNotion={reste:"idee-reste","ecrire-recursive":"idee-recursion","ecrire-texte":"egalite",selecteur:"idee-css","ecrire-css":"idee-css"};
 // Ces notions d'entraînement ont une question plus proche de l'erreur que celle de l'idée.
 const verifNotion=new Set(["comparer","case"]);
 
