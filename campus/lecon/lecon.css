@@ -319,3 +319,16 @@ body[data-clavier=true] .consigne{font-size:.95rem}
  body[data-type=regler] .reglages{order:-1}
 }
 @media(prefers-reduced-motion:reduce){.lecon *{animation:none!important;transition:none!important}}
+
+/* Missions d'une leçon */
+.missions{justify-items:stretch;align-content:start}
+.missions>*{width:100%;box-sizing:border-box}.missions>.discret{width:auto;justify-self:start}
+.missions-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.missions-liste li{min-width:0;width:100%}
+[data-type=missions] .langage{margin-left:auto}
+.mission{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;min-height:64px;box-sizing:border-box;padding:10px 14px;border:2px solid var(--n-trait);border-radius:var(--n-r);color:var(--n-encre);text-decoration:none}
+.mission:hover{border-color:var(--n-action)}
+.mission-rond{display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;border:2px solid var(--n-trait);border-radius:50%;font-weight:800}
+.mission-copie strong{display:block;line-height:1.35}.mission-copie small{color:var(--n-doux);font-size:.9rem}
+[data-statut=faite]>.mission .mission-rond{background:var(--n-action);border-color:var(--n-action);color:#fff}
+[data-statut=reprendre]>.mission .mission-rond{border-color:var(--n-encre)}
+.missions summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}

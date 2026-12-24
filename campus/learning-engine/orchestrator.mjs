@@ -72,7 +72,10 @@ export function readHistory(storage){
 export function observe(storage,id,event){
  if(event?.kind==="legacy-completed")return false;
  const entry=normalizeObservation(id,event);if(!entry)return false;
- const history=snapshot(storage);history.push(entry);return writeHistory(storage,history);
+ const history=snapshot(storage);history.push(entry);const saved=writeHistory(storage,history);
+ // L'écran qui a proposé cette activité peut montrer la suite dès que le résultat est gardé.
+ if(saved&&typeof window!=="undefined"&&typeof CustomEvent==="function")window.dispatchEvent?.(new CustomEvent("campus-observation",{detail:entry}));
+ return saved;
 }
 export function stateLabel(status){return ({new:"À découvrir",retry:"À retravailler",passed:"Dernier test réussi",practised:"Pratique déclarée",previous:"Terminé auparavant · à revérifier"})[status]||"À découvrir";}
 export function activityState(history,id){

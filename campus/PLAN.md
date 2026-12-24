@@ -61,6 +61,8 @@ Aucun exercice n'est montré à l'élève sans ces six réponses : quelle notion
 
 ### 1. Trier et relier l'existant (en premier)
 
+Commencé le 2026-12-24 : les 95 activités ont leur carte et leur place, et chaque leçon mène à ses missions quand il en existe. Reste le calcul unique de progression et de révision. Les manques sont listés dans [`ETAT.md`](ETAT.md).
+
 - Donner sa carte d'identité à chacune des 95 activités et à sa démonstration.
 - Décider : dans le chemin, en renfort, ou retirée de l'écran. Rien n'est effacé du projet.
 - Après chaque leçon, proposer 3 à 5 missions tirées de ce fonds, dans l'ordre de la boucle.

@@ -22,6 +22,7 @@ on:
       - 'scripts/explications-smoke.mjs'
       - 'scripts/epreuves-smoke.mjs'
       - 'scripts/limites-c-smoke.mjs'
+      - 'scripts/missions-smoke.mjs'
       - 'academy/**'
       - 'academy-v4/**'
       - 'tests/projets.test.mjs'
@@ -110,6 +111,7 @@ jobs:
       - run: node scripts/explications-smoke.mjs
       - run: node scripts/epreuves-smoke.mjs
       - run: node scripts/limites-c-smoke.mjs
+      - run: node scripts/missions-smoke.mjs
       - run: node scripts/c-challenge-smoke.mjs
       - run: node scripts/package-public-site.mjs
       - name: Verify C runtime in the packaged site

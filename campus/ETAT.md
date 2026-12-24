@@ -1,6 +1,6 @@
 # Campus : état réel du projet
 
-Point de départ pour toute personne ou tout agent qui reprend le travail. Vérifié le 2026-12-23.
+Point de départ pour toute personne ou tout agent qui reprend le travail. Vérifié le 2026-12-24.
 
 - Ce qui est demandé, tenu ou manquant : [`exigences.json`](exigences.json), contrôlé par `tests/exigences.test.mjs`.
 - Comment les écrans sont conçus : [`DESIGN.md`](DESIGN.md).
@@ -28,7 +28,8 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 | Studio | en service, vérifié au navigateur | `app.mjs`, `state.mjs` |
 | Fondations C (38 leçons) | en service, exercices compilés | `fondations/` |
 | Ateliers et 9 démonstrations | en service | `labs/` |
-| Missions, aventures, parcours | en service, à côté du chemin des leçons | `play/` |
+| Missions de chaque leçon | 58 conseillées et 33 en plus, atteintes depuis le chemin, vérifiées au navigateur | `learning-engine/cartes.mjs`, `lecon/missions-ecran.mjs` |
+| Aventures, ancien parcours | en service, à côté du chemin des leçons | `play/` |
 | Diagnostic d'erreur, explications, remédiation, orchestrateur | en service hors des leçons pas à pas | `learning-engine/` |
 | Logic DNA, Learning DNA, Error DNA | en service sous les noms `logic-engine`, `learning-dna`, `error-dna` | `learning-engine/` |
 | Visual Engine | aucun module de ce nom ; le rôle est tenu par les démonstrations | `labs/*-demo.mjs` |
@@ -38,6 +39,27 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 | `struct` en C | inexploitable : le compilateur embarqué lit mal les champs | `universal/quarantine/c/` |
 | Pointeurs en C | `*p`, `p[i]`, tableau passé à une fonction et `malloc` sont justes. `&x` est refusé par le compilateur embarqué. `p + 1` y donne un résultat faux sans prévenir, sauf pour `char *`. Toutes les pages qui lancent du C le refusent avant de compiler et parlent d'une limite de Campus. Lecture du texte, pas analyse complète : un pointeur caché derrière une macro, un appel ou un champ de structure peut lui échapper | `../academy-v4/pointer-guard.js`, `../scripts/limites-c-smoke.mjs` |
 | Académie et Atelier historiques | en ligne, contenu non relu | `../academy*`, `../atelier` |
+
+### Missions par leçon
+
+Chaque activité a une place unique dans `cartes.mjs`, ou est notée comme doublon d'une autre (4). « 5 + 4 » veut dire 5 conseillées et 4 en plus. **0** est un manque réel : aucune activité existante ne convient à ce niveau.
+
+| Leçon | Missions |
+|---|---|
+| Donner des ordres à un ordinateur | JavaScript : **0**, Python : **0**, C : 5 + 4 |
+| Choisir avec une condition | JavaScript : **0**, Python : **0**, C : 4 |
+| Boucles et tableaux | JavaScript : **0**, Python : 1, C : 1 |
+| Répéter tant que | JavaScript : **0**, Python : **0**, C : 1 |
+| Créer ses propres fonctions | JavaScript : 5 + 5, Python : 5 + 6, C : 5 + 5 |
+| La pile d’appels | JavaScript : **0**, Python : **0**, C : **0** |
+| Lire et fouiller un texte | JavaScript : 3, Python : 3 + 2, C : 2 |
+| Des listes qui changent | JavaScript : 3, Python : 2, C : 3 |
+| Regrouper avec des objets | JavaScript : **0**, Python : 1 |
+| Les pointeurs | C : 5 + 3 |
+| Interroger une table | SQL : 5 + 8 |
+| Construire une page web | HTML et CSS : 4 |
+
+Les anciennes activités ont été écrites sans tenir compte des leçons : 48 sur 91 demandent un outil qu'aucune leçon n'enseigne, surtout `%`, « et » et « ou ». L'outil est expliqué en une phrase avant de commencer. C'est une aide, pas une leçon.
 
 ### Travaux dispersés
 
@@ -94,6 +116,7 @@ Scripts et styles seulement, sans polices, images, Nox (5,7 Mo) ni moteurs. Mesu
 
 ## Prochaines priorités
 
-1. Alléger l'accueil.
-2. Un compilateur C qui accepte `&x`, `p + 1` et `struct`, ou une correction de celui-ci. Tout remplaçant doit passer les programmes de `tests/memoire.test.mjs` et `scripts/lecon-smoke.mjs`.
-3. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.
+1. Une leçon sur « et », « ou » et le reste d'une division, puis des missions pour les cases à 0 du tableau, Python d'abord.
+2. Alléger l'accueil.
+3. Un compilateur C qui accepte `&x`, `p + 1` et `struct`, ou une correction de celui-ci. Tout remplaçant doit passer les programmes de `tests/memoire.test.mjs` et `scripts/lecon-smoke.mjs`.
+4. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.

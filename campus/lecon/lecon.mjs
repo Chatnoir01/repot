@@ -11,6 +11,7 @@ import {executer,expliquerErreur,horsPortee} from "./moteurs.mjs";
 import {webDocument} from "../runner.mjs";
 import {colonnes} from "./lecons-donnees.mjs";
 import {bindTextareaIndent} from "../editor-keyboard.mjs";
+import {missionsDe,languesMissions} from "../learning-engine/cartes.mjs";
 
 const $=id=>document.getElementById(id);
 const scene=$("scene"),retour=$("retour"),valider=$("valider"),passer=$("passer"),choixLangage=$("langage"),cadre=$("moteur");
@@ -23,7 +24,9 @@ const seance=enSeance?creerSeance({etat:entrainement,lecon:Object.hasOwn(lecons,
 const etatsProjets=lireProjets(stockage),projet=Object.hasOwn(projets,parametres.get("p"))?projets[parametres.get("p")]:null;
 // Une épreuve aussi, mais sans aide : ses résultats sont gardés à part.
 const etatsEpreuves=lireEpreuves(stockage),epreuve=!projet&&!seance&&Object.hasOwn(epreuves,parametres.get("e"))?parametres.get("e"):null;
-const id=epreuve||(projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas"),lecon=epreuve?{...epreuves[epreuve],scenes:[]}:projet||(seance?{titre:"Entraînement",scenes:[]}:lecons[id]);
+// Les missions d'une leçon : le même écran, sans rien changer à l'état de la leçon.
+const enMissions=!projet&&!seance&&!epreuve&&Object.hasOwn(lecons,parametres.get("m"))&&languesMissions(parametres.get("m")).length>0;
+const id=enMissions?parametres.get("m"):epreuve||(projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas"),lecon=epreuve?{...epreuves[epreuve],scenes:[]}:projet||(seance?{titre:"Entraînement",scenes:[]}:lecons[id]);
 let etat=epreuve||seance?{file:seance?.file||[],position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
 const langues=languesDe(lecon);let langage=[epreuve?etatsEpreuves[epreuve]?.cours?.langue:projet&&etat.position>0?etat.langue:null,parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
 document.title=lecon.titre+" · Campus";
@@ -31,7 +34,7 @@ document.title=lecon.titre+" · Campus";
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const bouton=(texte,cls,action)=>{const b=el("button",cls,texte);b.type="button";b.addEventListener("click",action);return b;};
 const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
-function sauver(){if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
+function sauver(){if(enMissions){if(langues.length>1)donnees.langage=langage;return ecrireLecons(stockage,donnees);}if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
 const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
@@ -461,6 +464,10 @@ async function tourner(sources,ecran,relance){
 
 function rendre(focus=false){
  arret?.abort();arret=null;fenetre?.close();taire();scene.replaceChildren();scene.scrollTop=0;
+ if(enMissions){
+  document.body.dataset.type="missions";passer.hidden=true;$("avancement").hidden=true;choixLangage.parentElement.hidden=langues.length<2;const pour=langage;
+  import("./missions-ecran.mjs").then(({montrerMissions})=>{if(pour===langage)montrerMissions(id,lecon,{el,scene,quai,langage,nomsLangages,stockage,changer:l=>{langage=choixLangage.value=l;sauver();rendre(true);}},focus);}).catch(()=>quai("Réessayer",()=>location.reload()));return;
+ }
  if(epreuve){
   const c=etatsEpreuves[epreuve]?.cours;choixLangage.parentElement.hidden=langues.length<2||Boolean(c)&&!epreuveFinie(etatsEpreuves,epreuve);document.body.dataset.type="epreuve";passer.hidden=true;
   montrerEpreuve(epreuve,{el,bouton,lien,scene,valider,quai,dire,taire,tourner,colorer,editeur,grille,pagePreview,langage,sauver,etats:etatsEpreuves,avancement:$("avancement"),relancer:rendre,surPasser:f=>{abandonner=f;}},focus);return;
@@ -480,6 +487,7 @@ function fin(){
  const liste=el("ul","acquis");for(const a of lecon.acquis)liste.append(el("li","",a));
  corps.append(nox,el("h2","","Ce que tu as travaillé"),liste);
  if(b.aRevoir.length){const d=el("details");d.append(el("summary","","À consolider ("+b.aRevoir.length+")"));const u=el("ul");for(const t of b.aRevoir)u.append(el("li","",t));d.append(u);corps.append(d);}
+ lienMissions(corps,id);
  if(lecon.suite)corps.append(lien("Passer à la leçon suivante","?l="+lecon.suite));
  if(projetApres(id))corps.append(lien("Faire le projet : "+projets[projetApres(id)].titre,"?p="+projetApres(id)));
  if(epreuveApres(id))corps.append(lien("Passer l’épreuve sans aide","?e="+epreuveApres(id)));
@@ -487,6 +495,7 @@ function fin(){
  scene.append(tete,corps);passer.hidden=true;
  quai("S’entraîner sur cette leçon",()=>{location.href="?s="+id;});titre.focus({preventScroll:true});
 }
+function lienMissions(corps,l){const n=missionsDe(l,langage).missions.length;if(n)corps.append(lien(n>1?"Faire les "+n+" missions de cette leçon":"Faire la mission de cette leçon","?m="+l));}
 function lien(texte,href){const a=el("a","discret lien",texte);a.href=href;return a;}
 function pastilles(force){const p=el("span","pastilles");p.setAttribute("role","img");p.setAttribute("aria-label","Mémoire : "+force+" sur 5");for(let i=0;i<5;i++){const x=el("i");if(i<force)x.dataset.plein="true";p.append(x);}return p;}
 function finProjet(){
@@ -506,6 +515,7 @@ function finSeance(){
  const jours=el("ol","semaine");jours.setAttribute("aria-label","Jours d’entraînement cette semaine");for(const j of semaine(entrainement)){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
  corps.append(nox,el("h2","","Ce que tu retiens"),liste,el("h2","","Ta semaine"),jours);
  const suivante=Object.keys(lecons).find(x=>!donnees.lecons[x]?.termine),encore="?s="+(Object.hasOwn(lecons,cible)?cible:"jour");
+ if(terminees.includes(cible))lienMissions(corps,cible);
  if(suivante)corps.append(lien("Encore 8 questions",encore));
  scene.append(tete,corps);passer.hidden=true;
  // La suite naturelle : leçon, entraînement, puis projet qui réunit le tout.
@@ -517,6 +527,7 @@ function finSeance(){
 for(const v of langues){const o=el("option","",nomsLangages[v]);o.value=v;choixLangage.append(o);}
 if(projet)document.querySelector(".fermer").setAttribute("aria-label","Quitter le projet, ton code est gardé");
 if(epreuve){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’épreuve, ton code est gardé");$("avancement").setAttribute("aria-label","Avancement de l’épreuve");}
+if(enMissions)document.querySelector(".fermer").setAttribute("aria-label","Quitter les missions");
 if(seance){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’entraînement, tes réponses sont gardées");$("avancement").setAttribute("aria-label","Avancement de l’entraînement");}
 choixLangage.value=langage;choixLangage.addEventListener("change",()=>{langage=choixLangage.value;sauver();rendre();});
 document.addEventListener("keydown",e=>{if(e.target.matches("textarea")){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!valider.disabled){e.preventDefault();actionPrincipale();}return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select"))return;

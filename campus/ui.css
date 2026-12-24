@@ -593,3 +593,17 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .application :is(.code-window,.code-window *) h3{color:inherit}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Missions : la rangée sous une leçon finie, et la barre dans l'activité ouverte */
+.etape:has(.etape-missions){flex-wrap:wrap}
+.etape-missions{flex:1 0 100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 20px 0 74px;border-top:1px solid var(--n-trait);color:var(--n-action-fort);font-weight:750;text-decoration:none}
+.etape-missions span{color:var(--n-doux);font-weight:600;white-space:nowrap}
+.etape-missions:hover{text-decoration:underline;text-underline-offset:3px}
+.retour-missions{display:grid;gap:10px;box-sizing:border-box;margin:0 0 16px;padding:8px 16px 12px;background:var(--n-surface);color:var(--n-encre);border:2px solid var(--n-trait);border-radius:var(--n-r-grand);font-size:1rem;line-height:1.5}
+.retour-haut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}
+.retour-missions a{display:inline-flex;align-items:center;min-height:44px;color:var(--n-action-fort);font-weight:750}
+.retour-haut span{color:var(--n-doux)}
+.retour-missions[data-reussie]{border-color:var(--n-action)}.retour-missions[data-reussie] .retour-haut span{color:var(--n-action-fort);font-weight:750}
+.retour-nouveau p{margin:2px 0 0}
+.retour-missions .retour-suite{justify-content:center;background:var(--n-action);color:#fff;border-radius:var(--n-r);text-decoration:none;min-height:48px}
+.retour-missions~.mission-intro .mission-subhead{display:none}

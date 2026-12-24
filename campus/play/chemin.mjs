@@ -2,13 +2,14 @@
 import {lecons} from "../lecon/lecons.mjs";
 import {projets} from "../lecon/projets.mjs";
 import {epreuves,bilanEpreuve} from "../lecon/epreuves.mjs";
+import {compteMissions} from "../learning-engine/missions.mjs";
 import {forceLecon,aRevoir,semaine} from "../lecon/entrainement.mjs";
-export function modeleChemin(donnees={lecons:{}},entrainement={comp:{},jours:[]},maintenant=Date.now(),etatsProjets={},etatsEpreuves={}){
+export function modeleChemin(donnees={lecons:{}},entrainement={comp:{},jours:[]},maintenant=Date.now(),etatsProjets={},etatsEpreuves={},historique=[]){
  const ids=Object.keys(lecons),finies=ids.filter(id=>donnees.lecons[id]?.termine),courante=ids.find(id=>!donnees.lecons[id]?.termine)||null,revoir=aRevoir(entrainement,finies,maintenant);
  return {
   projets:Object.entries(projets).map(([id,p])=>{const e=etatsProjets[id];return {id,apres:p.apres,titre:p.titre,etat:e?.termine?"finie":"suite",detail:e?.termine?"Projet terminé. Tu peux encore le modifier.":e?.position?"Projet en cours, ton code est gardé":"Projet, "+p.duree+" minutes"};}),
   epreuves:Object.entries(epreuves).map(([id,e])=>{const b=bilanEpreuve(etatsEpreuves,id);return {id,apres:e.apres,titre:e.titre,etat:b.tentee&&b.reussis===b.total?"finie":"suite",detail:b.enCours?"Épreuve en cours, ton code est gardé":b.tentee?b.reussis+" problème"+(b.reussis>1?"s":"")+" sur "+b.total+" réussi"+(b.reussis>1?"s":""):"Sans aide, "+e.duree+" minutes"};}),
-  etapes:ids.map((id,i)=>{const e=donnees.lecons[id],finie=Boolean(e?.termine);return {id,rang:i+1,titre:lecons[id].titre,etat:finie?"finie":id===courante?"courante":"suite",detail:finie?"Terminée":e?.position?"En cours":lecons[id].duree+" minutes",force:finie?forceLecon(entrainement,id):null};}),
+  etapes:ids.map((id,i)=>{const e=donnees.lecons[id],finie=Boolean(e?.termine);return {id,rang:i+1,titre:lecons[id].titre,etat:finie?"finie":id===courante?"courante":"suite",detail:finie?"Terminée":e?.position?"En cours":lecons[id].duree+" minutes",force:finie?forceLecon(entrainement,id):null,missions:finie?compteMissions(id,donnees.langage||"js",historique):null};}),
   seance:finies.length?{titre:"Entraînement du jour",detail:revoir.length?revoir.length+" notion"+(revoir.length>1?"s":"")+" à revoir. 8 questions, 3 minutes environ.":"Tout est frais. Tu peux quand même jouer 8 questions.",action:"M’entraîner",semaine:semaine(entrainement,maintenant)}:null
  };
 }
@@ -20,6 +21,7 @@ export function peindreChemin(racine,modele){
   const li=el("li","etape"),a=el("a","etape-lecon"),rond=el("span","etape-rond",e.etat==="finie"?"✓":String(e.rang)),copie=el("span","etape-copie");li.dataset.etat=e.etat;rond.setAttribute("aria-hidden","true");
   a.href="lecon/index.html?l="+e.id;if(e.etat==="courante")a.setAttribute("aria-current","step");copie.append(el("strong","",e.titre),el("small","",e.detail));a.append(rond,copie);li.append(a);
   if(e.force!==null){const s=el("a","etape-jeu"),p=el("span","pastilles");s.href="lecon/index.html?s="+e.id;s.setAttribute("aria-label","S’entraîner : "+e.titre+". Mémoire "+e.force+" sur 5");for(let i=0;i<5;i++){const x=el("i");if(i<e.force)x.dataset.plein="true";p.append(x);}s.append(el("span","","S’entraîner"),p);li.append(s);}
+  if(e.missions?.total){const {faites,total}=e.missions,m=el("a","etape-missions",faites===total?"Missions réussies":"Missions");m.href="lecon/index.html?m="+e.id;m.append(el("span","",faites+" sur "+total));li.append(m);}
   return [li,...modele.projets.filter(p=>p.apres===e.id).map(p=>projet(p)),...modele.epreuves.filter(x=>x.apres===e.id).map(x=>projet(x,true))];
  }));
  carte.hidden=!modele.seance;if(!modele.seance)return;
