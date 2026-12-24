@@ -11,7 +11,8 @@ import {executer,expliquerErreur,horsPortee} from "./moteurs.mjs";
 import {webDocument} from "../runner.mjs";
 import {colonnes} from "./lecons-donnees.mjs";
 import {bindTextareaIndent} from "../editor-keyboard.mjs";
-import {missionsDe,languesMissions} from "../learning-engine/cartes.mjs";
+import {missionsDe,languesMissions,natives} from "../learning-engine/cartes.mjs";
+import {sceneMission,lireBrouillons,ecrireBrouillon} from "./missions-code.mjs";
 
 const $=id=>document.getElementById(id);
 const scene=$("scene"),retour=$("retour"),valider=$("valider"),passer=$("passer"),choixLangage=$("langage"),cadre=$("moteur");
@@ -26,15 +27,17 @@ const etatsProjets=lireProjets(stockage),projet=Object.hasOwn(projets,parametres
 const etatsEpreuves=lireEpreuves(stockage),epreuve=!projet&&!seance&&Object.hasOwn(epreuves,parametres.get("e"))?parametres.get("e"):null;
 // Les missions d'une leçon : le même écran, sans rien changer à l'état de la leçon.
 const enMissions=!projet&&!seance&&!epreuve&&Object.hasOwn(lecons,parametres.get("m"))&&languesMissions(parametres.get("m")).length>0;
-const id=enMissions?parametres.get("m"):epreuve||(projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas"),lecon=epreuve?{...epreuves[epreuve],scenes:[]}:projet||(seance?{titre:"Entraînement",scenes:[]}:lecons[id]);
-let etat=epreuve||seance?{file:seance?.file||[],position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
+// Une seule mission, jouée ici même. Son résultat rejoint le journal commun des activités.
+const langagesMission=enMissions?Object.values(natives).filter(n=>n.base===parametres.get("x")&&n.lecon===parametres.get("m")).map(n=>n.langue):[],mission=langagesMission.length?parametres.get("x"):null,journal=mission?import("../learning-engine/orchestrator.mjs"):null;journal?.catch(()=>{});let langueChoisie=false;
+const id=enMissions?parametres.get("m"):epreuve||(projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas"),lecon=epreuve?{...epreuves[epreuve],scenes:[]}:projet||(seance?{titre:"Entraînement",scenes:[]}:mission?{...lecons[id],langues:langagesMission}:lecons[id]);
+let etat=epreuve||seance||mission?{file:seance?.file||(mission?[mission]:[]),position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
 const langues=languesDe(lecon);let langage=[epreuve?etatsEpreuves[epreuve]?.cours?.langue:projet&&etat.position>0?etat.langue:null,parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
 document.title=lecon.titre+" · Campus";
 
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const bouton=(texte,cls,action)=>{const b=el("button",cls,texte);b.type="button";b.addEventListener("click",action);return b;};
 const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
-function sauver(){if(enMissions){if(langues.length>1)donnees.langage=langage;return ecrireLecons(stockage,donnees);}if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
+function sauver(){if(mission&&!langueChoisie)return true;if(enMissions){if(langues.length>1)donnees.langage=langage;return ecrireLecons(stockage,donnees);}if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
 const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|and|or|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
@@ -80,30 +83,32 @@ function dire(ton,titre,texte,extra){
 // Après une erreur : une autre représentation de la notion, jamais la solution.
 let gouts=lireGouts(stockage),fenetre=null;
 function boutonAutrement(){
- const s=courante(),x=s&&explicationsPour({lecon:seance||projet?null:id,scene:s.id,notion:seance?s.competence:projet?notionsProjet[id][s.id]?.[0]:null,type:s.type,gouts});if(!x)return null;
+ const s=courante(),x=s&&explicationsPour({lecon:seance||projet||mission?null:id,scene:s.id,notion:mission?s.notion:seance?s.competence:projet?notionsProjet[id][s.id]?.[0]:null,type:s.type,gouts});if(!x)return null;
  const b=bouton("Expliquer autrement","discret autrement-lien",()=>{
   if(!seance&&!etat.aides.includes(s.id)){etat.aides.push(s.id);sauver();}
   fenetre=ouvrirAutrement(x,{outils:{el,bouton,selon,blocCode,visuel,monterTrace,pagePreview,deroule,grille},langage,surClair:f=>{gouts=noterGout(stockage,gouts,f);},surFin:()=>{fenetre=null;if(b.isConnected)b.focus({preventScroll:true});}});
  });return b;
 }
 function taire(){retour.hidden=true;retour.replaceChildren();}
-function suite(){avancer(etat);sauver();rendre(true);}
+// Après une mission : la suivante de la même leçon, puis la liste.
+function apresMission(){const l=missionsDe(id,langage).missions,n=natives[l[l.indexOf(mission+"-"+langage)+1]];return n?["Mission suivante","?m="+id+"&x="+n.base]:["Revenir à mes missions","?m="+id];}
+function suite(){if(mission){location.href=apresMission()[1];return;}avancer(etat);sauver();rendre(true);}
 let abandonner=()=>{};
-passer.addEventListener("click",()=>{if(epreuve){abandonner();return;}const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
+passer.addEventListener("click",()=>{if(epreuve){abandonner();return;}if(mission){location.href="?m="+id;return;}const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
 let dernierCode="";
-function consigner(s,reussi){if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
+function consigner(s,reussi){if(mission){const assisted=etat.aides.includes(s.id);journal.then(({observe})=>{if(!observe(stockage,s.id,{kind:"test",passed:reussi,assisted}))throw Error();}).catch(()=>{retour.querySelector("p")?.append(" Ton résultat n’a pas pu être gardé sur cet appareil.");});return false;}if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
 function deroule(pas){const l=el("ol","deroule");for(const p of pas)l.append(el("li","",p));return l;}
 function corriger(s,valeur){const juste=String(valeur).trim()===s.reponse;juger(s,juste,juste?"":[s.pourquoi(valeur),"La réponse est "+s.reponse+"."].filter(Boolean).join(" "));}
 function juger(s,reussi,texte){
  const variante=consigner(s,reussi),reviendra=!reussi&&!seance&&etat.file.slice(etat.position+1).includes(s.id);if(projet&&reussi)etat.codes[s.id]=dernierCode;sauver();
  const serie=reussi&&seance&&seance.enchaine>2?" "+seance.enchaine+" d’affilée !":"";
  dire(reussi?"juste":"faux",reussi?"C’est ça."+serie:"Pas encore.",texte+(reviendra?" Cette question reviendra à la fin.":variante?" Tu en auras une autre du même genre à la fin.":""),!reussi&&s.pas?.length?deroule(s.pas):null);
- quai("Continuer",suite);valider.focus({preventScroll:true});
+ quai(mission?apresMission()[0]:"Continuer",suite);valider.focus({preventScroll:true});
 }
 const brouillons=new Map();
-function garderBrouillon(s,zone){if(projet){if(s.id in etat.brouillons)zone.champ.value=etat.brouillons[s.id];zone.champ.addEventListener("input",()=>{etat.brouillons[s.id]=zone.champ.value;sauver();});return;}const cle=s.id+":"+langage;if(brouillons.has(cle))zone.champ.value=brouillons.get(cle);zone.champ.addEventListener("input",()=>brouillons.set(cle,zone.champ.value));}
+function garderBrouillon(s,zone){if(mission){const garde=lireBrouillons(stockage)[s.id];if(garde?.trim()){zone.champ.value=garde;zone.champ.rows=Math.min(12,Math.max(zone.champ.rows,garde.split("\n").length));}zone.champ.addEventListener("input",()=>ecrireBrouillon(stockage,s.id,zone.champ.value));return;}if(projet){if(s.id in etat.brouillons)zone.champ.value=etat.brouillons[s.id];zone.champ.addEventListener("input",()=>{etat.brouillons[s.id]=zone.champ.value;sauver();});return;}const cle=s.id+":"+langage;if(brouillons.has(cle))zone.champ.value=brouillons.get(cle);zone.champ.addEventListener("input",()=>brouillons.set(cle,zone.champ.value));}
 const habiller=s=>s?.selon?{...s,...s.selon(etat.codes,langage)}:s;
-const courante=()=>seance?seance.question(etat.position):habiller(lecon.scenes.find(s=>s.id===etat.file[etat.position]));
+const courante=()=>seance?seance.question(etat.position):mission?sceneMission(mission+"-"+langage):habiller(lecon.scenes.find(s=>s.id===etat.file[etat.position]));
 
 /* ---- Scènes ---- */
 const types={
@@ -338,7 +343,9 @@ const types={
   if(debut.trim()&&!s.nu)gabarit.append(fixe(debut));gabarit.append(zone.bloc);if(apres.trim())gabarit.append(fixe(apres));if(replie)corps.append(dejaEcrit(s.deja?"Ton programme jusqu’ici":"Le reste du programme",replie));
   const indice=bouton("Un indice","discret",()=>{if(!etat.aides.includes(s.id))etat.aides.push(s.id);sauver();texteIndice.hidden=false;indice.hidden=true;voirSolution.hidden=!s.exemple;}),texteIndice=el("p","indice",s.indice[langage]);texteIndice.hidden=true;texteIndice.setAttribute("role","status");
   const voirSolution=solution(s);corps.append(gabarit,indice,texteIndice,voirSolution,ecran);
+  if(mission&&s.reparer)indice.after(bouton("Remettre le code de départ","discret",()=>{zone.champ.value=s.depart[langage];zone.champ.dispatchEvent(new Event("input",{bubbles:true}));}));
   async function tester(){
+   if(s.exige&&!s.exige.ok(zone.champ.value)){dire("info","Il manque quelque chose.",s.exige.aide);return;}
    const r=await tourner(s.cas.map(v=>s.assemble(langage,v,zone.champ.value)),ecran,tester);if(!r)return;ecran.hidden=false;
    dernierCode=zone.champ.value;conclure(s,r,ecran,tester,()=>"Ton programme donne le bon résultat avec "+s.cas.length+" jeux de données différents. Il ne récite pas une réponse, il calcule.",(v,x)=>x.ok?diagnostic(s,v,x.sortie):expliquerErreur(x.erreur));
   }
@@ -351,6 +358,8 @@ function conclure(s,r,ecran,tester,bon,mauvais){
  if(rate<0){juger(s,true,bon());return;}
  if(horsPortee(r.resultats[rate])){dire("info","Programme non lancé.",expliquerErreur(r.resultats[rate].erreur));quai("Tester à nouveau",tester,{passe:true});return;}
  consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
+ // « Regarde l’écart » : le message ne doit pas le cacher sur un petit écran.
+ {const z=scene.getBoundingClientRect(),e=ecran.getBoundingClientRect();if(e.top+48>z.bottom)scene.scrollTop+=e.top-z.top-12;}
 }
 // En C, l’enveloppe est toujours la même : on la cache pour laisser la place à la ligne à écrire. Elle est bien exécutée.
 function utile(texte){if(langage!=="c")return texte;const l=texte.split("\n"),m=l.indexOf("int main(void) {");return [...l.slice(1,m).filter(x=>!x.startsWith("#include")),...l.slice(m+1,-2).map(x=>x.replace(/^ {2}/,""))].join("\n");}
@@ -464,7 +473,7 @@ async function tourner(sources,ecran,relance){
 
 function rendre(focus=false){
  arret?.abort();arret=null;fenetre?.close();taire();scene.replaceChildren();scene.scrollTop=0;
- if(enMissions){
+ if(enMissions&&!mission){
   document.body.dataset.type="missions";passer.hidden=true;$("avancement").hidden=true;choixLangage.parentElement.hidden=langues.length<2;const pour=langage;
   import("./missions-ecran.mjs").then(({montrerMissions})=>{if(pour===langage)montrerMissions(id,lecon,{el,scene,quai,langage,nomsLangages,stockage,changer:l=>{langage=choixLangage.value=l;sauver();rendre(true);}},focus);}).catch(()=>quai("Réessayer",()=>location.reload()));return;
  }
@@ -477,7 +486,7 @@ function rendre(focus=false){
  if(projet)choixLangage.parentElement.hidden=!s||langues.length<2||etat.position>0;
  if(!s){if(projet)finProjet();else if(seance)finSeance();else fin();return;}
  const revient=s.variante||etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
- const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));if(ailleurs)tete.append(el("p","rappel","En "+nomsLangages[langage]));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));if(s.avis)tete.append(el("p","avis",s.avis));
+ const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(mission){const l=missionsDe(id,langage).missions;$("avancement").max=l.length;$("avancement").value=l.indexOf(s.id);tete.append(el("p","rappel","Mission "+(l.indexOf(s.id)+1)+" sur "+l.length+(s.reparer?" · à réparer":"")));}if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));if(ailleurs)tete.append(el("p","rappel","En "+nomsLangages[langage]));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));if(s.avis)tete.append(el("p","avis",s.avis));
  const corps=el("div","corps");scene.append(tete,corps);if(s.table)corps.append(grille(s.table));if(s.apercu){const p=pagePreview();corps.append(p.hote);p.montrer(s.apercu);}types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
 }
 function fin(){
@@ -527,9 +536,9 @@ function finSeance(){
 for(const v of langues){const o=el("option","",nomsLangages[v]);o.value=v;choixLangage.append(o);}
 if(projet)document.querySelector(".fermer").setAttribute("aria-label","Quitter le projet, ton code est gardé");
 if(epreuve){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’épreuve, ton code est gardé");$("avancement").setAttribute("aria-label","Avancement de l’épreuve");}
-if(enMissions)document.querySelector(".fermer").setAttribute("aria-label","Quitter les missions");
+if(enMissions)document.querySelector(".fermer").setAttribute("aria-label",mission?"Revenir aux missions, ton code est gardé":"Quitter les missions");if(mission)document.querySelector(".fermer").href="?m="+id;
 if(seance){document.querySelector(".fermer").setAttribute("aria-label","Quitter l’entraînement, tes réponses sont gardées");$("avancement").setAttribute("aria-label","Avancement de l’entraînement");}
-choixLangage.value=langage;choixLangage.addEventListener("change",()=>{langage=choixLangage.value;sauver();rendre();});
+choixLangage.value=langage;choixLangage.addEventListener("change",()=>{langage=choixLangage.value;langueChoisie=true;sauver();rendre();});
 document.addEventListener("keydown",e=>{if(e.target.matches("textarea")){if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!valider.disabled){e.preventDefault();actionPrincipale();}return;}if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches("select"))return;
  const champ=scene.querySelector(".saisie input:enabled");if(champ){if(e.key==="Enter"&&e.target===champ&&!valider.disabled){e.preventDefault();actionPrincipale();}else if(/^[\d-]$/.test(e.key)&&e.target!==champ)champ.focus();return;}const n=Number(e.key);if(n>=1&&n<=9)scene.querySelectorAll(".choix button")[n-1]?.click();});
 // iOS ne redimensionne pas la page quand le clavier s'ouvre : on suit la zone réellement visible.

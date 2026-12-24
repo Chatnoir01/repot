@@ -5,12 +5,14 @@ import {explanationFor} from "./explanation-engine.mjs";
 import {createGraph,recommend} from "./concept-graph.mjs";
 import {practiceList} from "../labs/practice.mjs";
 import {trainingLessons} from "../fondations/training.mjs";
+import {natives} from "./cartes.mjs";
 export const KEY="devlab-learning-observations-v1";
 const definitions={...{"f01":"output","f02":"output","f03":"variable","f04":"source-reading","f05":"arithmetic","f06":"arithmetic","f07":"arithmetic","f08":"assignment","f09":"arithmetic","f10":"condition","f11":"condition","f12":"condition","f13":"condition","f14":"loop-boundary","f15":"loop-boundary","f16":"function-call","f17":"arithmetic","f18":"stock-project","c-hello":"output","c-functions":"function-call","c-budget":"condition","c-arrays":"array-traversal","js-first":"function-call","js-access":"condition","js-cart":"array-traversal","js-scores":"condition","web-hero":"web-structure","web-cards":"web-layout","web-profile":"web-structure","web-dashboard":"web-layout"},...Object.fromEntries(practiceList().map(e=>[e.id,e.learning.concept]))};
 for(const l of trainingLessons){if(Object.hasOwn(definitions,l.id)||!Object.hasOwn(definitions,l.parent))throw Error("Invalid C challenge "+l.id);definitions[l.id]=l.learningConcept||definitions[l.parent];}
 const graph=createGraph({output:[],variable:[],"source-reading":[],arithmetic:["variable"],assignment:["variable"],condition:["variable"],"loop-boundary":["condition","assignment"],"function-call":["variable"],"array-traversal":["loop-boundary"],"string-traversal":["array-traversal"],"pointer-read":["variable"],"pointer-write":["pointer-read","assignment"],"struct-fields":["pointer-read","variable"],"stock-project":["condition","arithmetic"],"web-structure":[],"web-layout":["web-structure"],"query-filter":["condition"],"query-aggregate":["arithmetic"],"query-pattern":["query-filter"]});
 for(const concept of Object.values(definitions))graph.prerequisites(concept);
-export function activity(id){return Object.hasOwn(definitions,id)?{id,concept:definitions[id],mode:id.startsWith("web-")?"manual":"test"}:null;}
+// Les missions de l'écran des leçons gardent leurs résultats ici, sans entrer dans l'ancien catalogue.
+export function activity(id){return Object.hasOwn(natives,id)?{id,concept:natives[id].concept,mode:"test"}:Object.hasOwn(definitions,id)?{id,concept:definitions[id],mode:id.startsWith("web-")?"manual":"test"}:null;}
 export function activities(){return Object.keys(definitions).map(activity);}
 export function normalizeObservation(id,event){
  const a=activity(id);if(!a||!event)return null;
@@ -38,7 +40,7 @@ function retainEvents(events){
 }
 function cleanEvents(raw){
  if(!Array.isArray(raw))return [];
- const limit=HISTORY_LIMIT+Object.keys(definitions).length;
+ const limit=HISTORY_LIMIT+Object.keys(definitions).length+Object.keys(natives).length;
  return retainEvents(raw.slice(-limit).map(e=>normalizeObservation(e?.activity,e)).filter(Boolean));
 }
 function snapshot(storage){

@@ -1,6 +1,16 @@
 // La place de chaque activité : après quelle leçon elle vient, et quel outil encore jamais enseigné elle demande.
 // Données seules : l'accueil et les leçons lisent ce fichier sans charger le catalogue.
 // `missions` : 5 au plus, dans l'ordre conseillé. `plus` : même leçon, pour qui en veut encore.
+// Les missions écrites dans l'écran des leçons (lecon/missions-code.mjs), dans l'ordre conseillé, avec ce qu'elles exercent.
+// Un même énoncé existe dans plusieurs langages : chaque langage a son propre résultat, « monnaie-python » ou « monnaie-js ».
+const deuxLangues=["js","python"],ecrites={
+ "premiers-pas":{langues:deuxLangues,missions:{monnaie:"arithmetic",minuteur:"arithmetic",covoiturage:"arithmetic",echange:"assignment"}},
+ conditions:{langues:deuxLangues,missions:{chauffage:"condition",colis:"condition",record:"condition",medaille:"condition"}},
+ combiner:{langues:deuxLangues,missions:{karting:"condition",musee:"condition",equipes:"arithmetic",facteur:"condition"}},
+ "tant-que":{langues:deuxLangues,missions:{marches:"loop-boundary",decollage:"loop-boundary",nenuphar:"loop-boundary",course:"loop-boundary"}},
+ pile:{langues:[...deuxLangues,"c"],missions:{tirelire:"function-call",fois:"function-call",paire:"function-call"}}
+};
+export const natives=Object.freeze(Object.fromEntries(Object.entries(ecrites).flatMap(([lecon,e])=>e.langues.flatMap(langue=>Object.entries(e.missions).map(([base,concept])=>[base+"-"+langue,Object.freeze({base,lecon,langue,concept})])))));
 const plan={
  "premiers-pas":{c:{missions:["f03","f05","f06","f08","f07"],plus:["f01","f02","f04"]}},
  conditions:{c:{missions:["f10","f11"],plus:[]}},
@@ -70,6 +80,7 @@ const nouveaux={
 };
 export const nouveautes=id=>(Object.hasOwn(nouveaux,id)?nouveaux[id]:[]).map(k=>outils[k]);
 
+for(const [id,m] of Object.entries(natives))((plan[m.lecon]??={})[m.langue]??={missions:[],plus:[]}).missions.push(id);
 const vide=Object.freeze({missions:Object.freeze([]),plus:Object.freeze([])}),places=new Map();
 for(const [lecon,langues] of Object.entries(plan))for(const [langue,rang] of Object.entries(langues)){
  Object.freeze(rang.missions);Object.freeze(rang.plus);

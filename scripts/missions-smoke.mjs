@@ -1,6 +1,8 @@
 // Les missions d'une leçon, du chemin à l'exercice réussi et retour, avec le vrai compilateur C et le vrai moteur JavaScript.
 import {chromium} from "playwright";import {spawn} from "node:child_process";import {mkdir} from "node:fs/promises";import assert from "node:assert/strict";
 import {nouvelEtat,cleLecons} from "../campus/lecon/lecons.mjs";
+import {sceneMission} from "../campus/lecon/missions-code.mjs";
+import {natives,missionsDe} from "../campus/learning-engine/cartes.mjs";
 const base="http://127.0.0.1:8820/campus/",server=spawn("python3",["-m","http.server","8820","--bind","127.0.0.1"],{stdio:"ignore"});let browser;
 async function eleve(nom,langage,finies,largeur,hauteur){
  const c=await browser.newContext({viewport:{width:largeur,height:hauteur},hasTouch:largeur<700,isMobile:largeur<700,reducedMotion:"reduce"}),p=await c.newPage(),pannes=[];p.on("pageerror",e=>pannes.push(e.message));
@@ -27,9 +29,9 @@ async function enC(){
  await p.goto(base);await p.locator(".etape-missions").first().waitFor();assert.match(await p.locator(".etape-missions").first().textContent(),/1 sur 5/);await fin();
 }
 async function enJs(){
- const {p,voir,fin}=await eleve("js","js",["conditions","fonctions"],390,844);
+ const {p,voir,fin}=await eleve("js","js",["objets","fonctions"],390,844);
  await p.goto(base);await p.locator(".etape-missions").first().waitFor();assert.equal(await p.locator(".etape-missions").count(),1,"aucune mission promise là où il n’y en a pas");
- await p.goto(base+"lecon/index.html?m=conditions");await liste(p);assert.match(await p.locator(".consigne").textContent(),/Pas encore de mission en JavaScript/);await voir("vide");await p.locator(".missions button").first().click();await p.locator(".missions-liste").waitFor();await voir("autre-langage");
+ await p.goto(base+"lecon/index.html?m=objets");await liste(p);assert.match(await p.locator(".consigne").textContent(),/Pas encore de mission en JavaScript/);await voir("vide");await p.locator(".missions button").first().click();await p.locator(".missions-liste").waitFor();await voir("autre-langage");
  await p.locator("#langage").selectOption("js");await p.goto(base+"lecon/index.html?m=fonctions");await liste(p);await p.locator(".mission").first().click();await p.waitForURL(/project=js-first.*chemin=fonctions/);await p.locator(".retour-missions").waitFor();
  await p.locator("#code-editor").fill("function doubler(n) {\n  return n * 2;\n}");await p.locator("#btn-test").click();await p.locator(".retour-suite").waitFor({state:"attached",timeout:60000});await p.locator(".retour-missions").scrollIntoViewIfNeeded();await voir("studio",".retour-missions");
  assert.equal(await p.locator("#next-project").textContent(),"Mission suivante");await p.locator("#next-project").click();await p.waitForURL(/project=js-access.*chemin=fonctions/);await p.locator(".retour-missions").waitFor();assert.match(await p.locator(".retour-haut").textContent(),/Mission 2 sur 5/);await fin();
@@ -41,6 +43,29 @@ async function nouveaute(){
  // Ouverte sans passer par le chemin, une activité garde son écran habituel.
  await p.goto(base+"labs/index.html?exercise=python-collatz");await p.locator("#activity-title").waitFor();assert.equal(await p.locator(".retour-missions").count(),0);await fin();
 }
+// Chaque mission écrite pour l'écran des leçons, jouée comme un élève : une erreur courante, puis une réponse juste.
+async function ecrites(langue,lecon,largeur,hauteur){
+ const {p,voir,fin}=await eleve(langue+"-"+lecon,langue,[lecon],largeur,hauteur),ids=missionsDe(lecon,langue).missions,valider=p.locator("#valider"),retour=p.locator("#retour");
+ const lancer=async code=>{await p.locator("textarea").fill(code);await valider.click();await p.waitForFunction(()=>{const r=document.querySelector("#retour");return !r.hidden&&r.dataset.ton!=="info";},null,{timeout:90000});};
+ await p.goto(base+"lecon/index.html?m="+lecon);await liste(p);assert.equal(await p.locator(".corps>.missions-liste>li").count(),ids.length);assert.match(await p.locator(".mission").first().textContent(),/à réparer/);await voir("liste");await valider.click();
+ for(const [i,id] of ids.entries()){
+  const s=sceneMission(id),ou=natives[id].base;await p.waitForURL(u=>u.searchParams.get("x")===ou);await p.locator("textarea").waitFor();assert.equal(await p.locator("#scene h1").textContent(),s.titre);assert.match(await p.locator(".rappel").textContent(),new RegExp("Mission "+(i+1)+" sur "+ids.length));
+  if(s.reparer)assert.equal(await p.locator("textarea").inputValue(),s.depart[langue],"le code à réparer est déjà là");await voir(ou);
+  await lancer((s.reparer?s.depart:s.piege)[langue]);assert.equal(await retour.getAttribute("data-ton"),"faux",id);assert.ok(await p.evaluate(()=>{const e=document.querySelector("#scene .ecran").getBoundingClientRect(),z=document.querySelector("#scene").getBoundingClientRect();return e.top+40<=z.bottom&&e.bottom>z.top;}),id+" : l’écart se voit");await voir(ou+"-ecart");
+  if(i===0){await p.reload();await p.locator("textarea").waitFor();assert.equal(await p.locator("textarea").inputValue(),(s.reparer?s.depart:s.piege)[langue],"le code est gardé");}
+  await lancer(s.solution[langue]);assert.equal(await retour.getAttribute("data-ton"),"juste",id+" "+await retour.textContent());await voir(ou+"-reussie");
+  assert.equal(await valider.textContent(),i+1<ids.length?"Mission suivante":"Revenir à mes missions");await valider.click();
+ }
+ await liste(p);assert.equal(await p.locator('[data-statut="faite"]').count(),ids.length);
+ const d=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),cleLecons);assert.equal(d.lecons[lecon].termine,true,"la leçon reste terminée");assert.equal(d.langage,langue);
+ await p.goto(base);await p.locator(".etape-missions").first().waitFor();assert.match(await p.locator(".etape-missions").first().textContent(),new RegExp("Missions réussies.*"+ids.length+" sur "+ids.length));await fin();
+}
+async function detailsMission(){
+ const {p,voir,fin}=await eleve("details","js",["pile"],320,568);await p.goto(base+"lecon/index.html?m=pile&x=fois");await p.locator("textarea").fill("function fois(a, b) {\n  return a * b;\n}");await p.locator("#valider").click();assert.match(await p.locator("#retour").textContent(),/ne pas utiliser \*/);
+ await p.locator("#langage").selectOption("c");await p.locator("textarea").waitFor();assert.equal(await p.locator("textarea").inputValue(),"","chaque langage a son code");await p.locator("textarea").fill(sceneMission("fois-c").solution.c);await p.locator("#valider").click();await p.waitForFunction(()=>document.querySelector("#retour").dataset.ton==="juste",null,{timeout:60000});
+ await p.locator(".fermer").click();await liste(p);assert.equal(await p.locator('[data-statut="faite"]').count(),1);await p.goto(base+"lecon/index.html?m=pile&x=inconnue");await liste(p);
+ await p.goto(base+"lecon/index.html?m=tant-que&x=marches");await p.locator("textarea").fill("x");await p.getByRole("button",{name:"Remettre le code de départ"}).click();assert.match(await p.locator("textarea").inputValue(),/hauteur <= but/);await p.getByRole("button",{name:"Un indice"}).click();await voir("indice");await fin();
+}
 async function grandEcran(){
  const {p,voir,fin}=await eleve("ordinateur","c",["premiers-pas","conditions","boucles"],1280,800);
  await p.goto(base);await p.locator(".etape-missions").first().waitFor();await p.locator("#chemin").scrollIntoViewIfNeeded();await voir("chemin",".chemin");await p.goto(base+"lecon/index.html?m=premiers-pas");await liste(p);await voir("liste");await fin();
@@ -48,5 +73,6 @@ async function grandEcran(){
 try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
  await mkdir("design-screenshots",{recursive:true});browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
- await Promise.all([enC(),enJs(),nouveaute(),grandEcran()]);
+ await Promise.all([enC(),enJs(),nouveaute(),grandEcran(),detailsMission()]);
+ const lecons=["premiers-pas","conditions","combiner","tant-que","pile"];await Promise.all([...lecons.map(l=>ecrites("js",l,320,568)),ecrites("c","pile",390,844)]);await Promise.all(lecons.map((l,i)=>ecrites("python",l,...(i%2?[390,844]:[320,568]))));
 }finally{await browser?.close();server.kill();}
