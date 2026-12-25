@@ -43,7 +43,7 @@ function sauver(){if(mission){for(const x of etat.aides)noterAidee(stockage,x);i
 const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|and|or|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
 function colorer(hote,texte){let fin=0;for(const m of texte.matchAll(mots)){hote.append(texte.slice(fin,m.index));hote.append(el("span",m[1]?"t-texte":m[2]?"t-mot":"t-nombre",m[0]));fin=m.index+m[0].length;}hote.append(texte.slice(fin));}
 function blocCode(lignes,surLigne){
- const liste=el("ol","code");liste.setAttribute("aria-label","Programme en "+nomsLangages[langage]);
+ const liste=el("ol","code");liste.dataset.langage=nomsLangages[langage];liste.setAttribute("aria-label","Programme en "+nomsLangages[langage]);
  for(const [i,l] of lignes.entries()){
   const li=el("li"),hote=surLigne?el("button","ligne"):el("span","ligne");li.dataset.cle=l.cle;
   if(surLigne){hote.type="button";hote.setAttribute("aria-label","Ligne "+(i+1)+" : "+l.texte.trim());hote.setAttribute("aria-pressed","false");hote.addEventListener("click",()=>surLigne(l,hote));}
@@ -51,6 +51,18 @@ function blocCode(lignes,surLigne){
  }
  return liste;
 }
+// Le mouvement montre un trajet : la ligne allumée se déplace, la valeur lue rejoint sa boîte. Le texte dit la même chose.
+const calme=matchMedia("(prefers-reduced-motion: reduce)");
+function ligneActive(hote,liste){
+ const avant=hote.querySelector("[data-actif]")?.offsetTop;hote.replaceChildren(liste);const li=liste.querySelector("[data-actif]");
+ if(li&&avant!==undefined&&avant!==li.offsetTop)li.style.setProperty("--de",avant-li.offsetTop+"px");
+}
+function envoyer(de,vers){
+ if(!de||!vers||calme.matches)return;const a=de.getBoundingClientRect(),b=vers.getBoundingClientRect(),v=el("span","vol",de.textContent);v.setAttribute("aria-hidden","true");v.style.left=a.left+a.width/2+"px";v.style.top=a.top+a.height/2+"px";document.body.append(v);
+ v.animate([{transform:"translate(-50%,-50%)"},{transform:`translate(-50%,-50%) translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px)`,opacity:1,offset:.85},{transform:`translate(-50%,-50%) translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.6)`,opacity:0}],{duration:420,easing:"cubic-bezier(.3,.7,.3,1)"}).finished.finally(()=>v.remove());
+}
+// Autant de cases que de questions, autant de cases allumées que de réussites. La phrase au-dessus dit les mêmes nombres.
+function score(ok,total){const l=el("div","score");l.setAttribute("aria-hidden","true");for(let i=0;i<total;i++){const c=el("span","",i<ok?"✓":"");c.style.setProperty("--r",i);if(i<ok)c.dataset.ok="true";l.append(c);}return l;}
 // Sur téléphone, la ligne en cours reste visible entre la mémoire et la note, qui collent aux bords.
 function montrerLigne(vue){
  const li=vue.querySelector("[data-actif]");if(!li||!scene.contains(vue)||innerWidth>759)return;
@@ -75,7 +87,7 @@ let actionPrincipale=()=>{};
 function quai(texte,action,{actif=true,passe=false}={}){actionPrincipale=action;valider.textContent=texte;valider.disabled=!actif;passer.hidden=!passe;}
 valider.addEventListener("click",()=>actionPrincipale());
 function dire(ton,titre,texte,extra){
- retour.replaceChildren();retour.dataset.ton=ton;retour.hidden=false;
+ retour.replaceChildren();retour.dataset.ton=ton;delete retour.dataset.mission;retour.hidden=false;
  const nox=el("img","nox");nox.src="../nox/nox-v35.webp";nox.alt="";nox.width=56;nox.height=56;
  const mots=el("div");mots.append(el("strong","",titre),el("p","",texte));if(extra)mots.append(extra);if(ton==="faux"){const b=boutonAutrement();if(b)mots.append(b);}
  retour.append(nox,mots);
@@ -102,8 +114,10 @@ function corriger(s,valeur){const juste=String(valeur).trim()===s.reponse;juger(
 function juger(s,reussi,texte){
  const variante=consigner(s,reussi),reviendra=!reussi&&!seance&&etat.file.slice(etat.position+1).includes(s.id);if(projet&&reussi)etat.codes[s.id]=dernierCode;sauver();
  const serie=reussi&&seance&&seance.enchaine>2?" "+seance.enchaine+" d’affilée !":"";
- dire(reussi?"juste":"faux",reussi?"C’est ça."+serie:"Pas encore.",texte+(reviendra?" Cette question reviendra à la fin.":variante?" Tu en auras une autre du même genre à la fin.":""),!reussi&&s.pas?.length?deroule(s.pas):null);
- quai(mission?apresMission()[0]:"Continuer",suite);valider.focus({preventScroll:true});
+ dire(reussi?"juste":"faux",reussi?(mission?"Mission réussie !":"C’est ça.")+serie:"Pas encore.",texte+(reviendra?" Cette question reviendra à la fin.":variante?" Tu en auras une autre du même genre à la fin.":""),!reussi&&s.pas?.length?deroule(s.pas):null);
+ if(mission&&reussi)retour.dataset.mission="reussie";quai(mission?apresMission()[0]:"Continuer",suite);valider.focus({preventScroll:true});
+ // Sur un petit écran, le retour ne doit pas cacher les réponses qu'il commente.
+ const g=scene.querySelector(".choix:has([data-verdict])");if(g)scene.scrollTop+=Math.max(0,g.getBoundingClientRect().bottom+12-scene.getBoundingClientRect().bottom);
 }
 const brouillons=new Map();
 function garderBrouillon(s,zone){if(mission){const garde=lireBrouillons(stockage)[s.id];if(garde?.trim()){zone.champ.value=garde;zone.champ.rows=Math.min(12,Math.max(zone.champ.rows,garde.split("\n").length));}zone.champ.addEventListener("input",()=>ecrireBrouillon(stockage,s.id,zone.champ.value));return;}if(projet){if(s.id in etat.brouillons)zone.champ.value=etat.brouillons[s.id];zone.champ.addEventListener("input",()=>{etat.brouillons[s.id]=zone.champ.value;sauver();});return;}const cle=s.id+":"+langage;if(brouillons.has(cle))zone.champ.value=brouillons.get(cle);zone.champ.addEventListener("input",()=>brouillons.set(cle,zone.champ.value));}
@@ -270,7 +284,7 @@ const types={
  empiler(s,corps){
   const etapes=s.etapes(langage),sorties=[],vue=el("div","trace-vue suivi"),gauche=el("div"),droite=el("div","memoire"),note=el("p","trace-note","À toi de décider."),g=el("div","choix actions trois"),pied=el("div","pied-pile");droite.style.setProperty("--cadres",Math.max(...etapes.map(e=>e.pile.length)));let n=0,fini=false;note.setAttribute("role","status");
   const dessiner=()=>{const liste=blocCode(s.code(langage));if(!fini)for(const li of liste.children)if(li.dataset.cle===etapes[n].cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
-   const e=el("p","ecran",sorties.join("\n"));e.hidden=!sorties.length;e.setAttribute("aria-label","Affiché : "+sorties.join(", "));gauche.replaceChildren(liste);droite.replaceChildren(fini?el("p","pile-vide","Pile vide"):montrerPile(etapes[n].pile),e);};
+   const e=el("p","ecran",sorties.join("\n"));e.hidden=!sorties.length;e.setAttribute("aria-label","Affiché : "+sorties.join(", "));ligneActive(gauche,liste);droite.replaceChildren(fini?el("p","pile-vide","Pile vide"):montrerPile(etapes[n].pile),e);};
   for(const [geste,nom] of s.gestes)g.append(bouton(nom,"reponse",()=>{const e=etapes[n];if(geste!==e.geste){note.textContent=e.aide;return;}
    if(e.sortie)sorties.push(e.sortie);note.textContent=e.fait;if(n===etapes.length-1){fini=true;for(const b of g.children)b.disabled=true;dire("info","Tu as déroulé tout le programme.",s.fin);quai("Continuer",suite);valider.focus({preventScroll:true});}else n++;dessiner();montrerLigne(vue);}));
   vue.append(gauche,droite);pied.append(note,g);corps.append(vue,pied);dessiner();quai("Continuer",suite,{actif:false,passe:true});
@@ -442,13 +456,13 @@ function monterTrace(s,corps,surPas,{avance=null,alleger=c=>c}={}){
  const code=s.code(langage);if(!s.grille)vue.classList.add("suivi");if(cadres[0].pile){droite.style.setProperty("--cadres",Math.max(...cadres.map(c=>c.pile.length)));}
  function dessiner(){
   const c=cadres[pas],liste=blocCode(alleger(code(valeurs)));for(const li of liste.children)if(li.dataset.cle===c.cle){li.dataset.actif="true";li.setAttribute("aria-current","step");}
-  gauche.replaceChildren(liste);droite.replaceChildren();
+  ligneActive(gauche,liste);droite.replaceChildren();
   if(s.tableau){const r=rangee(c.rangee||valeurs,s.tableau,c.fleches);if(c.lue!==null)r.children[c.lue].dataset.lue="true";droite.append(r);}
   if(s.grille)droite.append(grille(s.grille,c.table));
-  const b=el("div","boites");b.hidden=Boolean(s.grille||c.pile);if(c.pile)droite.append(montrerPile(c.pile,c.change));for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n))x.dataset.change="true";b.append(x);}droite.append(b);
+  const b=el("div","boites");b.hidden=Boolean(s.grille||c.pile);if(c.pile)droite.append(montrerPile(c.pile,c.change));for(const [n,v] of Object.entries(c.variables)){const x=boite(n,v);if(c.change.includes(n)){x.dataset.change="true";const avant=cadres[pas-1]?.variables[n];if(avant!==undefined&&avant!==v)x.lastChild.dataset.avant=avant;}b.append(x);}droite.append(b);
   if(c.sortie!==undefined){const e=el("p","ecran",c.sortie);e.setAttribute("aria-label","Affiché : "+c.sortie);droite.append(e);}
   note.textContent=c.note;arriere.disabled=pas===0;compte.textContent=(pas+1)+" / "+cadres.length;
-  surPas(pas===cadres.length-1,()=>{pas++;dessiner();montrerLigne(vue);});
+  surPas(pas===cadres.length-1,()=>{pas++;dessiner();montrerLigne(vue);const n=cadres[pas];if(n.cle==="ajout"&&!n.rangee&&n.lue!=null&&n.change.length===1)envoyer(droite.querySelector("[data-lue]>strong"),droite.querySelector(".boite[data-change]>strong"));});
  }
  const arriere=bouton("Revenir d’une ligne","discret",()=>{pas--;dessiner();montrerLigne(vue);}),compte=el("small","compte");
  const pied=el("div","trace-pied");pied.append(arriere,compte);if(avance){arriere.textContent="Revenir";arriere.setAttribute("aria-label","Revenir d’une ligne");pied.append(avance);}
@@ -483,17 +497,17 @@ function rendre(focus=false){
   const c=etatsEpreuves[epreuve]?.cours;choixLangage.parentElement.hidden=langues.length<2||Boolean(c)&&!epreuveFinie(etatsEpreuves,epreuve);document.body.dataset.type="epreuve";passer.hidden=true;
   montrerEpreuve(epreuve,{el,bouton,lien,scene,valider,quai,dire,taire,tourner,colorer,editeur,grille,pagePreview,langage,sauver,etats:etatsEpreuves,avancement:$("avancement"),relancer:rendre,surPasser:f=>{abandonner=f;}},focus);return;
  }
- $("avancement").max=etat.file.length;$("avancement").value=etat.position;
+ $("avancement").max=etat.file.length;$("avancement").value=etat.position;$("avancement").style.setProperty("--cases",etat.file.length);
  const s=courante();const ailleurs=Boolean(seance&&s?.langues&&!s.langues.includes(choixLangage.value));if(seance)langage=s?.langue||(ailleurs?s.langues[0]:choixLangage.value);document.body.dataset.type=s?.type||"fin";choixLangage.parentElement.hidden=!s||langues.length<2||Boolean(s.langue)||ailleurs;
  if(projet)choixLangage.parentElement.hidden=!s||langues.length<2||etat.position>0;
  if(!s){if(projet)finProjet();else if(seance)finSeance();else fin();return;}
  const revient=s.variante||etat.revus.includes(s.id)&&etat.file.indexOf(s.id)<etat.position;
- const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(mission){const l=missionsDe(id,langage).missions;$("avancement").max=l.length;$("avancement").value=l.indexOf(s.id);tete.append(el("p","rappel","Mission "+(l.indexOf(s.id)+1)+" sur "+l.length+(s.reparer?" · à réparer":"")));}if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));if(ailleurs)tete.append(el("p","rappel","En "+nomsLangages[langage]));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));if(s.avis)tete.append(el("p","avis",s.avis));
+ const tete=el("div","tete"),titre=el("h1","",s.titre);titre.tabIndex=-1;if(mission){const l=missionsDe(id,langage).missions;$("avancement").max=l.length;$("avancement").style.setProperty("--cases",l.length);$("avancement").value=l.indexOf(s.id);tete.append(el("p","rappel","Mission "+(l.indexOf(s.id)+1)+" sur "+l.length+(s.reparer?" · à réparer":"")));}if(revient)tete.append(el("p","rappel",s.variante?"Même notion, autre exemple":"On y revient"));if(ailleurs)tete.append(el("p","rappel","En "+nomsLangages[langage]));tete.append(titre);if(s.texte)tete.append(el("p","consigne",s.texte));if(s.avis)tete.append(el("p","avis",s.avis));
  const corps=el("div","corps");scene.append(tete,corps);if(s.table)corps.append(grille(s.table));if(s.apercu){const p=pagePreview();corps.append(p.hote);p.montrer(s.apercu);}types[s.type](s,corps);if(focus)titre.focus({preventScroll:true});
 }
 function fin(){
  const b=bilan(id,etat),tete=el("div","tete"),titre=el("h1","","Leçon terminée");titre.tabIndex=-1;
- tete.append(titre,el("p","consigne",b.seul===b.total?"Tu as tout réussi du premier coup, sans aide.":`Tu as réussi ${b.seul} question${b.seul>1?"s":""} sur ${b.total} du premier coup, sans aide.`));
+ tete.append(titre,el("p","consigne",b.seul===b.total?"Tu as tout réussi du premier coup, sans aide.":`Tu as réussi ${b.seul} question${b.seul>1?"s":""} sur ${b.total} du premier coup, sans aide.`),score(b.seul,b.total));
  const corps=el("div","corps bilan"),nox=el("img","nox-fin");nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
  const liste=el("ul","acquis");for(const a of lecon.acquis)liste.append(el("li","",a));
  corps.append(nox,el("h2","","Ce que tu as travaillé"),liste);
@@ -511,7 +525,7 @@ function lien(texte,href){const a=el("a","discret lien",texte);a.href=href;retur
 function pastilles(force){const p=el("span","pastilles");p.setAttribute("role","img");p.setAttribute("aria-label","Mémoire : "+force+" sur 5");for(let i=0;i<5;i++){const x=el("i");if(i<force)x.dataset.plein="true";p.append(x);}return p;}
 function finProjet(){
  etat.termine=true;sauver();const notees=lecon.scenes.filter(s=>s.exemple),seul=notees.filter(s=>etat.premiers[s.id]!==undefined&&!etat.aides.includes(s.id)&&!etat.passes.includes(s.id)),tete=el("div","tete"),titre=el("h1","","Projet terminé !"),corps=el("div","corps bilan"),nox=el("img","nox-fin"),liste=el("ul","acquis");titre.tabIndex=-1;
- tete.append(titre,el("p","consigne","Tu as construit « "+lecon.titre+" »."+(seul.length?" "+seul.length+" étape"+(seul.length>1?"s":"")+" sur "+notees.length+" sans aucun indice.":"")));nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
+ tete.append(titre,el("p","consigne","Tu as construit « "+lecon.titre+" »."+(seul.length?" "+seul.length+" étape"+(seul.length>1?"s":"")+" sur "+notees.length+" sans aucun indice.":"")));if(seul.length)tete.append(score(seul.length,notees.length));nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
  for(const t of lecon.scenes[0].etapes)liste.append(el("li","",t));corps.append(nox,el("h2","","Ce que tu as fait"),liste);
  if(epreuveApres(lecon.apres))corps.append(lien("Passer l’épreuve sans aide","?e="+epreuveApres(lecon.apres)));
  corps.append(bouton("Revoir et modifier mon projet","discret",()=>{etat.position=etat.file.length-1;sauver();rendre(true);}));
@@ -521,7 +535,7 @@ function finProjet(){
 function finSeance(){
  marquerJour(entrainement);sauver();
  const b=seance.bilan(),tete=el("div","tete"),titre=el("h1","",b.justes===b.total?"Sans faute !":"Entraînement terminé"),corps=el("div","corps bilan"),nox=el("img","nox-fin");titre.tabIndex=-1;
- tete.append(titre,el("p","consigne",b.justes+" question"+(b.justes>1?"s":"")+" sur "+b.total+" réussie"+(b.justes>1?"s":"")+" du premier coup."));nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
+ tete.append(titre,el("p","consigne",b.justes+" question"+(b.justes>1?"s":"")+" sur "+b.total+" réussie"+(b.justes>1?"s":"")+" du premier coup."),score(b.justes,b.total));nox.src="../nox/nox-v35.webp";nox.alt="Nox";nox.width=180;nox.height=180;
  const liste=el("ul","memoires");for(const c of b.competences){const li=el("li"),m=entrainement.comp[c];li.append(el("strong","",competences[c].nom),pastilles(m.force),el("small","",prochainRetour(m)));liste.append(li);}
  const jours=el("ol","semaine");jours.setAttribute("aria-label","Jours d’entraînement cette semaine");for(const j of semaine(entrainement)){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
  corps.append(nox,el("h2","","Ce que tu retiens"),liste,el("h2","","Ta semaine"),jours);

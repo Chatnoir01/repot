@@ -7,7 +7,7 @@
 .fermer svg{width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .barre progress{appearance:none;width:100%;height:10px;border:0;border-radius:99px;overflow:hidden;background:var(--n-trait)}
 .barre progress::-webkit-progress-bar{background:var(--n-trait)}
-.barre progress::-webkit-progress-value{background:var(--n-action);border-radius:99px;transition:inline-size .35s ease}
+.barre progress::-webkit-progress-value{background:var(--n-action);border-radius:99px}
 .barre progress::-moz-progress-bar{background:var(--n-action)}
 .langage[hidden]{display:none}
 .langage select{min-height:44px;border:0;background:transparent;font-weight:700;color:var(--n-encre);padding:0 4px;border-radius:var(--n-r)}
@@ -48,7 +48,7 @@
 /* Mémoire : cases et boîtes sont le même objet partout */
 .rangee{list-style:none;display:flex;margin:0;padding:0;max-width:440px}
 .case{flex:1;display:grid;text-align:center;gap:4px}
-.case>strong,.case>button{display:grid;place-items:center;min-height:60px;width:100%;box-sizing:border-box;margin:0;background:var(--n-surface);border:2px solid var(--n-encre);border-radius:0;font-size:1.3rem;color:var(--n-encre);transition:background .2s,transform .2s}
+.case>strong,.case>button{display:grid;place-items:center;min-height:60px;width:100%;box-sizing:border-box;margin:0;background:var(--n-surface);border:2px solid var(--n-encre);border-radius:0;font-size:1.3rem;color:var(--n-encre);transition:transform .2s}
 .case+.case>:first-child{border-left:0}
 .case:first-child>:first-child{border-radius:var(--n-r) 0 0 var(--n-r)}
 .case:last-child>:first-child{border-radius:0 var(--n-r) var(--n-r) 0}
@@ -320,15 +320,150 @@ body[data-clavier=true] .consigne{font-size:.95rem}
 }
 @media(prefers-reduced-motion:reduce){.lecon *{animation:none!important;transition:none!important}}
 
-/* Missions d'une leçon */
+/* ===== Le jour : la leçon. Des touches qui s'enfoncent, un écran de code, une mémoire. ===== */
+.lecon{background:var(--n-fond);color:var(--n-encre)}
+.barre progress{height:12px;border-radius:4px;-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--cases,1) - 3px),transparent 0 calc(100%/var(--cases,1)));mask:repeating-linear-gradient(90deg,#000 0 calc(100%/var(--cases,1) - 3px),transparent 0 calc(100%/var(--cases,1)))}
+.barre progress::-webkit-progress-value{border-radius:0}
+.tete h1{font-weight:800;letter-spacing:-.035em}.consigne{text-wrap:pretty}
+:is(.rond,.touche,.ecran){background:var(--n-surface)}
+.plan li::before{box-sizing:border-box;border:2px solid var(--n-encre);border-radius:10px;background:var(--n-surface);font-family:var(--n-code)}.plan li:last-child::before{background:var(--n-change)}
+.principal{border-radius:12px;font-weight:800;box-shadow:0 4px 0 var(--n-action-fort);transition:transform .1s}
+.principal:active:enabled{transform:translateY(4px);box-shadow:0 0 0 var(--n-action-fort)}
+.principal:disabled{box-shadow:none}
+.quai{position:relative;isolation:isolate}
+.gestes{padding-bottom:4px}
+/* Une réponse est une touche : choisie, elle reste enfoncée. Son numéro marche aussi au clavier. */
+.reponse,.ligne-libre,.lignes-table button,.jeton{box-shadow:0 3px 0 var(--n-trait);transition:transform .1s}
+.reponse{border-radius:12px}
+:is(.reponse,.ligne-libre,.lignes-table button):is(:active:enabled,[aria-pressed=true]),.reponse[data-verdict],.lignes-table [data-verdict] button{transform:translateY(3px);box-shadow:none}
+.choix{counter-reset:touche}
+.choix:not(.actions)>.reponse{counter-increment:touche;display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:12px;min-height:60px;padding:10px 14px 10px 12px;text-align:left}
+.choix:not(.actions)>.reponse::before{content:counter(touche);content:counter(touche)/"";display:grid;place-items:center;height:30px;border-radius:7px;background:var(--n-fond);color:var(--n-doux);font:700 .9rem var(--n-code)}
+.choix:not(.actions)>.reponse[aria-pressed=true]::before{background:var(--n-encre);color:#fff}
+.choix:not(.actions)>.reponse[data-verdict=juste]::before{content:"✓";content:"✓"/"Bonne réponse : ";background:var(--n-action);color:#fff}
+.choix:not(.actions)>.reponse[data-verdict=faux]::before{content:"✗";content:"✗"/"Ta réponse : ";background:var(--n-corail);color:#fff}
+@media(max-width:759px){.choix:not(.actions):has(>:nth-child(3):last-child){grid-template-columns:minmax(0,1fr)}}
+/* La ligne en cours : une bande qui se déplace d'une ligne à l'autre, et remonte quand une boucle recommence. */
+.code li[data-actif]{background:none;box-shadow:none}
+.code li[data-actif] .ligne{position:relative}
+.code li[data-actif]::before{z-index:1;color:var(--n-nox);font-weight:800;content:"▶"}
+.code li[data-actif]::after{content:"";position:absolute;inset:0;background:rgb(65 224 140/.2);box-shadow:inset 5px 0 var(--n-nox);pointer-events:none;animation:ligne .28s cubic-bezier(.3,.8,.3,1)}
+@keyframes ligne{from{transform:translateY(var(--de,0))}}
+.boite{border-radius:12px}
+.boite[data-change]{border-color:var(--n-encre)}
+.boite{display:flex;flex-direction:column}.boite>strong{flex:1;display:flex;align-items:center;justify-content:center}
+.boite strong[data-avant]::before{content:attr(data-avant) " →";content:attr(data-avant) " →"/"";margin-right:.4em;font-size:.66em;font-weight:650;white-space:nowrap}
+.vol{position:fixed;z-index:9;display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;box-sizing:border-box;border:2px solid var(--n-encre);border-radius:10px;background:var(--n-nox);color:var(--n-encre);font-weight:800;font-size:1.2rem;pointer-events:none}
+.ecran{background:var(--n-surface)}
+
+/* Le retour : juste allume tout le quai ; faux reste doux, avec un trait de corail. Le titre porte aussi un signe. */
+.retour{grid-template-columns:64px minmax(0,1fr)}
+.retour .nox{width:64px;height:64px;border-radius:50%;object-fit:cover;object-position:50% 0;background:var(--n-surface)}
+.retour strong{font-size:1.3rem;letter-spacing:-.025em;font-weight:800}
+.retour[data-ton=juste] strong::before{content:"✓ "}.retour[data-ton=faux] strong{color:var(--n-corail)}.retour[data-ton=faux] strong::before{content:"✗ "}
+.quai:has(.retour[data-ton=juste]:not([hidden])){background:var(--n-nox);border-color:var(--n-nox)}
+.quai:has(.retour[data-ton=juste]:not([hidden])) .principal{background:var(--n-nuit);border-color:var(--n-nuit);box-shadow:none;color:#fff}
+.quai:has(.retour[data-ton=juste]:not([hidden])) :focus-visible{outline-color:var(--n-nuit)}
+.quai:has(.retour[data-ton=faux]:not([hidden])){border-top:4px solid var(--n-corail)}
+.quai:has(.retour[data-ton=juste]:not([hidden]))::before{content:"";position:absolute;z-index:-1;inset:0;background:#8ff0bd;transform-origin:right;transform:scaleX(0);animation:allume .45s cubic-bezier(.3,.7,.3,1)}
+@keyframes allume{from{transform:scaleX(1)}}
+/* Mission réussie : la nuit monte dans le quai, avec la lune. */
+.quai:has(.retour[data-mission]:not([hidden])){background:var(--n-nuit);border-color:var(--n-nuit);color:var(--n-nuit-encre)}
+.quai:has(.retour[data-mission]:not([hidden]))::before{content:none}
+.quai:has(.retour[data-mission]:not([hidden])) .principal{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit)}
+.quai:has(.retour[data-mission]:not([hidden])) :focus-visible{outline-color:#fff}
+.retour[data-mission]{grid-template-columns:104px minmax(0,1fr);gap:18px;padding:10px 0 16px}
+.retour[data-mission] .nox{width:104px;height:104px;object-fit:contain;background:var(--n-nox);animation:lune .6s cubic-bezier(.2,.8,.3,1)}
+.retour[data-mission] strong{font-size:clamp(1.5rem,1.2rem + 1.4vw,2.2rem);line-height:1.1;color:var(--n-nox)}
+@keyframes lune{from{transform:translateY(50px);opacity:0}}
+
+@media(min-width:760px){
+ #scene{padding-top:clamp(26px,7vh,76px)}
+ .tete{margin-bottom:26px}.tete h1{font-size:clamp(2rem,1.4rem + 1.7vw,2.9rem);line-height:1.08}
+ .consigne{font-size:1.12rem;margin-top:12px}
+ .choix:not(.actions)>.reponse{min-height:68px;font-size:1.12rem}
+ /* L'écran de code porte le nom du langage ; la mémoire est un vrai plateau à côté. */
+ .code[data-langage]::before{content:attr(data-langage);display:block;margin:-2px 0 10px;padding:0 18px 10px;border-bottom:1px solid var(--n-nuit-trait);color:var(--n-nuit-doux);font:650 .85rem var(--n-texte)}
+ .suivi .memoire{padding:16px 20px 22px;border-radius:var(--n-r-grand);background:var(--n-surface);box-shadow:inset 0 0 0 2px var(--n-trait)}
+ .suivi .memoire::before{content:"En mémoire";color:var(--n-doux);font-weight:650;font-size:.92rem}
+ .suivi .memoire .ecran{background:var(--n-fond)}
+ .suivi+.trace-note{font-size:1.25rem;font-weight:650;min-height:3em;max-width:52ch}
+}
+/* Pendant un déroulé, le code, la mémoire et la note doivent tenir ensemble, même sur un écran bas. */
+@media(min-width:760px) and (max-height:880px){:is([data-type=trace],[data-type=empiler]) #scene{padding-top:14px}:is([data-type=trace],[data-type=empiler]) .tete{margin-bottom:12px}:is([data-type=trace],[data-type=empiler]) .tete h1{font-size:1.9rem}:is([data-type=trace],[data-type=empiler]) .consigne{margin-top:6px;font-size:1.05rem}:is([data-type=trace],[data-type=empiler]) .corps{gap:12px}:is([data-type=trace],[data-type=empiler]) .code{padding-block:8px}:is([data-type=trace],[data-type=empiler]) .code[data-langage]::before{margin-bottom:4px;padding-bottom:6px}.suivi .memoire{padding-block:12px 16px}.suivi+.trace-note{font-size:1.1rem}[data-type=empiler] .code[data-langage]::before{content:none}[data-type=empiler] .trace-note{min-height:1.6em}}
+@media(max-width:759px){
+ :is(#scene .suivi+.trace-note,.pied-pile,#scene .suivi .memoire){background:var(--n-fond)}
+ .gestes .principal{padding-inline:12px}
+ .retour[data-mission]{grid-template-columns:76px minmax(0,1fr);gap:14px}.retour[data-mission] .nox{width:76px;height:76px}
+}
+@media(max-width:350px){.retour:not([data-mission]){grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}.retour:not([data-mission]) .nox{width:44px;height:44px}.gestes .principal{font-size:1rem;letter-spacing:-.02em}}
+
+/* ===== La nuit : fin de leçon, d'entraînement, de projet et d'épreuve ===== */
+.lecon:has(.nox-fin){background:var(--n-nuit)}
+.lecon:is([data-type=missions],:has(.nox-fin)) .quai{background:var(--n-nuit);border-color:var(--n-nuit-trait)}
+.lecon:is([data-type=missions],:has(.nox-fin)) .quai .principal{color:var(--n-nuit);box-shadow:0 4px 0 #1f8f57}
+.lecon:is([data-type=missions],:has(.nox-fin)) .quai .principal:active{box-shadow:none}
+.lecon:has(.nox-fin) .barre progress{visibility:hidden}
+.lecon:has(.nox-fin) #scene{display:flex;flex-direction:column;align-items:stretch}
+.lecon:has(.nox-fin) .corps{display:contents}
+.lecon:has(.nox-fin) .tete{width:100%;margin-bottom:26px}
+.lecon:has(.nox-fin) .tete h1{font-size:clamp(2.5rem,1.7rem + 4.2vw,4.6rem);line-height:.98;letter-spacing:-.05em;color:#fff}
+.lecon:has(.nox-fin) .consigne{font-size:1.15rem;color:var(--n-encre);margin-top:14px}
+.nox-fin{order:-1;align-self:center;flex:none;width:190px;height:190px;margin:4px 0 20px;object-fit:contain;background:radial-gradient(closest-side,var(--n-nox) calc(90% - 1px),transparent 90%);animation:lune .7s cubic-bezier(.2,.8,.3,1)}
+.score{display:flex;gap:6px;margin:20px 0 0}
+.score span{display:grid;place-items:center;flex:0 1 48px;min-width:0;height:48px;box-sizing:border-box;border:2px solid var(--n-doux);border-radius:10px;font-size:1.25rem;font-weight:800;animation:case .3s calc(.35s + var(--r)*70ms) cubic-bezier(.2,.9,.3,1.2) backwards}
+.score span[data-ok]{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit)}
+@keyframes case{from{transform:translateY(16px) scale(.7);opacity:0}}
+.lecon:has(.nox-fin) h2{font-size:1.25rem;font-weight:800;margin:0 0 12px}
+/* Ce que tu as travaillé : les lignes d'un programme, exécutées une à une. */
+.lecon:has(.nox-fin) .acquis{list-style:none;counter-reset:l;margin:0 0 26px;padding:0;line-height:1.4}
+.lecon:has(.nox-fin) .acquis li{counter-increment:l;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;min-height:50px;margin:0 0 4px;padding:8px 14px 8px 0;box-sizing:border-box;background:var(--n-surface);box-shadow:inset 5px 0 var(--n-nox);border-radius:4px 12px 12px 4px;font-size:1.06rem;font-weight:650;animation:entre .35s backwards;animation-delay:calc(.5s + var(--i,0)*90ms)}
+.acquis li:nth-child(2){--i:1}.acquis li:nth-child(3){--i:2}.acquis li:nth-child(4){--i:3}.acquis li:nth-child(5){--i:4}.acquis li:nth-child(n+6){--i:5}
+.lecon:has(.nox-fin) .acquis li::before{content:counter(l);justify-self:center;margin-left:5px;font:600 .9rem var(--n-code);color:var(--n-doux)}
+@keyframes entre{from{transform:translateX(-18px);opacity:0}}
+.lecon:has(.nox-fin) :is(details,.memoires,.semaine,.resultats){margin-bottom:26px}
+.lecon:has(.nox-fin) details{padding:2px 16px;border:2px solid var(--n-change);border-radius:12px}
+.lecon:has(.nox-fin) details ul{margin:0 0 12px;padding-left:1.2em;line-height:1.7}
+.lecon:has(.nox-fin) .memoires{max-width:none}
+.lecon:has(.nox-fin) .pastilles i{background:none;box-shadow:inset 0 0 0 2px var(--n-doux)}.lecon:has(.nox-fin) .pastilles i[data-plein]{background:var(--n-nox);box-shadow:none}
+.lecon:has(.nox-fin) .semaine li{width:40px;height:48px;border-radius:10px;align-content:center;background:var(--n-surface);line-height:1.1}
+.lecon:has(.nox-fin) .semaine li[data-fait]{background:var(--n-nox);color:var(--n-nuit)}.semaine li[data-fait]::after{content:"✓";font-size:.75rem}
+.lecon:has(.nox-fin) .corps>.lien{display:flex;justify-self:stretch;align-self:stretch;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 4px;border:0;border-top:1px solid var(--n-trait);border-radius:0;text-decoration:none}
+.lecon:has(.nox-fin) .lien::after{content:"→";content:"→"/"";color:var(--n-nox);font-size:1.2rem}
+.lecon:has(.nox-fin) .lien:hover{color:var(--n-nox)}
+.lecon:has(.nox-fin) #scene button.discret{align-self:flex-start;margin-top:8px}
+@media(min-width:760px){
+ .lecon:has(.nox-fin) #scene{display:grid;grid-template-columns:minmax(0,34fr) minmax(0,56fr);padding-inline:max(18px,calc(50% - 482px));column-gap:clamp(24px,5vw,64px);align-content:start;padding-top:clamp(20px,6vh,64px)}
+ .lecon:has(.nox-fin) #scene>.tete,.lecon:has(.nox-fin) .corps>*{grid-column:2}
+ .lecon:has(.nox-fin) .corps>.nox-fin{grid-column:1;grid-row:1/12;order:0;align-self:start;width:100%;height:auto;aspect-ratio:1;margin:0}
+ .score span{flex-basis:58px;height:60px;font-size:1.5rem}
+ .lecon:has(.nox-fin) .gestes .principal{flex:0 1 auto;min-width:260px}
+}
+
+@media(max-width:759px) and (max-height:620px){.nox-fin{width:128px;height:128px;margin-bottom:12px}}
+
+/* Missions d'une leçon : la même nuit, la mission suivante est la ligne allumée. */
+.lecon[data-type=missions]{background:var(--n-nuit)}
+[data-type=missions] .tete h1{font-size:clamp(2.4rem,1.7rem + 3.4vw,4rem);line-height:1;letter-spacing:-.05em;color:#fff}
+[data-type=missions] .tete,[data-type=missions] .corps{max-width:760px}
+[data-type=missions] .tete{margin-bottom:28px}
+.missions-compte{margin:12px 0 0;color:var(--n-nox);font-weight:750;font-size:1.1rem}
 .missions{justify-items:stretch;align-content:start}
 .missions>*{width:100%;box-sizing:border-box}.missions>.discret{width:auto;justify-self:start}
-.missions-liste{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.missions-liste li{min-width:0;width:100%}
+.missions-liste{list-style:none;counter-reset:m;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}.missions-liste li{position:relative;counter-increment:m;min-width:0;width:100%}
+.missions-liste li:not(:last-child)::before{content:"";position:absolute;left:35px;top:50%;bottom:calc(-50% - 14px);width:6px;background:var(--n-trait)}
+.missions-liste li[data-statut=faite]:not(:last-child)::before{background:var(--n-nox)}
 [data-type=missions] .langage{margin-left:auto}
-.mission{display:grid;width:100%;grid-template-columns:36px minmax(0,1fr);gap:14px;align-items:center;min-height:64px;box-sizing:border-box;padding:10px 14px;border:2px solid var(--n-trait);border-radius:var(--n-r);color:var(--n-encre);text-decoration:none}
-.mission:hover{border-color:var(--n-action)}
-.mission-rond{display:grid;place-items:center;width:32px;height:32px;box-sizing:border-box;border:2px solid var(--n-trait);border-radius:50%;font-weight:800}
-.mission-copie strong{display:block;line-height:1.35}.mission-copie small{color:var(--n-doux);font-size:.9rem}
-[data-statut=faite]>.mission .mission-rond{background:var(--n-action);border-color:var(--n-action);color:#fff}
-[data-statut=reprendre]>.mission .mission-rond{border-color:var(--n-encre)}
+.mission{position:relative;display:grid;width:100%;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;min-height:76px;box-sizing:border-box;padding:10px;border-radius:18px;color:var(--n-encre);text-decoration:none}
+.mission:hover strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.mission-rond{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border:2px solid var(--n-trait);border-radius:14px;background:var(--n-surface);color:var(--n-doux);font:800 1.25rem var(--n-code)}
+.mission-rond:empty::before{content:counter(m)}
+.mission-copie strong{display:block;line-height:1.25;font-size:1.12rem;letter-spacing:-.01em}.mission-copie small{display:block;margin-top:2px;color:var(--n-doux);font-size:.92rem}
+[data-statut=faite]>.mission .mission-rond{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit)}
+[data-statut=reprendre]>.mission .mission-rond{background:var(--n-change);border-color:var(--n-change);color:var(--n-nuit)}
+[data-suivante]>.mission{background:var(--n-nox);color:var(--n-nuit)}
+[data-suivante]>.mission small{color:var(--n-nuit);font-weight:650}
+[data-suivante]>.mission .mission-rond{background:var(--n-nuit);border-color:var(--n-nuit);color:var(--n-nox)}
+[data-suivante]>.mission:focus-visible{outline-color:#fff}
 .missions summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+@media(prefers-reduced-motion:reduce){.lecon *,.lecon ::before,.lecon ::after{animation:none!important;transition:none!important}}
