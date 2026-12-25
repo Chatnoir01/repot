@@ -54,7 +54,7 @@ function paintLessons(){
  }
 }
 monterSauvegarde($("sauvegarde"),storage);
-function paintSkills(){if($("competences").closest("[data-play-panel]").hidden)return;mountCompetences($("competences"),observations(),state.solved,dueMissions(review).map(q=>q.id),{notions:modeleNotions(lireLecons(storage),lireEntrainement(storage),lireProjets(storage),Date.now(),lireEpreuves(storage)),onLearn:id=>start("",true,false,id,false,true)});}
+function paintSkills(){if($("competences").closest("[data-play-panel]").hidden)return;mountCompetences($("competences"),observations(),state.solved,dueMissions(review).map(q=>q.id),{notions:modeleNotions(lireLecons(storage),lireEntrainement(storage),lireProjets(storage),Date.now(),lireEpreuves(storage),observations()),onLearn:id=>start("",true,false,id,false,true)});}
 function paintHome(){const activeAdventure=$("play-adventure"),adventure=!activeAdventure.hidden&&activeAdventure.dataset.activityTitle?{title:activeAdventure.dataset.activityTitle}:null;const solved=playStats(state).solved,tested=overview(observations()).passed;
  const next=nextPilotMission(id=>readSession(storage,id));
  const pilot=next&&(next.started||(!solved&&!tested))?{...next,title:adventureById(next.id).title}:null;

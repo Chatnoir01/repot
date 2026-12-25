@@ -4,6 +4,8 @@ import {lecons} from "../lecon/lecons.mjs";
 import {competences,competencesDe} from "../lecon/entrainement.mjs";
 import {projets} from "../lecon/projets.mjs";
 import {demontrees,epreuves} from "../lecon/epreuves.mjs";
+import {missionsCode} from "../lecon/missions-code.mjs";
+import {natives,notionsAnciennes} from "../learning-engine/cartes.mjs";
 
 // Maîtrisée : retenue dans la durée, et réussie sans aide sur un problème nouveau. Une seule des deux preuves ne suffit pas.
 // signe et case : l'apparence. La force 3 demande d'avoir retrouvé la notion après 1 jour, puis 3 jours.
@@ -35,6 +37,19 @@ export function appliquees(etatsProjets={}){
  return r;
 }
 
+export const notionMission=id=>Object.hasOwn(natives,id)?missionsCode[natives[id].base].notion:Object.hasOwn(notionsAnciennes,id)?notionsAnciennes[id]:null;
+// Missions dont un test a réussi. « seul » : réussie sans aide, avant tout essai raté. Rater une mission ne fait rien perdre.
+export function parMissions(historique=[]){
+ const ratees=new Set(),faites=new Map(),r=new Map();
+ for(const e of historique){
+  if(e?.kind!=="test"||!notionMission(e.activity))continue;
+  if(!e.passed)ratees.add(e.activity);
+  else faites.set(e.activity,faites.get(e.activity)||e.assisted===false&&!ratees.has(e.activity));
+ }
+ for(const [id,seul] of faites){const n=notionMission(id),x=r.get(n)||{total:0,seul:false};x.total++;x.seul||=seul;r.set(n,x);}
+ return r;
+}
+
 export function niveauNotion(c,lecon){
  // Une erreur remet l'échéance à l'instant de la réponse : c'est la trace d'un dernier essai raté.
  if(c&&c.du===c.vu)return "fragile";
@@ -43,16 +58,16 @@ export function niveauNotion(c,lecon){
  return c||lecon?.position>0||lecon?.termine?"encours":"neuve";
 }
 
-export function modeleNotions(donnees={lecons:{}},entrainement={comp:{}},etatsProjets={},maintenant=Date.now(),etatsEpreuves={}){
- const reutilisees=appliquees(etatsProjets),prouvees=demontrees(etatsEpreuves),aReprendre=[];
+export function modeleNotions(donnees={lecons:{}},entrainement={comp:{}},etatsProjets={},maintenant=Date.now(),etatsEpreuves={},historique=[]){
+ const reutilisees=appliquees(etatsProjets),prouvees=demontrees(etatsEpreuves),missions=parMissions(historique),aReprendre=[];
  const groupes=Object.entries(lecons).map(([id,l])=>{
   const etat=donnees.lecons[id],items=competencesDe(id).map(n=>{
-   const c=entrainement.comp[n],preuve=prouvees.get(n),base=niveauNotion(c,etat),niveau=base==="retenue"&&preuve?"maitrisee":base,due=Boolean(c)&&niveau!=="fragile"&&c.du<=maintenant;
-   const item={id:n,titre:competences[n].nom,niveau,due,projet:reutilisees.get(n)||null,epreuve:preuve?epreuves[preuve.epreuve].titre:null,href:"lecon/index.html?s="+id};
+   const c=entrainement.comp[n],preuve=prouvees.get(n),m=missions.get(n),appris=niveauNotion(c,etat),base=m&&["neuve","encours"].includes(appris)?(m.seul?"reussie":"encours"):appris,niveau=base==="retenue"&&preuve?"maitrisee":base,due=Boolean(c)&&niveau!=="fragile"&&c.du<=maintenant;
+   const item={id:n,titre:competences[n].nom,niveau,due,projet:reutilisees.get(n)||null,missions:m?.total||0,epreuve:preuve?epreuves[preuve.epreuve].titre:null,href:"lecon/index.html?s="+id};
    if(niveau==="fragile"||due)aReprendre.push({...item,langage:l.titre});
    return item;
   });
-  return {id,titre:l.titre,items,entamee:items.some(i=>i.niveau!=="neuve"||i.projet||i.epreuve)};
+  return {id,titre:l.titre,items,entamee:items.some(i=>i.niveau!=="neuve"||i.projet||i.epreuve||i.missions)};
  });
  const items=groupes.flatMap(g=>g.items),compte=n=>items.filter(i=>i.niveau===n).length;
  // Les erreurs passent avant les simples échéances.

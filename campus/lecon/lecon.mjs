@@ -12,7 +12,7 @@ import {webDocument} from "../runner.mjs";
 import {colonnes} from "./lecons-donnees.mjs";
 import {bindTextareaIndent} from "../editor-keyboard.mjs";
 import {missionsDe,languesMissions,natives} from "../learning-engine/cartes.mjs";
-import {sceneMission,lireBrouillons,ecrireBrouillon} from "./missions-code.mjs";
+import {sceneMission,lireBrouillons,ecrireBrouillon,lireAidees,noterAidee} from "./missions-code.mjs";
 
 const $=id=>document.getElementById(id);
 const scene=$("scene"),retour=$("retour"),valider=$("valider"),passer=$("passer"),choixLangage=$("langage"),cadre=$("moteur");
@@ -30,14 +30,14 @@ const enMissions=!projet&&!seance&&!epreuve&&Object.hasOwn(lecons,parametres.get
 // Une seule mission, jouée ici même. Son résultat rejoint le journal commun des activités.
 const langagesMission=enMissions?Object.values(natives).filter(n=>n.base===parametres.get("x")&&n.lecon===parametres.get("m")).map(n=>n.langue):[],mission=langagesMission.length?parametres.get("x"):null,journal=mission?import("../learning-engine/orchestrator.mjs"):null;journal?.catch(()=>{});let langueChoisie=false;
 const id=enMissions?parametres.get("m"):epreuve||(projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas"),lecon=epreuve?{...epreuves[epreuve],scenes:[]}:projet||(seance?{titre:"Entraînement",scenes:[]}:mission?{...lecons[id],langues:langagesMission}:lecons[id]);
-let etat=epreuve||seance||mission?{file:seance?.file||(mission?[mission]:[]),position:0,premiers:{},revus:[],aides:[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
+let etat=epreuve||seance||mission?{file:seance?.file||(mission?[mission]:[]),position:0,premiers:{},revus:[],aides:mission?lireAidees(stockage):[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
 const langues=languesDe(lecon);let langage=[epreuve?etatsEpreuves[epreuve]?.cours?.langue:projet&&etat.position>0?etat.langue:null,parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
 document.title=lecon.titre+" · Campus";
 
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const bouton=(texte,cls,action)=>{const b=el("button",cls,texte);b.type="button";b.addEventListener("click",action);return b;};
 const selon=v=>v&&typeof v==="object"&&!Array.isArray(v)?v[langage]:v;
-function sauver(){if(mission&&!langueChoisie)return true;if(enMissions){if(langues.length>1)donnees.langage=langage;return ecrireLecons(stockage,donnees);}if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
+function sauver(){if(mission){for(const x of etat.aides)noterAidee(stockage,x);if(!langueChoisie)return true;}if(enMissions){if(langues.length>1)donnees.langage=langage;return ecrireLecons(stockage,donnees);}if(epreuve){if(langues.length>1){donnees.langage=langage;ecrireLecons(stockage,donnees);}return ecrireEpreuves(stockage,etatsEpreuves);}if(projet){etatsProjets[id]=etat;return ecrireProjets(stockage,etatsProjets);}if(seance){donnees.langage=choixLangage.value;return ecrireEntrainement(stockage,entrainement)&&ecrireLecons(stockage,donnees);}donnees.lecons[id]=etat;if(!lecon.langues)donnees.langage=langage;return ecrireLecons(stockage,donnees);}
 
 /* ---- Code lisible : lignes, coloration minimale, ligne active ---- */
 const mots=/("(?:[^"\\]|\\.)*"|'[^'\s]'|#include[^\n]*)|(<\/?[a-z]\w*>?|\b(?:struct|char|let|const|for|while|if|else|int|return|in|and|or|def|function|void|SELECT|FROM|WHERE|ORDER BY|DESC|LIMIT)\b)|\b(\d+)\b/g;
@@ -96,7 +96,7 @@ function suite(){if(mission){location.href=apresMission()[1];return;}avancer(eta
 let abandonner=()=>{};
 passer.addEventListener("click",()=>{if(epreuve){abandonner();return;}if(mission){location.href="?m="+id;return;}const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
 let dernierCode="";
-function consigner(s,reussi){if(mission){const assisted=etat.aides.includes(s.id);journal.then(({observe})=>{if(!observe(stockage,s.id,{kind:"test",passed:reussi,assisted}))throw Error();}).catch(()=>{retour.querySelector("p")?.append(" Ton résultat n’a pas pu être gardé sur cet appareil.");});return false;}if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
+function consigner(s,reussi){if(mission){const assisted=etat.aides.includes(s.id);journal.then(({observe})=>{if(!observe(stockage,s.id,{kind:"test",passed:reussi,assisted}))throw Error();}).catch(()=>{retour.querySelector("p")?.append(" Ton résultat n’a pas pu être gardé sur cet appareil.");});if(!reussi&&!assisted)etat.aides.push(s.id);return false;}if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
 function deroule(pas){const l=el("ol","deroule");for(const p of pas)l.append(el("li","",p));return l;}
 function corriger(s,valeur){const juste=String(valeur).trim()===s.reponse;juger(s,juste,juste?"":[s.pourquoi(valeur),"La réponse est "+s.reponse+"."].filter(Boolean).join(" "));}
 function juger(s,reussi,texte){
@@ -355,9 +355,11 @@ const types={
 function conclure(s,r,ecran,tester,bon,mauvais){
  const attendus=s.cas.map(s.attendu),rate=r.resultats.findIndex((x,i)=>!x.ok||x.sortie!==attendus[i]);
  ecran.replaceChildren();for(const [i,x] of r.resultats.entries()){const p=el("span","cas",(x.ok&&x.sortie===attendus[i]?"✓ ":"✗ ")+(s.libelle?s.libelle(s.cas[i])+" → "+(x.sortie.includes("\n")?"\n":""):"Données "+s.cas[i].join(", ")+" → ")+(x.ok?(x.sortie||"rien"):x.erreur)+(x.ok&&x.sortie===attendus[i]?"":(attendus[i].includes("\n")?"\nattendu :\n":"   attendu : ")+attendus[i]));p.dataset.verdict=x.ok&&x.sortie===attendus[i]?"juste":"faux";ecran.append(p);}
- if(rate<0){juger(s,true,bon());return;}
+ if(rate<0){juger(s,true,mission?"Juste sur les "+s.cas.length+" jeux de données"+(etat.aides.includes(s.id)?". Pour réussir «\u00a0"+competences[s.notion].nom+"\u00a0» sans aide, passe par l’entraînement.":", sans aide. Cela compte pour «\u00a0"+competences[s.notion].nom+"\u00a0»."):bon());return;}
  if(horsPortee(r.resultats[rate])){dire("info","Programme non lancé.",expliquerErreur(r.resultats[rate].erreur));quai("Tester à nouveau",tester,{passe:true});return;}
- consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});
+ // Lancer le programme fautif pour voir ce qu'il fait est une bonne idée, pas une erreur.
+  if(mission&&s.reparer&&dernierCode.trim()===s.depart[langage].trim()){dire("info","Voilà le défaut.","Compare chaque résultat avec celui qui est attendu, puis corrige le programme.");quai("Tester à nouveau",tester,{passe:true});}
+  else{consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});}
  // « Regarde l’écart » : le message ne doit pas le cacher sur un petit écran.
  {const z=scene.getBoundingClientRect(),e=ecran.getBoundingClientRect();if(e.top+48>z.bottom)scene.scrollTop+=e.top-z.top-12;}
 }

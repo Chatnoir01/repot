@@ -1,5 +1,5 @@
 import test from "node:test";import assert from "node:assert/strict";import vm from "node:vm";
-import {missionsCode,sceneMission,lireBrouillons,ecrireBrouillon,cleMissions} from "../campus/lecon/missions-code.mjs";
+import {missionsCode,sceneMission,lireBrouillons,ecrireBrouillon,cleMissions,lireAidees,noterAidee,cleAidees} from "../campus/lecon/missions-code.mjs";
 import {natives,missionsDe} from "../campus/learning-engine/cartes.mjs";
 import {activities,activityState,observe,readHistory} from "../campus/learning-engine/orchestrator.mjs";
 import {competences} from "../campus/lecon/entrainement.mjs";
@@ -37,4 +37,7 @@ test("results are kept per language, outside the old catalogue, and drafts survi
  assert.equal(activityState(readHistory(s),"monnaie-python").status,"passed");assert.equal(activityState(readHistory(s),"monnaie-js").status,"new");
  assert.equal(ecrireBrouillon(s,"monnaie-python","rendu = 1"),true);assert.deepEqual(lireBrouillons(s),{"monnaie-python":"rendu = 1"});
  for(const b of ["{","[]","null",'{"inconnue":"x","monnaie-js":3}']){s.setItem(cleMissions,b);assert.deepEqual(lireBrouillons(s),{});}
+});
+test("a hint or a failed try is remembered after leaving the page",()=>{
+ const s=boite();assert.deepEqual(lireAidees(s),[]);noterAidee(s,"fois-js");noterAidee(s,"fois-js");assert.deepEqual(lireAidees(s),["fois-js"]);for(const b of ["{","{}",'["inconnue",3]']){s.setItem(cleAidees,b);assert.deepEqual(lireAidees(s),[]);}
 });

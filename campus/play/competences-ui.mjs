@@ -35,7 +35,7 @@ function peindreNotions(root,n){
   const reussies=g.items.filter(i=>["reussie","retenue","maitrisee"].includes(i.niveau)).length;
   bloc.append(chapitre(g.titre,reussies+" notion"+s(reussies)+" réussie"+s(reussies)+" sur "+g.items.length,
    g.items.map(i=>pastille(niveauxNotion[i.niveau].case,niveauxNotion[i.niveau].signe)),
-   g.items.map(i=>({titre:i.titre,href:i.href,detail:[niveauxNotion[i.niveau].nom,i.due?"à revoir":"",i.epreuve?"prouvée dans une épreuve":"",i.projet?"réutilisée dans « "+i.projet+" »":""].filter(Boolean).join(" · ")}))));
+   g.items.map(i=>({titre:i.titre,href:i.href,detail:[niveauxNotion[i.niveau].nom,i.due?"à revoir":"",i.missions?i.missions+" mission"+s(i.missions)+" réussie"+s(i.missions):"",i.epreuve?"prouvée dans une épreuve":"",i.projet?"réutilisée dans « "+i.projet+" »":""].filter(Boolean).join(" · ")}))));
  }
  root.append(bloc);
 }

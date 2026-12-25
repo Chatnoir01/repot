@@ -1,7 +1,8 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {modeleNotions,niveauNotion,notionsProjet,appliquees,niveauxNotion} from "../campus/play/notions.mjs";
+import {modeleNotions,niveauNotion,notionsProjet,appliquees,niveauxNotion,parMissions,notionMission} from "../campus/play/notions.mjs";
 import {competences,noterReponse,JOUR} from "../campus/lecon/entrainement.mjs";
 import {lecons,nouvelEtat} from "../campus/lecon/lecons.mjs";
+import {placees,placeDe,natives} from "../campus/learning-engine/cartes.mjs";
 import {projets,nouveauProjet} from "../campus/lecon/projets.mjs";
 const T=Date.UTC(2026,11,1,9),neuf=()=>({comp:{},jours:[]});
 const notion=(m,id)=>m.groupes.flatMap(g=>g.items).find(i=>i.id===id);
@@ -41,4 +42,21 @@ test("every written step of every project is linked to known notions",()=>{
 });
 test("every level has a readable name and an existing appearance",()=>{
  for(const c of [undefined,{force:0,du:1,vu:2},{force:1,du:9,vu:2},{force:5,du:9,vu:2},{force:2,du:2,vu:2}])assert.ok(niveauxNotion[niveauNotion(c)].nom);
+});
+const essai=(activity,passed,assisted=false)=>({activity,kind:"test",passed,assisted}),avec=(h,e=neuf(),d={lecons:{}})=>modeleNotions(d,e,{},T,{},h);
+test("a mission solved at once without help is an unaided success, any other pass is only in progress",()=>{
+ let n=notion(avec([essai("monnaie-python",true)]),"ecrire-calcul");assert.deepEqual([n.niveau,n.missions],["reussie",1]);
+ for(const h of [[essai("monnaie-python",true,true)],[essai("monnaie-python",false),essai("monnaie-python",true)],[essai("monnaie-python",true,null)]])assert.equal(notion(avec(h),"ecrire-calcul").niveau,"encours");
+ n=notion(avec([essai("minuteur-js",false),essai("minuteur-js",true),essai("monnaie-js",true)]),"ecrire-calcul");assert.deepEqual([n.niveau,n.missions],["reussie",2]);
+ assert.equal(avec([essai("monnaie-js",false)]).vide,true,"a failed mission takes nothing away and proves nothing");
+});
+test("missions never replace memory: no level above, no due date, no erased error",()=>{
+ const h=[essai("monnaie-js",true),essai("minuteur-js",true),essai("covoiturage-js",true)],e=neuf();assert.equal(notion(avec(h),"ecrire-calcul").niveau,"reussie");
+ noterReponse(e,"ecrire-calcul",false,{maintenant:T-9});assert.equal(notion(avec(h,e),"ecrire-calcul").niveau,"fragile");
+ const f=neuf();f.comp["ecrire-calcul"]={force:3,du:T+JOUR,palier:2,serie:0,vu:T-JOUR};assert.equal(notion(avec([essai("monnaie-js",false)],f),"ecrire-calcul").niveau,"retenue");
+});
+test("missions point to real notions, and declared or predicted work is not proof",()=>{
+ for(const id of placees()){const n=notionMission(id);if(n)assert.ok(competences[n],id);if(natives[id])assert.equal(competences[n].lecon,placeDe(id).lecon);}
+ assert.equal(notionMission("web-hero"),null);assert.equal(notionMission("f01"),null);assert.equal(notionMission("constructor"),null);
+ assert.equal(parMissions([{activity:"web-hero",kind:"manual"},{activity:"js-first",kind:"prediction",passed:true,assisted:false},{activity:"js-first",kind:"legacy-completed"},null]).size,0);assert.deepEqual(parMissions([essai("js-first",true)]).get("ecrire-fonction"),{total:1,seul:true});
 });

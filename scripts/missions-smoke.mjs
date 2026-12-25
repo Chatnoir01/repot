@@ -1,7 +1,8 @@
 // Les missions d'une leçon, du chemin à l'exercice réussi et retour, avec le vrai compilateur C et le vrai moteur JavaScript.
 import {chromium} from "playwright";import {spawn} from "node:child_process";import {mkdir} from "node:fs/promises";import assert from "node:assert/strict";
-import {nouvelEtat,cleLecons} from "../campus/lecon/lecons.mjs";
+import {nouvelEtat,cleLecons,lecons} from "../campus/lecon/lecons.mjs";
 import {sceneMission} from "../campus/lecon/missions-code.mjs";
+import {modeleNotions} from "../campus/play/notions.mjs";
 import {natives,missionsDe} from "../campus/learning-engine/cartes.mjs";
 const base="http://127.0.0.1:8820/campus/",server=spawn("python3",["-m","http.server","8820","--bind","127.0.0.1"],{stdio:"ignore"});let browser;
 async function eleve(nom,langage,finies,largeur,hauteur){
@@ -51,14 +52,19 @@ async function ecrites(langue,lecon,largeur,hauteur){
  for(const [i,id] of ids.entries()){
   const s=sceneMission(id),ou=natives[id].base;await p.waitForURL(u=>u.searchParams.get("x")===ou);await p.locator("textarea").waitFor();assert.equal(await p.locator("#scene h1").textContent(),s.titre);assert.match(await p.locator(".rappel").textContent(),new RegExp("Mission "+(i+1)+" sur "+ids.length));
   if(s.reparer)assert.equal(await p.locator("textarea").inputValue(),s.depart[langue],"le code à réparer est déjà là");await voir(ou);
-  await lancer((s.reparer?s.depart:s.piege)[langue]);assert.equal(await retour.getAttribute("data-ton"),"faux",id);assert.ok(await p.evaluate(()=>{const e=document.querySelector("#scene .ecran").getBoundingClientRect(),z=document.querySelector("#scene").getBoundingClientRect();return e.top+40<=z.bottom&&e.bottom>z.top;}),id+" : l’écart se voit");await voir(ou+"-ecart");
-  if(i===0){await p.reload();await p.locator("textarea").waitFor();assert.equal(await p.locator("textarea").inputValue(),(s.reparer?s.depart:s.piege)[langue],"le code est gardé");}
-  await lancer(s.solution[langue]);assert.equal(await retour.getAttribute("data-ton"),"juste",id+" "+await retour.textContent());await voir(ou+"-reussie");
+  if(s.reparer){await valider.click();await p.waitForFunction(()=>/Voilà le défaut/.test(document.querySelector("#retour").textContent),null,{timeout:90000});}
+  else{await lancer(s.piege[langue]);assert.equal(await retour.getAttribute("data-ton"),"faux",id);}assert.ok(await p.evaluate(()=>{const e=document.querySelector("#scene .ecran").getBoundingClientRect(),z=document.querySelector("#scene").getBoundingClientRect();return e.top+40<=z.bottom&&e.bottom>z.top;}),id+" : l’écart se voit");await voir(ou+"-ecart");
+  if(i===0&&s.reparer)await p.locator("textarea").fill(s.depart[langue]+" ");
+  if(i===0){await p.reload();await p.locator("textarea").waitFor();assert.equal(await p.locator("textarea").inputValue(),s.depart[langue]+" ","le code est gardé");}
+  await lancer(s.solution[langue]);assert.equal(await retour.getAttribute("data-ton"),"juste",id+" "+await retour.textContent());assert.match(await retour.textContent(),s.reparer?/sans aide\. Cela compte pour/:/passe par l’entraînement/);await voir(ou+"-reussie");
   assert.equal(await valider.textContent(),i+1<ids.length?"Mission suivante":"Revenir à mes missions");await valider.click();
  }
  await liste(p);assert.equal(await p.locator('[data-statut="faite"]').count(),ids.length);
  const d=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),cleLecons);assert.equal(d.lecons[lecon].termine,true,"la leçon reste terminée");assert.equal(d.langage,langue);
- await p.goto(base);await p.locator(".etape-missions").first().waitFor();assert.match(await p.locator(".etape-missions").first().textContent(),new RegExp("Missions réussies.*"+ids.length+" sur "+ids.length));await fin();
+ await p.goto(base);await p.locator(".etape-missions").first().waitFor();assert.match(await p.locator(".etape-missions").first().textContent(),new RegExp("Missions réussies.*"+ids.length+" sur "+ids.length));
+ // La page de progression en tient compte, sans confondre « du premier coup » et « avec de l'aide ».
+ await p.goto(base+"index.html#play-progress-title");await p.reload();const d1=p.locator("#competences details",{hasText:lecons[lecon].titre}).first();await d1.locator("summary").click();const lu=await d1.locator("li").allTextContents(),notions=modeleNotions({lecons:{}},{comp:{}},{},0,{},ids.map(activity=>({activity,kind:"test",passed:true,assisted:!sceneMission(activity).reparer}))).groupes.find(g=>g.id===lecon).items.filter(x=>x.missions);
+ for(const n of notions)assert.ok(lu.some(t=>t.includes(n.titre)&&t.includes(n.niveau==="reussie"?"Réussie sans aide":"En cours")&&t.includes(n.missions+" mission")),n.titre+" : "+lu);await d1.scrollIntoViewIfNeeded();await voir("progression","#competences");await fin();
 }
 async function detailsMission(){
  const {p,voir,fin}=await eleve("details","js",["pile"],320,568);await p.goto(base+"lecon/index.html?m=pile&x=fois");await p.locator("textarea").fill("function fois(a, b) {\n  return a * b;\n}");await p.locator("#valider").click();assert.match(await p.locator("#retour").textContent(),/ne pas utiliser \*/);
@@ -74,5 +80,5 @@ try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
  await mkdir("design-screenshots",{recursive:true});browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  await Promise.all([enC(),enJs(),nouveaute(),grandEcran(),detailsMission()]);
- const lecons=["premiers-pas","conditions","combiner","tant-que","pile"];await Promise.all([...lecons.map(l=>ecrites("js",l,320,568)),ecrites("c","pile",390,844)]);await Promise.all(lecons.map((l,i)=>ecrites("python",l,...(i%2?[390,844]:[320,568]))));
+ const jouees=["premiers-pas","conditions","combiner","tant-que","pile"];await Promise.all([...jouees.map(l=>ecrites("js",l,320,568)),ecrites("c","pile",390,844)]);await Promise.all(jouees.map((l,i)=>ecrites("python",l,...(i%2?[390,844]:[320,568]))));
 }finally{await browser?.close();server.kill();}

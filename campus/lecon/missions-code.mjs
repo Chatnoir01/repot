@@ -122,4 +122,8 @@ export function lireBrouillons(stockage){
  let brut=null;try{brut=JSON.parse(stockage?.getItem(cleMissions)||"null");}catch{}
  return brut&&typeof brut==="object"&&!Array.isArray(brut)?Object.fromEntries(Object.entries(brut).filter(([k,v])=>Object.hasOwn(natives,k)&&typeof v==="string"&&v.length<=12000)):{};
 }
+// Un indice lu ou un essai raté : la mission reste faisable, mais elle ne prouve plus une réussite sans aide.
+export const cleAidees="devlab-missions-aidees-v1";
+export function lireAidees(stockage){let brut=null;try{brut=JSON.parse(stockage?.getItem(cleAidees)||"null");}catch{}return Array.isArray(brut)?[...new Set(brut.filter(k=>typeof k==="string"&&Object.hasOwn(natives,k)))]:[];}
+export function noterAidee(stockage,id){const l=lireAidees(stockage);if(l.includes(id))return true;try{stockage.setItem(cleAidees,JSON.stringify([...l,id]));return true;}catch{return false;}}
 export function ecrireBrouillon(stockage,id,code){try{stockage.setItem(cleMissions,JSON.stringify({...lireBrouillons(stockage),[id]:String(code).slice(0,12000)}));return true;}catch{return false;}}

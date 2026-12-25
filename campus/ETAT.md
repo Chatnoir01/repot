@@ -73,8 +73,8 @@ Il ne reste que deux branches sur GitHub, `main` et la refonte, et aucun commit 
 | Niveau d'une notion | Preuve demandée |
 |---|---|
 | À découvrir | rien d'enregistré |
-| En cours | leçon commencée, ou réussite seulement après correction |
-| Réussie sans aide | première réponse juste en entraînement |
+| En cours | leçon commencée, ou réussite seulement après correction ou avec un indice |
+| Réussie sans aide | première réponse juste en entraînement, ou mission réussie du premier essai sans indice |
 | Retenue dans la durée | retrouvée après un jour, puis après trois jours |
 | Maîtrisée | retenue dans la durée, et réussie sans aide sur un problème nouveau |
 | À reprendre | dernier essai raté |
@@ -83,7 +83,9 @@ Il ne reste que deux branches sur GitHub, `main` et la refonte, et aucun commit 
 
 Les épreuves demandent d'écrire du code : elles ne prouvent rien sur les notions de lecture, qui s'arrêtent à « Retenue ». Une épreuve réussie prouve la notion sur les problèmes posés, pas dans tous les cas.
 
-Calcul dans `play/notions.mjs`. Les missions gardent leur propre calcul dans `play/competences.mjs`.
+Une mission ne donne jamais « Retenue » ni « Maîtrisée » : elle n'a pas de date, et l'écran montre tous les cas testés. Rater une mission ne fait rien perdre. Une erreur à l'entraînement reste « À reprendre » tant qu'elle n'y est pas corrigée. Les activités où l'on retouche un code déjà écrit, et les pages web non testées, ne comptent pour aucune notion.
+
+Calcul dans `play/notions.mjs`. L'ancienne bibliothèque garde encore son propre affichage, par activité, dans `play/competences.mjs`, et sa propre révision dans `play/review.mjs`.
 
 **Pourquoi pas un modèle statistique ?** Le Bayesian Knowledge Tracing et le Performance Factors Analysis se règlent sur les réponses de nombreux élèves. Campus n'en collecte aucune. Une règle lisible, que l'élève peut comprendre, est donc le bon choix tant que cela ne change pas.
 

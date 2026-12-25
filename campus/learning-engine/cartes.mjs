@@ -86,6 +86,14 @@ for(const [lecon,langues] of Object.entries(plan))for(const [langue,rang] of Obj
  Object.freeze(rang.missions);Object.freeze(rang.plus);
  for(const id of [...rang.missions,...rang.plus]){if(places.has(id))throw Error("Activité placée deux fois : "+id);places.set(id,Object.freeze({id,lecon,langue,conseillee:rang.missions.includes(id)}));}
 }
+// Ce qu'une ancienne activité fait vraiment écrire. Absentes : celles où l'on retouche un code déjà fait, ou dont la page n'est pas testée.
+const parNotion={
+ "ecrire-fonction":["f16","f17","f18","f19","f20","f21","f22","f23","f24","f30","js-first","js-access","js-scores","js-cart","js-collatz","js-two-fer","js-darts","js-diff-squares","js-leap","js-rain-drops","js-resistor-color","js-resistor-color-duo","js-high-scores","python-total","python-triangle","python-collatz","python-perfect-numbers","python-two-fer","python-difference-of-squares","python-leap","python-raindrops","python-sum-of-multiples","python-armstrong","python-rna-transcription"],
+ "ecrire-texte":["f28","f29","js-hamming","js-reverse-string","js-pangram","python-hamming","python-isogram","python-pangram","python-acronym","python-bob"],
+ "ecrire-boucle":["f25","f26","f27"],"ecrire-liste":["python-anagram","python-matching-brackets"],"ecrire-pointeur":["f32","f33","f35","f36","f37"],
+ "ecrire-sql":["sql-stock","sql-out-of-stock","sql-top","sql-count-low","sql-total","sql-max","sql-min","sql-average","sql-range","sql-between","sql-in","sql-like","sql-case"]
+};
+export const notionsAnciennes=Object.freeze(Object.fromEntries(Object.entries(parNotion).flatMap(([n,ids])=>ids.map(id=>[id,n]))));
 export const placeDe=id=>places.get(id)||null;
 export const placees=()=>[...places.keys()];
 export const languesMissions=lecon=>Object.keys(Object.hasOwn(plan,lecon)?plan[lecon]:{});
