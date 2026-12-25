@@ -8,7 +8,7 @@ Règle : une ligne n'est « faite » que si un test ou une mesure le montre. Une
 
 | Lot | Sujet | État | Dépend de |
 |---|---|---|---|
-| A | Moteur C | fait en local, comparaison avec GCC à lire sur GitHub | rien |
+| A | Moteur C | fait, comparé à GCC 15.2 sur GitHub | rien |
 | B | Récupérer l'utile des anciennes demandes | inventaire fait, intégration commencée | rien |
 | C | Compléter les parcours | missions et fiches d'outils faites, leçons de C à compléter | A pour le C |
 | D | Unifier les moteurs pédagogiques | à faire, points précis connus | B |
@@ -39,6 +39,12 @@ Règle : une ligne n'est « faite » que si un test ou une mesure le montre. Une
 | Compiler et lancer un petit programme | 17 ms | 27 ms |
 
 Temps médian de 15 lancements dans Node, machine occupée par d'autres tests. Le nouveau moteur est donc plus lent de quelques millisecondes, et plus juste.
+
+## Comparaison avec GCC
+
+`scripts/compare-gcc.mjs` lance chaque programme dans les deux moteurs, à chaque envoi sur GitHub, et exige la même sortie et le même code de fin. Le 2026-12-25, 390 programmes sur 390 concordent avec GCC 15.2.
+
+Le premier passage donnait 309 sur 313. Trois programmes de contrôle modifiaient une donnée dans deux arguments du même `printf` : la norme du C laisse cet ordre libre, GCC commence par la droite et Campus par la gauche. Ils ont été réécrits. Le quatrième était une boucle sans fin voulue, que les deux arrêtent. **Reste donc une différence visible** : un élève qui écrit `printf("%d %d", depiler(), depiler())` peut lire un autre ordre sur son PC. Campus ne l'en avertit pas encore.
 
 ## Reste, dans l'ordre
 
