@@ -96,7 +96,7 @@ test("a single-language lesson never replaces the learner's language",()=>{
 test("route chapters link only to existing chapters and lessons",()=>{
  const reels=l=>pathModel([],[],l).groups.map(g=>g.id);let liens=0;
  for(const l of ["c","python","js","sql","web"])for(const g of reels(l))for(const x of leconsDuChapitre(l,g)){liens++;assert.ok(lecons[x.id]);assert.match(x.href,new RegExp("lang="+l));}
- assert.equal(liens,31,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","patterns"),[]);
+ assert.equal(liens,32,"every declared chapter exists in the route");assert.deepEqual(leconsDuChapitre("sql","patterns"),[]);
 });
 
 test("a recognised mistake is named from the real output, an unknown one is not invented",()=>{

@@ -149,7 +149,7 @@ export const lecons=Object.freeze({
 });
 
 // Les chapitres du parcours qui ont une leçon pas à pas, par langage.
-const parChapitre={c:{first:["premiers-pas"],logic:["conditions","combiner"],repeat:["boucles","tant-que"],functions:["fonctions","pile"],collections:["texte","listes"],memory:["pointeurs"]},python:{functions:["premiers-pas","fonctions","pile"],logic:["conditions","combiner","boucles"],text:["texte"],compare:["listes","objets"]},js:{functions:["premiers-pas","fonctions","pile"],decisions:["conditions","combiner"],data:["listes","objets"],advanced:["boucles","tant-que","texte"]},sql:{queries:["sql"]},web:{structure:["web"]}};
+const parChapitre={c:{first:["premiers-pas"],logic:["conditions","combiner"],repeat:["boucles","tant-que"],functions:["fonctions","pile"],collections:["texte","listes","objets"],memory:["pointeurs"]},python:{functions:["premiers-pas","fonctions","pile"],logic:["conditions","combiner","boucles"],text:["texte"],compare:["listes","objets"]},js:{functions:["premiers-pas","fonctions","pile"],decisions:["conditions","combiner"],data:["listes","objets"],advanced:["boucles","tant-que","texte"]},sql:{queries:["sql"]},web:{structure:["web"]}};
 export const leconsDuChapitre=(langage,chapitre)=>(parChapitre[langage]?.[chapitre]||[]).map(id=>({id,titre:lecons[id].titre,href:"lecon/index.html?l="+id+"&lang="+langage}));
 
 // Deux lignes indépendantes peuvent s’échanger : ne jamais refuser un programme correct.

@@ -19,7 +19,7 @@ test("les épreuves ne demandent que des notions vues avant, et plusieurs varian
    for(const n of problemes[p].notions)assert.ok(ordre.indexOf(competences[n].lecon)<=ordre.indexOf(e.apres),p+" "+n);
    for(const v of problemes[p].variantes)for(const l of (problemes[p].langues||e.langues).filter(l=>l!=="web"))assert.ok(v.solution[l]&&v.pieges[l],v.titre+" "+l);}
   for(const l of e.langues)assert.ok(problemesDe(id,l).length>=2,id+" "+l);}
- assert.ok(!problemesDe("donnees","c").includes("fiches"),"pas d’objet en C");assert.ok(problemesDe("donnees","c").includes("croiser"));
+ assert.ok(problemesDe("donnees","c").includes("fiches"),"les structures en C");assert.ok(problemesDe("donnees","c").includes("croiser"));
 });
 test("on ne rend qu’une fois, et recommencer change chaque problème",()=>{
  const e={};commencer(e,"bases","js",()=>0);const avant={...e.bases.variantes};

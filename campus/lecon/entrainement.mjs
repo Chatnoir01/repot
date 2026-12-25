@@ -22,7 +22,9 @@ export function rendreProgramme(prog,lang){
  // La clé d'une instruction va à sa première ligne : le C en demande parfois plusieurs.
  const dire=(d,t,cle="")=>{for(const [k,x] of [].concat(t).entries())sortie.push(L(k?"":cle,d+ecriture(lang,String(x))));};
  const ouvre=(d,tete,cle)=>dire(d,tete+(py?":":" {"),cle),ferme=d=>{if(!py)dire(d,"}");};
- const fiche=v=>"{"+Object.entries(v).map(([k,x])=>(py?`"${k}"`:k)+": "+(typeof x==="string"?`"${x}"`:x)).join(", ")+"}";
+ // En C, le type d'une fiche se décrit une fois, avant main : la liste des champs et leur type.
+ const genres=new Map(),genre=v=>{const cle=Object.keys(v).join();if(!genres.has(cle))genres.set(cle,{nom:"struct Fiche"+(genres.size?genres.size+1:""),v});return genres.get(cle).nom;};
+ const fiche=v=>"{"+Object.entries(v).map(([k,x])=>(c?"":(py?`"${k}"`:k)+": ")+(typeof x==="string"?`"${x}"`:x)).join(", ")+"}";
  const bloc=(liste,p)=>{const d=" ".repeat(p),pas=py?4:2;for(const i of liste){const k=i.cle;
   if(i.t==="cree")dire(d,(py?"":c?"int ":"let ")+i.n+" = "+X(i.x)+fin,k);
   else if(i.t==="met")dire(d,i.n+" = "+X(i.x)+fin,k);
@@ -35,8 +37,8 @@ export function rendreProgramme(prog,lang){
   else if(i.t==="liste")dire(d,c?[`int ${i.n}[10]${i.v.length?` = {${i.v.join(", ")}}`:""};`,`int n = ${i.v.length};`]:(py?"":"const ")+`${i.n} = [${i.v.join(", ")}]`+fin,k);
   else if(i.t==="ajoute")dire(d,c?[`${i.n}[n] = ${i.x};`,"n = n + 1;"]:`${i.n}.${py?"append":"push"}(${i.x})`+fin,k);
   else if(i.t==="retire")dire(d,c?"n = n - 1;":i.n+".pop()"+fin,k);
-  else if(i.t==="objet")dire(d,(py?"":"const ")+i.n+" = "+fiche(i.v)+fin,k);
-  else if(i.t==="objets")dire(d,[(py?"":"const ")+i.n+" = [",...i.v.map((v,j)=>(py?"    ":"  ")+fiche(v)+(j<i.v.length-1?",":"")),"]"+fin],k);
+  else if(i.t==="objet")dire(d,(py?"":c?genre(i.v)+" ":"const ")+i.n+" = "+fiche(i.v)+fin,k);
+  else if(i.t==="objets")dire(d,[c?`${genre(i.v[0])} ${i.n}[${i.v.length}] = {`:(py?"":"const ")+i.n+" = [",...i.v.map((v,j)=>(py?"    ":"  ")+fiche(v)+(j<i.v.length-1?",":"")),(c?"}":"]")+fin],k);
   else if(i.t==="affiche")dire(d,py?`print(${X(i.x)})`:c?`printf("${i.f||"%d"}\\n", ${X(i.x)});`:`console.log(${X(i.x)});`,k);
   else if(i.t==="si"){ouvre(d,py?"if "+X(i.c):`if (${X(i.c)})`,k);bloc(i.oui,p+pas);if(i.non){dire(d,py?"else:":"} else {");bloc(i.non,p+pas);}ferme(d);}
   else if(i.t==="pour"){ouvre(d,py?`for i in range(${i.de?i.de+", ":""}${X(i.n)})`:`for (${c?"":"let "}i = ${i.de}; i < ${X(i.n)}; i++)`,k);bloc(i.corps,p+pas);ferme(d);}
@@ -44,12 +46,10 @@ export function rendreProgramme(prog,lang){
   else if(i.t==="fonction"){ouvre(d,py?`def ${i.n}(${i.p.join(", ")})`:c?`int ${i.n}(${i.p.map(x=>"int "+x).join(", ")})`:`function ${i.n}(${i.p.join(", ")})`,k);bloc(i.corps,p+pas);ferme(d);}
  }};
  const fonctions=prog.filter(i=>i.t==="fonction"),reste=prog.filter(i=>i.t!=="fonction");
- // Le compilateur C embarqué lit mal les champs d'un struct : plutôt refuser que montrer un résultat faux.
- if(c&&prog.some(i=>/^objets?$/.test(i.t)))throw Error("Pas d’objet en C : le moteur embarqué ne sait pas les calculer.");
  bloc(fonctions,0);
  if(!c){bloc(reste,0);return sortie;}
  const avant=sortie.splice(0);if(reste.some(i=>i.t==="pour"))dire("  ","int i;");bloc(reste,2);
- return [debutC[0],...(prog.some(i=>i.t==="longueur")?[L("","#include <string.h>")]:[]),...avant,debutC[1],...sortie,...finC];
+ return [debutC[0],...(prog.some(i=>i.t==="longueur")?[L("","#include <string.h>")]:[]),...[...genres.values()].flatMap(g=>[L("",g.nom+" {"),...Object.entries(g.v).map(([k,x])=>L("","  "+(typeof x==="string"?"char *":"int ")+k+";")),L("","};")]),...avant,debutC[1],...sortie,...finC];
 }
 
 /* ---------- Programmes écrits seulement en C ---------- */
@@ -284,13 +284,13 @@ export const competences=Object.freeze({
   if(p===2)return construire(h,{texte:"Ajoute le bonus à chaque note du tableau.",prog:([x,y,z,q],corps)=>[tableau("notes",[x,y,z]),cree("bonus",q),pour(3,[brut(corps)]),affiche("notes[0]"),affiche("notes[2]")],solution:["notes[i]","=","notes[i]","+","bonus"],leurres:["i","notes[0]"],cas:[[a,b,c,k],[d,e,f,k+1]],attendu:([x,,z,q])=>(x+q)+"\n"+(z+q),faux:"À chaque tour, i désigne une autre case. C’est donc notes[i] qui reçoit sa propre valeur, plus le bonus."});
   return construire(h,{texte:"Termine l’échange des deux cases, sans perdre de valeur.",prog:([x,y],corps)=>[tableau("cases",[x,y]),cree("garde","cases[0]"),met("cases[0]","cases[1]"),brut(corps),affiche("cases[0]"),affiche("cases[1]")],solution:["cases[1]","=","garde"],leurres:["cases[0]","1"],cas:[[a,b],[c,d]],attendu:([x,y])=>y+"\n"+x,faux:"L’ancienne valeur de la case 0 a été mise à l’abri dans garde. C’est elle qui doit aller dans la case 1."});
  }},
- objet:{lecon:"objets",langues:["js","python"],nom:"Lire un objet",creer(h,p){
+ objet:{lecon:"objets",nom:"Lire un objet",creer(h,p){
   const [prix,stock,k]=h.differents(3,3,12),lampe=objet("lampe",{prix:prix+10,stock});
   if(p===1){const change=h.un(["prix","stock"]),vu=h.un(["prix","stock"]),v={prix:prix+10,stock},bonne=v[vu]+(change===vu?k:0);return prevoir(h,p,{prog:[lampe,met("lampe."+change,`lampe.${change} + ${k}`),affiche("lampe."+vu)],bonne,pieges:[[v[vu]+(change===vu?0:k),change===vu?`Le champ ${vu} a changé avant l’affichage.`:`C’est le champ ${change} qui change. On affiche ${vu}.`],[v[vu==="prix"?"stock":"prix"],`On affiche le champ ${vu}, pas l’autre.`]],pas:[`prix vaut ${v.prix}, stock vaut ${stock}`,`${change} devient ${v[change]+k}`,`on affiche ${vu} : ${bonne}`]});}
   if(p===2){const autre=stock+k;return prevoir(h,p,{texte:"Deux fiches, un seul changement.",prog:[lampe,objet("tapis",{prix:prix+20,stock:autre}),met("lampe.stock","lampe.stock - 1"),affiche("lampe.stock + tapis.stock")],bonne:stock-1+autre,pieges:[[stock+autre,"Une lampe a été vendue avant le calcul."],[stock+autre-2,"Seul le stock de la lampe diminue. Le tapis est une autre fiche."]],pas:[`stock de la lampe : ${stock} - 1 = ${stock-1}`,`stock du tapis : ${autre}`,`${stock-1} + ${autre} = ${stock-1+autre}`]});}
   const l=[{prix,stock},{prix:k,stock:stock+1}],i=h.un([0,1]);return prevoir(h,p,{texte:"Choisis d’abord la fiche, puis le champ.",prog:[objets("produits",l),cree("i",i),affiche("produits[i].prix * produits[i].stock")],bonne:l[i].prix*l[i].stock,pieges:[[l[1-i].prix*l[1-i].stock,`i vaut ${i} : c’est l’autre fiche.`],[l[i].prix+l[i].stock,"On multiplie, on n’additionne pas."]],pas:[`i vaut ${i}`,`cette fiche : prix ${l[i].prix}, stock ${l[i].stock}`,`${l[i].prix} * ${l[i].stock} = ${l[i].prix*l[i].stock}`]});
  }},
- "ecrire-objet":{lecon:"objets",langues:["js","python"],nom:"Modifier un objet",creer(h,p){
+ "ecrire-objet":{lecon:"objets",nom:"Modifier un objet",creer(h,p){
   const [a,b,c,d]=h.differents(4,2,9),produit=(x,y)=>objet("lampe",{prix:x,stock:y});
   if(p===1&&h.un([true,false]))return construire(h,{texte:"Retire du stock le nombre de lampes vendues.",prog:([x,y,z],corps)=>[produit(x,y),cree("vendues",z),brut(corps),affiche("lampe.stock")],solution:["lampe.stock","=","lampe.stock","-","vendues"],leurres:["+","lampe.prix"],cas:[[a,b+20,c],[b,a+40,d]],attendu:([,y,z])=>y-z,faux:"Le nouveau stock est l’ancien stock, moins les ventes. Le prix ne bouge pas."});
   if(p===1)return construire(h,{texte:"Le joueur gagne un bonus : ajoute-le à ses points.",prog:([x,y,z],corps)=>[objet("joueur",{points:x,vies:y}),cree("bonus",z),brut(corps),affiche("joueur.points")],solution:["joueur.points","=","joueur.points","+","bonus"],leurres:["joueur.vies","-"],cas:[[a,3,c],[b+20,2,d]],attendu:([x,,z])=>x+z,faux:"Les nouveaux points sont les anciens, plus le bonus. Les vies ne changent pas."});
