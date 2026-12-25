@@ -116,6 +116,8 @@ function juger(s,reussi,texte){
  const serie=reussi&&seance&&seance.enchaine>2?" "+seance.enchaine+" d’affilée !":"";
  dire(reussi?"juste":"faux",reussi?(mission?"Mission réussie !":"C’est ça.")+serie:"Pas encore.",texte+(reviendra?" Cette question reviendra à la fin.":variante?" Tu en auras une autre du même genre à la fin.":""),!reussi&&s.pas?.length?deroule(s.pas):null);
  if(mission&&reussi)retour.dataset.mission="reussie";quai(mission?apresMission()[0]:"Continuer",suite);valider.focus({preventScroll:true});
+ // Sur un petit écran, le retour ne doit pas cacher les réponses qu'il commente.
+ const g=scene.querySelector(".choix:has([data-verdict])");if(g)scene.scrollTop+=Math.max(0,g.getBoundingClientRect().bottom+12-scene.getBoundingClientRect().bottom);
 }
 const brouillons=new Map();
 function garderBrouillon(s,zone){if(mission){const garde=lireBrouillons(stockage)[s.id];if(garde?.trim()){zone.champ.value=garde;zone.champ.rows=Math.min(12,Math.max(zone.champ.rows,garde.split("\n").length));}zone.champ.addEventListener("input",()=>ecrireBrouillon(stockage,s.id,zone.champ.value));return;}if(projet){if(s.id in etat.brouillons)zone.champ.value=etat.brouillons[s.id];zone.champ.addEventListener("input",()=>{etat.brouillons[s.id]=zone.champ.value;sauver();});return;}const cle=s.id+":"+langage;if(brouillons.has(cle))zone.champ.value=brouillons.get(cle);zone.champ.addEventListener("input",()=>brouillons.set(cle,zone.champ.value));}

@@ -12,6 +12,33 @@ Apprendre à coder, c'est voir ce que fait le programme. La couleur sert donc à
 | Jaune | ce qui vient de changer, ce qu'on tient | un avertissement |
 | Corail | ce qui est à corriger | une suppression ou une promotion |
 
+### La nuit et le jour
+
+- La nuit (fond sombre) : le programme et le parcours de l’élève. Accueil, « Ce que tu sais faire », missions, fins de leçon, d’entraînement, de projet et d’épreuve réussie.
+- Le jour (fond clair) : la page où l’on lit et réfléchit. Questions, déroulé, erreurs.
+- La nuit ne crée pas d’autres composants : elle redéfinit les jetons `--n-*` dans un seul bloc de `ui.css`. Pour rendre un écran sombre, ajoute son sélecteur à ce bloc.
+- Dans la nuit, un fond vert ou jaune porte un texte `--n-nuit`, jamais `--n-encre` (devenu clair).
+
+### La lune et le chemin
+
+- Nox se tient devant une lune verte, à deux moments seulement : le départ (accueil) et la réussite. Ailleurs, Nox reste petit.
+- L’anneau de l’accueil a une part par leçon. Une part s’allume quand la leçon est terminée (`--faites`, `--total`, posés par `peindreChemin`). La phrase sous « Ton chemin » dit le même nombre.
+- Le chemin se lit comme un programme : le fil est vert jusqu’à la ligne en cours, qui est la seule entièrement allumée. Un projet est décalé, comme un bloc. Une épreuve ferme un groupe.
+- Une case remplie est un vrai résultat : question réussie, notion, jour, mission. Aucune case décorative.
+
+### Les gestes
+
+- Une réponse est une touche : elle s’enfonce et reste enfoncée. Son numéro marche aussi au clavier.
+- Juste : tout le quai s’allume en vert. Faux : fond doux et trait de corail. Le signe ✓ ou ✗ et le titre portent la même information.
+- Mission réussie : le quai passe à la nuit (`data-mission="reussie"` sur `#retour`).
+
+### Le mouvement
+
+- Il explique un trajet, moins d’une demi-seconde pendant la leçon : la ligne allumée glisse (`--de`), la valeur lue rejoint sa boîte (`envoyer`, seulement à l’étape `ajout` d’un tableau), la boîte modifiée montre « avant → après ».
+- À la fin : la lune monte, les cases se remplissent, les lignes entrent une à une. Rien ne tourne en boucle.
+- Seuls `transform` et `opacity` sont animés. Avec `prefers-reduced-motion`, tout s’affiche d’un coup.
+- Aucun mouvement ne laisse croire que du code tourne quand ce n’est pas le cas.
+
 Une variable a la même forme partout : une boîte étiquetée. Un tableau est une rangée de boîtes numérotées. Le code est sur fond sombre, l'explication sur fond clair.
 
 ## Navigation
