@@ -18,6 +18,14 @@
  --campus-accent:var(--n-action);--campus-accent-dark:var(--n-action-fort);--campus-paper:var(--n-fond);--campus-surface:var(--n-surface);--campus-ink:var(--n-encre);--campus-muted:var(--n-doux);--campus-border:var(--n-trait);--campus-soft:var(--n-juste-clair);
  --campus-font:var(--n-texte);--campus-mono:var(--n-code);
 }
+/* La nuit : le programme et le parcours de l'élève (accueil, progression, missions, fins). Le jour : la page où l'on lit et réfléchit.
+   Les mêmes jetons changent de valeur, donc les composants s'y adaptent sans règle en double. */
+:is(.play-home[data-screen=home],.play-home .competences,.lecon[data-type=missions],.lecon:has(.nox-fin)){
+ --n-fond:#101814;--n-surface:#1c2822;--n-encre:#eef5f1;--n-doux:#a3b5ac;--n-trait:#33433b;
+ --n-action:#41e08c;--n-action-fort:#74ebac;--n-juste-clair:#1b4a33;--n-change-clair:#3b3517;--n-corail:#ff9c86;--n-corail-clair:#4a2119;
+ --campus-ink:var(--n-encre);--campus-muted:var(--n-doux);--campus-paper:var(--n-fond);--campus-surface:var(--n-surface);--campus-border:var(--n-trait);--campus-accent:var(--n-action);
+ color-scheme:dark;color:var(--n-encre);
+}
 body{font-family:var(--n-texte);color:var(--n-encre);background:var(--n-fond);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 button,select,input,textarea{font-family:inherit}
 button{cursor:pointer}button:disabled{cursor:default}
@@ -108,54 +116,105 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  &:not([data-campus-view]) :is(#studio,#paths,#project-library){display:none}
  &:not([data-campus-view]):has(:target:not(#campus-home,#hero-title)) .play-home{visibility:hidden}
  .play-home .play-worlds{min-height:66px}
- #nox-home-slot{min-width:220px;min-height:220px}
 
  /* Apprendre : prochaine leçon, puis langages, puis carte */
  .play-home[data-screen=home] #campus-home{display:contents}
  .play-home[data-screen=route] .vers-parcours,.play-home[data-screen=home] #play-world-start{display:none}
  .play-home .home-feature{order:-2}.play-home .home-secondary{order:-1}.play-home .home-explore{order:9}
- .play-home[data-screen] .home-feature:has(.nox-companion),.play-home[data-screen] .home-feature{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 28px;padding:clamp(20px,3.4vw,38px);background:var(--n-encre);color:#fff;border:0;border-radius:22px;box-shadow:none;overflow:hidden;position:relative}
+ /* Accueil : la nuit. La lune de Nox, puis le chemin, écrit comme un programme dont la ligne en cours est allumée. */
+ .play-home[data-screen=home]{background:var(--n-nuit);overflow-x:clip}
+ .play-home[data-screen=home] .play-top{margin-bottom:0}
+ .play-home[data-screen=home] .play-top h1{font-size:1rem;letter-spacing:0;font-weight:700;color:var(--n-doux)}
+ .play-home[data-screen=home] .play-top p{display:none}
+ .play-home[data-screen] .home-feature:has(.nox-companion),.play-home[data-screen] .home-feature{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 32px;padding:18px 0 34px;background:none;color:var(--n-encre);border:0;border-radius:0;box-shadow:none;overflow:visible;position:relative}
  .play-home .home-feature::before,.play-home .home-feature::after{content:none}
- .play-home[data-screen] .home-feature h2{color:#fff;font-size:clamp(1.6rem,1.2rem + 2vw,2.7rem);line-height:1.1;font-weight:800;margin:0 0 10px;max-width:17ch}
- .play-home[data-screen] .home-feature #home-activity-label{display:block;color:var(--n-nox);font:700 .95rem var(--n-texte);letter-spacing:0;text-transform:none;margin:0 0 8px}
- .play-home[data-screen] .home-feature-copy>#home-activity-description{color:#cfdcd5;font-size:1.05rem;line-height:1.5;margin:0 0 20px;max-width:44ch}
- .play-home[data-screen] .home-feature .home-resume{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-encre);min-height:54px;font-size:1.08rem;padding-inline:26px;width:auto}
- .play-home[data-screen] .home-feature .home-resume:hover{background:#74ebac;border-color:#74ebac;color:var(--n-encre)}
- #nox-home-slot{border:0;margin:0;padding:0;background:none}
- #nox-home-slot .nox-companion{display:grid;grid-template:"avatar" "copy" / 220px;gap:0;padding:0;border:0;background:none;text-align:center}
- #nox-home-slot .nox-avatar{width:220px;height:220px;min-height:0;max-height:none;background:none;border:0;box-shadow:none;border-radius:0;animation:none}
+ .play-home[data-screen] .home-feature h2{color:#fff;font-size:clamp(2.6rem,1.2rem + 4vw,4.4rem);line-height:1;letter-spacing:-.045em;font-weight:800;margin:0 0 18px;max-width:12ch}
+ .play-home[data-screen] .home-feature #home-activity-label{display:block;color:var(--n-nox);font:750 1.05rem var(--n-texte);letter-spacing:0;text-transform:none;margin:0 0 12px}
+ .play-home[data-screen] .home-feature-copy>#home-activity-description{color:#cfdcd5;font-size:1.12rem;line-height:1.55;margin:0 0 26px;max-width:40ch}
+ .play-home[data-screen] .home-feature .home-resume{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit);min-height:60px;font-size:1.15rem;font-weight:800;padding-inline:32px;width:auto;border-radius:14px;box-shadow:0 5px 0 #1f8f57;transition:transform .12s,box-shadow .12s}
+ .play-home[data-screen] .home-feature .home-resume:hover{background:#74ebac;border-color:#74ebac;color:var(--n-nuit)}
+ .play-home[data-screen] .home-feature .home-resume:active{transform:translateY(5px);box-shadow:0 0 0 #1f8f57}
+ #nox-home-slot{--lune:330px;position:relative;width:var(--lune);height:var(--lune);margin:18px 18px 18px 0;padding:0;border:0;background:none;isolation:isolate}
+ #nox-home-slot::before{content:"";position:absolute;z-index:-1;inset:0;width:100%;height:100%;opacity:1;filter:none;border-radius:50%;background:var(--n-nox);animation:lune .7s cubic-bezier(.2,.8,.3,1)}
+ /* L'anneau : une part par leçon, allumée quand la leçon est terminée. */
+ #nox-home-slot::after{content:"";--part:calc(360deg/var(--total,13));position:absolute;z-index:-1;inset:-20px;border-radius:50%;background:conic-gradient(var(--n-nox) calc(var(--part)*var(--faites,0)),var(--n-nuit-trait) 0);
+  -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px)),repeating-conic-gradient(#000 0 calc(var(--part) - 4deg),transparent 0 var(--part));-webkit-mask-composite:source-in;mask:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 8px)),repeating-conic-gradient(#000 0 calc(var(--part) - 4deg),transparent 0 var(--part));mask-composite:intersect}
+ @keyframes lune{from{transform:translateY(60px);opacity:0}}
+ #nox-home-slot .nox-companion{display:block;width:100%;height:100%;padding:0;border:0;background:none;text-align:center}
+ #nox-home-slot .nox-avatar{width:100%;height:108%;min-height:0;max-height:none;background:none;border:0;box-shadow:none;border-radius:0;animation:none;overflow:visible}
+ #nox-home-slot .nox-avatar>:is(img,canvas){inset:0;width:100%;height:100%;animation:none}
  #nox-home-slot .nox-avatar::before,#nox-home-slot .nox-avatar::after{content:none}
  #nox-home-slot :is(.nox-copy,[data-nox-status]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
  .play-home .chemin{order:-1;display:block;margin:0;padding:0}
- .chemin h2{font-size:1.3rem;font-weight:800;margin:0 0 12px;color:var(--n-encre)}
- .chemin-etapes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
- .etape{position:relative;display:flex;align-items:center;gap:8px;min-width:0;background:var(--n-surface);border:2px solid transparent;border-radius:var(--n-r-grand)}
- .etape[data-etat=courante]{border-color:var(--n-action)}
- .etape:not(:last-child)::after{content:"";position:absolute;left:35px;top:100%;width:4px;height:14px;background:var(--n-trait)}
- .etape[data-etat=finie]:not(:last-child)::after{background:var(--n-action)}
- .etape-lecon{flex:1;min-width:0;display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;min-height:70px;padding:8px 14px;box-sizing:border-box;color:var(--n-encre);text-decoration:none;border-radius:inherit}
- .etape-rond{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--n-fond);color:var(--n-doux);font-weight:800;font-size:1.1rem}
- .etape[data-etat=courante] .etape-rond{background:var(--n-nox);color:var(--n-encre)}
- .etape[data-etat=finie] .etape-rond{background:var(--n-action);color:#fff}
- .etape-copie strong{display:block;font-size:1.02rem;line-height:1.3;font-weight:750}
- .etape-copie small{color:var(--n-doux);font-size:.88rem}
- .etape-lecon:hover .etape-copie strong{text-decoration:underline;text-underline-offset:4px}
- .etape.epreuve{background:var(--n-surface);border:2px solid var(--n-encre)}.etape.epreuve .etape-rond{background:var(--n-encre);color:#fff}.etape.epreuve[data-projet=finie] .etape-rond{background:var(--n-action)}
- .etape.projet{background:var(--n-encre)}
- .etape.projet .etape-copie strong{color:#fff}.etape.projet .etape-copie small{color:#cfdcd5}
- .etape.projet .etape-rond{background:var(--n-change);color:var(--n-encre)}.etape.projet[data-projet=finie] .etape-rond{background:var(--n-nox)}
- .etape-jeu{display:grid;justify-items:center;align-content:center;gap:6px;min-height:52px;padding:4px 14px;margin-right:8px;border-radius:var(--n-r);background:var(--n-juste-clair);color:var(--n-action-fort);font-weight:750;font-size:.88rem;text-decoration:none}
- .etape-jeu:hover{text-decoration:underline;text-underline-offset:3px}
- .chemin .pastilles{display:inline-flex;gap:3px}.chemin .pastilles i{width:10px;height:10px;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--n-action)}.chemin .pastilles i[data-plein]{background:var(--n-action)}
+ .play-home .chemin h2{font-size:clamp(1.7rem,1.3rem + 1.4vw,2.4rem);line-height:1.1;letter-spacing:-.035em;font-weight:800;margin:0;color:var(--n-encre)}
+ .chemin-compte{margin:6px 0 22px;color:var(--n-doux);font-size:1.02rem}
+ .chemin-etapes{list-style:none;margin:0;padding:0}
+ .etape{--fil:var(--n-trait);--ecart:14px;--axe:35px;position:relative;isolation:isolate;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;min-width:0;margin:0 0 var(--ecart);border-radius:18px}
+ /* Le fil d'exécution : vert jusqu'à la ligne en cours, éteint ensuite. */
+ .etape::before{content:"";position:absolute;z-index:-1;left:var(--axe);top:0;bottom:calc(-1*var(--ecart));width:6px;background:var(--fil)}
+ .etape:first-child::before{top:50%}.etape:last-child{margin-bottom:0}.etape:last-child::before{bottom:50%}
+ .etape:has(~[data-etat=courante]),.chemin-etapes:not(:has([data-etat=courante])) .etape{--fil:var(--n-nox)}
+ .etape-lecon{flex:1 1 0;min-width:0;display:grid;grid-template-columns:56px minmax(0,1fr);gap:16px;align-items:center;min-height:76px;padding:10px;box-sizing:border-box;color:var(--n-encre);text-decoration:none;border-radius:inherit}
+ .etape-rond{display:grid;place-items:center;width:56px;height:56px;box-sizing:border-box;border:2px solid var(--n-trait);border-radius:14px;background:var(--n-surface);color:var(--n-doux);font:800 1.25rem var(--n-code);transition:transform .15s}
+ .etape-lecon:hover .etape-rond{transform:translateX(4px)}
+ .etape[data-etat=finie] .etape-rond{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit)}
+ .etape-copie strong{display:block;font-size:1.1rem;line-height:1.25;font-weight:750;letter-spacing:-.01em}
+ .etape-copie small{display:block;margin-top:2px;color:var(--n-doux);font-size:.92rem}
+ .etape-lecon:hover .etape-copie strong{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+ /* La ligne allumée : Nox attend sur l'étape en cours. */
+ .etape[data-etat=courante]{margin-top:30px;margin-bottom:22px;--ecart:22px;background:var(--n-nox)}
+ .etape[data-etat=courante]:first-child{margin-top:34px}
+ .etape:has(+[data-etat=courante])::before{bottom:-30px}
+ .etape[data-etat=courante]::before{top:100%}
+ .etape[data-etat=courante]::after{content:"";position:absolute;right:14px;bottom:0;width:104px;height:calc(100% + 26px);background:url("nox/nox-v35.webp") 50% 0/168px no-repeat;pointer-events:none}
+ .etape[data-etat=courante] .etape-lecon{min-height:96px;padding-right:120px;color:var(--n-nuit)}
+ .etape[data-etat=courante] .etape-rond{background:var(--n-nuit);border-color:var(--n-nuit);color:var(--n-nox)}
+ .etape[data-etat=courante] .etape-copie strong{font-size:1.3rem;font-weight:800;letter-spacing:-.025em}
+ .etape[data-etat=courante] .etape-copie small{color:var(--n-nuit);font-weight:650}
+ .etape-lecon:focus-visible{outline-color:#fff}
+ /* Un projet est un bloc dans la leçon qui le précède : il est décalé, comme dans un programme. */
+ .etape.projet{--axe:calc(35px - var(--retrait));--retrait:44px;margin-left:var(--retrait);background:var(--n-surface)}
+ .etape.projet::after{content:"";position:absolute;z-index:-1;left:var(--axe);top:calc(50% - 3px);width:calc(12px - var(--axe));height:6px;background:var(--fil)}
+ .etape.projet .etape-rond{background:var(--n-change);border-color:var(--n-change);color:var(--n-nuit);font-family:var(--n-texte)}
+ .etape.projet .etape-copie strong{color:var(--n-change)}
+ .etape.projet[data-projet=finie] .etape-rond{background:var(--n-nox);border-color:var(--n-nox)}
+ /* Une épreuve ferme un groupe de leçons. */
+ .etape.epreuve{--ecart:46px;border:2px solid #71857b;--axe:33px;background:var(--n-nuit)}
+ .etape.epreuve .etape-lecon{padding:8px}
+ .etape.epreuve .etape-rond{background:var(--n-encre);border-color:var(--n-encre);color:var(--n-nuit)}
+ .etape.epreuve::before{top:100%;bottom:calc(-2px - var(--ecart))}.etape.epreuve:last-child::before{content:none}
+ .play-home[data-screen=home] .home-explore{margin-top:8px}.play-home[data-screen=home] .language-mark[data-language-logo=sql]{filter:invert(1)}
+ .etape.epreuve[data-projet=finie]{border-color:var(--n-nox)}.etape.epreuve[data-projet=finie] .etape-rond{background:var(--n-nox);border-color:var(--n-nox)}
+ .etape-jeu,.etape-missions{display:grid;align-content:center;justify-items:start;gap:5px;min-width:112px;min-height:56px;padding:6px 14px;box-sizing:border-box;border:2px solid var(--n-trait);border-radius:12px;background:var(--n-nuit);color:var(--n-encre);font-weight:700;font-size:.9rem;line-height:1.2;text-decoration:none}
+  :is(.etape-jeu,.etape-missions):hover{border-color:var(--n-nox)}
+ .chemin .pastilles{display:inline-flex;gap:4px}.chemin .pastilles i{width:11px;height:11px;border-radius:3px;box-shadow:inset 0 0 0 2px var(--n-doux)}.chemin .pastilles i[data-plein]{background:var(--n-nox);box-shadow:none}
  .chemin-seance[hidden]{display:none}
- .chemin-seance{min-height:226px;box-sizing:border-box;align-content:center;display:grid;gap:14px;padding:18px;margin-bottom:24px;border-radius:var(--n-r-grand);background:var(--n-change-clair);color:var(--n-encre)}
- .chemin-seance h3{margin:0;font-size:1.15rem;font-weight:800;color:var(--n-encre)}.chemin-seance p{margin:4px 0 0;line-height:1.45;color:var(--n-encre)}
- .chemin-jouer{display:grid;place-items:center;min-height:50px;padding:0 24px;box-sizing:border-box;border-radius:var(--n-r);background:var(--n-surface);border:2px solid var(--n-encre);color:var(--n-encre);font-weight:750;text-decoration:none}
- .chemin-jouer:hover{background:var(--n-encre);color:#fff}
- .chemin .semaine{list-style:none;display:flex;gap:6px;margin:0;padding:0}
- .chemin .semaine li{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--n-surface);color:var(--n-doux);font-weight:750;font-size:.85rem}
- .chemin .semaine li[data-fait]{background:var(--n-action);color:#fff}.chemin .semaine li[aria-current]{outline:2px solid var(--n-encre);outline-offset:1px}
- @media(min-width:760px){.chemin-seance{min-height:86px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:24px}.chemin-etapes{grid-template-columns:1fr 1fr;gap:12px}.etape:not(:last-child)::after{content:none}}
+ .chemin-seance{min-height:226px;box-sizing:border-box;align-content:center;display:grid;gap:16px;padding:22px;margin-bottom:44px;border-radius:22px;background:var(--n-change);color:var(--n-nuit)}
+ .chemin-seance h3{margin:0;font-size:1.4rem;letter-spacing:-.03em;font-weight:800;color:var(--n-nuit)}.chemin-seance p{margin:4px 0 0;line-height:1.45;color:var(--n-nuit)}
+ .chemin-jouer{display:grid;place-items:center;min-height:54px;padding:0 26px;box-sizing:border-box;border-radius:14px;background:var(--n-nuit);color:#fff;font-weight:800;font-size:1.05rem;text-decoration:none}
+ .chemin-jouer:hover{background:#000}
+ .chemin-seance :focus-visible{outline-color:var(--n-nuit)}
+ .chemin .semaine{list-style:none;display:flex;gap:5px;margin:0;padding:0}
+ .chemin .semaine li{display:grid;place-items:center;align-content:center;width:36px;height:44px;box-sizing:border-box;border:2px solid var(--n-nuit);border-radius:9px;color:var(--n-nuit);font-weight:800;font-size:.88rem;line-height:1.1}
+ .chemin .semaine li[data-fait]{background:var(--n-nuit);color:#fff}.chemin .semaine li[data-fait]::after{content:"✓";font-size:.75rem;color:var(--n-nox)}
+ .chemin .semaine li[aria-current]{outline:2px solid var(--n-nuit);outline-offset:2px}
+ @media(min-width:760px){.chemin-seance{min-height:104px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:28px;padding:22px 26px}.etape-copie strong{font-size:1.2rem}.etape[data-etat=courante] .etape-copie strong{font-size:1.6rem}.etape[data-etat=courante]::after{width:140px;background-size:210px;height:calc(100% + 34px)}.etape[data-etat=courante] .etape-lecon{min-height:112px;padding-right:170px}.etape.projet{--retrait:72px}}
+ @media(max-width:759px){
+  .play-home[data-screen] .home-feature:has(.nox-companion),.play-home[data-screen] .home-feature{grid-template-columns:minmax(0,1fr);padding:14px 0 30px;min-height:0}
+  .play-home[data-screen] .home-feature h2{font-size:clamp(1.75rem,8.9vw,2.4rem);max-width:none;padding-right:128px;overflow-wrap:break-word;margin-bottom:14px;min-height:2.9em}
+  .play-home[data-screen] .home-feature #home-activity-label{padding-right:134px;font-size:1rem;margin-bottom:8px}
+  .play-home[data-screen] .home-feature-copy>#home-activity-description{font-size:1.05rem;margin-bottom:20px}
+  #nox-home-slot{--lune:148px;position:absolute;top:-14px;right:-30px;margin:0}
+  #nox-home-slot::after{inset:-12px;-webkit-mask-image:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)),repeating-conic-gradient(#000 0 calc(var(--part) - 5deg),transparent 0 var(--part));mask-image:radial-gradient(closest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)),repeating-conic-gradient(#000 0 calc(var(--part) - 5deg),transparent 0 var(--part))}
+  .etape:has(.etape-jeu){padding-left:82px}.etape:has(.etape-jeu) .etape-lecon{margin-left:-82px;flex:1 0 calc(100% + 82px)}
+  :is(.etape-jeu,.etape-missions){flex:1 1 0;min-width:0;padding:6px 10px;margin-bottom:6px}
+  .etape[data-etat=courante]::after{width:84px;right:6px;background-size:138px;height:calc(100% + 20px)}
+  .etape[data-etat=courante] .etape-lecon{padding-right:92px;gap:12px}
+  .etape[data-etat=courante] .etape-copie strong{font-size:1.15rem}
+  .etape.projet{--retrait:30px}
+ }
+ @media(max-width:350px){.play-home[data-screen] .home-feature h2{padding-right:104px}#nox-home-slot{--lune:128px;right:-30px}.etape[data-etat=courante]::after{width:64px;background-size:104px}.etape[data-etat=courante] .etape-lecon{padding-right:68px}}
  .play-home .home-secondary{display:flex;gap:8px 28px;align-items:center;flex-wrap:wrap;background:none;border:0;padding:0 4px;box-shadow:none}
  .play-home .home-secondary>*{background:none;border:0;box-shadow:none;padding:0;margin:0;min-height:0;border-radius:0}
  .play-home .home-review{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -262,7 +321,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .play-home .espaces span{color:var(--n-doux);font-size:.95rem;line-height:1.45}
 
  /* Progression */
- .play-home[data-screen] .play-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+ .play-home[data-screen] .play-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
  .play-home[data-screen] .play-side>.lecons-suivies{order:-1}
  .play-home[data-screen] .play-side>.play-build-card{grid-column:1/-1}
  .play-home .play-card{background:var(--n-surface);border:0;border-radius:var(--n-r-grand);box-shadow:none;padding:22px;color:var(--n-encre)}
@@ -282,34 +341,43 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .play-home .chapitre-lecons{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:0 0 14px;padding:8px 16px;background:var(--n-juste-clair);border-radius:var(--n-r)}
  .play-home .chapitre-lecons p{margin:0;color:var(--n-encre)}
  .play-home .chapitre-lecons a{display:inline-flex;align-items:center;min-height:44px;font-weight:750;color:var(--n-action)}
- .play-home .competences{grid-column:1/-1;order:-2}
- .play-home .comp-tete h2{font-size:1.4rem;margin-bottom:14px}
- .play-home .comp-vide{max-width:56ch;margin:0}
+ /* Ce que tu sais faire : une case de mémoire par notion, éteinte ou allumée. */
+ .play-home .competences{grid-column:1/-1;order:-2;background:var(--n-nuit);color:var(--n-encre);border-radius:22px;padding:clamp(20px,4vw,40px)}
+ .play-home .comp-tete h2{font-size:clamp(1.8rem,1.3rem + 2vw,2.8rem);line-height:1.05;letter-spacing:-.04em;margin-bottom:20px;color:#fff}
+ .play-home .comp-vide{max-width:48ch;margin:0;font-size:1.08rem;line-height:1.55}
  .play-home .competences ul{list-style:none;margin:0;padding:0}
- .play-home .comp-reprendre{background:var(--n-change-clair);border-radius:var(--n-r);padding:14px 16px;margin:0 0 18px}
- .play-home .competences h3{margin:0;font-size:1.1rem}
+ .play-home .comp-reprendre{background:var(--n-change);border-radius:16px;padding:18px 20px;margin:0 0 26px}
+ .play-home .competences h3{margin:0;font-size:1.15rem;color:inherit}
+ .play-home .comp-reprendre{color:var(--n-nuit)}
  .play-home .comp-reprendre li,.play-home .comp-chapitre li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 14px;min-height:44px}
- .play-home .comp-reprendre :is(small,p){color:#4d4a33}
+ .play-home .comp-reprendre :is(small,p){color:#3d3a22}
  .play-home .competences li a{display:inline-flex;align-items:center;min-height:44px;color:var(--n-encre);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--n-doux)}
- .play-home .comp-legende{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 14px;color:var(--n-doux);font-size:.92rem}
+ .play-home .competences .comp-reprendre li a{color:var(--n-nuit);text-decoration-color:currentColor}
+ .play-home .comp-reprendre :focus-visible{outline-color:var(--n-nuit)}
+ .play-home .comp-resume{max-width:44ch;margin:0 0 22px;font-size:clamp(1.1rem,1rem + .5vw,1.35rem)!important;line-height:1.45;color:var(--n-encre)!important}
+ .play-home .competences .comp-legende{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 22px;color:var(--n-doux);font-size:.92rem}
  .play-home .comp-legende li{display:flex;align-items:center;gap:8px}
- .play-home .comp-case{display:inline-grid;place-items:center;width:22px;height:22px;box-sizing:border-box;border:2px solid var(--n-trait);border-radius:5px;font:800 .8rem/1 var(--n-texte);color:var(--n-encre)}
- .play-home .comp-case[data-niveau=valide]{background:var(--n-action);border-color:var(--n-action);color:#fff}
- .play-home .comp-case[data-niveau=encours]{background:var(--n-juste-clair);border-color:var(--n-action);color:var(--n-action)}
- .play-home .comp-case[data-niveau=fragile]{background:var(--n-change);border-color:var(--n-encre)}
- .play-home .comp-langage{padding:18px 0 4px}
- .play-home .comp-titre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;margin-bottom:6px}
+ .play-home .comp-case{display:inline-grid;place-items:center;width:34px;height:34px;box-sizing:border-box;border:2px solid #71857b;border-radius:9px;font:800 1rem/1 var(--n-texte);color:var(--n-encre)}
+ .play-home .comp-legende .comp-case{width:24px;height:24px;border-radius:7px;font-size:.8rem}
+ .play-home .comp-case[data-niveau=valide]{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit)}
+ .play-home .comp-case[data-niveau=encours]{background:var(--n-juste-clair);border-color:var(--n-nox);color:var(--n-nox)}
+ .play-home .comp-case[data-niveau=fragile]{background:var(--n-change);border-color:var(--n-change);color:var(--n-nuit)}
+ .play-home .comp-langage{padding:26px 0 4px}
+ .play-home .comp-titre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;margin-bottom:10px}
+ .play-home .comp-titre h3{font-size:1.35rem}
  .play-home .comp-titre span{color:var(--n-doux);font-size:.95rem}
- .play-home .comp-chapitre{border:0;border-top:1px solid var(--n-trait);border-radius:0;background:none;padding:0}
- .play-home .comp-chapitre summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;min-height:50px;cursor:pointer;color:var(--n-encre);list-style:none;background:none;border:0;padding:4px 0}
- .play-home .comp-chapitre summary strong{font-size:1rem;font-weight:650}
+ .play-home .comp-chapitre{border:0;border-radius:14px;background:var(--n-surface);padding:0 16px;margin:0 0 8px}
+ .play-home .comp-chapitre summary{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;min-height:62px;cursor:pointer;color:var(--n-encre);list-style:none;background:none;border:0;padding:12px 0;box-sizing:border-box}
+ .play-home .comp-chapitre summary strong{font-size:1.02rem;font-weight:700}
  .play-home .comp-chapitre summary:hover strong{text-decoration:underline;text-underline-offset:4px}
- .play-home .comp-cases{display:flex;gap:4px;flex-wrap:wrap}
- .play-home .comp-chapitre ul{padding:0 0 10px 14px;border-left:3px solid var(--n-trait);margin:0 0 10px}
- .play-home .comp-suite{min-height:48px;margin:12px 0 4px;padding:10px 20px;border:2px solid var(--n-action);border-radius:var(--n-r);background:var(--n-action);color:#fff;font-weight:750;font-size:1rem}
+ .play-home .comp-cases{display:flex;gap:5px;flex-wrap:wrap}
+ .play-home .comp-langage .comp-case{width:20px;height:20px;border-radius:6px;font-size:.72rem}
+ .play-home .comp-chapitre ul{padding:4px 0 12px}
+ .play-home .comp-chapitre ul li{border-top:1px solid var(--n-trait)}
+ .play-home .comp-suite{min-height:50px;margin:12px 0 4px;padding:10px 20px;border:2px solid var(--n-nox);border-radius:12px;background:var(--n-nox);color:var(--n-nuit);font-weight:800;font-size:1rem}
  .play-home .comp-suite:hover{background:var(--n-action-fort)}
- .play-home .comp-resume{max-width:70ch;margin:0 0 12px}
- .play-home .comp-notions+.comp-autres,.play-home .comp-autres{margin:28px 0 12px}
+ .play-home .comp-notions+.comp-autres,.play-home .comp-autres{margin:40px 0 12px;font-size:1.5rem}
+ @media(min-width:900px){.play-home .comp-notions{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:start}.play-home .comp-notions>:is(.comp-resume,.comp-legende){grid-column:1/-1}.play-home .comp-notions>.comp-chapitre{margin:0}.play-home .lecons-suivies ul{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}.play-home .lecons-suivies li:nth-child(2){border:0}}
  .play-home .sauvegarde{grid-column:1/-1;order:9}
  .play-home .sauvegarde p{max-width:62ch;margin:0 0 12px}
  .play-home .sauvegarde p:empty{display:none}
@@ -450,12 +518,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
   .play-home{padding:10px 14px 28px}
   .play-home[data-screen] .play-top{margin-bottom:12px}
   .play-home:is([data-screen=home],[data-screen=route]) .play-top p,.play-home .play-hero-meta{display:none}
-  .play-home[data-screen] .home-feature:has(.nox-companion),.play-home[data-screen] .home-feature{grid-template-columns:minmax(0,1fr);padding:22px 20px 20px}
   .play-home[data-screen] .home-feature .home-resume{width:100%}
-  .play-home[data-screen] .home-feature h2{padding-right:86px}
-  #nox-home-slot{position:absolute;top:14px;right:12px;min-width:88px;min-height:96px}
-  #nox-home-slot .nox-companion{grid-template-columns:88px}
-  #nox-home-slot .nox-avatar{width:88px;height:96px}
   .play-home[data-screen] .play-worlds .play-world{flex:0 0 auto}
   .play-home .play-world-actions{display:flex;flex-wrap:nowrap;width:100%;gap:8px}
   .play-home .play-world-actions>*{flex:1;padding-inline:8px;text-align:center}
@@ -595,10 +658,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* Missions : la rangée sous une leçon finie, et la barre dans l'activité ouverte */
-.etape:has(.etape-missions){flex-wrap:wrap}
-.etape-missions{flex:1 0 100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:0 20px 0 74px;border-top:1px solid var(--n-trait);color:var(--n-action-fort);font-weight:750;text-decoration:none}
 .etape-missions span{color:var(--n-doux);font-weight:600;white-space:nowrap}
-.etape-missions:hover{text-decoration:underline;text-underline-offset:3px}
 .retour-missions{display:grid;gap:10px;box-sizing:border-box;margin:0 0 16px;padding:8px 16px 12px;background:var(--n-surface);color:var(--n-encre);border:2px solid var(--n-trait);border-radius:var(--n-r-grand);font-size:1rem;line-height:1.5}
 .retour-haut{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px}
 .retour-missions a{display:inline-flex;align-items:center;min-height:44px;color:var(--n-action-fort);font-weight:750}

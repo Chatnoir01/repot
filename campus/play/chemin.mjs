@@ -24,6 +24,10 @@ export function peindreChemin(racine,modele){
   if(e.missions?.total){const {faites,total}=e.missions,m=el("a","etape-missions",faites===total?"Missions réussies":"Missions");m.href="lecon/index.html?m="+e.id;m.append(el("span","",faites+" sur "+total));li.append(m);}
   return [li,...modele.projets.filter(p=>p.apres===e.id).map(p=>projet(p)),...modele.epreuves.filter(x=>x.apres===e.id).map(x=>projet(x,true))];
  }));
+ // L'anneau de la lune et la phrase disent le même nombre : les leçons terminées.
+ const finies=modele.etapes.filter(e=>e.etat==="finie").length,total=modele.etapes.length,compte=racine.querySelector(".chemin-compte"),accueil=racine.closest("#campus-home");
+ if(compte)compte.textContent=finies?finies+" leçon"+(finies>1?"s":"")+" terminée"+(finies>1?"s":"")+" sur "+total:total+" leçons, dans l’ordre que tu veux";
+ if(accueil){accueil.style.setProperty("--faites",finies);accueil.style.setProperty("--total",total);}
  carte.hidden=!modele.seance;if(!modele.seance)return;
  const copie=el("div",""),jours=el("ol","semaine"),a=el("a","chemin-jouer",modele.seance.action);a.href="lecon/index.html?s=jour";jours.setAttribute("aria-label","Jours d’entraînement cette semaine");
  for(const j of modele.seance.semaine){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
