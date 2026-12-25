@@ -26,7 +26,7 @@ test("solutions pass every case, plausible mistakes are refused and named",()=>{
  }
 });
 test("the first mission of each lesson is a repair, so nobody starts from a blank page",()=>{
- for(const l of ["premiers-pas","conditions","combiner","tant-que","pile"])for(const g of ["js","python"]){const [premiere,...autres]=missionsDe(l,g).missions;assert.equal(sceneMission(premiere).reparer,true,l);assert.ok(autres.every(x=>!sceneMission(x).reparer));}
+ for(const l of ["premiers-pas","conditions","combiner","boucles","tant-que","pile","objets"])for(const g of ["js","python"]){const [premiere,...autres]=missionsDe(l,g).missions.filter(x=>Object.hasOwn(natives,x));assert.equal(premiere,missionsDe(l,g).missions[0]);assert.equal(sceneMission(premiere).reparer,true,l);assert.ok(autres.every(x=>!sceneMission(x).reparer));}
  assert.equal(missionsDe("pile","c").missions.length,3);assert.ok(lecons.pile);
 });
 test("multiplying without the sign and recursion are really required",()=>{

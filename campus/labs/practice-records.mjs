@@ -545,8 +545,8 @@ export const records=buildPracticeCatalog([
     "mission": "Écris reverse(texte) qui renvoie les caractères dans l’ordre inverse. Trois cas sont testés, dans l’ordre : chaîne vide, « robot », « Élan ».",
     "starter": "function reverse(texte) {\n  \n}\n",
     "hints": [
-      "Une chaîne se parcourt caractère par caractère avec for...of.",
-      "Tu peux placer chaque caractère devant la réponse construite jusqu’ici, ou utiliser split, reverse et join."
+      "Parcours le texte avec i, de 0 à texte.length : texte[i] lit un caractère.",
+      "Pars d’un texte vide, et place chaque caractère devant la réponse construite jusqu’ici."
     ],
     "check": {
       "kind": "js-output",
@@ -597,7 +597,7 @@ export const records=buildPracticeCatalog([
     "mission": "Écris is_isogram(mot) : renvoie True si aucune lettre alphabétique ne se répète, sans tenir compte de la casse. Les traits d’union et les espaces sont ignorés. Les cinq cas testés sont « lumberjacks », « six-year-old », « isograms », « eleven » et la chaîne vide.",
     "starter": "def is_isogram(mot):\n    pass\n",
     "hints": [
-      "Un ensemble set mémorise les lettres déjà rencontrées.",
+      "Garde dans un texte les lettres déjà rencontrées. Si la suivante y est déjà, elle se répète.",
       "Ignore la casse avec lower et les caractères non alphabétiques avec isalpha."
     ],
     "check": {
@@ -649,8 +649,8 @@ export const records=buildPracticeCatalog([
     "mission": "Écris is_pangram(phrase) : renvoie True si la phrase contient les vingt-six lettres de a à z, sans tenir compte de la casse ni de la ponctuation. Les quatre cas testés sont deux pangrammes anglais, « Hello » et la chaîne vide.",
     "starter": "def is_pangram(phrase):\n    pass\n",
     "hints": [
-      "Compare l’ensemble des lettres de la phrase à l’ensemble de l’alphabet.",
-      "La comparaison d’ensembles <= vérifie que toutes les lettres de l’alphabet sont présentes."
+      "Écris les vingt-six lettres dans un texte, puis cherche-les une par une dans la phrase en minuscules.",
+      "Compte les lettres trouvées : la phrase est un pangramme quand il y en a vingt-six."
     ],
     "check": {
       "kind": "python-output",
@@ -702,7 +702,7 @@ export const records=buildPracticeCatalog([
     "starter": "def to_rna(brin):\n    pass\n",
     "hints": [
       "Un dictionnaire associe chaque base du brin d’ADN à sa base complémentaire.",
-      "Parcours le brin lettre par lettre, récupère la valeur dans le dictionnaire et recolle le résultat avec join."
+      "Parcours le brin lettre par lettre, récupère la valeur dans le dictionnaire et colle-la à la fin du résultat."
     ],
     "check": {
       "kind": "python-output",
@@ -754,7 +754,7 @@ export const records=buildPracticeCatalog([
     "starter": "def abbreviate(phrase):\n    pass\n",
     "hints": [
       "Remplace les traits d’union par des espaces, puis découpe la phrase avec split.",
-      "Prends le premier caractère de chaque mot et mets-le en majuscule avant de joindre."
+      "Prends le premier caractère de chaque mot et mets-le en majuscule avant de le coller au sigle."
     ],
     "check": {
       "kind": "python-output",
@@ -1016,7 +1016,7 @@ export const records=buildPracticeCatalog([
     "mission": "Écris convert(nombre) : ajoute « Pling » si le nombre est divisible par 3, « Plang » par 5 et « Plong » par 7, dans cet ordre. Si aucun son ne s’applique, renvoie le nombre sous forme de texte. Les six cas testés sont 1, 3, 5, 7, 15 et 105.",
     "starter": "function convert(nombre) {\n  \n}\n",
     "hints": [
-      "Utilise % pour tester chaque diviseur et concatène les sons dans un accumulateur.",
+      "Utilise % pour tester chaque diviseur, et colle les sons à la suite dans un texte.",
       "Si la chaîne obtenue est vide, renvoie String(nombre)."
     ],
     "check": {
@@ -1621,8 +1621,8 @@ export const records=buildPracticeCatalog([
     "mission": "Écris trois fonctions : latest(scores) renvoie le dernier score, personalBest(scores) le plus grand score, et personalTopThree(scores) les trois meilleurs scores du plus grand au plus petit. Cinq appels sont testés, dont un tableau à un seul score et un classement avec égalités.",
     "starter": "function latest(scores) {\n  \n}\n\nfunction personalBest(scores) {\n  \n}\n\nfunction personalTopThree(scores) {\n  \n}\n",
     "hints": [
-      "Le dernier élément est scores[scores.length - 1] ou scores.at(-1).",
-      "Math.max(...scores) exige au moins une valeur ; pour le podium, trie une copie du tableau avant de prendre les trois premières cases."
+      "Le dernier score est dans la case scores.length - 1.",
+      "Trie une copie du tableau, du plus grand au plus petit. Le record est dans la première case, et le podium dans les trois premières."
     ],
     "check": {
       "kind": "js-output",
@@ -1777,8 +1777,8 @@ export const records=buildPracticeCatalog([
     "mission": "Écris trois fonctions pour les entiers de 1 à n : squareOfSum(n) renvoie le carré de la somme, sumOfSquares(n) la somme des carrés, et differenceOfSquares(n) le carré de la somme moins la somme des carrés. Six appels sont testés avec n = 1 et n = 10.",
     "starter": "function squareOfSum(n) {\n  \n}\n\nfunction sumOfSquares(n) {\n  \n}\n\nfunction differenceOfSquares(n) {\n  \n}\n",
     "hints": [
-      "La somme des entiers de 1 à n vaut n × (n + 1) / 2.",
-      "La somme des carrés vaut n × (n + 1) × (2n + 1) / 6 ; differenceOfSquares peut réutiliser les deux autres fonctions."
+      "Une boucle additionne les entiers de 1 à n. Multiplie ensuite ce total par lui-même.",
+      "Une autre boucle additionne i * i. differenceOfSquares peut appeler les deux autres fonctions."
     ],
     "check": {
       "kind": "js-output",
@@ -2090,7 +2090,7 @@ export const records=buildPracticeCatalog([
     "starter": "def somme_multiples(limite, diviseurs):\n    pass\n",
     "hints": [
       "Parcours les entiers de 1 à limite - 1 : la limite elle-même est exclue.",
-      "any(n % d == 0 for d in diviseurs) évite d’additionner deux fois 15 pour les diviseurs 3 et 5."
+      "Pour chaque entier, teste tous les diviseurs, puis ajoute-le une seule fois. Sinon, 15 compterait deux fois avec 3 et 5."
     ],
     "check": {
       "kind": "python-output",
@@ -2141,8 +2141,8 @@ export const records=buildPracticeCatalog([
     "mission": "Écris crochets_valides(texte) qui renvoie True si chaque ouverture ( [ { est fermée par le bon symbole, dans le bon ordre, et False sinon. Les autres caractères sont ignorés. Quatre textes sont testés, dont une fermeture orpheline.",
     "starter": "def crochets_valides(texte):\n    pass\n",
     "hints": [
-      "Empile chaque ouverture ; à chaque fermeture, vérifie qu’elle correspond au sommet de la pile.",
-      "Une pile vide au moment de fermer, ou non vide à la fin, signifie un déséquilibre."
+      "Ajoute chaque ouverture à une liste. À chaque fermeture, compare avec la dernière case de la liste, puis retire cette case.",
+      "Si la liste est vide au moment de fermer, ou s’il reste une ouverture à la fin, le texte n’est pas équilibré."
     ],
     "check": {
       "kind": "python-output",
@@ -2246,7 +2246,7 @@ export const records=buildPracticeCatalog([
     "starter": "def est_armstrong(n):\n    pass\n",
     "hints": [
       "Compte les chiffres de n pour connaître la puissance commune à appliquer.",
-      "Sépare chaque chiffre avec % 10 puis // 10, ou convertis le nombre en texte."
+      "Convertis le nombre en texte : chaque case contient un chiffre, à remettre en nombre avant de calculer."
     ],
     "check": {
       "kind": "python-output",

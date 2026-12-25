@@ -1,5 +1,6 @@
 // La carte d'identité complète d'une activité, et la liste des missions d'une leçon avec leur vrai résultat.
-import {placeDe,missionsDe,nouveautes,natives} from "./cartes.mjs";
+import {placeDe,missionsDe,natives} from "./cartes.mjs";
+import {nouveautes} from "./fiches-outils.mjs";
 import {missionsCode} from "../lecon/missions-code.mjs";
 import {activity,activityState} from "./orchestrator.mjs";
 import {activityHref} from "./universal-applications.mjs";

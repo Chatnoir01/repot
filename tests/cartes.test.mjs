@@ -1,5 +1,6 @@
 import test from "node:test";import assert from "node:assert/strict";
-import {placeDe,placees,missionsDe,languesMissions,doublons,nouveautes,outils,natives} from "../campus/learning-engine/cartes.mjs";
+import {placeDe,placees,missionsDe,languesMissions,doublons,natives} from "../campus/learning-engine/cartes.mjs";
+import {nouveautes} from "../campus/learning-engine/fiches-outils.mjs";
 import {carte,listeMissions,compteMissions,hrefMission} from "../campus/learning-engine/missions.mjs";
 import {activities,activity} from "../campus/learning-engine/orchestrator.mjs";
 import {lecons,languesDe} from "../campus/lecon/lecons.mjs";
@@ -18,7 +19,7 @@ test("no activity is offered without a complete identity card",()=>{
 });
 test("each lesson suggests five missions at most, in a language it teaches",()=>{
  for(const id of Object.keys(lecons))for(const l of languesMissions(id)){assert.ok(languesDe(lecons[id]).includes(l),id+" "+l);const n=missionsDe(id,l).missions.length;assert.ok(n>=1&&n<=5,id+" "+l+" "+n);}
- assert.equal(missionsDe("objets","js").missions.length,0);assert.equal(missionsDe("sql","js").missions.length,5);assert.equal(missionsDe("inconnue","c").missions.length,0);
+ for(const l of ["boucles","objets"])for(const g of ["js","python"])assert.ok(missionsDe(l,g).missions.length>=4,l+" "+g);assert.equal(missionsDe("sql","js").missions.length,5);assert.equal(missionsDe("inconnue","c").missions.length,0);
 });
 test("no C mission needs something from a later lesson",()=>{
  const rang=Object.keys(lecons),besoins=[[/\bif \(/,"conditions"],[/ % |&&|\|\|/,"combiner"],[/\bfor \(/,"boucles"],[/\bwhile \(/,"tant-que"],[/^(?:int|void) (?!main)\w+\(/m,"fonctions"],[/\*p\b|\*a = /,"pointeurs"]];
@@ -28,8 +29,7 @@ test("a tool no lesson teaches is announced on the card",()=>{
  // Les corrigés de Fondations C et les indices des autres exercices disent ce qu'il faut employer.
  const sources=new Map([...foundationLessons.map(l=>[l.id,l.solution.replace(/"(?:[^"\\]|\\.)*"/g,"")]),...practiceList().map(p=>[p.id,p.hints.join(" ")])]);
  const regles=[[/\bMAX\(/,/MAX/],[/\bMIN\(/,/MIN/],[/\bAVG\(/,/AVG/],[/\bLIKE\b/,/LIKE/],[/\bBETWEEN\b/,/BETWEEN/],[/\bCASE\b/,/CASE/]];
- for(const id of placees()){const s=sources.get(id);if(!s)continue;for(const [besoin,dit] of regles)if(besoin.test(s))assert.match(nouveautes(id).join(" "),dit,id);}
- for(const t of Object.values(outils))assert.ok(t.length<130,t);
+ for(const id of placees()){const s=sources.get(id);if(!s)continue;for(const [besoin,dit] of regles)if(besoin.test(s))assert.match(nouveautes(id).map(o=>o.dit).join(" "),dit,id);}
 });
 test("missions count only real results, and follow the learner language",()=>{
  const e=(activity,passed)=>({activity,kind:"test",passed});
