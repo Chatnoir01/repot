@@ -1,7 +1,7 @@
 import {observe as observeShared,browserStorage} from "../learning-engine/orchestrator.mjs";
 import {recordCodeReview} from "../play/review.mjs";
 import {mountApplication} from "../learning-engine/universal-applications.mjs";
-import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
+import {compareBehavior,explainBehavior,observedKind} from "../learning-engine/logic-engine.mjs";
 import {lessons as baseLessons,modules as baseModules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {trainingLessons,trainingModule} from "./training.mjs";
 import {stockProject,projectStage,projectProgress,componentIds,componentVersion,readComponentSnapshots,assemblyStatus} from "./stock-project.mjs";
@@ -383,7 +383,7 @@ function startRun(mode="run"){
   if(mode==="test"){
    const validated=showTestResults(rows,allCases);
    if(error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
-   else if(!error&&rows.length===allCases.length&&rows.every(r=>r?.ok&&r.exitCode===0))recordObservation(lesson.id,{kind:"test",passed:validated,assisted});
+   else if(!error&&rows.length===allCases.length&&rows.every(r=>r?.ok&&r.exitCode===0)){const k=allCases.findIndex((tc,i)=>observedKind(tc.expected,rows[i].stdout||""));recordObservation(lesson.id,{kind:"test",passed:validated,assisted,...(!validated&&k>=0?{observation:observedKind(allCases[k].expected,rows[k].stdout||"")}:{})});}
    const noCompleteResult=!error&&(rows.length!==allCases.length||rows.some(row=>row?.exitCode!==0));
    const message=validated?"Bravo ! Tous les cas demandés ont été vérifiés.":noCompleteResult?"Le test n’a pas reçu de résultat complet. Relance la vérification.":explainFailure(error?.stderr,!!error&&error.phase==="compile");
    if(!validated){

@@ -28,7 +28,7 @@ const etatsEpreuves=lireEpreuves(stockage),epreuve=!projet&&!seance&&Object.hasO
 // Les missions d'une leçon : le même écran, sans rien changer à l'état de la leçon.
 const enMissions=!projet&&!seance&&!epreuve&&Object.hasOwn(lecons,parametres.get("m"))&&languesMissions(parametres.get("m")).length>0;
 // Une seule mission, jouée ici même. Son résultat rejoint le journal commun des activités.
-const langagesMission=enMissions?Object.values(natives).filter(n=>n.base===parametres.get("x")&&n.lecon===parametres.get("m")).map(n=>n.langue):[],mission=langagesMission.length?parametres.get("x"):null,journal=mission?import("../learning-engine/orchestrator.mjs"):null;journal?.catch(()=>{});let langueChoisie=false;
+const langagesMission=enMissions?Object.values(natives).filter(n=>n.base===parametres.get("x")&&n.lecon===parametres.get("m")).map(n=>n.langue):[],mission=langagesMission.length?parametres.get("x"):null,journal=mission?Promise.all([import("../learning-engine/orchestrator.mjs"),import("../learning-engine/logic-engine.mjs")]):null;journal?.catch(()=>{});let langueChoisie=false;
 const id=enMissions?parametres.get("m"):epreuve||(projet?parametres.get("p"):Object.hasOwn(lecons,demande)?demande:"premiers-pas"),lecon=epreuve?{...epreuves[epreuve],scenes:[]}:projet||(seance?{titre:"Entraînement",scenes:[]}:mission?{...lecons[id],langues:langagesMission}:lecons[id]);
 let etat=epreuve||seance||mission?{file:seance?.file||(mission?[mission]:[]),position:0,premiers:{},revus:[],aides:mission?lireAidees(stockage):[],passes:[],termine:false}:donnees.lecons[id];if(projet){etat=etatsProjets[id]||nouveauProjet(id);if(etat.termine)etat.position=etat.file.length-1;}else if(!etat||etat.termine)etat=nouvelEtat(id);
 const langues=languesDe(lecon);let langage=[epreuve?etatsEpreuves[epreuve]?.cours?.langue:projet&&etat.position>0?etat.langue:null,parametres.get("lang"),donnees.langage,langues[0]].find(l=>langues.includes(l)),arret=null;
@@ -108,7 +108,7 @@ function suite(){if(mission){location.href=apresMission()[1];return;}avancer(eta
 let abandonner=()=>{};
 passer.addEventListener("click",()=>{if(epreuve){abandonner();return;}if(mission){location.href="?m="+id;return;}const s=courante();if(!etat.passes.includes(s.id))etat.passes.push(s.id);suite();});
 let dernierCode="";
-function consigner(s,reussi){if(mission){const assisted=etat.aides.includes(s.id);journal.then(({observe})=>{if(!observe(stockage,s.id,{kind:"test",passed:reussi,assisted}))throw Error();}).catch(()=>{retour.querySelector("p")?.append(" Ton résultat n’a pas pu être gardé sur cet appareil.");});if(!reussi&&!assisted)etat.aides.push(s.id);return false;}if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
+function consigner(s,reussi,ecart=[]){if(mission){const assisted=etat.aides.includes(s.id);journal.then(([{observe},{observedKind}])=>{if(!observe(stockage,s.id,{kind:"test",passed:reussi,assisted,observation:observedKind(...ecart)}))throw Error();}).catch(()=>{retour.querySelector("p")?.append(" Ton résultat n’a pas pu être gardé sur cet appareil.");});if(!reussi&&!assisted)etat.aides.push(s.id);return false;}if(seance)return seance.noter(etat.position,reussi);noter(etat,s,reussi);return false;}
 function deroule(pas){const l=el("ol","deroule");for(const p of pas)l.append(el("li","",p));return l;}
 function corriger(s,valeur){const juste=String(valeur).trim()===s.reponse;juger(s,juste,juste?"":[s.pourquoi(valeur),"La réponse est "+s.reponse+"."].filter(Boolean).join(" "));}
 function juger(s,reussi,texte){
@@ -373,7 +373,7 @@ function conclure(s,r,ecran,tester,bon,mauvais){
  if(horsPortee(r.resultats[rate])){dire("info","Programme non lancé.",expliquerErreur(r.resultats[rate].erreur));quai("Tester à nouveau",tester,{passe:true});return;}
  // Lancer le programme fautif pour voir ce qu'il fait est une bonne idée, pas une erreur.
   if(mission&&s.reparer&&dernierCode.trim()===s.depart[langage].trim()){dire("info","Voilà le défaut.","Compare chaque résultat avec celui qui est attendu, puis corrige le programme.");quai("Tester à nouveau",tester,{passe:true});}
-  else{consigner(s,false);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});}
+  else{consigner(s,false,r.resultats[rate].ok?[attendus[rate],r.resultats[rate].sortie]:[]);sauver();dire("faux","Presque. Regarde l’écart.",mauvais(s.cas[rate],r.resultats[rate]));quai("Tester à nouveau",tester,{passe:true});}
  // « Regarde l’écart » : le message ne doit pas le cacher sur un petit écran.
  {const z=scene.getBoundingClientRect(),e=ecran.getBoundingClientRect();if(e.top+48>z.bottom)scene.scrollTop+=e.top-z.top-12;}
 }

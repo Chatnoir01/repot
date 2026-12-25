@@ -24,7 +24,7 @@ Le diagnostic décrit un **symptôme observé**, jamais une cause certaine. `err
 - Le compteur et la file de révision de Campus Play (`dueMissions`) restent limités aux quiz ; les réévaluations de code sont visibles dans la remédiation Essentiel et via les liens d'activité, pas dans le compteur « à revoir » de Play.
 - Un test de code peut être marqué `assisted` dès qu'un indice, un coach ou une référence ont été ouverts dans la session d'exercice ; cette sémantique vient des interfaces existantes et n'est pas réinitialisée par le moteur de révision.
 - Les erreurs de compilation des Fondations ne sont pas enregistrées dans l'historique partagé et ne programment donc pas de réévaluation espacée.
-- Les événements `transfer` ne sont pas encore émis par les interfaces ; `transfer-demonstrated` reste donc inatteignable en pratique.
-- Le coach adaptatif des Fondations conserve son propre historique de concepts ; il n'utilise pas encore `remediationPlan`.
+- `transfer-demonstrated` demande deux exercices différents d'une même notion, réussis sans aide depuis la dernière erreur.
+- Le coach adaptatif des Fondations lit le journal commun ; il n'utilise pas encore `remediationPlan`.
 - Aucun mode examen n'est fourni à ce stade.
 - L'observation mémorisée est optionnelle : les événements déjà enregistrés sans observation restent valides et retombent sur la famille générique `output-mismatch`.
