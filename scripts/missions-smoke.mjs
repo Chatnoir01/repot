@@ -41,8 +41,8 @@ async function nouveaute(){
  const {p,voir,fin}=await eleve("python","python",["fonctions","sql","web"],390,844);
  await p.goto(base+"lecon/index.html?m=fonctions");await liste(p);await voir("liste");await p.locator('.mission[href*="python-collatz"]').click();await p.locator(".retour-nouveau").waitFor();assert.match(await p.locator(".retour-nouveau").textContent(),/partie entière/);assert.equal(await p.locator(".retour-nouveau details[open]").count(),1);await p.locator(".retour-nouveau details[open] button").click();await p.waitForFunction(()=>/moteur répond :\n3\n4\.0/.test(document.querySelector(".retour-nouveau [role=status]").textContent),null,{timeout:90000});await voir("nouveau",".retour-missions");
  for(const [l,n] of [["sql",5],["web",4]]){await p.goto(base+"lecon/index.html?m="+l);await liste(p);assert.equal(await p.locator(".corps>.missions-liste>li").count(),n);assert.equal(await p.locator(".langage").isVisible(),false);}
- // Ouverte sans passer par le chemin, une activité garde son écran habituel.
- await p.goto(base+"labs/index.html?exercise=python-collatz");await p.locator("#activity-title").waitFor();assert.equal(await p.locator(".retour-missions").count(),0);await fin();
+ // Ouverte sans passer par le chemin, une activité n'a pas de barre de missions, mais ses fiches d'outils sont là, repliées.
+ await p.goto(base+"labs/index.html?exercise=python-collatz");await p.locator("#activity-title").waitFor();assert.equal(await p.locator(".retour-haut").count(),0);const seuls=p.locator(".outils-activite");await seuls.waitFor();assert.equal(await seuls.locator("details[open]").count(),0);await seuls.locator("summary").first().click();assert.match(await seuls.textContent(),/partie entière/);await voir("bibliotheque",".outils-activite");await p.goto(base+"index.html?project=c-hello#studio");await p.locator("#btn-run").waitFor();assert.equal(await p.locator(".outils-activite").count(),(await p.evaluate(async()=>(await import("/campus/learning-engine/fiches-outils.mjs")).nouveautes("c-hello").length))?1:0);await fin();
 }
 // Les exemples des fiches et les réponses de référence en Python et en C, avec les vrais moteurs. Node vérifie déjà JavaScript et SQL.
 async function exemples(){
@@ -94,5 +94,5 @@ try{
  for(let i=0;i<50;i++){try{if((await fetch(base)).ok)break;}catch{}await new Promise(r=>setTimeout(r,200));}
  await mkdir("design-screenshots",{recursive:true});browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox"]});
  await Promise.all([enC(),enJs(),nouveaute(),exemples(),grandEcran(),detailsMission()]);
- const jouees=["premiers-pas","conditions","combiner","boucles","tant-que","pile","objets"];await Promise.all([...jouees.map(l=>ecrites("js",l,320,568)),ecrites("c","pile",390,844)]);await Promise.all(jouees.map((l,i)=>ecrites("python",l,...(i%2?[390,844]:[320,568]))));
+ const jouees=["premiers-pas","conditions","combiner","boucles","tant-que","pile","objets"];await Promise.all([...jouees.map(l=>ecrites("js",l,320,568)),ecrites("c","pile",390,844),ecrites("c","boucles",320,568),ecrites("c","objets",390,844)]);await Promise.all(jouees.map((l,i)=>ecrites("python",l,...(i%2?[390,844]:[320,568]))));
 }finally{await browser?.close();server.kill();}

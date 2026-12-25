@@ -3,16 +3,17 @@
 // `missions` : 5 au plus, dans l'ordre conseillé. `plus` : même leçon, pour qui en veut encore.
 // Les missions écrites dans l'écran des leçons (lecon/missions-code.mjs), dans l'ordre conseillé, avec ce qu'elles exercent.
 // Un même énoncé existe dans plusieurs langages : chaque langage a son propre résultat, « monnaie-python » ou « monnaie-js ».
+// `enC` : les énoncés qui existent aussi en C, quand la leçon ne les a pas tous.
 const deuxLangues=["js","python"],ecrites={
  "premiers-pas":{langues:deuxLangues,missions:{monnaie:"arithmetic",minuteur:"arithmetic",covoiturage:"arithmetic",echange:"assignment"}},
  conditions:{langues:deuxLangues,missions:{chauffage:"condition",colis:"condition",record:"condition",medaille:"condition"}},
  combiner:{langues:deuxLangues,missions:{karting:"condition",musee:"condition",equipes:"arithmetic",facteur:"condition"}},
- boucles:{langues:deuxLangues,missions:{pluie:"array-traversal",frigo:"array-traversal",valise:"array-traversal",sentier:"array-traversal"}},
+ boucles:{langues:deuxLangues,missions:{pluie:"array-traversal",frigo:"array-traversal",valise:"array-traversal",sentier:"array-traversal"},enC:["pluie","frigo","valise","sentier"]},
  "tant-que":{langues:deuxLangues,missions:{marches:"loop-boundary",decollage:"loop-boundary",nenuphar:"loop-boundary",course:"loop-boundary"}},
  pile:{langues:[...deuxLangues,"c"],missions:{tirelire:"function-call",fois:"function-call",paire:"function-call"}},
- objets:{langues:deuxLangues,missions:{livre:"struct-fields",bus:"struct-fields",annuaire:"struct-fields",plantes:"struct-fields",tournoi:"struct-fields"}}
+ objets:{langues:deuxLangues,missions:{livre:"struct-fields",bus:"struct-fields",annuaire:"struct-fields",plantes:"struct-fields",tournoi:"struct-fields"},enC:["livre","bus","plantes"]}
 };
-export const natives=Object.freeze(Object.fromEntries(Object.entries(ecrites).flatMap(([lecon,e])=>e.langues.flatMap(langue=>Object.entries(e.missions).map(([base,concept])=>[base+"-"+langue,Object.freeze({base,lecon,langue,concept})])))));
+export const natives=Object.freeze(Object.fromEntries(Object.entries(ecrites).flatMap(([lecon,e])=>[...e.langues,...(e.enC?["c"]:[])].flatMap(langue=>Object.entries(e.missions).filter(([base])=>e.langues.includes(langue)||e.enC.includes(base)).map(([base,concept])=>[base+"-"+langue,Object.freeze({base,lecon,langue,concept})])))));
 const plan={
  "premiers-pas":{c:{missions:["f03","f05","f06","f08","f07"],plus:["f01","f02","f04"]}},
  conditions:{c:{missions:["f10","f11"],plus:[]}},

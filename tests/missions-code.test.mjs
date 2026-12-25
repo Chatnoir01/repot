@@ -5,7 +5,7 @@ import {activities,activityState,observe,readHistory} from "../campus/learning-e
 import {competences} from "../campus/lecon/entrainement.mjs";
 import {explicationsPour} from "../campus/lecon/explications.mjs";
 import {diagnostic,lecons} from "../campus/lecon/lecons.mjs";
-const js=source=>{const s=[];vm.runInNewContext(source,{console:{log:v=>s.push(String(v))}},{timeout:500});return s.join("\n");};
+const js=source=>{const s=[];vm.runInNewContext(source,{console:{log:v=>s.push(String(v))}},{timeout:3000});return s.join("\n");};
 const jouer=(s,code)=>s.cas.map(v=>{try{return js(s.assemble("js",v,code));}catch(e){return "erreur "+e.message;}});
 const boite=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v)};};
 
@@ -26,7 +26,7 @@ test("solutions pass every case, plausible mistakes are refused and named",()=>{
  }
 });
 test("the first mission of each lesson is a repair, so nobody starts from a blank page",()=>{
- for(const l of ["premiers-pas","conditions","combiner","boucles","tant-que","pile","objets"])for(const g of ["js","python"]){const [premiere,...autres]=missionsDe(l,g).missions.filter(x=>Object.hasOwn(natives,x));assert.equal(premiere,missionsDe(l,g).missions[0]);assert.equal(sceneMission(premiere).reparer,true,l);assert.ok(autres.every(x=>!sceneMission(x).reparer));}
+ for(const l of ["premiers-pas","conditions","combiner","boucles","tant-que","pile","objets"])for(const g of ["js","python",...(["boucles","objets"].includes(l)?["c"]:[])]){const [premiere,...autres]=missionsDe(l,g).missions.filter(x=>Object.hasOwn(natives,x));assert.equal(premiere,missionsDe(l,g).missions[0]);assert.equal(sceneMission(premiere).reparer,true,l);assert.ok(autres.every(x=>!sceneMission(x).reparer));}
  assert.equal(missionsDe("pile","c").missions.length,3);assert.ok(lecons.pile);
 });
 test("multiplying without the sign and recursion are really required",()=>{

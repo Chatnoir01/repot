@@ -1,7 +1,7 @@
 // Tout le C montré ou demandé à l'élève est compilé et exécuté ici, avec le moteur livré dans la page.
 import test from "node:test";import assert from "node:assert/strict";
 import {executer} from "../scripts/moteur-c.mjs";
-import {lecons,languesDe} from "../campus/lecon/lecons.mjs";
+import {lecons,languesDe,diagnostic} from "../campus/lecon/lecons.mjs";import {sceneMission} from "../campus/lecon/missions-code.mjs";import {natives} from "../campus/learning-engine/cartes.mjs";
 import {competences,question} from "../campus/lecon/entrainement.mjs";
 import {epreuves,problemesDe,problemes} from "../campus/lecon/epreuves.mjs";
 const texte=l=>l.map(x=>x.texte).join("\n");
@@ -35,4 +35,11 @@ test("exams in C : the solution passes, the trap passes the example only",async(
   let refuse=false;for(const c of v.cas.slice(1)){try{const r=await executer(v.assemble("c",c,v.pieges.c));if(!r.ok||r.stdout.trim()!==v.attendu(c))refuse=true;}catch{refuse=true;}}assert.ok(refuse,ou+" : le piège doit échouer");
  }
  assert.ok(n>=80,"programmes vérifiés : "+n);
+});
+test("missions in C : the answer passes every case, the usual mistake is refused and named",async()=>{
+ let n=0;for(const [id,{langue}] of Object.entries(natives)){if(langue!=="c")continue;const m=sceneMission(id);
+  for(const v of m.cas){await donne(m.assemble("c",v,m.solution.c),m.attendu(v),id);n++;}
+  const code=(m.reparer?m.depart:m.piege).c;let refuse=null;for(const v of m.cas){const r=await executer(m.assemble("c",v,code)),sortie=r.stdout.trim();if(r.erreur||sortie!==m.attendu(v)){refuse=[v,sortie];break;}}
+  assert.ok(refuse,id+" accepte sa réponse fausse");assert.doesNotMatch(diagnostic(m,...refuse),/Compare les deux valeurs/,id+" : "+refuse);
+ }assert.ok(n>=30,"lancements : "+n);
 });

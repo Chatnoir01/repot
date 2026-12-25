@@ -10,7 +10,7 @@ Règle : une ligne n'est « faite » que si un test ou une mesure le montre. Une
 |---|---|---|---|
 | A | Moteur C | fait en local, comparaison avec GCC à lire sur GitHub | rien |
 | B | Récupérer l'utile des anciennes demandes | inventaire fait, intégration commencée | rien |
-| C | Compléter les parcours | en cours : missions JavaScript et Python, notions non enseignées, fiches en C | A pour le C |
+| C | Compléter les parcours | missions et fiches d'outils faites, leçons de C à compléter | A pour le C |
 | D | Unifier les moteurs pédagogiques | à faire, points précis connus | B |
 | E | Design | accueil, leçon et mission refaits ; Pratiquer, Bibliothèque, Fondations et Studio à refaire | rien |
 | F | Studio | à faire : plusieurs fichiers C, entrée clavier, mémoire visible | A |
@@ -25,6 +25,10 @@ Règle : une ligne n'est « faite » que si un test ou une mesure le montre. Une
 | La leçon « Les pointeurs » lance le vrai `&score` | elle contournait la limite avec un tableau d'une case | `tests/memoire.test.mjs` |
 | Leçon, entraînement et épreuve sur les objets ouverts au C | JavaScript et Python seulement | `tests/c-partout.test.mjs`, `tests/epreuves.test.mjs` |
 | Semaine d'entraînement coupée à 320 px | dimanche hors de l'écran | `design-screenshots/revision-accueil-320.png` |
+| Missions pour boucles et objets | 0 en JavaScript, 1 en Python | `tests/missions-code.test.mjs` : 25 missions, chaque piège refusé et expliqué |
+| 54 activités employaient un outil jamais expliqué | 32 seulement étaient connues, avec une phrase d'aide | `tests/fiches-outils.test.mjs` : une fiche avec un exemple exécuté |
+| L'écart observé arrive au conseil depuis les leçons, Fondations et les aventures | conseil générique | `tests/observation-partout.test.mjs` |
+| Meilleur niveau atteignable ; Fondations lit le journal commun | niveau impossible à atteindre, mémoire en double | `tests/observation-partout.test.mjs` |
 
 ## Mesures
 
@@ -37,13 +41,11 @@ Temps médian de 15 lancements dans Node, machine occupée par d'autres tests. L
 
 ## Reste, dans l'ordre
 
-1. Donner le vrai écart observé au conseil d'erreur dans les leçons, Fondations et les aventures. Aujourd'hui, seuls le Studio et les ateliers le font.
-2. Rendre atteignable le meilleur niveau de Learning DNA, puis supprimer la mémoire parallèle de Fondations après migration.
-3. Proposer la remédiation depuis le chemin, pas seulement dans « Toutes les notions ».
-4. Lancer du vrai code plus tôt dans la première leçon. Il arrive à la 7e scène sur 8.
-5. Leçons de C : mémoire dynamique, fichiers, tris.
-6. Refaire Pratiquer, Bibliothèque, Fondations et Studio dans le nouveau style.
-7. Studio : plusieurs fichiers, entrée clavier, mémoire pas à pas. Le moteur C sait déjà fournir ces données.
+1. Proposer la remédiation depuis le chemin, pas seulement dans « Toutes les notions ».
+2. Lancer du vrai code plus tôt dans la première leçon. Il arrive à la 7e scène sur 8.
+3. Leçons de C : mémoire dynamique, fichiers, tris.
+4. Refaire Pratiquer, Bibliothèque, Fondations et Studio dans le nouveau style.
+5. Studio : plusieurs fichiers, entrée clavier, mémoire pas à pas. Le moteur C sait déjà fournir ces données.
 
 ## Ce que l'on ne sait pas encore
 

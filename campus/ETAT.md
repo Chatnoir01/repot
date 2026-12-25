@@ -44,25 +44,25 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 
 Chaque activité a une place unique dans `cartes.mjs`, ou est notée comme doublon d'une autre (4). « 5 + 4 » veut dire 5 conseillées et 4 en plus. **0** est un manque réel.
 
-19 énoncés ont été écrits exprès pour cinq leçons (`lecon/missions-code.mjs`), soit 41 missions en comptant chaque langage. Ils se jouent dans l'écran des leçons. La première mission de chacune de ces leçons donne un programme à réparer. Chaque énoncé a une réponse fausse mais plausible, que les tests refusent et que l'écran explique. Ces missions ne sont pas encore dans la bibliothèque.
+28 énoncés ont été écrits exprès pour sept leçons (`lecon/missions-code.mjs`), soit 66 missions en comptant chaque langage. Ils se jouent dans l'écran des leçons. La première mission de chacune de ces leçons donne un programme à réparer. Chaque énoncé a une réponse fausse mais plausible, que les tests refusent et que l'écran explique. Ces missions ne sont pas encore dans la bibliothèque.
 
 | Leçon | Missions |
 |---|---|
 | Donner des ordres à un ordinateur | JavaScript : 4, Python : 4, C : 5 + 3 |
 | Choisir avec une condition | JavaScript : 4, Python : 4, C : 2 |
 | Combiner des conditions | JavaScript : 4, Python : 4, C : 3 |
-| Boucles et tableaux | JavaScript : **0**, Python : 1, C : 1 |
+| Boucles et tableaux | JavaScript : 4, Python : 5, C : 5 |
 | Répéter tant que | JavaScript : 4, Python : 4, C : 1 |
 | Créer ses propres fonctions | JavaScript : 5 + 5, Python : 5 + 6, C : 5 + 5 |
 | La pile d’appels | JavaScript : 3, Python : 3, C : 3 |
 | Lire et fouiller un texte | JavaScript : 3, Python : 3 + 2, C : 2 |
 | Des listes qui changent | JavaScript : 3, Python : 2, C : 3 |
-| Regrouper avec des objets | JavaScript : **0**, Python : 1 |
+| Regrouper avec des objets | JavaScript : 5, Python : 5, C : 3 |
 | Les pointeurs | C : 5 + 3 |
 | Interroger une table | SQL : 5 + 8 |
 | Construire une page web | HTML et CSS : 4 |
 
-Les anciennes activités ont été écrites sans tenir compte des leçons : 32 sur 91 demandent encore un outil qu'aucune leçon n'enseigne, comme trier une liste ou mettre un texte en minuscules. L'outil est expliqué en une phrase avant de commencer. C'est une aide, pas une leçon. Ils étaient 48 avant la leçon « Combiner des conditions », qui enseigne « et », « ou » et le reste d'une division.
+Les anciennes activités ont été écrites sans tenir compte des leçons. 54 sur 91 demandent un outil qu'aucune leçon n'enseigne avant elles, comme trier une liste ou mettre un texte en minuscules. Le compte précédent, 32, en oubliait. Chaque outil a maintenant une fiche, lue avant de commencer : un exemple à lancer, son résultat et l'erreur courante. C'est une présentation, pas une leçon : l'outil n'est ni entraîné ni révisé. Depuis la bibliothèque, les mêmes fiches sont là, repliées. Un test refuse une activité de code qui emploie un outil sans fiche, sauf pour la leçon sur les pointeurs, pas encore contrôlée.
 
 ### Travaux dispersés
 
@@ -132,7 +132,7 @@ Scripts et styles seulement, sans polices, images, Nox (5,7 Mo) ni moteurs. Mesu
 
 ## Prochaines priorités
 
-1. Des missions pour les cases encore à 0 : Boucles et tableaux (JavaScript), Regrouper avec des objets (JavaScript).
+1. Des missions en C pour « Répéter tant que », qui n'en a qu'une.
 2. Alléger l'accueil.
 3. Fait : le moteur C de Campus remplace l'ancien compilateur. Reste à écrire les leçons de C qu'il rend possibles : structures, mémoire dynamique, fichiers, tris.
 4. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.

@@ -25,7 +25,8 @@ function fiche(x,ouverte){
  });
  return d;
 }
-const p=new URLSearchParams(location.search),id=p.get("lesson")||p.get("exercise")||p.get("project"),place=placeDe(id);
+const activite=()=>{const p=new URLSearchParams(location.search);return p.get("lesson")||p.get("exercise")||p.get("project");};
+const p=new URLSearchParams(location.search),id=activite(),place=placeDe(id);
 if(place&&p.get("chemin")===place.lecon){
  const racine=document.querySelector("#lesson-main")||document.querySelector(".lab-main")||document.querySelector("#studio"),prefixe=racine.id==="studio"?"":"../";
  const {missions,plus}=missionsDe(place.lecon,place.langue),rang=missions.indexOf(id),el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n;};
@@ -46,4 +47,14 @@ if(place&&p.get("chemin")===place.lecon){
   const continuer=document.querySelector("#continue-lesson,#next-project");if(!continuer)return;
   continuer.textContent=a.textContent;continuer.disabled=false;continuer.addEventListener("click",e=>{e.stopImmediatePropagation();location.href=a.href;},{capture:true});
  });
+}else{
+ // Ouverte depuis la bibliothèque : pas de barre de missions, mais les mêmes fiches, repliées. Elles suivent l'activité affichée.
+ const racine=document.querySelector("#lesson-main")||document.querySelector(".lab-main")||document.querySelector("#studio");let montree=null,bloc=null;
+ const monter=()=>{
+  const x=activite();if(x===montree)return;montree=x;bloc?.remove();bloc=null;
+  const outils=nouveautes(x);if(!outils.length)return;
+  bloc=fait("aside","");bloc.className="retour-missions outils-activite";bloc.setAttribute("aria-label","Outils de cet exercice");
+  bloc.append(fait("strong","Outils utiles pour cet exercice"),...outils.map(o=>fiche(o,false)));racine.prepend(bloc);
+ };
+ if(racine){monter();new MutationObserver(monter).observe(racine,{subtree:true,childList:true,characterData:true});}
 }
