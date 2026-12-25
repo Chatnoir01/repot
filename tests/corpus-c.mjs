@@ -1,5 +1,6 @@
 // Programmes de référence du moteur C. Les attendus sont écrits à la main, puis comparés à GCC par scripts/compare-gcc.mjs.
 // Chaque programme doit être défini par la norme (ou par x86-64 Linux) : aucun comportement imprévisible ici.
+// En particulier, l'ordre d'évaluation des arguments d'un appel est libre : une donnée modifiée par un argument n'est pas relue dans un autre.
 const P=(nom,corps,attendu,options={})=>({nom,source:"#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\n"+(options.entetes||"")+corps,attendu,stdin:options.stdin||"",code:options.code||0});
 export const corpus=[
 P("adresse d'une variable",`int main(void) {
@@ -13,8 +14,8 @@ int main(void) { int a = 1, b = 2, t[2] = {8, 9}; echanger(&a, &b); echanger(&t[
 P("avancer un pointeur",`int main(void) {
   int t[5] = {10, 20, 30, 40, 50}; double d[3] = {1.5, 2.5, 3.5}; short s[3] = {7, 8, 9}; char c[] = "abc";
   int *p = t; double *q = d + 1; short *r = s; char *m = c;
-  printf("%d %d %d ", *(p + 1), p[2], *p++); printf("%d ", *p); p += 2; printf("%d %ld\\n", *--p, (long)(p - t));
-  printf("%.1f %.1f %d %c %c\\n", *q, *(q + 1), *(r + 2), *++m, m[1]);
+  printf("%d %d ", *(p + 1), p[2]); printf("%d ", *p++); printf("%d ", *p); p += 2; printf("%d ", *--p); printf("%ld\\n", (long)(p - t));
+  printf("%.1f %.1f %d %c ", *q, *(q + 1), *(r + 2), *++m); printf("%c\\n", m[1]);
   for (p = t; p < t + 5; p++) printf("%d;", *p);
   printf("\\n%d %d\\n", 2[t], *(&t[4] - 1));
   return 0;
@@ -161,13 +162,13 @@ void dire(const char *f, ...) { char t[60]; va_list a; va_start(a, f); vsnprintf
 double melange(int n, ...) { va_list a; double d; char *s; va_start(a, n); d = va_arg(a, double); s = va_arg(a, char *); va_end(a); return d + strlen(s); }
 int main(void) { printf("%d %d\\n", somme(3, 1, 2, 3), somme(0)); dire("%s=%d %.1f", "x", 5, 2.5); printf("%.1f\\n", melange(2, 1.5, "abc")); return 0; }`,"6 0\n[x=5 2.5]\n4.5",{entetes:"#include <stdarg.h>\n"}),
 P("types à taille fixe",`int main(void) { uint8_t a = 255; int64_t b = INT64_MAX; bool v = 5; uint32_t h = 2166136261u; const char *s = "nox"; a++; while (*s) { h ^= (uint8_t)*s++; h *= 16777619u; } printf("%d %lld %d %u\\n", a, (long long)b, v, h & 0xffu); printf("%d %d %u\\n", INT_MAX, INT_MIN, UINT_MAX); printf("%zu %zu %zu %zu %zu\\n", sizeof(char), sizeof(short), sizeof(long), sizeof(int *), sizeof(float)); printf("%d%d%d %c\\n", isalpha('a') != 0, isdigit('a') != 0, isspace(' ') != 0, toupper('q')); return 0; }`,"0 9223372036854775807 1 166\n2147483647 -2147483648 4294967295\n1 2 8 8 4\n101 Q",{entetes:"#include <stdint.h>\n#include <stdbool.h>\n#include <limits.h>\n#include <ctype.h>\n"}),
-P("nombres au hasard, comme sur un PC",`int main(void) { int i; srand(42); for (i = 0; i < 4; i++) printf("%d ", rand() % 100); srand(1); printf("%d %d\\n", rand(), rand() % 6 + 1); return 0; }`,"66 40 81 41 1804289383 5"),
+P("nombres au hasard, comme sur un PC",`int main(void) { int i; srand(42); for (i = 0; i < 4; i++) printf("%d ", rand() % 100); srand(1); printf("%d ", rand()); printf("%d\\n", rand() % 6 + 1); return 0; }`,"66 40 81 41 1804289383 5"),
 P("code de sortie",`void fin(int c) { printf("avant\\n"); exit(c); } int main(void) { fin(3); printf("jamais\\n"); return 0; }`,"avant",{code:3}),
 P("pile et file",`#define N 8
 typedef struct { int t[N]; int haut; } Pile; typedef struct { int t[N]; int d, n; } File;
 void empiler(Pile *p, int v) { if (p->haut < N) p->t[p->haut++] = v; } int depiler(Pile *p) { return p->haut ? p->t[--p->haut] : -1; }
 void enfiler(File *f, int v) { if (f->n < N) { f->t[(f->d + f->n) % N] = v; f->n++; } } int defiler(File *f) { int v = f->t[f->d]; f->d = (f->d + 1) % N; f->n--; return v; }
-int main(void) { Pile p = {{0}, 0}; File f = {0}; int i; for (i = 1; i <= 3; i++) { empiler(&p, i); enfiler(&f, i); } printf("%d %d ", depiler(&p), defiler(&f)); empiler(&p, 9); printf("%d %d %d %d\\n", depiler(&p), depiler(&p), depiler(&p), depiler(&p)); return 0; }`,"3 1 9 2 1 -1"),
+int main(void) { Pile p = {{0}, 0}; File f = {0}; int i; for (i = 1; i <= 3; i++) { empiler(&p, i); enfiler(&f, i); } printf("%d %d ", depiler(&p), defiler(&f)); empiler(&p, 9); for (i = 0; i < 4; i++) printf("%d ", depiler(&p)); printf("\\n"); return 0; }`,"3 1 9 2 1 -1"),
 P("priorités et effets",`int f(int *n) { return ++*n; } int main(void) { int a = 5, b = 3, c, t[3] = {1, 2, 3}, *p = t, n = 0; c = a > b && b > 0 || f(&n); printf("%d %d\\n", c, n); c = a < b && f(&n); printf("%d %d\\n", c, n); a = b = 7; a -= b -= 2; printf("%d %d\\n", a, b); (*p)++; *p++ += 10; ++*p; printf("%d %d %d\\n", t[0], t[1], *p); printf("%d %d %d\\n", 2 + 3 * 4 % 5, 10 - 4 - 3, 1 << 2 + 1); printf("%d %d %d\\n", !5, !!5, -(-3)); a = 6; a ^= 3; a <<= 2; a |= 1; a %= 8; printf("%d\\n", a); return 0; }`,"1 0\n0 0\n2 5\n12 3 3\n4 3 8\n0 1 3\n5")
 ];
 export const plusieursFichiers={sources:{"main.c":`#include <stdio.h>\n#include "calcul.h"\nstatic int secret = 1;\nint main(void) { compter(); compter(); printf("%d %d %d %d\\n", ajouter(2, 3), DOUBLE(4), appels, secret); return 0; }`,"calcul.c":`#include "calcul.h"\nstatic int secret = 50;\nint appels = 0;\nint ajouter(int a, int b) { return a + b + secret - 50; }\nvoid compter(void) { appels++; }`,"calcul.h":`#ifndef CALCUL_H\n#define CALCUL_H\n#define DOUBLE(x) ((x) * 2)\nextern int appels;\nint ajouter(int a, int b);\nvoid compter(void);\n#endif`},attendu:"5 8 2 1"};
