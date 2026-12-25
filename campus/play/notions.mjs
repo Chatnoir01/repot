@@ -59,18 +59,14 @@ export function niveauNotion(c,lecon){
 }
 
 export function modeleNotions(donnees={lecons:{}},entrainement={comp:{}},etatsProjets={},maintenant=Date.now(),etatsEpreuves={},historique=[]){
- const reutilisees=appliquees(etatsProjets),prouvees=demontrees(etatsEpreuves),missions=parMissions(historique),aReprendre=[];
+ const reutilisees=appliquees(etatsProjets),prouvees=demontrees(etatsEpreuves),missions=parMissions(historique);
  const groupes=Object.entries(lecons).map(([id,l])=>{
   const etat=donnees.lecons[id],items=competencesDe(id).map(n=>{
    const c=entrainement.comp[n],preuve=prouvees.get(n),m=missions.get(n),appris=niveauNotion(c,etat),base=m&&["neuve","encours"].includes(appris)?(m.seul?"reussie":"encours"):appris,niveau=base==="retenue"&&preuve?"maitrisee":base,due=Boolean(c)&&niveau!=="fragile"&&c.du<=maintenant;
-   const item={id:n,titre:competences[n].nom,niveau,due,projet:reutilisees.get(n)||null,missions:m?.total||0,epreuve:preuve?epreuves[preuve.epreuve].titre:null,href:"lecon/index.html?s="+id};
-   if(niveau==="fragile"||due)aReprendre.push({...item,langage:l.titre});
-   return item;
+   return {id:n,titre:competences[n].nom,niveau,due,projet:reutilisees.get(n)||null,missions:m?.total||0,epreuve:preuve?epreuves[preuve.epreuve].titre:null,href:"lecon/index.html?s="+id};
   });
   return {id,titre:l.titre,items,entamee:items.some(i=>i.niveau!=="neuve"||i.projet||i.epreuve||i.missions)};
  });
  const items=groupes.flatMap(g=>g.items),compte=n=>items.filter(i=>i.niveau===n).length;
- // Les erreurs passent avant les simples échéances.
- aReprendre.sort((a,b)=>Number(b.niveau==="fragile")-Number(a.niveau==="fragile"));
- return {groupes,aReprendre,vide:!groupes.some(g=>g.entamee),total:items.length,maitrisees:compte("maitrisee"),retenues:compte("retenue"),reussies:compte("reussie"),reutilisees:items.filter(i=>i.projet).length,prouvees:items.filter(i=>i.epreuve).length};
+ return {groupes,vide:!groupes.some(g=>g.entamee),total:items.length,maitrisees:compte("maitrisee"),retenues:compte("retenue"),reussies:compte("reussie"),reutilisees:items.filter(i=>i.projet).length,prouvees:items.filter(i=>i.epreuve).length};
 }

@@ -3,14 +3,23 @@ import {lecons} from "../lecon/lecons.mjs";
 import {projets} from "../lecon/projets.mjs";
 import {epreuves,bilanEpreuve} from "../lecon/epreuves.mjs";
 import {compteMissions} from "../learning-engine/missions.mjs";
-import {forceLecon,aRevoir,semaine} from "../lecon/entrainement.mjs";
-export function modeleChemin(donnees={lecons:{}},entrainement={comp:{},jours:[]},maintenant=Date.now(),etatsProjets={},etatsEpreuves={},historique=[]){
- const ids=Object.keys(lecons),finies=ids.filter(id=>donnees.lecons[id]?.termine),courante=ids.find(id=>!donnees.lecons[id]?.termine)||null,revoir=aRevoir(entrainement,finies,maintenant);
+import {forceLecon,semaine} from "../lecon/entrainement.mjs";
+import {listeRevision} from "./revision.mjs";
+const s=n=>n>1?"s":"";
+// La carte du jour lit la même liste que la page Progression. Elle dit ce que la séance couvre, et ce qu'elle ne couvre pas.
+function carteDuJour(r,finies,jours){
+ if(!finies&&!r.total)return null;const n=r.total,seance=finies&&(r.seance||!n),compte=n+" notion"+s(n)+" à revoir";
+ return {titre:seance?"Entraînement du jour":"À revoir",
+  detail:!n?"Tout est frais. Tu peux quand même jouer 8 questions.":seance?compte+(r.anciens?", dont "+r.anciens+" dans d’autres exercices":"")+". 8 questions, 3 minutes environ.":compte+" dans d’autres exercices.",
+  action:seance?"M’entraîner":"Réviser",href:seance?"lecon/index.html?s=jour":r.depart.href,voirListe:n>0,semaine:jours};
+}
+export function modeleChemin(donnees={lecons:{}},entrainement={comp:{},jours:[]},maintenant=Date.now(),etatsProjets={},etatsEpreuves={},historique=[],revision=listeRevision({donnees,entrainement,historique,maintenant})){
+ const ids=Object.keys(lecons),finies=ids.filter(id=>donnees.lecons[id]?.termine),courante=ids.find(id=>!donnees.lecons[id]?.termine)||null;
  return {
   projets:Object.entries(projets).map(([id,p])=>{const e=etatsProjets[id];return {id,apres:p.apres,titre:p.titre,etat:e?.termine?"finie":"suite",detail:e?.termine?"Projet terminé. Tu peux encore le modifier.":e?.position?"Projet en cours, ton code est gardé":"Projet, "+p.duree+" minutes"};}),
   epreuves:Object.entries(epreuves).map(([id,e])=>{const b=bilanEpreuve(etatsEpreuves,id);return {id,apres:e.apres,titre:e.titre,etat:b.tentee&&b.reussis===b.total?"finie":"suite",detail:b.enCours?"Épreuve en cours, ton code est gardé":b.tentee?b.reussis+" problème"+(b.reussis>1?"s":"")+" sur "+b.total+" réussi"+(b.reussis>1?"s":""):"Sans aide, "+e.duree+" minutes"};}),
   etapes:ids.map((id,i)=>{const e=donnees.lecons[id],finie=Boolean(e?.termine);return {id,rang:i+1,titre:lecons[id].titre,etat:finie?"finie":id===courante?"courante":"suite",detail:finie?"Terminée":e?.position?"En cours":lecons[id].duree+" minutes",force:finie?forceLecon(entrainement,id):null,missions:finie?compteMissions(id,donnees.langage||"js",historique):null};}),
-  seance:finies.length?{titre:"Entraînement du jour",detail:revoir.length?revoir.length+" notion"+(revoir.length>1?"s":"")+" à revoir. 8 questions, 3 minutes environ.":"Tout est frais. Tu peux quand même jouer 8 questions.",action:"M’entraîner",semaine:semaine(entrainement,maintenant)}:null
+  seance:carteDuJour(revision,finies.length>0,semaine(entrainement,maintenant))
  };
 }
 const el=(tag,cls,texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
@@ -25,7 +34,7 @@ export function peindreChemin(racine,modele){
   return [li,...modele.projets.filter(p=>p.apres===e.id).map(p=>projet(p)),...modele.epreuves.filter(x=>x.apres===e.id).map(x=>projet(x,true))];
  }));
  carte.hidden=!modele.seance;if(!modele.seance)return;
- const copie=el("div",""),jours=el("ol","semaine"),a=el("a","chemin-jouer",modele.seance.action);a.href="lecon/index.html?s=jour";jours.setAttribute("aria-label","Jours d’entraînement cette semaine");
+ const copie=el("div",""),jours=el("ol","semaine"),a=el("a","chemin-jouer",modele.seance.action);a.href=modele.seance.href;jours.setAttribute("aria-label","Jours d’entraînement cette semaine");
  for(const j of modele.seance.semaine){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
- copie.append(el("h3","",modele.seance.titre),el("p","",modele.seance.detail));carte.replaceChildren(copie,jours,a);
+ copie.append(el("h3","",modele.seance.titre),el("p","",modele.seance.detail));if(modele.seance.voirListe){const v=el("a","chemin-liste","Voir la liste");v.href="#play-progress-title";copie.append(v);}carte.replaceChildren(copie,jours,a);
 }

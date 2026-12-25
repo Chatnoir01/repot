@@ -151,6 +151,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .chemin-seance{min-height:226px;box-sizing:border-box;align-content:center;display:grid;gap:14px;padding:18px;margin-bottom:24px;border-radius:var(--n-r-grand);background:var(--n-change-clair);color:var(--n-encre)}
  .chemin-seance h3{margin:0;font-size:1.15rem;font-weight:800;color:var(--n-encre)}.chemin-seance p{margin:4px 0 0;line-height:1.45;color:var(--n-encre)}
  .chemin-jouer{display:grid;place-items:center;min-height:50px;padding:0 24px;box-sizing:border-box;border-radius:var(--n-r);background:var(--n-surface);border:2px solid var(--n-encre);color:var(--n-encre);font-weight:750;text-decoration:none}
+ .chemin-liste{display:inline-flex;align-items:center;min-height:44px;color:var(--n-encre);font-weight:650}
  .chemin-jouer:hover{background:var(--n-encre);color:#fff}
  .chemin .semaine{list-style:none;display:flex;gap:6px;margin:0;padding:0}
  .chemin .semaine li{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--n-surface);color:var(--n-doux);font-weight:750;font-size:.85rem}
@@ -158,11 +159,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  @media(min-width:760px){.chemin-seance{min-height:86px;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:24px}.chemin-etapes{grid-template-columns:1fr 1fr;gap:12px}.etape:not(:last-child)::after{content:none}}
  .play-home .home-secondary{display:flex;gap:8px 28px;align-items:center;flex-wrap:wrap;background:none;border:0;padding:0 4px;box-shadow:none}
  .play-home .home-secondary>*{background:none;border:0;box-shadow:none;padding:0;margin:0;min-height:0;border-radius:0}
- .play-home .home-review{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
- .play-home .home-review:has(#home-review:disabled),.play-home .home-secondary .home-card-note{display:none}
- .play-home .home-review h3{margin:0;font-size:1rem;color:var(--n-encre)}
- .play-home .home-review button{background:var(--n-change);border:0;color:var(--n-encre);text-decoration:none;font-weight:750;padding:8px 16px;border-radius:var(--n-r)}
- .play-home .home-evidence,.play-home .home-secondary:has(#home-review:disabled){display:none}
+ .play-home .home-secondary{display:none}
  .play-home .home-evidence summary{min-height:44px;display:flex;align-items:center;color:var(--n-doux);padding:0;gap:8px;font-size:.95rem}
  .play-home .home-evidence .home-mini-icon{display:none}
  .play-home .home-evidence .home-evidence-labels{display:flex;gap:8px;align-items:baseline}
@@ -290,6 +287,9 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .play-home .competences h3{margin:0;font-size:1.1rem}
  .play-home .comp-reprendre li,.play-home .comp-chapitre li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 14px;min-height:44px}
  .play-home .comp-reprendre :is(small,p){color:#4d4a33}
+ .play-home .comp-reprendre .comp-commencer{display:grid;place-items:center;min-height:50px;margin:12px 0 0;border-radius:var(--n-r);background:var(--n-action);color:#fff;font-weight:750;text-decoration:none}
+ .play-home .comp-reprendre .comp-commencer:hover{background:var(--n-action-fort)}
+ .play-home .comp-reprendre summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:650;color:var(--n-encre)}
  .play-home .competences li a{display:inline-flex;align-items:center;min-height:44px;color:var(--n-encre);font-weight:700;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--n-doux)}
  .play-home .comp-legende{display:flex;flex-wrap:wrap;gap:6px 20px;margin:0 0 14px;color:var(--n-doux);font-size:.92rem}
  .play-home .comp-legende li{display:flex;align-items:center;gap:8px}

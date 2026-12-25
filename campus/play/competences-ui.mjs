@@ -1,5 +1,6 @@
 import {competences,niveaux} from "./competences.mjs";
 import {niveauxNotion} from "./notions.mjs";
+import {raisons} from "./revision.mjs";
 const el=(tag,cls="",texte)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(texte!==undefined)n.textContent=texte;return n;};
 const s=n=>n>1?"s":"";
 const signes={valide:"✓",encours:"•",fragile:"!",neuf:""};
@@ -16,10 +17,11 @@ function chapitre(titre,lecture,cases,lignes){
  for(const i of lignes){const li=el("li"),a=el("a","",i.titre);a.href=i.href;li.append(a,el("small","",i.detail));liste.append(li);}
  d.append(r,liste);return d;
 }
-function reprendre(liste){
- const bloc=el("section","comp-reprendre"),ul=el("ul"),reste=liste.length-3;bloc.append(el("h3","","À reprendre en premier"));
- for(const i of liste.slice(0,3)){const li=el("li"),a=el("a","",i.titre);a.href=i.href;li.append(a,el("small","",i.langage+(i.due?" · révision prévue":" · dernier essai à corriger")));ul.append(li);}
- bloc.append(ul);if(reste>0)bloc.append(el("p","comp-reste","Et "+reste+" autre"+s(reste)+" dans la liste ci-dessous."));
+function reprendre({liste,depart,quiz}){
+ const bloc=el("section","comp-reprendre"),suite=liste.slice(3),ligne=i=>{const li=el("li"),a=el("a","",i.titre);a.href=i.href;li.append(a,el("small","",i.origine+" · "+raisons[i.raison]));return li;},rangee=l=>{const ul=el("ul");ul.append(...l.map(ligne));return ul;};
+ bloc.append(el("h3","","À revoir"),el("p","comp-reste",liste.length+" notion"+s(liste.length)+". Les erreurs passent en premier."),rangee(liste.slice(0,3)));
+ if(suite.length){const d=el("details");d.append(el("summary","","Voir "+(suite.length>1?"les "+suite.length+" autres":"l’autre")),rangee(suite));bloc.append(d);}
+ const a=el("a","comp-commencer",depart.seance?"Commencer par l’entraînement":"Commencer par la première");a.href=depart.href;bloc.append(a);
  return bloc;
 }
 function peindreNotions(root,n){
@@ -40,15 +42,14 @@ function peindreNotions(root,n){
  root.append(bloc);
 }
 
-export function mountCompetences(root,history,solved,dueIds,{onLearn,notions=null}={}){
+export function mountCompetences(root,history,solved,dueIds,{onLearn,notions=null,revision=null}={}){
  const m=competences(history,solved,dueIds),avecNotions=Boolean(notions&&!notions.vide);root.replaceChildren();
  const tete=el("div","comp-tete");tete.append(el("h2","","Ce que tu sais faire"));root.append(tete);
- if(m.vide&&!avecNotions){
+ if(m.vide&&!avecNotions&&!revision?.total){
   root.append(el("p","comp-vide","Rien d’enregistré pour l’instant. Dès ta première leçon, tu verras ici ce qui est acquis et ce qui mérite d’être repris."));
   return m;
  }
- const aReprendre=[...(avecNotions?notions.aReprendre:[]),...m.aReprendre];
- if(aReprendre.length)root.append(reprendre(aReprendre));
+ if(revision?.total)root.append(reprendre(revision));
  if(avecNotions)peindreNotions(root,notions);
  if(m.vide)return m;
  if(avecNotions)root.append(el("h2","comp-autres","Missions et exercices"));

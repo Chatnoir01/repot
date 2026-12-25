@@ -44,7 +44,7 @@
   {"id": 34, "titre": "Sécurité et confidentialité", "etat": "partiel", "preuves": ["campus/labs/sandbox.mjs", "tests/sauvegarde.test.mjs"], "reste": "Pas d'audit de sécurité complet."},
   {"id": 35, "titre": "Mesurer la pédagogie", "etat": "a-faire", "preuves": ["campus/DESIGN.md"], "reste": "Protocole écrit, aucun débutant observé."},
   {"id": 36, "titre": "Mesurer la jouabilité", "etat": "a-faire", "preuves": [], "reste": "Demande de vraies personnes."},
-  {"id": 37, "titre": "Consolidation du patrimoine", "etat": "partiel", "preuves": ["campus/play/notions.mjs"], "reste": "Deux systèmes de révision coexistent : missions et leçons."},
+  {"id": 37, "titre": "Consolidation du patrimoine", "etat": "partiel", "preuves": ["campus/play/notions.mjs", "campus/play/revision.mjs"], "reste": "Une seule liste à revoir, mais deux enregistrements : la séance du jour ne contient pas les anciens exercices."},
   {"id": 38, "titre": "Coordination des agents", "etat": "tenu", "preuves": ["campus/ETAT.md", "campus/exigences.json"], "reste": ""},
   {"id": 39, "titre": "Méthode de correction", "etat": "principe", "preuves": ["tests/notions.test.mjs", "tests/sauvegarde.test.mjs"], "reste": ""},
   {"id": 40, "titre": "Ordre d'exécution", "etat": "principe", "preuves": ["campus/ETAT.md"], "reste": ""},

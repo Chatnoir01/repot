@@ -85,7 +85,18 @@ Les épreuves demandent d'écrire du code : elles ne prouvent rien sur les notio
 
 Une mission ne donne jamais « Retenue » ni « Maîtrisée » : elle n'a pas de date, et l'écran montre tous les cas testés. Rater une mission ne fait rien perdre. Une erreur à l'entraînement reste « À reprendre » tant qu'elle n'y est pas corrigée. Les activités où l'on retouche un code déjà écrit, et les pages web non testées, ne comptent pour aucune notion.
 
-Calcul dans `play/notions.mjs`. L'ancienne bibliothèque garde encore son propre affichage, par activité, dans `play/competences.mjs`, et sa propre révision dans `play/review.mjs`.
+Calcul dans `play/notions.mjs`. L'ancienne bibliothèque garde son affichage par activité dans `play/competences.mjs`.
+
+### Une seule liste à revoir
+
+L'accueil, la page Progression et le bouton « Réviser » lisent la même liste, calculée par `play/revision.mjs`. Elle contient, dans cet ordre : les erreurs, les révisions arrivées à échéance, les notions d'une leçon terminée jamais entraînées.
+
+- Un ancien quiz ou exercice qui porte sur une notion déjà dans la liste ne fait pas de seconde ligne.
+- Si la notion a été retravaillée depuis et qu'elle est retenue pour l'instant, l'ancienne échéance disparaît de la liste.
+- Un ancien exercice sans notion correspondante garde sa ligne et son lien.
+- Rien n'est effacé ni converti : `devlab-entrainement-v1` et `devlab-play-review-v1` gardent chacun leurs dates et leurs intervalles.
+
+Limite : la séance du jour ne pose que des questions sur les notions des leçons. Les autres exercices de la liste s'ouvrent un par un.
 
 **Pourquoi pas un modèle statistique ?** Le Bayesian Knowledge Tracing et le Performance Factors Analysis se règlent sur les réponses de nombreux élèves. Campus n'en collecte aucune. Une règle lisible, que l'élève peut comprendre, est donc le bon choix tant que cela ne change pas.
 

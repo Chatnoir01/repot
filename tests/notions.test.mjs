@@ -9,11 +9,11 @@ const notion=(m,id)=>m.groupes.flatMap(g=>g.items).find(i=>i.id===id);
 const finie=id=>({lecons:{[id]:{...nouvelEtat(id),position:1,termine:true}}});
 
 test("a new learner has no invented skill, and every notion belongs to a lesson",()=>{
- const m=modeleNotions({lecons:{}},neuf(),{},T);assert.equal(m.vide,true);assert.deepEqual(m.aReprendre,[]);
+ const m=modeleNotions({lecons:{}},neuf(),{},T);assert.equal(m.vide,true);
  assert.equal(m.total,Object.keys(competences).length);assert.deepEqual(m.groupes.map(g=>g.id),Object.keys(lecons));assert.ok(m.groupes.every(g=>g.items.length));
 });
 test("finishing a lesson shows up, but is never presented as a success",()=>{
- const m=modeleNotions(finie("boucles"),neuf(),{},T);assert.equal(m.vide,false);assert.equal(notion(m,"boucle").niveau,"encours");assert.equal(notion(m,"fonction").niveau,"neuve");assert.equal(m.reussies+m.retenues,0);assert.deepEqual(m.aReprendre,[]);
+ const m=modeleNotions(finie("boucles"),neuf(),{},T);assert.equal(m.vide,false);assert.equal(notion(m,"boucle").niveau,"encours");assert.equal(notion(m,"fonction").niveau,"neuve");assert.equal(m.reussies+m.retenues,0);
 });
 test("one unaided success is a success; only spaced successes count as retained",()=>{
  const e=neuf();let t=T;noterReponse(e,"boucle",true,{maintenant:t});const niveau=()=>notion(modeleNotions(finie("boucles"),e,{},t),"boucle").niveau;assert.equal(niveau(),"reussie");
@@ -24,7 +24,7 @@ test("one unaided success is a success; only spaced successes count as retained"
 test("an error is to redo first, then a corrected variant is only in progress",()=>{
  const e=neuf();noterReponse(e,"case",false,{maintenant:T});noterReponse(e,"boucle",true,{maintenant:T-9*JOUR});
  let m=modeleNotions(finie("boucles"),e,{},T+5);assert.equal(notion(m,"case").niveau,"fragile");assert.equal(notion(m,"boucle").due,true);
- assert.deepEqual(m.aReprendre.map(i=>[i.id,i.due]),[["case",false],["boucle",true]]);
+ assert.deepEqual([notion(m,"case").due,notion(m,"boucle").due],[false,true]);
  noterReponse(e,"case",true,{premiere:false,maintenant:T+9});m=modeleNotions(finie("boucles"),e,{},T+10);assert.equal(notion(m,"case").niveau,"encours");
 });
 test("a project proves reuse only for accepted code written without hint or skip",()=>{

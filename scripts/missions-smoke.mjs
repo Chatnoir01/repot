@@ -63,7 +63,7 @@ async function ecrites(langue,lecon,largeur,hauteur){
  const d=await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),cleLecons);assert.equal(d.lecons[lecon].termine,true,"la leçon reste terminée");assert.equal(d.langage,langue);
  await p.goto(base);await p.locator(".etape-missions").first().waitFor();assert.match(await p.locator(".etape-missions").first().textContent(),new RegExp("Missions réussies.*"+ids.length+" sur "+ids.length));
  // La page de progression en tient compte, sans confondre « du premier coup » et « avec de l'aide ».
- await p.goto(base+"index.html#play-progress-title");await p.reload();const d1=p.locator("#competences details",{hasText:lecons[lecon].titre}).first();await d1.locator("summary").click();const lu=await d1.locator("li").allTextContents(),notions=modeleNotions({lecons:{}},{comp:{}},{},0,{},ids.map(activity=>({activity,kind:"test",passed:true,assisted:!sceneMission(activity).reparer}))).groupes.find(g=>g.id===lecon).items.filter(x=>x.missions);
+ await p.goto(base+"index.html#play-progress-title");await p.reload();const d1=p.locator("#competences details.comp-chapitre",{hasText:lecons[lecon].titre}).first();await d1.locator("summary").click();const lu=await d1.locator("li").allTextContents(),notions=modeleNotions({lecons:{}},{comp:{}},{},0,{},ids.map(activity=>({activity,kind:"test",passed:true,assisted:!sceneMission(activity).reparer}))).groupes.find(g=>g.id===lecon).items.filter(x=>x.missions);
  for(const n of notions)assert.ok(lu.some(t=>t.includes(n.titre)&&t.includes(n.niveau==="reussie"?"Réussie sans aide":"En cours")&&t.includes(n.missions+" mission")),n.titre+" : "+lu);await d1.scrollIntoViewIfNeeded();await voir("progression","#competences");await fin();
 }
 async function detailsMission(){

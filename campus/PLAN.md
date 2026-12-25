@@ -61,7 +61,7 @@ Aucun exercice n'est montré à l'élève sans ces six réponses : quelle notion
 
 ### 1. Trier et relier l'existant (en premier)
 
-Commencé le 2026-12-24 : les 95 activités ont leur carte et leur place, et chaque leçon mène à ses missions quand il en existe. Les missions comptent dans le niveau des notions. Reste à réunir les deux systèmes de révision. 41 missions ont été écrites pour cinq leçons qui n'en avaient pas. Les manques sont listés dans [`ETAT.md`](ETAT.md).
+Commencé le 2026-12-24 : les 95 activités ont leur carte et leur place, et chaque leçon mène à ses missions quand il en existe. Les missions comptent dans le niveau des notions. Il n'y a plus qu'une liste à revoir. 41 missions ont été écrites pour cinq leçons qui n'en avaient pas. Les manques sont listés dans [`ETAT.md`](ETAT.md).
 
 - Donner sa carte d'identité à chacune des 95 activités et à sa démonstration.
 - Décider : dans le chemin, en renfort, ou retirée de l'écran. Rien n'est effacé du projet.
