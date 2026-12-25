@@ -29,6 +29,7 @@ Règle : une ligne n'est « faite » que si un test ou une mesure le montre. Une
 | 54 activités employaient un outil jamais expliqué | 32 seulement étaient connues, avec une phrase d'aide | `tests/fiches-outils.test.mjs` : une fiche avec un exemple exécuté |
 | L'écart observé arrive au conseil depuis les leçons, Fondations et les aventures | conseil générique | `tests/observation-partout.test.mjs` |
 | Meilleur niveau atteignable ; Fondations lit le journal commun | niveau impossible à atteindre, mémoire en double | `tests/observation-partout.test.mjs` |
+| Du vrai code dès la 2e scène de la première leçon | 7e scène sur 8 | `tests/lecon.test.mjs` |
 
 ## Mesures
 
@@ -42,10 +43,9 @@ Temps médian de 15 lancements dans Node, machine occupée par d'autres tests. L
 ## Reste, dans l'ordre
 
 1. Proposer la remédiation depuis le chemin, pas seulement dans « Toutes les notions ».
-2. Lancer du vrai code plus tôt dans la première leçon. Il arrive à la 7e scène sur 8.
-3. Leçons de C : mémoire dynamique, fichiers, tris.
-4. Refaire Pratiquer, Bibliothèque, Fondations et Studio dans le nouveau style.
-5. Studio : plusieurs fichiers, entrée clavier, mémoire pas à pas. Le moteur C sait déjà fournir ces données.
+2. Leçons de C : mémoire dynamique, fichiers, tris.
+3. Refaire Pratiquer, Bibliothèque, Fondations et Studio dans le nouveau style.
+4. Studio : plusieurs fichiers, entrée clavier, mémoire pas à pas. Le moteur C sait déjà fournir ces données.
 
 ## Ce que l'on ne sait pas encore
 

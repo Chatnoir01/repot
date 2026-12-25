@@ -160,3 +160,7 @@ test("code is shown with the signs the learner has to type",()=>{
  const feuilles=["campus/design-v11-shared.css","campus/design-v11.css","campus/ui.css"];
  for(const f of feuilles)assert.match(readFileSync(f,"utf8"),/\*,::before,::after,::placeholder\{font-variant-ligatures:none!important\}/,f);
 });
+test("the very first lesson runs real code by its second scene, in every language",()=>{
+ const [,deux]=lecons["premiers-pas"].scenes;assert.equal(deux.type,"executer");
+ for(const l of ["js","python","c"])for(const mot of deux.attendu.split("\n"))assert.ok(deux.code(l).some(x=>x.texte.includes(mot)),l+" "+mot);
+});
