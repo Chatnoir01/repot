@@ -12,7 +12,7 @@ Règle : une ligne n'est « faite » que si un test ou une mesure le montre. Une
 | B | Récupérer l'utile des anciennes demandes | inventaire fait, intégration commencée | rien |
 | C | Compléter les parcours | missions et fiches d'outils faites, leçons de C à compléter | A pour le C |
 | D | Unifier les moteurs pédagogiques | à faire, points précis connus | B |
-| E | Design | accueil, leçon et mission refaits ; Pratiquer, Bibliothèque, Fondations et Studio à refaire | rien |
+| E | Design | accueil, leçon, mission, Pratiquer, Bibliothèque, Fondations et Studio refaits ; Atelier et cours guidés à reprendre ; 17 anciennes feuilles à retirer | rien |
 | F | Studio | à faire : plusieurs fichiers C, entrée clavier, mémoire visible | A |
 | G | Fondations commerciales | à faire, sans rien activer | décisions du propriétaire |
 
@@ -29,6 +29,7 @@ Règle : une ligne n'est « faite » que si un test ou une mesure le montre. Une
 | 54 activités employaient un outil jamais expliqué | 32 seulement étaient connues, avec une phrase d'aide | `tests/fiches-outils.test.mjs` : une fiche avec un exemple exécuté |
 | L'écart observé arrive au conseil depuis les leçons, Fondations et les aventures | conseil générique | `tests/observation-partout.test.mjs` |
 | Meilleur niveau atteignable ; Fondations lit le journal commun | niveau impossible à atteindre, mémoire en double | `tests/observation-partout.test.mjs` |
+| Explication pas à pas du Studio | clair sur clair, contraste mesuré entre 1,2 et 1,7 | au moins 4,5, mesuré dans Edge sur les quatre pages |
 | Du vrai code dès la 2e scène de la première leçon | 7e scène sur 8 | `tests/lecon.test.mjs` |
 
 ## Mesures
@@ -50,8 +51,7 @@ Le premier passage donnait 309 sur 313. Trois programmes de contrôle modifiaien
 
 1. Proposer la remédiation depuis le chemin, pas seulement dans « Toutes les notions ».
 2. Leçons de C : mémoire dynamique, fichiers, tris.
-3. Refaire Pratiquer, Bibliothèque, Fondations et Studio dans le nouveau style.
-4. Studio : plusieurs fichiers, entrée clavier, mémoire pas à pas. Le moteur C sait déjà fournir ces données.
+3. Studio : plusieurs fichiers, entrée clavier, mémoire pas à pas. Le moteur C sait déjà fournir ces données.
 
 ## Ce que l'on ne sait pas encore
 

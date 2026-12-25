@@ -14,17 +14,25 @@ Apprendre à coder, c'est voir ce que fait le programme. La couleur sert donc à
 
 ### La nuit et le jour
 
-- La nuit (fond sombre) : le programme et le parcours de l’élève. Accueil, « Ce que tu sais faire », missions, fins de leçon, d’entraînement, de projet et d’épreuve réussie.
-- Le jour (fond clair) : la page où l’on lit et réfléchit. Questions, déroulé, erreurs.
+- La nuit (fond sombre) : le programme et le parcours de l’élève. Accueil, Pratiquer, Studio, atelier de Fondations, recherche de la Bibliothèque, « Ce que tu sais faire », missions, fins de leçon, d’entraînement, de projet et d’épreuve réussie.
+- Le jour (fond clair) : la page où l’on lit et réfléchit. Questions, déroulé, erreurs, explications de Fondations, liste de la Bibliothèque.
 - La nuit ne crée pas d’autres composants : elle redéfinit les jetons `--n-*` dans un seul bloc de `ui.css`. Pour rendre un écran sombre, ajoute son sélecteur à ce bloc.
 - Dans la nuit, un fond vert ou jaune porte un texte `--n-nuit`, jamais `--n-encre` (devenu clair).
 
 ### La lune et le chemin
 
-- Nox se tient devant une lune verte, à deux moments seulement : le départ (accueil) et la réussite. Ailleurs, Nox reste petit.
+- Nox se tient devant une lune verte, à deux moments seulement : le départ (accueil) et la réussite, y compris les fenêtres de Fondations et du Studio. Ailleurs, Nox reste petit, sur une pastille verte quand le fond est sombre.
 - L’anneau de l’accueil a une part par leçon. Une part s’allume quand la leçon est terminée (`--faites`, `--total`, posés par `peindreChemin`). La phrase sous « Ton chemin » dit le même nombre.
 - Le chemin se lit comme un programme : le fil est vert jusqu’à la ligne en cours, qui est la seule entièrement allumée. Un projet est décalé, comme un bloc. Une épreuve ferme un groupe.
 - Une case remplie est un vrai résultat : question réussie, notion, jour, mission. Aucune case décorative.
+
+### Pratiquer, Bibliothèque, Fondations, Studio
+
+- Pratiquer : l'entraînement du jour d'abord, avec la même carte que l'accueil (`peindreSeance`). Un défi porte trois segments, un par mission réussie.
+- Bibliothèque : la recherche occupe la nuit, la liste se lit au jour. Le trait à gauche d'une ligne est vert si le dernier test est réussi, jaune si l'activité est à reprendre, gris sinon. L'état est aussi écrit.
+- Fondations : à gauche on lit, à droite le programme tourne. Une seule action pleine, « Tester ma solution ». Recommencer, Un indice et Observer sont des liens. Stop n'apparaît que pendant l'exécution.
+- Studio : le code, le terminal et la vérification sont les seules surfaces. La barre langage et moteur reste lue par les lecteurs d'écran, sans être affichée.
+- Un message se reconnaît à son trait de gauche : corail pour un écart, jaune pour une aide, vert pour l'objectif ou une réussite.
 
 ### Les gestes
 
@@ -61,12 +69,12 @@ Dette connue : les 17 feuilles historiques sont toujours chargées par `index.ht
 - Un programme sans fin est signalé comme un problème du programme, pas comme une panne du moteur.
 - SQL et web n'existent que dans un langage (`langues`) et ne changent pas celui choisi par l'élève.
 - Web : les critères se lisent dans la page réellement affichée (`allow-same-origin`, jamais `allow-scripts` avec). SQL : chaque requête à écrire est essayée sur deux stocks différents.
-- Texte, listes et objets : un programme est décrit une fois (`rendreProgramme`) puis rendu en JS, Python et C. En C, une liste est un tableau de 10 places et un compteur `n`, un texte un `char *`. Les objets n'existent qu'en JS et Python : le compilateur C embarqué compile `struct` mais lit mal ses champs (vérifié le 2026-12-23, voir aussi `universal/quarantine/c/struct-exercise.mjs`). Un élève en C les travaille en JavaScript, sans que son choix change.
+- Texte, listes et objets : un programme est décrit une fois (`rendreProgramme`) puis rendu en JS, Python et C. En C, une liste est un tableau de 10 places et un compteur `n`, un texte un `char *`. Les objets existent dans les trois langages ; en C, ce sont des `struct` (depuis le moteur du 2026-12-25).
 - `atelier` : une liste ou une fiche à transformer par des actions. La ligne de code affichée fait exactement ce que montre l'écran.
 - `empiler` : l'élève joue l'ordinateur et choisit d'entrer dans un appel, de suivre ou de revenir. `partage` : deux noms pour les mêmes cases, à côté d'une vraie copie.
 - Pile d'appels : un cadre par appel, le plus récent en haut, avec ses propres boîtes. Une flèche `▲ p` marque la case visée par un pointeur.
 - Une limite de Campus n'est jamais présentée comme une erreur de l'élève, et ne compte pas comme un essai raté (`phase:"limit"`, `horsPortee`).
-- Pointeurs : rien d'exécutable n'emploie `&` ni `p + 1`, que le compilateur embarqué refuse ou calcule mal. La scène qui montre `&` porte un `avis` : c'est un schéma, pas une exécution.
+- Pointeurs : `&` et `p + 1` sont réellement exécutés par le moteur C (depuis le 2026-12-25).
 - Déroulé sur téléphone : la mémoire colle en haut, la note en bas, et la ligne en cours reste visible entre les deux. `scripts/lecon-smoke.mjs` le contrôle à chaque pas à 320 px (sauf les tables SQL).
 - Deux scènes d'une leçon n'ont jamais le même titre : le bilan les cite.
 - `lecons.mjs`, `lecons-suite.mjs`, `lecons-memoire.mjs`, `lecons-structures.mjs`, `lecons-donnees.mjs` : contenu et logique, sans DOM. `moteurs.mjs` : appels aux moteurs réels. `lecon.mjs` : écran.

@@ -1,5 +1,5 @@
 import {skills,skillLabel,studyModes,modeCounts,discoveryHref} from "../learning-engine/activity-discovery.mjs";
-import {levels,levelLabel} from "../learning-engine/activity-levels.mjs";
+import {levelLabel} from "../learning-engine/activity-levels.mjs";
 import {objectiveFor} from "../play/mission-objectives.mjs";
 import {searchLanguages,language} from "./languages.mjs";
 import {destinationFor} from "./catalog-routing.mjs";
@@ -122,7 +122,7 @@ function saveFilters(){
 function filters(){return {language:$("native-language").value,query:$("native-query").value,status:$("native-status").value,level:$("native-level").value,skill:$("native-skill").value};}
 function renderNative(){
  const summary=overview(history);
- $("shared-overview").textContent=activities().length+" activités · "+summary.passed+" dernier(s) test(s) réussi(s) · "+summary.retry+" à retravailler · "+summary.practised+" pratique(s) déclarée(s) · "+summary.previous+" à revérifier · "+summary.new+" sans résultat enregistré.";
+ $("shared-overview").textContent=[[summary.passed,summary.passed>1?"réussies":"réussie"],[summary.retry,"à reprendre"],[summary.practised,summary.practised>1?"pratiquées":"pratiquée"],[summary.previous,"à revérifier"],[summary.new,"à découvrir"]].filter(([n])=>n).map(x=>x.join(" ")).join(", ");
  const stateFor=id=>activityState(history,id).status,base=filterNative(nativeRows,stateFor,filters()),counts=modeCounts(base);
  for(const [id,{button,count}] of modeButtons){button.setAttribute("aria-pressed",String(id===selectedMode));count.textContent=String(id?counts[id]:base.length);}
  const mode=studyModes.find(m=>m.id===selectedMode)||allMode;
@@ -133,14 +133,14 @@ function renderNative(){
  $("native-empty").hidden=!!page.total;
  root.replaceChildren();
  for(const r of page.rows){
-  const li=el("li"),a=el("a",(mode.action||"Ouvrir l’activité")+" →");a.href=discoveryHref(r,selectedMode);a.setAttribute("aria-label",(mode.action||"Ouvrir")+" : "+r.title);li.dataset.language=r.language;li.dataset.activity=r.id;li.dataset.level=r.level;li.dataset.skill=r.skill;
+  const li=el("li"),a=el("a",(mode.action||"Ouvrir l’activité")+" →");a.href=discoveryHref(r,selectedMode);a.setAttribute("aria-label",(mode.action||"Ouvrir")+" : "+r.title);li.dataset.language=r.language;li.dataset.activity=r.id;li.dataset.level=r.level;li.dataset.skill=r.skill;li.dataset.etat=r.status;
   const lang=nativeLabels.get(r.language),mark=el("span",lang?.mark||r.language);mark.className="practice-mark";mark.setAttribute("aria-hidden","true");
   const head=el("div");head.className="native-card-head";
   const copy=el("div"),meta=el("span",(lang?.title||r.language)+" · "+skillLabel(r.skill));meta.className="practice-meta";
   copy.append(meta,el("strong",r.title));head.append(mark,copy);
   const stamp=el("span",stateLabel(r.status));stamp.className="practice-observation";stamp.dataset.state=r.status;
   const badges=el("div");badges.className="native-badges";
-  const difficulty=el("span","N"+(levels.findIndex(l=>l.id===r.level)+1)+" · "+levelLabel(r.level));difficulty.className="native-level";difficulty.dataset.level=r.level;badges.append(difficulty,stamp);
+  const difficulty=el("span",levelLabel(r.level));difficulty.className="native-level";difficulty.dataset.level=r.level;badges.append(difficulty,stamp);
   const objective=objectiveFor(r.id),goal=el("p",objective.objectives[0]);goal.className="native-goal";
   const proof=el("small",r.validation==="manual"?"Aperçu · validation manuelle":"Tests de code disponibles");proof.className="native-proof";
   const pending=r.prerequisites.filter(id=>!["passed","practised"].includes(stateFor(id)));

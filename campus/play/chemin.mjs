@@ -37,8 +37,12 @@ export function peindreChemin(racine,modele){
  const finies=modele.etapes.filter(e=>e.etat==="finie").length,total=modele.etapes.length,compte=racine.querySelector(".chemin-compte"),accueil=racine.closest("#campus-home");
  if(compte)compte.textContent=finies?finies+" leçon"+(finies>1?"s":"")+" terminée"+(finies>1?"s":"")+" sur "+total:total+" leçons, dans l’ordre que tu veux";
  if(accueil){accueil.style.setProperty("--faites",finies);accueil.style.setProperty("--total",total);}
- carte.hidden=!modele.seance;if(!modele.seance)return;
- const copie=el("div",""),jours=el("ol","semaine"),a=el("a","chemin-jouer",modele.seance.action);a.href=modele.seance.href;jours.setAttribute("aria-label","Jours d’entraînement cette semaine");
- for(const j of modele.seance.semaine){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
- copie.append(el("h3","",modele.seance.titre),el("p","",modele.seance.detail));if(modele.seance.voirListe){const v=el("a","chemin-liste","Voir la liste");v.href="#play-progress-title";copie.append(v);}carte.replaceChildren(copie,jours,a);
+ peindreSeance(carte,modele.seance);
+}
+// La même carte sur l'accueil et dans Pratiquer : un seul entraînement, une seule liste.
+export function peindreSeance(carte,seance){
+ carte.hidden=!seance;if(!seance)return;
+ const copie=el("div",""),jours=el("ol","semaine"),a=el("a","chemin-jouer",seance.action);a.href=seance.href;jours.setAttribute("aria-label","Jours d’entraînement cette semaine");
+ for(const j of seance.semaine){const li=el("li","",j.nom);if(j.fait)li.dataset.fait="true";if(j.aujourdhui)li.setAttribute("aria-current","date");jours.append(li);}
+ copie.append(el("h3","",seance.titre),el("p","",seance.detail));if(seance.voirListe){const v=el("a","chemin-liste","Voir la liste");v.href="#play-progress-title";copie.append(v);}carte.replaceChildren(copie,jours,a);
 }

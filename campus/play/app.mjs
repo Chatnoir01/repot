@@ -23,7 +23,7 @@ import {mountCompetences} from "./competences-ui.mjs";
 import {modeleNotions} from "./notions.mjs";
 import {monterSauvegarde} from "../sauvegarde-ui.mjs";
 import {lireLecons,prochaineLecon,lecons,bilan} from "../lecon/lecons.mjs";
-import {modeleChemin,peindreChemin} from "./chemin.mjs";
+import {modeleChemin,peindreChemin,peindreSeance} from "./chemin.mjs";
 import {lireProjets} from "../lecon/projets.mjs";
 import {lireEpreuves} from "../lecon/epreuves.mjs";
 import {lireEntrainement} from "../lecon/entrainement.mjs";
@@ -63,7 +63,7 @@ function paintSkills(){if($("competences").closest("[data-play-panel]").hidden)r
 function paintHome(){const activeAdventure=$("play-adventure"),adventure=!activeAdventure.hidden&&activeAdventure.dataset.activityTitle?{title:activeAdventure.dataset.activityTitle}:null;const solved=playStats(state).solved,tested=overview(observations()).passed;
  const next=nextPilotMission(id=>readSession(storage,id));
  const pilot=next&&(next.started||(!solved&&!tested))?{...next,title:adventureById(next.id).title}:null;
- paintLessons();peindreChemin($("chemin"),modeleChemin(lireLecons(storage),lireEntrainement(storage),Date.now(),lireProjets(storage),lireEpreuves(storage),observations(),revision()));const data=homeModel({mission:round[index],adventure,lecon:prochaineLecon(lireLecons(storage)),pilot,complete,solved,tested});$("home-activity-label").textContent=data.label;$("home-activity-title").textContent=data.title;$("home-activity-description").textContent=data.description;$("home-resume").textContent=data.action;$("home-resume").dataset.mode=data.mode;$("home-resume").dataset.activity=data.id??"";$("home-tested").textContent=data.tested+" activité"+(data.tested>1?"s":"")+" testée"+(data.tested>1?"s":"")+" avec succès";$("home-evidence-meta").textContent=data.tested+" test"+(data.tested>1?"s":"")+" réussi"+(data.tested>1?"s":"");$("home-quiz-count").textContent=data.solved+" mission"+(data.solved>1?"s":"")+" réussie"+(data.solved>1?"s":"");}
+ paintLessons();const chemin=modeleChemin(lireLecons(storage),lireEntrainement(storage),Date.now(),lireProjets(storage),lireEpreuves(storage),observations(),revision());peindreChemin($("chemin"),chemin);peindreSeance($("seance-pratiquer"),chemin.seance);const data=homeModel({mission:round[index],adventure,lecon:prochaineLecon(lireLecons(storage)),pilot,complete,solved,tested});$("home-activity-label").textContent=data.label;$("home-activity-title").textContent=data.title;$("home-activity-description").textContent=data.description;$("home-resume").textContent=data.action;$("home-resume").dataset.mode=data.mode;$("home-resume").dataset.activity=data.id??"";$("home-tested").textContent=data.tested+" activité"+(data.tested>1?"s":"")+" testée"+(data.tested>1?"s":"")+" avec succès";$("home-evidence-meta").textContent=data.tested+" test"+(data.tested>1?"s":"")+" réussi"+(data.tested>1?"s":"");$("home-quiz-count").textContent=data.solved+" mission"+(data.solved>1?"s":"")+" réussie"+(data.solved>1?"s":"");}
 $("home-resume").addEventListener("click",()=>{
  const {mode,activity}=$("home-resume").dataset;
  if(mode==="lecon")location.href="lecon/index.html?l="+encodeURIComponent(activity);
