@@ -45,7 +45,7 @@
 <div class="tip"><strong>⚠ ERREUR FRÉQUENTE</strong><p id="pitfall"></p></div>
 <div class="tip secondary"><strong>✓ BILAN DE LA LEÇON</strong><p id="review"></p></div>
 <hr>
-<h3>Une vraie compilation</h3><p>Le studio compile réellement du C vers WebAssembly et l’exécute dans un Web Worker avec une limite de temps. Tu peux arrêter le programme à tout moment.</p><p>Il prend en charge un sous-ensemble du C89/C90 : ce n'est pas GCC ou Clang complet. Les programmes C avancés peuvent donc ne pas être compatibles.</p><a class="source-link" href="https://github.com/divsmith/c2wasm" target="_blank" rel="noopener noreferrer">Compilateur c2wasm et attribution ↗</a>
+<h3>Une vraie compilation</h3><p>Le studio compile réellement du C vers WebAssembly et l’exécute dans un Web Worker avec une limite de temps. Tu peux arrêter le programme à tout moment.</p><p>Le compilateur est écrit pour Campus. Il connaît les pointeurs, les structures, la mémoire dynamique et les fichiers. Il refuse quelques formes rares, comme goto, et il le dit clairement. Les fichiers créés par ton programme disparaissent à la fin.</p>
 </div></aside>
 </div>
 <footer class="mobile-footer"><a href="../index.html">Portfolio</a><a href="../atelier/index.html">Ancien atelier</a><span>DEV/LAB ACADEMY · V3</span></footer>

@@ -11,8 +11,8 @@
  font-weight:100 800;font-style:normal;font-display:swap;
 }
 body.dl-shell{
- --v11s-paper:#f5f3ea;--v11s-surface:#fffdf6;--v11s-ink:#161e19;--v11s-muted:#4d5a52;
- --v11s-line:#d8d5c8;--v11s-green:#1f5c41;--v11s-green-deep:#173f2e;--v11s-green-soft:#e8f1e9;
+ --v11s-paper:#f0f4f2;--v11s-surface:#fdfdfd;--v11s-ink:#161e19;--v11s-muted:#4d5a52;
+ --v11s-line:#cdd7d2;--v11s-green:#1f5c41;--v11s-green-deep:#173f2e;--v11s-green-soft:#e8f1e9;
  --v11s-mint:#a5e3bd;--v11s-gold:#c4a84d;
  background:var(--v11s-paper);color:var(--v11s-ink);
  font-family:"Manrope","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased
@@ -28,7 +28,7 @@ body.dl-shell :is(button,a,input,select,summary,[tabindex]):focus-visible{
 }
 body.dl-shell button{
  min-height:44px;border:2px solid #c9d5cc;border-radius:10px;background:var(--v11s-surface);
- color:var(--v11s-green-deep);font-weight:700;box-shadow:0 2px 0 #e0dccb;
+ color:var(--v11s-green-deep);font-weight:700;box-shadow:0 2px 0 #d5ded9;
  transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease,background .12s ease
 }
 body.dl-shell button:hover:not(:disabled){border-color:var(--v11s-green);transform:translateY(-1px)}
@@ -43,12 +43,12 @@ body.dl-shell :is(input,select,textarea){
 body.dl-shell .practice-picker,body.dl-shell .editor,body.dl-shell .result,
 body.dl-shell .challenge-controls,body.dl-shell details,body.dl-shell .native-toolbar{
  background:var(--v11s-surface);border:2px solid var(--v11s-line);border-radius:16px;
- box-shadow:0 3px 0 #e0d8bf
+ box-shadow:0 3px 0 #d1dad6
 }
 body.dl-shell ul#local-exercises>li,body.dl-shell ul#languages>li,body.dl-shell ul#exercise-list>li,
 body.dl-shell .collection-group,body.dl-shell .native-modes button{
  background:var(--v11s-surface);border:2px solid var(--v11s-line);border-radius:14px;
- box-shadow:0 3px 0 #e0d8bf
+ box-shadow:0 3px 0 #d1dad6
 }
 body.dl-shell ul#local-exercises>li:hover,body.dl-shell ul#languages>li:hover,
 body.dl-shell ul#exercise-list>li:hover{border-color:var(--v11s-green)}
@@ -68,7 +68,7 @@ body.dl-shell ::selection{background:var(--v11s-mint);color:#0c2417}
  body.dl-shell :is(button,a,input,select){transition:none!important}
 }
 /* Atelier : panneaux internes, exécution, encarts */
-body.dl-shell .switch{background:#f1f0e6;border-color:var(--v11s-line)}
+body.dl-shell .switch{background:#edf0ef;border-color:var(--v11s-line)}
 body.dl-shell .switch button{border:0;background:transparent;box-shadow:none;color:var(--v11s-muted);min-height:40px}
 body.dl-shell .switch button[aria-pressed=true]{
  background:var(--v11s-surface);color:var(--v11s-green-deep);box-shadow:0 2px 6px #203a2510
@@ -82,7 +82,7 @@ body.dl-shell .editor #run{
  border:2px solid var(--v11s-green-deep);box-shadow:0 2px 0 #0d2b1c
 }
 body.dl-shell #expected-box,body.dl-shell .mini-lesson,body.dl-shell .tutor-panel,
-body.dl-shell #hint-text:not(:empty){background:#f8f5e8;border-color:var(--v11s-line)}
+body.dl-shell #hint-text:not(:empty){background:#f3f5f4;border-color:var(--v11s-line)}
 body.dl-shell .tutor-method{border-left-color:#c4a84d}
 body.dl-shell .tutor-method h4{color:var(--v11s-green-deep)}
 body.dl-shell .demo-result{background:var(--v11s-green-soft);color:var(--v11s-green-deep)}
@@ -96,7 +96,7 @@ body.dl-shell .library-hero{
 }
 body.dl-shell .library-hero p,body.dl-shell .library-hero p:last-child{color:#cfe3d6}
 body.dl-shell .library-hero .hero-return{color:#d9c37a}
-body.dl-shell .orbit span{background:#fffdf6;color:var(--v11s-green-deep);border-color:#dfe7d6}
+body.dl-shell .orbit span{background:#fdfdfd;color:var(--v11s-green-deep);border-color:#dfe7d6}
 body.dl-shell .orbit span:nth-child(2){background:#173f2e;color:#d8f2e2}
 body.dl-shell .orbit span:nth-child(3){background:#e8f1e9;color:#173f2e}
 body.dl-shell .orbit span:nth-child(4){background:#f7ecc4;color:#4a3a0d}
@@ -120,3 +120,6 @@ body.dl-shell .campus-explore:has(a[aria-current])>summary{
  background:var(--v11s-green-soft);color:var(--v11s-green-deep)
 }
 body.dl-shell .campus-explore-menu{background:var(--v11s-surface);border-color:var(--v11s-line)}
+
+/* Le code s’affiche avec les signes qu’on tape : >= et === ne deviennent pas un seul dessin. */
+*,::before,::after,::placeholder{font-variant-ligatures:none!important}

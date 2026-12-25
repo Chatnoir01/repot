@@ -11,8 +11,6 @@ test("Academy isolates code execution in a worker with cancellation",()=>{
  const app=file("academy/studio.js"),worker=file("academy/compile-worker.js");
  assert.match(app,/new Worker/);
  assert.match(app,/\.terminate\(\)/);
- assert.match(worker,/CompilerAPI\.compileBinary/);
- assert.match(worker,/WebAssembly\.compile/);
- assert.match(worker,/createWasiHarness/);
+ assert.match(worker,/importScripts\(.*c\/analyse\.js.*c\/generation\.js.*c\/bibliotheque\.js.*c\/atelier\.js/);
  assert.doesNotMatch(app,/\beval\s*\(|\bFunction\(/);
 });

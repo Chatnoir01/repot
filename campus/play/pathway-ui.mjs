@@ -5,6 +5,7 @@ import {languages} from "../essentiel/directory.mjs";
 import {levelLabel} from "../learning-engine/activity-levels.mjs";
 import {visualLabFor} from "../labs/visual-engine.mjs";
 import {projectMap} from "../catalog.mjs";
+import {leconsDuChapitre} from "../lecon/lecons.mjs";
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;};
 const labels={new:"À découvrir",quiz:"Prédiction réussie","prediction-retry":"Prédiction à revoir","quiz-assisted":"Prédiction réussie avec aide",passed:"Tests réussis",practised:"Pratique déclarée",retry:"À retravailler",previous:"À revérifier"};
 const predictionLabels={incorrect:"Dernière prédiction incorrecte",assisted:"Dernière prédiction réussie avec aide",independent:"Dernière prédiction réussie sans aide",unqualified:"Dernière prédiction réussie (aide non renseignée)"};
@@ -50,6 +51,7 @@ export function mountPath(root,history,solved,onQuiz,onAdventure,{dueIds=[],onRe
   for(const chapter of wholeRoute?p.groups:[g]){
   const chapterPanel=wholeRoute?el("section","skill-route-chapter"):map;if(wholeRoute)chapterPanel.setAttribute("aria-label",chapter.title);
   const title=el("div","skill-stage-head");title.append(el("small","","CHAPITRE "+(p.groups.indexOf(chapter)+1)+" / "+p.groups.length),el("h3","",chapter.title),el("span","",chapter.completed+"/"+chapter.items.length+(wholeRoute?" projets pratiqués":" activités testées ou pratiquées")));if(chapterDone(chapter)){const done=el("p","skill-stage-done","Chapitre terminé.");done.setAttribute("role","status");title.append(done);}chapterPanel.append(title);
+  const guides=leconsDuChapitre(p.language,chapter.id);if(guides.length){const bloc=el("div","chapitre-lecons");bloc.append(el("p","","Pour découvrir pas à pas :"));for(const l of guides){const a=el("a","",l.titre+" →");a.href=l.href;bloc.append(a);}chapterPanel.append(bloc);}
   const list=el("ol","skill-route");for(const item of chapter.items){const li=el("li","skill-stage");li.dataset.evidence=item.evidence;const b=button("","skill-node",()=>{state.selected=item.id;render({focusNode:true});});b.dataset.mapId=item.id;b.setAttribute("aria-pressed",String(item.id===active.id));b.setAttribute("aria-expanded",String(item.id===active.id));if(item.id===active.id){b.setAttribute("aria-controls","skill-step-detail");activeStage=li;}b.setAttribute("aria-label","Étape "+item.number+" : "+item.title+" — "+labels[item.evidence]);if(item.id===p.next?.id)b.dataset.recommended="true";const marker=el("span","skill-marker",String(item.number));marker.setAttribute("aria-hidden","true");const copy=el("span","skill-node-copy");copy.append(el("strong","",item.title),el("small","",levelLabel(item.level)+" · "+labels[item.evidence]+(item.id===p.next?.id?" · Conseillée":"")));b.append(marker,copy);li.append(b);list.append(li);}chapterPanel.append(list);if(wholeRoute)map.append(chapterPanel);
   }
   map.dataset.chapter=g.id;map.dataset.world=p.language;map.dataset.waypoint=active.id;

@@ -327,7 +327,7 @@ function applyCampusView(){
  document.body.dataset.campusView=view;
  const header=document.querySelector(".campus-product-header");
  for(const link of header.querySelectorAll("[aria-current]"))link.removeAttribute("aria-current");
- const screen=screenForHash(location.hash)||"home";const current=view==="home"?header.querySelector('[data-screen-link="'+(screen==="mission"?"route":screen)+'"]'):view==="environments"?header.querySelector('a[href$="essentiel/index.html"]'):header.querySelector('a[href$="'+(view==="studio"?"#studio":"#project-library")+'"]');
+ const screen=screenForHash(location.hash)||"home";const current=view==="home"?header.querySelector('[data-screen-link="'+(screen==="mission"||screen==="route"?"home":screen)+'"]'):view==="environments"?header.querySelector('a[href$="essentiel/index.html"]'):header.querySelector('a[href$="'+(view==="studio"?"#studio":"#project-library")+'"]');
  current?.setAttribute("aria-current",view==="home"?"page":"location");
  if(view!==previous){if(view==="home"){if(previous&&target)requestAnimationFrame(()=>{if(document.body.dataset.campusView==="home"&&document.getElementById(location.hash.slice(1))===target)target.scrollIntoView({block:"start",behavior:"auto"});});}else (target||document.getElementById(view==="studio"?"studio":"project-library"))?.scrollIntoView({block:"start",behavior:"auto"});}
 }
@@ -524,7 +524,8 @@ async function execute(mode="run"){
      return {label:test.name,ok:!!r?.ok&&r.exitCode===0&&normalized(r.stdout)===normalized(test.expected),expected:normalized(test.expected),got:normalized(r?.stdout||"")};
     });
    }
-   if(firstError){if(firstError.phase==="compile"&&codeRevision===revision)showCompilerDiagnostic(p,code,firstError.stderr);put("runtime-status","ERREUR C");showNotice("Le programme ne compile pas ou ne s'exécute pas. Consulte le terminal.",true);}
+   if(firstError?.phase==="limit"){put("runtime-status","LIMITE DU MOTEUR C");showNotice("Programme non lancé : c'est une limite de Campus, pas forcément une erreur. Lis le terminal.",true);}
+   else if(firstError){if(firstError.phase==="compile"&&codeRevision===revision)showCompilerDiagnostic(p,code,firstError.stderr);put("runtime-status","ERREUR C");showNotice("Le programme ne compile pas ou ne s'exécute pas. Consulte le terminal.",true);}
    else put("runtime-status","COMPILATION RÉUSSIE");
   }else{
    const testMode=mode==="test"&&!!p.checks?.length;

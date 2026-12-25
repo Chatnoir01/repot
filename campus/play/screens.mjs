@@ -7,9 +7,11 @@ function render(screen){if(!screen)return;closeResources();home.dataset.screen=s
  // The product router alone owns aria-current, including when leaving the learning area.
  home.querySelector(".play-shortcuts").hidden=screen==="home";const focus=document.getElementById("play-focus");focus.hidden=screen!=="mission";if(screen!=="mission"){home.dataset.focus="false";focus.setAttribute("aria-pressed","false");focus.textContent="Concentration";}
 }
-export function openPlayScreen(screen,{navigate=true,scroll=true}={}){if(!Object.hasOwn(screenHashes,screen))return false;render(screen);const hash=screenHashes[screen];if(navigate&&location.hash!==hash)history.pushState(history.state,"",hash);window.dispatchEvent(new Event("campus-screen-change"));if(scroll)document.getElementById(screen==="route"?"play-world-title":hash.slice(1))?.scrollIntoView({block:"start",behavior:"auto"});return true;}
+export function openPlayScreen(screen,{navigate=true,scroll=true}={}){if(!Object.hasOwn(screenHashes,screen))return false;render(screen);const hash=screenHashes[screen];if(navigate&&location.hash!==hash)history.pushState(history.state,"",hash);window.dispatchEvent(new Event("campus-screen-change"));if(scroll)window.scrollTo(0,0);return true;}
 function sync(){const screen=screenForHash(location.hash);if(screen)render(screen);}
 for(const a of nav.querySelectorAll("a[data-screen-link]"))a.addEventListener("click",e=>{if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.shiftKey||e.altKey||e.metaKey)return;e.preventDefault();closeResources();openPlayScreen(a.dataset.screenLink);});
 document.addEventListener("click",e=>{if(!e.target.closest?.(".campus-explore"))closeResources();});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(resources.open){closeResources();resources.querySelector("summary")?.focus();}});
+// An anchor inside a screen must not open that screen halfway down.
+if(screenForHash(location.hash))window.addEventListener("load",()=>requestAnimationFrame(()=>window.scrollTo(0,0)),{once:true});
 window.addEventListener("hashchange",sync);window.addEventListener("popstate",sync);render(screenForHash(location.hash)||"home");

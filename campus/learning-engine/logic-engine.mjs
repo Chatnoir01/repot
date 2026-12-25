@@ -26,6 +26,11 @@ export function nextBehaviorCheck(diff){
  }
  return result("different-output","Compare la valeur attendue à celle observée, puis isole l’instruction qui la produit.");
 }
+// La sorte d'écart entre deux sorties, à garder dans le journal commun. Rien si elles sont égales ou inconnues.
+export function observedKind(expected,actual){
+ if(expected==null||actual==null)return undefined;
+ const diff=compareBehavior(String(expected),String(actual));return diff.status==="mismatch"?nextBehaviorCheck(diff).kind:undefined;
+}
 export function compareRows(expected,actual){
  const mismatch=(kind,extra={})=>({status:"mismatch",kind,cause:null,...extra});
  if(!Array.isArray(expected))return {status:"inconclusive",cause:null};

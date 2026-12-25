@@ -1,4 +1,4 @@
-:root{color-scheme:light;--surface:#fffefa;--ink:#172620;--muted:#4e6258;--line:#d7e1d7;--accent:#18583f;--editor:#14241f;font:16px/1.6 system-ui,sans-serif}
+:root{color-scheme:light;--surface:#fefefe;--ink:#172620;--muted:#4e6258;--line:#d7e1d7;--accent:#18583f;--editor:#14241f;font:16px/1.6 system-ui,sans-serif}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--ink);background:#eff3ea}

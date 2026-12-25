@@ -1,3 +1,4 @@
+import {leconsFaites} from "./lecons-faites.mjs";
 import {chromium} from "playwright";
 import {spawn} from "node:child_process";
 import assert from "node:assert/strict";
@@ -9,7 +10,7 @@ try{
  browser=await chromium.launch({executablePath:process.env.CHROME_BIN||"/usr/bin/google-chrome",args:["--no-sandbox","--enable-unsafe-swiftshader","--use-gl=angle","--use-angle=swiftshader"]});
  mkdirSync("design-screenshots",{recursive:true});
  for(const width of [320,390,820,1440]){
-  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});const errors=[];p.on("pageerror",e=>errors.push(e.message));const fit=async()=>{const result=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll("body *")].map(e=>({name:e.tagName+"."+String(e.className?.baseVal??e.className),x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).filter(e=>e.w>0&&(e.right>innerWidth+2||e.x< -2)).slice(0,20)}));assert.ok(result.width<=width+2,"overflow "+width+" "+JSON.stringify(result));};
+  const p=await browser.newPage({viewport:{width,height:900},reducedMotion:"reduce"});await leconsFaites(p);const errors=[];p.on("pageerror",e=>errors.push(e.message));const fit=async()=>{const result=await p.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,overflow:[...document.querySelectorAll("body *")].map(e=>({name:e.tagName+"."+String(e.className?.baseVal??e.className),x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,right:e.getBoundingClientRect().right})).filter(e=>e.w>0&&(e.right>innerWidth+2||e.x< -2)).slice(0,20)}));assert.ok(result.width<=width+2,"overflow "+width+" "+JSON.stringify(result));};
   await p.goto(base);
   assert.ok((await p.locator("#nox-companion").boundingBox()).height<0.4*900,"Nox must leave room for the home content");
   await p.locator("#home-resume").click();
@@ -17,9 +18,11 @@ try{
   await course.waitFor();
   assert.ok((await course.boundingBox()).y<450,"lesson heading must be above the fold");
   assert.ok((await p.locator("#nox-companion").boundingBox()).y>(await course.boundingBox()).y,"Nox follows rather than precedes course");
+  // On a phone the lesson owns the screen: Explorer comes back with the Apprendre space.
+  if(width<700)await p.locator('.campus-product-nav a[href="#campus-home"]').click();
   await p.locator(".campus-explore>summary").scrollIntoViewIfNeeded();await p.waitForTimeout(400);await p.locator(".campus-explore>summary").click();
   assert.equal(await p.locator(".campus-explore").evaluate(e=>e.open),true);
-  await p.locator('.campus-product-nav a[href="#path-title"]').click();
+  await p.locator('.campus-product-nav a[href="#campus-home"]').click();await p.locator(".vers-parcours").click();
   assert.equal(await p.locator(".campus-explore").evaluate(e=>e.open),false,"main navigation closes the resources overlay");
   const route=p.locator(".skill-route");
   await route.waitFor();
@@ -37,7 +40,7 @@ try{
  }
  console.log("PASS layout, reduced motion, map navigation and unchanged evidence at 320/390/820/1440");
  for(const width of [390,927]){
-  const web=await browser.newPage({viewport:{width,height:678},reducedMotion:"reduce"});
+  const web=await browser.newPage({viewport:{width,height:678},reducedMotion:"reduce"});await leconsFaites(web);
   await web.goto(base+"#path-title");
   await web.locator('#play-worlds [data-world="web"]').click();
   const map=web.locator('#play-path[data-world="web"] [data-skill-map]');
@@ -50,7 +53,7 @@ try{
   await web.close();
  }
  console.log("PASS complete Web map and accessible project at 390 and 927 px");
- const p=await browser.newPage({viewport:{width:820,height:900},reducedMotion:"no-preference"});const errors=[];p.on("pageerror",e=>errors.push(e.message));
+ const p=await browser.newPage({viewport:{width:820,height:900},reducedMotion:"no-preference"});await leconsFaites(p);const errors=[];p.on("pageerror",e=>errors.push(e.message));
  await p.goto(base+"#path-title");await p.locator('#play-worlds [data-world="js"]').click();
  await p.locator('.nox-avatar').scrollIntoViewIfNeeded();await p.locator('#nox-companion[data-mode="3d"]').waitFor({timeout:60000});
  const traveler=p.locator("#nox-map-traveler"),canvas=p.locator("canvas[data-nox-renderer]");
@@ -65,10 +68,10 @@ try{
  await p.locator(".skill-actions a").click();await p.locator("#studio").waitFor({state:"visible"});
  await p.locator("#code-editor").fill("function doubler(n){return n;}");
  await p.locator("#btn-test").click();await p.waitForFunction(()=>document.querySelector("#nox-companion")?.dataset.state==="code-failed");
- await p.locator('.campus-product-nav a[href="#path-title"]').click();assert.equal(await traveler.getAttribute("data-waypoint"),"js-first");
+ await p.locator('.campus-product-nav a[href="#campus-home"]').click();await p.locator(".vers-parcours").click();assert.equal(await traveler.getAttribute("data-waypoint"),"js-first");
  await p.locator(".skill-actions a").click();await p.locator("#code-editor").fill("function doubler(n){return n*2;}");
  await p.locator("#btn-test").click();await p.waitForFunction(()=>document.querySelector("#nox-companion")?.dataset.state==="code-passed");
- await p.locator("#close-milestone").click();await p.locator('.campus-product-nav a[href="#path-title"]').click();
+ await p.locator("#close-milestone").click();await p.locator('.campus-product-nav a[href="#campus-home"]').click();await p.locator(".vers-parcours").click();
  await p.waitForFunction(()=>document.querySelector("#nox-map-traveler")?.dataset.waypoint==="js-two-fer");
  assert.equal(await p.locator('[data-map-id="js-first"]').locator("..").getAttribute("data-evidence"),"passed");
  assert.equal(await canvas.count(),1);assert.deepEqual(errors,[]);await p.close();

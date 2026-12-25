@@ -1,38 +1,5 @@
-import {readFileSync} from "node:fs";
-import {resolve,dirname} from "node:path";
-import {fileURLToPath} from "node:url";
-import vm from "node:vm";
 import {lessons,casesFor} from "../academy/curriculum.mjs";
-const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-const wasm1=readFileSync(resolve(root,"academy/compiler.wasm"));
-const wasm2=readFileSync(resolve(root,"academy/assembler.wasm"));
-function checkWasm(b,name){
- if(b.length<10000||b.subarray(0,4).toString("hex")!=="0061736d")throw new Error(name+" invalid or incomplete");
- console.log(name+": "+b.length+" bytes, valid wasm header");
-}
-checkWasm(wasm1,"compiler.wasm");checkWasm(wasm2,"assembler.wasm");
-const imports={
- WebAssembly,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Int32Array,DataView,ArrayBuffer,BigInt,
- Date,Math,JSON,Set,Map,Number,String,Error,Object,Promise,console,crypto:globalThis.crypto,
- fetch:async path=>{
-  const name=String(path).replace(/^\.\//,"");
-  if(!["compiler.wasm","assembler.wasm"].includes(name))throw new Error("Unexpected fetch "+name);
-  const bytes=readFileSync(resolve(root,"academy",name));
-  return {ok:true,arrayBuffer:async()=>Uint8Array.from(bytes).buffer};
- }
-};
-const ctx=vm.createContext(imports);
-vm.runInContext(readFileSync(resolve(root,"academy/vendor/wasi-harness.js"),"utf8"),ctx,{filename:"wasi-harness.js"});
-vm.runInContext(readFileSync(resolve(root,"academy/vendor/compiler-api.js"),"utf8"),ctx,{filename:"compiler-api.js"});
-async function compileRun(source,stdin=""){
- const wasm=await ctx.CompilerAPI.compileBinary(source);
- const harness=ctx.createWasiHarness({mode:"buffer",inputBytes:new TextEncoder().encode(stdin),args:["program"]});
- const mod=await WebAssembly.compile(wasm);
- const instance=await WebAssembly.instantiate(mod,harness.imports);
- harness.setMemory(instance.exports.memory);
- try{instance.exports._start();}catch(error){if(!harness.isExit(error))throw error;}
- return {stdout:harness.stdout.trim(),stderr:harness.stderr,code:harness.exitCode};
-}
+import {compileRun} from "./moteur-c.mjs";
 let total=0;
 for(const l of lessons){
  const cases=casesFor(l,l.solution);

@@ -17,9 +17,6 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/common-setup
       - uses: ./.github/actions/check-verify
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy-v4
       - uses: ./.github/actions/install-playwright
       - name: Test real browser execution
         run: node scripts/campus-browser-smoke.mjs

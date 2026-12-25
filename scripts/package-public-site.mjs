@@ -20,12 +20,6 @@ for(const path of tracked){
  if(path.startsWith("campus/universal/quarantine/"))continue;
  const dir=path.split("/")[0];if(rootFiles.has(path)||(publicDirs.has(dir)&&extensions.test(path)))copy(path);
 }
-const compilerPins={"academy/compiler.wasm":"5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49","academy/assembler.wasm":"6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef","academy-v4/compiler.wasm":"5852995d1cb03db58e473b4c16a1d7dd50748feca43b9d335ddcb0e166dbfc49","academy-v4/assembler.wasm":"6fa4c8799d55f7af228050ba56a4a7cd9a5280f97f97622d17c709c9a231a1ef"};
-for(const [path,expected] of Object.entries(compilerPins)){
- assert.ok(existsSync(join(root,path)),"Missing verified C runtime: "+path);
- assert.equal(createHash("sha256").update(readFileSync(join(root,path))).digest("hex"),expected,"C runtime digest mismatch: "+path);
- if(!manifest.some(x=>x.path===path))copy(path);
-}
 const bundle="campus/labs/editor.bundle.mjs";
 assert.ok(existsSync(join(root,bundle)),"Build the editor before packaging");if(!manifest.some(x=>x.path===bundle))copy(bundle);
 if(existsSync(join(root,bundle+".LEGAL.txt")))copy(bundle+".LEGAL.txt");
@@ -44,7 +38,7 @@ for(const [path,pkg] of Object.entries(lock.packages||{})){
 }
 const noticeIndex="campus/labs/vendor-notices/index.json";
 const noticeBytes=Buffer.from(JSON.stringify(notices,null,2));writeFileSync(join(out,noticeIndex),noticeBytes);manifest.push({path:noticeIndex,bytes:noticeBytes.length,sha256:createHash("sha256").update(noticeBytes).digest("hex")});
-for(const required of ["index.html","campus/index.html","campus/labs/index.html","campus/universal/index.html","academy/index.html","academy-v4/index.html","atelier/index.html",bundle,noxBundle,"campus/nox/nox-v35.glb","campus/nox/nox-v35.webp","campus/labs/lucide-LICENSE.txt"])assert.ok(manifest.some(x=>x.path===required),"Missing public file: "+required);
+for(const required of ["index.html","campus/index.html","campus/ui.css","campus/sauvegarde.mjs","campus/sauvegarde-ui.mjs","campus/play/notions.mjs","campus/play/revision.mjs","campus/lecon/autrement.mjs","campus/lecon/epreuves.mjs","campus/lecon/epreuve-ecran.mjs","campus/lecon/explications.mjs","campus/lecon/entrainement-web.mjs","campus/lecon/entrainement.mjs","campus/lecon/index.html","campus/lecon/jeu-etoiles.mjs","campus/lecon/lecon.css","campus/lecon/lecon.mjs","campus/lecon/lecons-donnees.mjs","campus/lecon/lecons-logique.mjs","campus/lecon/missions-code.mjs","campus/learning-engine/fiches-outils.mjs","academy-v4/c/analyse.js","academy-v4/c/generation.js","academy-v4/c/bibliotheque.js","academy-v4/c/atelier.js","academy-v4/compile-worker.js","academy/compile-worker.js","campus/lecon/lecons-memoire.mjs","campus/lecon/lecons-structures.mjs","campus/lecon/lecons-suite.mjs","campus/lecon/lecons.mjs","campus/lecon/missions-ecran.mjs","campus/learning-engine/cartes.mjs","campus/learning-engine/missions.mjs","campus/learning-engine/retour-missions.mjs","campus/lecon/moteurs.mjs","campus/lecon/outils.mjs","campus/lecon/projets.mjs","campus/labs/index.html","campus/universal/index.html","academy/index.html","academy-v4/index.html","atelier/index.html",bundle,noxBundle,"campus/nox/nox-v35.glb","campus/nox/nox-v35.webp","campus/labs/lucide-LICENSE.txt"])assert.ok(manifest.some(x=>x.path===required),"Missing public file: "+required);
 assert.ok(!manifest.some(x=>x.path.startsWith("campus/universal/quarantine/")));
 writeFileSync(join(out,"release-manifest.json"),JSON.stringify({version:1,files:manifest.sort((a,b)=>a.path.localeCompare(b.path))},null,2));
 console.log("Prepared "+manifest.length+" public files and "+notices.length+" dependency notices (no deployment)");

@@ -1,7 +1,7 @@
 import {observe as observeShared,browserStorage} from "../learning-engine/orchestrator.mjs";
 import {recordCodeReview} from "../play/review.mjs";
 import {mountApplication} from "../learning-engine/universal-applications.mjs";
-import {compareBehavior,explainBehavior} from "../learning-engine/logic-engine.mjs";
+import {compareBehavior,explainBehavior,observedKind} from "../learning-engine/logic-engine.mjs";
 import {lessons as baseLessons,modules as baseModules,answerPrediction,traceFrame,makeCases} from "./curriculum.mjs";
 import {trainingLessons,trainingModule} from "./training.mjs";
 import {stockProject,projectStage,projectProgress,componentIds,componentVersion,readComponentSnapshots,assemblyStatus} from "./stock-project.mjs";
@@ -167,6 +167,7 @@ function showDiagnostic(diagnostic){
 }
 function showRunFailure(error){
  if(error.phase==="compile"){showDiagnostic(explainCompilationFailure(error.stderr));return;}
+ if(error.phase==="limit"){showDiagnostic({title:"Une limite de Campus, pas forcément une erreur",explanation:error.stderr,checks:["Écris la même idée autrement, puis relance."],line:null});return;}
  showDiagnostic({
   title:"L’exécution s’est interrompue",
   explanation:"Le programme n’a pas produit un résultat complet. Lis le détail dans le terminal, puis vérifie la dernière partie du code que tu as modifiée.",
@@ -306,6 +307,7 @@ function showTestResults(rows,tests){
 }
 function explainFailure(stderr,isCompile){
  const text=String(stderr||"");
+ if(/^Limite de Campus/.test(text))return "Le programme n’a pas été lancé. Lis l’explication, change l’écriture, puis relance.";
  if(isCompile){
   if(/expected|missing|semicolon|token|syntax/i.test(text))
    return "Le compilateur ne comprend pas la syntaxe. Vérifie les parenthèses, guillemets, accolades et points-virgules, puis relis la ligne signalée.";
@@ -376,12 +378,12 @@ function startRun(mode="run"){
   const error=rows.find(r=>!r.ok);
   const outputRow=error||rows[0];
   write("result-console",error?(error.stderr||"Une erreur a interrompu l'exécution."):(rows[0]?.stdout||"(aucune sortie)"));
-  write("runtime-status",error?(error.phase==="compile"?"ERREUR DE COMPILATION":"ERREUR D'EXÉCUTION"):"EXÉCUTÉ");
+  write("runtime-status",error?(error.phase==="limit"?"LIMITE DU MOTEUR C":error.phase==="compile"?"ERREUR DE COMPILATION":"ERREUR D'EXÉCUTION"):"EXÉCUTÉ");
   if(mode!=="test"&&error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
   if(mode==="test"){
    const validated=showTestResults(rows,allCases);
    if(error?.phase==="compile")recordObservation(lesson.id,{kind:"compile-error",stderr:error.stderr});
-   else if(!error&&rows.length===allCases.length&&rows.every(r=>r?.ok&&r.exitCode===0))recordObservation(lesson.id,{kind:"test",passed:validated,assisted});
+   else if(!error&&rows.length===allCases.length&&rows.every(r=>r?.ok&&r.exitCode===0)){const k=allCases.findIndex((tc,i)=>observedKind(tc.expected,rows[i].stdout||""));recordObservation(lesson.id,{kind:"test",passed:validated,assisted,...(!validated&&k>=0?{observation:observedKind(allCases[k].expected,rows[k].stdout||"")}:{})});}
    const noCompleteResult=!error&&(rows.length!==allCases.length||rows.some(row=>row?.exitCode!==0));
    const message=validated?"Bravo ! Tous les cas demandés ont été vérifiés.":noCompleteResult?"Le test n’a pas reçu de résultat complet. Relance la vérification.":explainFailure(error?.stderr,!!error&&error.phase==="compile");
    if(!validated){
@@ -479,6 +481,7 @@ async function runRealTrace(){
   if(!normal.ok||!first?.ok||first.exitCode!==0){
    const reason=normal.error||first?.stderr||"Le code original ne peut pas être exécuté.";
    write("actual-trace-message","Aucune trace présentée : "+reason.slice(0,330));
+   if(first?.phase==="limit")showRunFailure(first);
    if(first?.phase==="compile")showDiagnostic(explainCompilationFailure(reason));
    return;
   }

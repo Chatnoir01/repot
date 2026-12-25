@@ -5,13 +5,13 @@ import {cartListCase} from "./cart-references.mjs";
 /**
  * DEV/LAB Campus learning catalog.
  * A project is a real runnable workspace, not a fake interactive illustration.
- * C uses the pinned, tested c2wasm C89/C90 compiler from Academy V4.
+ * C uses the Campus C engine (academy-v4/c), compared with GCC in CI.
  * JS executes in a sandboxed opaque-origin iframe and a worker.
  * Web previews HTML/CSS without running JavaScript.
  */
 const cById=Object.fromEntries(cLessons.map(l=>[l.id,l]));
 export const tracks=[
- {id:"c",name:"Langage C",subtitle:"Mémoire, logique et algorithmes",glyph:"C",method:"Compilateur WebAssembly C89/C90",status:"ready"},
+ {id:"c",name:"Langage C",subtitle:"Mémoire, logique et algorithmes",glyph:"C",method:"Compilateur C vers WebAssembly",status:"ready"},
  {id:"js",name:"JavaScript",subtitle:"Fonctions, données et interfaces",glyph:"JS",method:"Exécution isolée dans le navigateur",status:"ready"},
  {id:"web",name:"HTML & CSS",subtitle:"Structurer, composer et créer",glyph:"</>",method:"Aperçu HTML/CSS protégé",status:"ready"},
  {id:"python",name:"Python",subtitle:"Parcours en préparation",glyph:"PY",method:"Aucun moteur Python annoncé",status:"planned"}

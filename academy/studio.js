@@ -133,13 +133,13 @@ function run(){
    // printResults even on compiler errors.
    if(firstError)printResults(rows);
    write("terminal-output",firstError?(firstError.stderr||"Erreur de compilation."):(rows[0]?.stdout||"(Aucune sortie)"));
-   if(firstError)write("terminal-label",firstError.phase==="compile"?"ERREUR COMPILATION":"ERREUR EXÉCUTION");
+   if(firstError)write("terminal-label",firstError.phase==="limit"?"LIMITE DU MOTEUR C":firstError.phase==="compile"?"ERREUR COMPILATION":"ERREUR EXÉCUTION");
    else write("terminal-label",good?"TESTS RÉUSSIS":"SORTIE INCORRECTE");
    status(firstError?"ERREUR — CONSULTE LE TERMINAL":good?"TOUS LES TESTS VERTS":"TESTS NON VALIDÉS");
    if(good){
     if(!state.done.includes(lesson().id)){state.done.push(lesson().id);save();}
     progress();buildList();feedback("✓ Bravo ! Tu as compilé ton propre C et réussi tous les tests. Tu peux poursuivre.");
-   }else feedback(firstError?"Le compilateur indique une erreur. Lis son message et corrige le code.":"Ton code compile, mais ne satisfait pas encore tous les tests. Observe les valeurs attendues.",true);
+   }else feedback(firstError?.phase==="limit"?"Programme non lancé : c'est une limite de Campus, pas forcément une erreur. Lis le terminal.":firstError?"Le compilateur indique une erreur. Lis son message et corrige le code.":"Ton code compile, mais ne satisfait pas encore tous les tests. Observe les valeurs attendues.",true);
   }
  };
  w.onerror=event=>{

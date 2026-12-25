@@ -25,17 +25,18 @@ test("V11 tokens are scoped under body:has(.play-home), not redefined at :root",
   assert.ok(/--campus-night-code:#101214/.test(shell));
 });
 
-test("design-v11.css is the last stylesheet of campus/index.html",()=>{
+test("only the shared ui.css comes after design-v11.css on campus/index.html",()=>{
   const sheets=[...index.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m=>m[1]);
   assert.ok(sheets.includes("design-v11.css"),"design-v11.css must be loaded");
-  assert.equal(sheets[sheets.length-1],"design-v11.css","V11 must load last to win the cascade");
+  assert.deepEqual(sheets.slice(-2),["design-v11.css","ui.css"],"V11 wins over history, the shared system wins over V11");
   assert.ok(!/<link rel="stylesheet" href="fondations-entry\.css">/.test(index),"dead stylesheet must stay removed");
 });
 
 test("design-smoke expectations match the V11 token values (anti-drift)",()=>{
   const hexToRgb=h=>`rgb(${parseInt(h.slice(1,3),16)}, ${parseInt(h.slice(3,5),16)}, ${parseInt(h.slice(5,7),16)})`;
   const code=scoped.match(/--campus-night-code:(#[0-9a-f]{6})/)[1];
-  const ink=scoped.match(/--campus-night-ink:(#[0-9a-f]{6})/)[1];
+  // The terminal ink now comes from the shared system, loaded last.
+  const ink=readFileSync(new URL("../campus/ui.css",import.meta.url),"utf8").match(/--n-nuit-encre:(#[0-9a-f]{6})/)[1];
   assert.ok(smoke.includes(`"${hexToRgb(code)}"`),`design-smoke must expect ${hexToRgb(code)}`);
   assert.ok(smoke.includes(`"${hexToRgb(ink)}"`),`design-smoke must expect ${hexToRgb(ink)}`);
 });

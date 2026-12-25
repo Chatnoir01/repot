@@ -22,14 +22,10 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/common-setup
       - uses: ./.github/actions/check-verify
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy
+      - name: Comparer le moteur C de Campus à GCC
+        run: node scripts/compare-gcc.mjs
       - name: Verify actual C programs compile and execute
         run: node scripts/verify-actual-c-compiler.mjs
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy-v4
       - name: Verify Academy V4 C compilation
         run: node scripts/verify-v4-c-compiler.mjs
       - name: Verify all 18 Fondations C lessons by actual compilation

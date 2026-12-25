@@ -11,7 +11,7 @@ Le parcours est un module indépendant de DEV/LAB Campus, pensé pour des début
 
 ## Technique et limites
 
-- Le compilateur c2wasm utilisé est un sous-ensemble C89/C90, et non GCC/Clang complet.
+- Le compilateur est le moteur C de Campus (`academy-v4/c`). Il est comparé à GCC dans la CI, mais n’en a pas toutes les formes : `goto` et les champs de bits sont refusés avec un message clair.
 - Le code C s'exécute réellement dans un Worker avec limite de temps et bouton Stop.
 - Les visualisations sont pédagogiques : elles ne lisent pas les valeurs mémoire de l'exécution réelle.
 - Les sorties et erreurs du programme proviennent du compilateur, sans simulation.

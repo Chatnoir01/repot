@@ -3,7 +3,7 @@
  *
  * This is NOT a universal C debugger. We only instrument simple, standalone
  * integer assignments inside main(). The SECOND source is actually compiled
- * and executed with c2wasm, and its normal stdout must match the original
+ * and executed with the Campus C engine, and its normal stdout must match the original
  * program's output after removing unpredictable trace markers.
  * If unsupported or inconsistent, we show no runtime observations.
  */

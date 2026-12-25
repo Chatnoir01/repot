@@ -28,19 +28,19 @@ body.cours-index .cours-hero-link:hover{color:#fff3c9}
 .cours-hero-stats span{font-size:.72rem;line-height:1.3;font-weight:600;color:#cfe3d6}
 
 /* Mode d'emploi */
-.cours-howto{margin-top:20px;padding:clamp(18px,3vw,26px);border:1.5px solid var(--v11s-line);border-radius:18px;background:var(--v11s-surface);box-shadow:0 3px 0 #e0d8bf}
+.cours-howto{margin-top:20px;padding:clamp(18px,3vw,26px);border:1.5px solid var(--v11s-line);border-radius:18px;background:var(--v11s-surface);box-shadow:0 3px 0 #d1dad6}
 .cours-kicker{margin:0 0 6px;font:700 .66rem/1.4 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--v11s-green)}
 body.cours-index .cours-howto-head h2{margin:0 0 6px;font-size:clamp(1.2rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.03em;color:var(--v11s-ink)}
 .cours-howto-head>p:last-child{margin:0;max-width:720px;color:var(--v11s-muted);font-size:.9rem;line-height:1.6}
 .howto-steps{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.howto-steps li{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:14px;border:1px solid #e3decb;border-radius:14px;background:#f5f3ea}
+.howto-steps li{display:flex;gap:12px;align-items:flex-start;min-width:0;padding:14px;border:1px solid #d7e0dc;border-radius:14px;background:#f0f4f2}
 .howto-num{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--v11s-green);color:#f4fbf6;font:700 .78rem/1 "JetBrains Mono",ui-monospace,Consolas,monospace}
 body.cours-index .howto-steps h3{margin:2px 0 4px;font-size:.95rem;font-weight:780;letter-spacing:-.01em;color:var(--v11s-ink)}
 .howto-steps p{margin:0;color:var(--v11s-muted);font-size:.82rem;line-height:1.5}
 
 /* Recherche et raccourcis par langage */
 .cours-browse{margin-top:28px}
-.cours-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:end;padding:16px;border:1.5px solid var(--v11s-line);border-radius:16px;background:var(--v11s-surface);box-shadow:0 3px 0 #e0d8bf}
+.cours-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:end;padding:16px;border:1.5px solid var(--v11s-line);border-radius:16px;background:var(--v11s-surface);box-shadow:0 3px 0 #d1dad6}
 .cours-search{min-width:0}
 .cours-search label{display:block;margin-bottom:6px;font-size:.8rem;font-weight:700;color:var(--v11s-green-deep)}
 .cours-search-row{display:flex;gap:8px;align-items:stretch;min-width:0}
@@ -48,10 +48,10 @@ body.cours-index #cours-query{flex:1 1 auto;min-width:0;min-height:46px;padding:
 body.cours-index #cours-query::placeholder{color:#6d7a72;opacity:1}
 body.cours-index #cours-reset{flex:none;min-height:46px;padding:8px 14px;font:inherit;font-size:.82rem}
 .cours-jumps{display:flex;flex-wrap:wrap;gap:8px}
-body.cours-index .cours-jump{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 11px;border:1.5px solid var(--v11s-line);border-radius:12px;background:var(--v11s-surface);color:var(--v11s-green-deep);font-size:.84rem;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #e0dccb;transition:border-color .14s ease,transform .12s ease}
+body.cours-index .cours-jump{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 11px;border:1.5px solid var(--v11s-line);border-radius:12px;background:var(--v11s-surface);color:var(--v11s-green-deep);font-size:.84rem;font-weight:700;text-decoration:none;box-shadow:0 2px 0 #d5ded9;transition:border-color .14s ease,transform .12s ease}
 body.cours-index .cours-jump:hover{border-color:var(--v11s-green);color:var(--v11s-green-deep);transform:translateY(-1px)}
 .cours-jump-mark{display:grid;place-items:center;min-width:28px;height:26px;padding:0 6px;border-radius:7px;font:700 .7rem/1 "JetBrains Mono",ui-monospace,Consolas,monospace}
-.cours-jump-count{padding:4px 7px;border-radius:999px;background:#f1f0e6;color:var(--v11s-muted);font:650 .72rem/1 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.cours-jump-count{padding:4px 7px;border-radius:999px;background:#edf0ef;color:var(--v11s-muted);font:650 .72rem/1 "JetBrains Mono",ui-monospace,Consolas,monospace}
 .cours-result-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 18px;margin:14px 2px 0}
 .cours-status{margin:0;font-size:.83rem;font-weight:650;color:var(--v11s-ink)}
 .cours-legend{margin:0;font-size:.76rem;color:var(--v11s-muted)}
@@ -62,7 +62,7 @@ body.cours-index .cours-jump:hover{border-color:var(--v11s-green);color:var(--v1
 .cours-index .cours-jump[data-language=web] .cours-jump-mark,.cours-index .cours-group[data-language=web] .cours-group-mark,.cours-index .lesson-mark[data-language=web]{background:#173f2e;border-color:#0f2a1e;color:#d8f2e2}
 .cours-index .cours-jump[data-language=autre] .cours-jump-mark,.cours-index .cours-group[data-language=autre] .cours-group-mark,.cours-index .lesson-mark[data-language=autre]{background:var(--v11s-green-soft);border-color:#c9dccd;color:var(--v11s-green-deep)}
 .cours-index .cours-jump[data-language=python] .cours-jump-mark,.cours-index .cours-group[data-language=python] .cours-group-mark,.cours-index .lesson-mark[data-language=python]{background:#e3eefc;border-color:#c5d8f2;color:#1f4776}
-.cours-index .cours-jump[data-language=sql] .cours-jump-mark,.cours-index .cours-group[data-language=sql] .cours-group-mark,.cours-index .lesson-mark[data-language=sql]{background:#f7e7d8;border-color:#ead0b4;color:#6d3f1b}
+.cours-index .cours-jump[data-language=sql] .cours-jump-mark,.cours-index .cours-group[data-language=sql] .cours-group-mark,.cours-index .lesson-mark[data-language=sql]{background:#e5ebe8;border-color:#ead0b4;color:#6d3f1b}
 
 /* Pratiques guidées de l’Atelier */
 .cours-practice{margin-top:44px;padding-top:30px;border-top:1.5px solid var(--v11s-line);scroll-margin-top:18px}
@@ -80,25 +80,25 @@ body.cours-index .cours-practice-head h2{margin:3px 0 8px;font-size:clamp(1.6rem
 .cours-group-kicker{margin:0;font:700 .64rem/1.4 "JetBrains Mono",ui-monospace,Consolas,monospace;letter-spacing:.13em;text-transform:uppercase;color:var(--v11s-green)}
 body.cours-index .cours-group-copy h2{margin:3px 0 4px;font-size:clamp(1.45rem,2.6vw,1.95rem);line-height:1.1;font-weight:800;letter-spacing:-.03em;color:var(--v11s-ink)}
 .cours-group-intro{margin:0;max-width:640px;color:var(--v11s-muted);font-size:.88rem;line-height:1.55}
-.cours-group-count{flex:none;align-self:flex-start;margin-top:4px;padding:6px 10px;border:1px solid #e2decb;border-radius:999px;background:#f1f0e6;color:var(--v11s-muted);font:650 .72rem/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;white-space:nowrap}
+.cours-group-count{flex:none;align-self:flex-start;margin-top:4px;padding:6px 10px;border:1px solid #d7e0db;border-radius:999px;background:#edf0ef;color:var(--v11s-muted);font:650 .72rem/1.3 "JetBrains Mono",ui-monospace,Consolas,monospace;white-space:nowrap}
 .lesson-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 
 /* Cartes de leçon */
 .lesson-item{display:flex;min-width:0}
-body.cours-index .lesson-card{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;padding:18px;border:1.5px solid var(--v11s-line);border-radius:16px;background:var(--v11s-surface);color:var(--v11s-ink);text-decoration:none;box-shadow:0 3px 0 #e0d8bf;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
+body.cours-index .lesson-card{display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;padding:18px;border:1.5px solid var(--v11s-line);border-radius:16px;background:var(--v11s-surface);color:var(--v11s-ink);text-decoration:none;box-shadow:0 3px 0 #d1dad6;transition:transform .14s ease,border-color .14s ease,box-shadow .14s ease}
 body.cours-index .lesson-card:hover{border-color:var(--v11s-green);color:var(--v11s-ink);transform:translateY(-2px);box-shadow:0 6px 0 #d8d0b4,0 16px 26px rgba(24,34,27,.09)}
-body.cours-index .lesson-card:active{transform:translateY(1px);box-shadow:0 2px 0 #e0d8bf}
+body.cours-index .lesson-card:active{transform:translateY(1px);box-shadow:0 2px 0 #d1dad6}
 .lesson-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .lesson-mark{flex:none;display:grid;place-items:center;min-width:34px;height:30px;padding:0 8px;border:1px solid transparent;border-radius:9px;font:700 .78rem/1 "JetBrains Mono",ui-monospace,Consolas,monospace}
 .lesson-badges{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
-.lesson-badge{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid #e2decb;border-radius:999px;background:#f1f0e6;color:var(--v11s-muted);font-size:.71rem;font-weight:650;line-height:1.45;white-space:nowrap}
+.lesson-badge{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid #d7e0db;border-radius:999px;background:#edf0ef;color:var(--v11s-muted);font-size:.71rem;font-weight:650;line-height:1.45;white-space:nowrap}
 .lesson-difficulty[data-level=intro]{background:#e5edfb;border-color:#cfdcf5;color:#294b83}
 .lesson-difficulty[data-level=practice]{background:#eaf2e9;border-color:#cfe0cf;color:#2f5835}
-.lesson-difficulty[data-level=advanced]{background:#f5e7d5;border-color:#ead0ae;color:#6f451f}
+.lesson-difficulty[data-level=advanced]{background:#e5eae7;border-color:#ead0ae;color:#6f451f}
 body.cours-index .lesson-title{margin:2px 0 0;font-size:1.16rem;line-height:1.25;font-weight:780;letter-spacing:-.025em;color:var(--v11s-ink);overflow-wrap:anywhere}
 .lesson-summary{flex:1 1 auto;margin:0;color:var(--v11s-muted);font-size:.87rem;line-height:1.55;overflow-wrap:anywhere}
 .lesson-snippet{display:block;max-width:100%;padding:7px 10px;border-radius:8px;background:#0e1311;color:#d8f2e2;font:500 .73rem/1.5 "JetBrains Mono",ui-monospace,Consolas,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lesson-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #ece8da}
+.lesson-foot{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #e3e9e6}
 .lesson-meta{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0}
 .lesson-skills{font-size:.72rem;font-weight:600;color:var(--v11s-muted);overflow-wrap:anywhere}
 body.cours-index .lesson-open{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--v11s-green-deep);font-size:.82rem;font-weight:750;white-space:nowrap}
@@ -108,7 +108,7 @@ body.cours-index .lesson-card:hover .lesson-open{color:var(--v11s-green)}
 .lesson-status{display:inline-flex;align-items:center;padding:3px 8px;border:1px solid #d9ded6;border-radius:999px;background:#eef0ec;color:#4b5a51;font-size:.71rem;font-weight:700;line-height:1.45}
 .lesson-status[data-state=passed]{background:#e3f2e7;border-color:#bcdcc6;color:#1c5a3a}
 .lesson-status[data-state=practised]{background:#e8f1e9;border-color:#c9dccd;color:#173f2e}
-.lesson-status[data-state=retry]{background:#fbeeda;border-color:#ecd3a9;color:#7a4a16}
+.lesson-status[data-state=retry]{background:#edf0ee;border-color:#ecd3a9;color:#7a4a16}
 
 /* États vides, noscript, pied de page */
 .cours-empty{margin-top:28px;padding:26px 20px;text-align:center;border:1.5px dashed #c9c4ae;border-radius:16px;background:var(--v11s-surface)}
@@ -123,11 +123,11 @@ body.cours-index .cours-noscript h2{margin:0 0 8px;font-size:1.2rem;color:var(--
 body.cours-index .cours-footer a{color:var(--v11s-green-deep);font-weight:650}
 
 /* Et aussi : autres ressources du Campus */
-.cours-more{margin-top:36px;padding:clamp(18px,3vw,26px);border:1.5px solid var(--v11s-line);border-radius:18px;background:var(--v11s-surface);box-shadow:0 3px 0 #e0d8bf}
+.cours-more{margin-top:36px;padding:clamp(18px,3vw,26px);border:1.5px solid var(--v11s-line);border-radius:18px;background:var(--v11s-surface);box-shadow:0 3px 0 #d1dad6}
 body.cours-index .cours-more h2{margin:0 0 6px;font-size:clamp(1.2rem,2.2vw,1.5rem);font-weight:800;letter-spacing:-.03em;color:var(--v11s-ink)}
 .cours-more>p:last-child{margin:0;max-width:720px;color:var(--v11s-muted);font-size:.9rem;line-height:1.6}
 .cours-more-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
-body.cours-index .cours-more-links a{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border:1.5px solid #e3decb;border-radius:12px;background:#f5f3ea;color:var(--v11s-green-deep);text-decoration:none;font-weight:750;font-size:.88rem;line-height:1.35;box-shadow:0 2px 0 #e6e0cd;transition:border-color .14s ease,transform .12s ease}
+body.cours-index .cours-more-links a{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border:1.5px solid #d7e0dc;border-radius:12px;background:#f0f4f2;color:var(--v11s-green-deep);text-decoration:none;font-weight:750;font-size:.88rem;line-height:1.35;box-shadow:0 2px 0 #dae2de;transition:border-color .14s ease,transform .12s ease}
 body.cours-index .cours-more-links a:hover{border-color:var(--v11s-green);color:var(--v11s-green-deep);transform:translateY(-1px)}
 .cours-more-links small{font-size:.76rem;font-weight:500;color:var(--v11s-muted);line-height:1.45}
 body.cours-index :is(.lesson-card,.cours-jump,.cours-cta,.cours-hero-link,.cours-skip,.cours-more-links a):focus-visible{outline:2px solid var(--v11s-green-deep);outline-offset:3px;box-shadow:0 0 0 5px rgba(165,227,189,.75)}

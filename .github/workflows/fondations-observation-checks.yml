@@ -21,9 +21,6 @@ jobs:
         run: node --test tests/fondations-real-trace.test.mjs
       - name: All existing tests
         run: node --test tests/*.test.mjs
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy-v4
       - run: node scripts/verify-fondations-c.mjs
       - uses: ./.github/actions/install-playwright
       - name: Browser end-to-end smoke

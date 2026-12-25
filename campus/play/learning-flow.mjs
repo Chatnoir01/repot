@@ -56,7 +56,7 @@ export function mountLearningFlow(root,id,{practiceHref,onDone}){
    tracker.append(item);
   }
   const title=el("h2","course-title",course.title);title.tabIndex=-1;
-  const section=el("div","learning-flow-content");
+  const section=el("div","learning-flow-content"),dock=el("div","quai-exercice");
   panel.append(tracker,title,section);
   root.append(panel);
   const primary=(label,fn)=>button(label,"play-primary",fn);
@@ -125,7 +125,8 @@ export function mountLearningFlow(root,id,{practiceHref,onDone}){
      if(reviewed){
       const another=el("div","learning-flow-other");describe(another);section.append(another);
      }
-     section.append(button("Expliquer autrement","play-quiet",()=>{
+     // One evident action at a time: read another explanation, then try a new exercise.
+     const explain=button("Expliquer autrement",reviewed?"play-quiet":"play-primary",()=>{
       // Keep the original question visible with its feedback until the next exercise.
       reviewed=true;
       const nextMethod=(reviewMethod+1)%course.approaches.length;
@@ -135,18 +136,22 @@ export function mountLearningFlow(root,id,{practiceHref,onDone}){
       method=nextMethod;
       another.replaceChildren();describe(another);
       method=previous;
-      feedback.after(another);
-      section.querySelector("[data-learning-retry]").disabled=false;
+      dock.before(another);
+      retry.disabled=false;retry.hidden=false;explain.className="play-quiet";
+      another.scrollIntoView({block:"center",behavior:"auto"});
       emitNox("mission","help",{title:"Essayons autrement",body:"Regarde cette autre façon de comprendre la notion, puis essaie sur de nouvelles valeurs."});
-     }));
+     });
      const retry=primary("Nouvel exercice →",()=>{attempt++;method=reviewMethod;choice=null;answer=null;reviewed=false;render(true);});
-     retry.dataset.learningRetry="true";retry.disabled=!reviewed;section.append(retry);
+     retry.dataset.learningRetry="true";retry.disabled=retry.hidden=!reviewed;section.append(retry,explain);explain.dataset.dock="true";
      if(route==="support-or-later")section.append(button("Revoir cette notion plus tard","play-quiet",()=>onDone({correct:false,assisted:true})));
      emitNox("mission","practice-incorrect",{title:"On reprend ensemble",body:"Compare ta réponse au résultat, puis ouvre l’autre explication avant de réessayer."});
     }
    }
    if(!answer)emitNox("mission","mission",{title:"Essaie par toi-même",body:"Observe cet exemple et choisis le résultat qui correspond au code."});
   }
+  // The action and its correction stay together, in reach, whatever the length of the lesson.
+  for(const part of [section.querySelector(".learning-flow-feedback"),...section.querySelectorAll(":scope>:is(.play-primary,[data-dock])")])if(part)dock.append(part);
+  section.append(dock);
   if(focus){title.focus({preventScroll:true});title.scrollIntoView({block:"start",behavior:"auto"});}
  }
  function markManipulated(event){

@@ -6,7 +6,7 @@
 
 | Parcours | Moteur réel | Validation |
 | --- | --- | --- |
-| C | c2wasm, compilateur C89/C90 partiel, WebAssembly dans un Worker | Sortie comparée à plusieurs cas issus du cursus V4 |
+| C | Moteur C de Campus (`academy-v4/c`), WebAssembly dans un Worker, comparé à GCC dans la CI | Sortie comparée à plusieurs cas issus du cursus V4 |
 | JavaScript | Moteur JS du navigateur dans un Worker créé au sein d'une iframe sandboxée sans même origine | Fonctions appelées avec plusieurs entrées |
 | HTML/CSS | Navigateur, prévisualisation dans une iframe sans scripts | Validation **manuelle**, pas de certification automatique |
 | Python | Pyodide 0.27.7, laboratoire navigateur | Exercices avec résultats attendus, sans stdin interactif |

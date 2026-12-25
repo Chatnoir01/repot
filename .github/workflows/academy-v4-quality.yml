@@ -18,9 +18,6 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/common-setup
       - run: node --test tests/academy-v4.test.mjs
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy-v4
       - name: Compile and execute every V4 lesson in real WebAssembly
         run: node scripts/verify-v4-c-compiler.mjs
       - uses: ./.github/actions/check-verify
