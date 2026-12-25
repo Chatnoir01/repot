@@ -131,7 +131,7 @@ h1,h2,h3{letter-spacing:-.025em;text-wrap:balance}
  .play-home[data-screen] .home-feature h2{color:#fff;font-size:clamp(2.6rem,1.2rem + 4vw,4.4rem);line-height:1;letter-spacing:-.045em;font-weight:800;margin:0 0 18px;max-width:12ch}
  .play-home[data-screen] .home-feature #home-activity-label{display:block;color:var(--n-nox);font:750 1.05rem var(--n-texte);letter-spacing:0;text-transform:none;margin:0 0 12px}
  .play-home[data-screen] .home-feature-copy>#home-activity-description{color:#cfdcd5;font-size:1.12rem;line-height:1.55;margin:0 0 26px;max-width:40ch}
- .play-home[data-screen] .home-feature .home-resume{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit);min-height:60px;font-size:1.15rem;font-weight:800;padding-inline:32px;width:auto;border-radius:14px;box-shadow:0 5px 0 #1f8f57;transition:transform .12s,box-shadow .12s}
+ .play-home[data-screen] .home-feature .home-resume{background:var(--n-nox);border-color:var(--n-nox);color:var(--n-nuit);min-height:60px;font-size:1.15rem;font-weight:800;padding-inline:32px;width:auto;border-radius:14px;box-shadow:0 5px 0 #1f8f57;transition:transform .12s}
  .play-home[data-screen] .home-feature .home-resume:hover{background:#74ebac;border-color:#74ebac;color:var(--n-nuit)}
  .play-home[data-screen] .home-feature .home-resume:active{transform:translateY(5px);box-shadow:0 0 0 #1f8f57}
  #nox-home-slot{--lune:330px;position:relative;width:var(--lune);height:var(--lune);margin:18px 18px 18px 0;padding:0;border:0;background:none;isolation:isolate}
