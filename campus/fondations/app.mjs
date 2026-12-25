@@ -167,7 +167,7 @@ function showDiagnostic(diagnostic){
 }
 function showRunFailure(error){
  if(error.phase==="compile"){showDiagnostic(explainCompilationFailure(error.stderr));return;}
- if(error.phase==="limit"){showDiagnostic({title:"Une limite de Campus, pas forcément une erreur",explanation:error.stderr,checks:["Remplace le pointeur avancé par une case numérotée, puis relance."],line:null});return;}
+ if(error.phase==="limit"){showDiagnostic({title:"Une limite de Campus, pas forcément une erreur",explanation:error.stderr,checks:["Écris la même idée autrement, puis relance."],line:null});return;}
  showDiagnostic({
   title:"L’exécution s’est interrompue",
   explanation:"Le programme n’a pas produit un résultat complet. Lis le détail dans le terminal, puis vérifie la dernière partie du code que tu as modifiée.",

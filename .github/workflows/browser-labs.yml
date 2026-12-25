@@ -23,6 +23,9 @@ on:
       - 'scripts/epreuves-smoke.mjs'
       - 'scripts/limites-c-smoke.mjs'
       - 'scripts/missions-smoke.mjs'
+      - 'scripts/moteur-c.mjs'
+      - 'scripts/compare-gcc.mjs'
+      - 'tests/corpus-c.mjs'
       - 'academy/**'
       - 'academy-v4/**'
       - 'tests/projets.test.mjs'
@@ -87,6 +90,8 @@ jobs:
       - run: node scripts/nox-browser-smoke.mjs
       - run: node scripts/shared-learning-smoke.mjs
       - run: node scripts/verify-application-examples.mjs
+      - name: Comparer le moteur C de Campus à GCC
+        run: node scripts/compare-gcc.mjs
       - run: node scripts/verify-c-challenges.mjs
       - run: node scripts/verify-reviewed-python.mjs
       - run: node scripts/application-graph-smoke.mjs
@@ -96,14 +101,6 @@ jobs:
           name: devlab-design-screenshots
           path: design-screenshots/
           if-no-files-found: error
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy-v4
-      - name: Include legacy Academy runtime
-        run: |
-          cp academy-v4/compiler.wasm academy/compiler.wasm
-          cp academy-v4/assembler.wasm academy/assembler.wasm
-      # Les leçons compilent du vrai C : après le téléchargement du compilateur.
       - run: node scripts/lecon-smoke.mjs
       - run: node scripts/entrainement-smoke.mjs
       - run: node scripts/projets-smoke.mjs

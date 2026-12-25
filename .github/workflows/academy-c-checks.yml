@@ -17,9 +17,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/common-setup
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy
+      - name: Comparer le moteur C de Campus à GCC
+        run: node scripts/compare-gcc.mjs
       - name: Prove actual compilation and execution of C curriculum solutions
         run: node scripts/verify-actual-c-compiler.mjs
       - uses: ./.github/actions/check-verify

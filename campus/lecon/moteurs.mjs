@@ -59,8 +59,12 @@ export function expliquerErreur(erreur){
  if((m=e.match(/'dict' object has no attribute '(\w+)'/)))return `En Python, un champ se lit avec des crochets et des guillemets : ["${m[1]}"].`;
  if(/'list' object has no attribute '(push|add)'/.test(e))return "En Python, on ajoute à la fin d’une liste avec append.";
  if(/'str' object does not support item assignment/.test(e))return "En Python, on ne peut pas changer une lettre dans un texte. On peut seulement la lire.";
- if((m=e.match(/ne sait pas avancer un pointeur \((\w+) /)))return `C’est une limite de Campus, pas forcément une erreur. Utilise une case numérotée : ${m[1]}[i].`;
- if(/cannot take address/.test(e))return "Le signe & est du vrai C, mais ce petit moteur ne sait pas encore le lancer. Utilise un tableau d’une case : son nom est déjà une adresse.";
+ if((m=e.match(/^Limite de Campus : (.+)/)))return `C’est une limite de Campus, pas forcément une erreur. ${m[1][0].toUpperCase()+m[1].slice(1)}`;
+ // Le moteur C écrit déjà l’explication après un tiret long.
+ if((m=e.match(/^(?:[^\s:]+:)?\d+:\d+: error: .*? — (.+)$/m)))return m[1][0].toUpperCase()+m[1].slice(1).replace(/[.]?$/,".");
+ if(/index out of bounds/.test(e))return "La dernière case d’un tableau porte le numéro taille moins 1. Vérifie où ta boucle s’arrête.";
+ if(/segmentation fault/.test(e))return "Un pointeur ne mène nulle part. Vérifie qu’il a reçu une adresse avant de le suivre avec *.";
+ if(/floating point exception/.test(e))return "On ne peut pas diviser par zéro. Vérifie la valeur de droite avant de diviser.";
  if(/unknown struct field/.test(e))return "Ce champ n’existe pas dans la structure. Vérifie son nom, lettre par lettre.";
  if(/no such column: (nom|quantite)$/.test(e))return "La requête ne dit pas dans quelle table chercher. Ajoute FROM stock.";
  if((m=e.match(/no such column: (\S+)/)))return `La table n’a pas de colonne « ${m[1]} ». Ses colonnes sont nom et quantite.`;

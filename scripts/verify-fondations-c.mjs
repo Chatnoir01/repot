@@ -1,41 +1,8 @@
-import {readFileSync} from "node:fs";
-import {resolve,dirname} from "node:path";
-import {fileURLToPath} from "node:url";
-import vm from "node:vm";
 import {lessons,makeCases} from "../campus/fondations/curriculum.mjs";
 import {trainingLessons} from "../campus/fondations/training.mjs";
 import {explainCompilationFailure} from "../campus/fondations/coaching.mjs";
 import {diagnosticReminder} from "../campus/fondations/diagnostic-reminder.mjs";
-const root=resolve(dirname(fileURLToPath(import.meta.url)),"..");
-const wasm1=readFileSync(resolve(root,"academy-v4/compiler.wasm"));
-const wasm2=readFileSync(resolve(root,"academy-v4/assembler.wasm"));
-function checkWasm(b,name){
- if(b.length<10000||b.subarray(0,4).toString("hex")!=="0061736d")throw new Error(name+" invalid or incomplete");
- console.log(name+": "+b.length+" bytes, valid wasm header");
-}
-checkWasm(wasm1,"compiler.wasm");checkWasm(wasm2,"assembler.wasm");
-const imports={
- WebAssembly,TextEncoder,TextDecoder,Uint8Array,Uint16Array,Int32Array,DataView,ArrayBuffer,BigInt,
- Date,Math,JSON,Set,Map,Number,String,Error,Object,Promise,console,crypto:globalThis.crypto,
- fetch:async path=>{
-  const name=String(path).replace(/^\.\//,"");
-  if(!["compiler.wasm","assembler.wasm"].includes(name))throw new Error("Unexpected fetch "+name);
-  const bytes=readFileSync(resolve(root,"academy-v4",name));
-  return {ok:true,arrayBuffer:async()=>Uint8Array.from(bytes).buffer};
- }
-};
-const ctx=vm.createContext(imports);
-vm.runInContext(readFileSync(resolve(root,"academy-v4/vendor/wasi-harness.js"),"utf8"),ctx,{filename:"wasi-harness.js"});
-vm.runInContext(readFileSync(resolve(root,"academy-v4/vendor/compiler-api.js"),"utf8"),ctx,{filename:"compiler-api.js"});
-async function compileRun(source,stdin=""){
- const wasm=await ctx.CompilerAPI.compileBinary(source);
- const harness=ctx.createWasiHarness({mode:"buffer",inputBytes:new TextEncoder().encode(stdin),args:["program"]});
- const mod=await WebAssembly.compile(wasm);
- const instance=await WebAssembly.instantiate(mod,harness.imports);
- harness.setMemory(instance.exports.memory);
- try{instance.exports._start();}catch(error){if(!harness.isExit(error))throw error;}
- return {stdout:harness.stdout.trim(),stderr:harness.stderr,code:harness.exitCode};
-}
+import {compileRun} from "./moteur-c.mjs";
 let total=0;
 for(const l of lessons){
  const cases=makeCases(l,l.solution);
@@ -71,9 +38,9 @@ for(const l of trainingLessons){
   else{if(out.stdout!==c.expected.trim())throw Error(l.id+" "+c.name+": expected "+JSON.stringify(c.expected)+", got "+JSON.stringify(out));challengeCases++;}
  }
  if(!failed)throw Error(l.id+" starter unexpectedly passed all cases");
- console.log("PASS "+l.id+" pinned WASM: "+failed+" starter mismatches and "+fixed.length+" solution cases");
+ console.log("PASS "+l.id+" moteur C de Campus: "+failed+" starter mismatches and "+fixed.length+" solution cases");
 }
-for(const l of trainingLessons.filter(x=>["f31","f32","f33","f35","f36","f37","f38","f39"].includes(x.id))){const out=await compileRun(l.application.source);if(out.code!==0||out.stdout!==l.application.expected.trim())throw Error(l.id+" application WASM: "+JSON.stringify(out));console.log("PASS "+l.id+" application in pinned WASM");}
+for(const l of trainingLessons.filter(x=>["f31","f32","f33","f35","f36","f37","f38","f39"].includes(x.id))){const out=await compileRun(l.application.source);if(out.code!==0||out.stdout!==l.application.expected.trim())throw Error(l.id+" application WASM: "+JSON.stringify(out));console.log("PASS "+l.id+" application in moteur C de Campus");}
 console.log("PASS optional challenges: "+trainingLessons.length+" red starters and "+challengeCases+" green cases in actual WASM compiler");
 const badSource="#include <stdio.h>\nint main(void) { printf(\"oops\" return 0; }\n";
 try{await compileRun(badSource);throw new Error("Malformed code unexpectedly compiled.");}

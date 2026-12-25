@@ -18,9 +18,6 @@ jobs:
       - uses: ./.github/actions/common-setup
       - run: node --test tests/fondations.test.mjs
       - run: node --test tests/*.test.mjs
-      - uses: ./.github/actions/download-c-compiler
-        with:
-          dest: academy-v4
       - name: Actually compile every lesson solution
         run: node scripts/verify-fondations-c.mjs
       - uses: ./.github/actions/install-playwright

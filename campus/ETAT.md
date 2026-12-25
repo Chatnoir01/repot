@@ -32,12 +32,12 @@ Méthode : chaque page HTML a été suivie jusqu'à ses fichiers. Sur 205 fichie
 | Aventures, ancien parcours | en service, à côté du chemin des leçons | `play/` |
 | Diagnostic d'erreur, explications, remédiation, orchestrateur | en service hors des leçons pas à pas | `learning-engine/` |
 | Logic DNA, Learning DNA, Error DNA | en service sous les noms `logic-engine`, `learning-dna`, `error-dna` | `learning-engine/` |
-| Visual Engine | aucun module de ce nom ; le rôle est tenu par les démonstrations | `labs/*-demo.mjs` |
+| Visual Engine | 95 démonstrations pour 95 activités, visibles dans l'ancien parcours et les aventures. Absentes de Fondations et du Studio | `labs/visual-engine.mjs` |
 | Nox 3D | en service sur l'accueil, absent des leçons | `nox/` |
 | Bibliothèque Exercism (12 langages) | en service pour la lecture, code non exécuté sauf import vérifié | `universal/` |
 | `exercise-format.mjs`, `exercism-discovery.mjs` | utilisés par les outils et les tests, par aucune page | `universal/` |
-| `struct` en C | inexploitable : le compilateur embarqué lit mal les champs | `universal/quarantine/c/` |
-| Pointeurs en C | `*p`, `p[i]`, tableau passé à une fonction et `malloc` sont justes. `&x` est refusé par le compilateur embarqué. `p + 1` y donne un résultat faux sans prévenir, sauf pour `char *`. Toutes les pages qui lancent du C le refusent avant de compiler et parlent d'une limite de Campus. Lecture du texte, pas analyse complète : un pointeur caché derrière une macro, un appel ou un champ de structure peut lui échapper | `../academy-v4/pointer-guard.js`, `../scripts/limites-c-smoke.mjs` |
+| `struct` en C | juste : champs, copies, structures imbriquées, pointeurs vers structure. Aucune leçon ne l'enseigne encore en C | `../academy-v4/c/`, `../tests/corpus-c.mjs` |
+| Moteur C | `&x`, `*p`, `p + 1`, `p[i]`, `struct`, `malloc`/`realloc`/`free`, tableaux à plusieurs dimensions, fichiers texte et binaires, pointeurs de fonctions, plusieurs fichiers `.c`. Refusés avec un message clair : `goto`, champs de bits. Une case hors d'un tableau est arrêtée quand le tableau est visible, pas à travers un pointeur reçu en paramètre. La comparaison avec GCC tourne sur GitHub : elle n'a pas été faite sur la machine de travail, qui n'a pas GCC | `../academy-v4/c/`, `../tests/moteur-c.test.mjs`, `../scripts/compare-gcc.mjs` |
 | Académie et Atelier historiques | en ligne, contenu non relu | `../academy*`, `../atelier` |
 
 ### Missions par leçon
@@ -66,7 +66,7 @@ Les anciennes activités ont été écrites sans tenir compte des leçons : 32 s
 
 ### Travaux dispersés
 
-Il ne reste que deux branches sur GitHub, `main` et la refonte, et aucun commit de `main` ne manque à la refonte. Onze demandes ont été fermées sans fusion : 1, 3, 4, 48, 55, 61, 62, 63, 70, 71 et 72. Leurs sujets (Nox, exercices générés, niveaux, identité commune) ont chacun un équivalent en service. Leur code n'a pas été comparé ligne à ligne.
+Il ne reste que deux branches sur GitHub, `main` et la refonte, et aucun commit de `main` ne manque à la refonte. Onze demandes ont été fermées sans fusion : 1, 3, 4, 48, 55, 61, 62, 63, 70, 71 et 72. Leur contenu a été comparé fichier par fichier. Presque tout est déjà en service ou remplacé. Reste une bonne idée à reprendre : lancer du vrai code dès le premier écran (71).
 
 ## Comment la progression est calculée
 
@@ -134,5 +134,5 @@ Scripts et styles seulement, sans polices, images, Nox (5,7 Mo) ni moteurs. Mesu
 
 1. Des missions pour les cases encore à 0 : Boucles et tableaux (JavaScript), Regrouper avec des objets (JavaScript).
 2. Alléger l'accueil.
-3. Un compilateur C qui accepte `&x`, `p + 1` et `struct`, ou une correction de celui-ci. Tout remplaçant doit passer les programmes de `tests/memoire.test.mjs` et `scripts/lecon-smoke.mjs`.
+3. Fait : le moteur C de Campus remplace l'ancien compilateur. Reste à écrire les leçons de C qu'il rend possibles : structures, mémoire dynamique, fichiers, tris.
 4. Cinq débutants sur leur propre téléphone, avec le protocole de `DESIGN.md`. Aucun code ne remplace cette étape.

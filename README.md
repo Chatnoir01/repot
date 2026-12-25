@@ -27,7 +27,6 @@ Neuf workflows GitHub couvrent les pushes sur `main`, les pull requests ciblées
 
 - `common-setup` : installation de Node 22 (cache npm optionnel lorsqu'un fichier de verrouillage est fourni)
 - `check-verify` : vérification de syntaxe, suite de tests et vérification des pages/métadonnées
-- `download-c-compiler` : téléchargement et vérification (SHA-256) de `compiler.wasm` + `assembler.wasm`
 - `install-playwright` : installation de Playwright 1.56.1 et vérification du navigateur
 
 Chaque workflow commence par `actions/checkout@v5` : une action locale (`./.github/actions/...`) ne peut être chargée qu'après le checkout du dépôt. Les étapes `run` des actions composites déclarent explicitement `shell: bash`.
